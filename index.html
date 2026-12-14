@@ -4633,7 +4633,7 @@ width: 2rem;
         menu: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>`,
         calendarX: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3v4m8-4v4M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 12l4 4m0-4l-4 4"/></svg>`,
         history: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l4 2"/></svg>`,
-        sms: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>`,
+        sms: `<svg class="w-5 h-5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>`,
         reset: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-2.64-6.36L21 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 3v5h-5"/></svg>`,
     };
 
@@ -5280,7 +5280,7 @@ width: 2rem;
         memberMealAccess: false, // মেম্বার মিল ON/OFF ফিচার চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
         mealCollectAccess: false, // মেম্বার মিল সংগ্রহ ফিচার চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
         mealCarryForward: false, // মিল ক্যারি-ফরওয়ার্ড: আগের দিনের মিল কপি করে নতুন তারিখের খসড়া ভরানো (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
-        smsAccess: false, // SMS সার্ভিস চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ; শুধু মেইন অ্যাডমিন বদলাতে পারে)
+        smsAccess: false, smsBalance: null, // SMS সার্ভিস চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ; শুধু মেইন অ্যাডমিন বদলাতে পারে)
         mealSheetPasswordHash: '',
         adminPasswordHash: '', // অ্যাডমিন প্যানেলের পাসওয়ার্ডের হ্যাশ (শেয়ার করা সেটিং; খালি = পাসওয়ার্ড সেট হয়নি)
         adminFcmTokens: [], // fix8: অ্যাডমিন ডিভাইসের FCM টোকেন (main ডক)
@@ -5766,7 +5766,7 @@ width: 2rem;
     // messApp/main ডকুমেন্টে, (২) প্রতিটি মাসের ১১টি অ্যারে messApp/YYYY-MM ডকুমেন্টে।
 
     // শেয়ার করা (মাস-নিরপেক্ষ) ফিল্ড — messApp/main-এ থাকে
-    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'smsAccess', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; // শেষের ছয়টি: একবারের ডেটা-ক্লিনআপের চিহ্ন (v1, v2, v3, v3b, v3c ও v3d — v3b ডাবল গ্যাস ক্রয় + ডাবল ফেরতের মেরামত, v3c সুবিরের বাড়তি মিল চার্জের মেরামত, v3d অনাথ রেকর্ডের পরিষ্কার, 2026-12-11)
+    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; // শেষের ছয়টি: একবারের ডেটা-ক্লিনআপের চিহ্ন (v1, v2, v3, v3b, v3c ও v3d — v3b ডাবল গ্যাস ক্রয় + ডাবল ফেরতের মেরামত, v3c সুবিরের বাড়তি মিল চার্জের মেরামত, v3d অনাথ রেকর্ডের পরিষ্কার, 2026-12-11)
     // মাসভিত্তিক ফিল্ড — messApp/YYYY-MM ডকুমেন্টে থাকে
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections', 'smsLogs'];
     // মেম্বার মিল ON/OFFের পছন্দ (2026-12-10) — রেকর্ডের আকার:
@@ -7159,7 +7159,7 @@ width: 2rem;
             const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || [])); // fix8: adminFcmTokens ইউনিয়ন মার্জ
             if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
             // ছাত্রাবাসের নাম/সাবটাইটেল/লোগো/ঘোষণা — লোকালে বদলে থাকলে লোকালটাই থাকবে
-            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'smsAccess', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
+            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
                 // P2: শিট-পাসওয়ার্ড / অ্যাডমিন-পাসওয়ার্ড / রিকভারি-কোডের
                 // খালি লোকাল মান কখনো সেট করা ক্লাউড মানকে ঢাকবে না — base
                 // না থাকলে (undefined) খালি মানকে "লোকালে বদলেছে" ধরা
@@ -10801,7 +10801,7 @@ width: 2rem;
         state.memberMealAccess = parsed.memberMealAccess === true;
         state.mealCollectAccess = parsed.mealCollectAccess === true;
         state.mealCarryForward = parsed.mealCarryForward === true;
-        state.smsAccess = parsed.smsAccess === true;
+        state.smsAccess = parsed.smsAccess === true; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance));
         // P4: ক্লাউডের খালি হ্যাশ এই সেশনের জানা সেট করা হ্যাশ মুছবে না —
         // পাসওয়ার্ড মোছার বৈধ পথ নেই, তাই খালি আসা মানেই পুরনো লেখা (W1);
         // সেট করা মান এলে সেটাই বসে (বদলানো পাসওয়ার্ড শেখা যায়)
@@ -22263,7 +22263,7 @@ width: 2rem;
     function smsLogBadge(status) {
         const sent = status === 'sent';
         const color = sent ? '#059669' : '#DC2626';
-        return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0" style="border:2px solid ${color};color:${color};background:#FFFFFF"><span style="width:3px;height:3px;border-radius:9999px;background:${color};display:inline-block${st.online ? ';animation:presencePulse 1.2s ease-in-out infinite' : '' }"></span>${sent ? 'প্রদান' : 'যায়নি'}</span>`;
+        return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0" style="border:2px solid ${color};color:${color};background:#FFFFFF"><span style="width:3px;height:3px;border-radius:9999px;background:${color};display:inline-block"></span>${sent ? 'প্রদান' : 'যায়নি'}</span>`;
     }
     function smsLogsForSelectedMonth() {
         return (state.smsLogs || [])
@@ -22349,6 +22349,7 @@ width: 2rem;
                         ${ICONS.history}
                         <span>SMS হিস্ট্রি</span>
                     </div>
+                    <div class="bg-white rounded-3xl shadow-sm" style="border:2px solid #0F766E;padding:14px"><div class="font-extrabold text-sm" style="color:#0F766E">SMS ব্যালেন্স</div><div class="font-extrabold" style="font-size:26px;color:#111827">৳${state.smsBalance==null?'--':Number(state.smsBalance).toFixed(2)}</div><div class="text-sm font-bold" style="color:#374151">আর পাঠানো যাবে: ${state.smsBalance==null?'--':Math.floor(Number(state.smsBalance)/0.35)}টা SMS</div><div class="text-xs font-bold" style="color:#6B7280">প্রতি SMS ৳0.35</div></div>
                     ${body}
                 </div>`;
     }
@@ -22385,7 +22386,7 @@ width: 2rem;
                                 <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || '')}</div>
                             </div>
                             <div class="shrink-0 text-right" style="background:#fff;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding:4px 8px;margin:-8px -8px -8px 0;border-left:1px solid #E5E7EB">
-                                <span class="inline-flex items-center justify-center gap-1 px-1 rounded-full text-[6px] font-bold" style="height:14px;line-height:1;border:1px solid ${color};color:${color};background:#fff"><span style="width:3px;height:3px;border-radius:9999px;background:${color};display:inline-block${st.online ? ';animation:presencePulse 1.2s ease-in-out infinite' : '' }"></span>${st.online ? 'Online' : 'Offline'}</span>
+                                <span class="inline-flex items-center justify-center gap-1 px-1 rounded-full text-[6px] font-bold" style="height:14px;line-height:1;border:1px solid ${color};color:${color};background:#fff"><span style="width:3px;height:3px;border-radius:9999px;background:${color};display:inline-block"></span>${st.online ? 'Online' : 'Offline'}</span>
                                 <div class="mt-2 text-[10px] leading-tight" style="color:#64748B">${st.line1}</div>
                                 <div class="text-[10px] leading-tight" style="color:#64748B">${st.line2}</div>
                             </div>
@@ -24787,7 +24788,7 @@ ${drawerShowMain ? `
             // মেইন অ্যাডমিন মেম্বার লিংকে ঢুকতেই পারেন না (লগইন/সেশনেই
             // আটকানো হয়) — বাকি সব ক্ষেত্রে তিনি অ্যাডমিন প্যানেলেই থাকবেন
             _appChanged = perfSetAppHtml(root, renderAdminLayout(user));
-        } else if (isSubAdminActive(user)) {
+        } else if (isSubAdminActive(user) || (isMasterAdmin(user) && state.panelMode === 'admin')) {
             // সক্রিয় সাব-অ্যাডমিন যেকোনো লিংকেই নিজের বেছে নেওয়া ভিউ
             // দেখবেন: মেম্বার লিংকে লগইন করলে প্রথমে মেম্বার ভিউ খোলে,
             // সেখান থেকে "অ্যাডমিন প্যানেল" বাটনে তিনি অ্যাডমিন প্যানেলে
