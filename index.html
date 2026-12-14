@@ -14502,7 +14502,7 @@ width: 2rem;
                     <div class="px-3 pt-2 pb-3 rounded-2xl border-2 transition space-y-1.5 ${
                     isOn ? 'border-emerald-500 bg-emerald-50/40' : (gCount > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50/70')
                 }" style="position:relative;border-top-right-radius:0">
-                        ${getMemberSerial(u) !== null ? renderSerialBadge(u, 'meal-edit-serial', false, false, true, 28).replace('top:0;right:0', 'top:-2px;right:-2px') : ''}
+                        ${getMemberSerial(u) !== null ? renderSerialBadge(u, 'meal-edit-serial', false, false, true, 28).replace('top:0;right:0', 'top:-2px;right:-2px;margin-top:0') : ''}
 <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span style="border-radius:9999px;overflow:hidden;flex-shrink:0;display:inline-flex">${renderAvatar(u, 'w-8 h-8').replace('border:1.5px solid #059669', 'border:none')}</span><div class="min-w-0">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="font-bold text-slate-900 text-sm truncate" style="line-height:1">${escapeHtml(u.name)}</span>
