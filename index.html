@@ -22277,8 +22277,8 @@ width: 2rem;
                             <div class="flex items-start gap-3">
                                 ${renderPresenceAvatar(u)}
                                 <div class="min-w-0 flex-1">
-                                    <div class="font-extrabold text-slate-900 text-base truncate">${escapeHtml(u.name || l.name || '')}</div>
-                                    <div class="text-sm text-slate-500 truncate">${escapeHtml(u.room || l.room || '')}</div>
+                                    <div class="font-extrabold text-slate-900 text-base" style="line-height:1.35">${escapeHtml(u.name || l.name || '')}</div>
+                                    <div class="text-sm text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || l.room || '')}</div>
                                 </div>
                                 ${smsLogBadge(l.status)}
                             </div>
