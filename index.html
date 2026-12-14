@@ -21371,37 +21371,46 @@ width: 2rem;
                                 const entries = bazarEntriesByDay[day] || [];
                                 const dateStr = `${state.selectedYear}-${pad2(state.selectedMonth + 1)}-${pad2(day)}`;
                                 const isPast = isPastBazarDate(dateStr);
+                                const wdTop = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'][new Date(dateStr+'T00:00:00').getDay()];
                                 if (!entries.length) {
                                     return `
-                                            <div class="cv flex items-center justify-between gap-3 p-4 rounded-2xl ${isPast ? 'bg-slate-50 border border-slate-200/80 opacity-70' : 'bg-slate-50 border border-dashed border-slate-300'}">
-                                                <div class="flex items-center gap-3 min-w-0">
-                                                    <span class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 font-extrabold text-sm">${digitsToBn(String(day))}</span>
-                                                    <div class="min-w-0">
-                                                        <div class="font-bold text-sm" style="color:#DC2626">${formatDateBN(dateStr)}</div>
-                                                        <div class="text-xs text-slate-500 mt-0.5">${isPast ? 'পার হয়ে গেছে' : 'ফাঁকা — এখনো কেউ বাজার নেননি'}</div>
-                                                    </div>
+                                            <div class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden">
+                                                <div class="flex items-center gap-2 px-3 py-1.5" style="background:#E5E7EB">
+                                                    <span class="flex items-center justify-center shrink-0" style="width:22px;height:22px;border-radius:7px;background:#DC2626;color:#fff">${ICONS.calendar}</span>
+                                                    <span class="font-bold text-sm" style="color:#DC2626">${formatDateBN(dateStr)}</span>
+                                                    <span style="width:4px;height:4px;border-radius:9999px;background:#6B7280;flex-shrink:0"></span>
+                                                    <span class="text-xs" style="color:#6B7280">${wdTop}</span>
+                                                </div>
+                                                <div class="flex items-center gap-3 px-3 py-2">
+                                                    <span class="rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 font-extrabold text-sm" style="width:36px;height:36px">${digitsToBn(String(day))}</span>
+                                                    <div class="text-xs text-slate-500">${isPast ? 'পার হয়ে গেছে' : 'ফাঁকা — এখনো কেউ বাজার নেননি'}</div>
                                                 </div>
                                             </div>
                                         `;
                                 }
                                 return entries.map(b => {
                                     const member = getUserById(b.userId);
-                                    const wd = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'][new Date(dateStr+'T00:00:00').getDay()];
                                     return `
-                                            <div class="cv relative flex items-center gap-3 p-2 rounded-2xl bg-slate-50 border border-slate-200/80">
-                                                ${renderAvatar(member, 'w-10 h-10', 'text-sm')}
-                                                <div class="min-w-0 flex-1">
-                                                    <div class="flex items-center gap-1.5"><span class="font-bold text-sm truncate" style="color:#2563EB">${escapeHtml(member ? member.name : 'অজানা মেম্বার')}</span><span style="width:4px;height:4px;border-radius:9999px;background:#6B7280;flex-shrink:0"></span><span class="text-[11px] whitespace-nowrap" style="color:#6B7280">${escapeHtml(member && member.room ? (String(member.room).startsWith('রুম') ? member.room : 'রুম ' + member.room) : '')}</span></div>
-                                                    <div class="text-xs mt-0.5"><strong style="color:#047857">${formatDateBN(dateStr)}</strong></div>
-                                                    <div class="text-[11px]" style="color:#6B7280">• ${wd}</div>
+                                            <div class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden">
+                                                <div class="flex items-center gap-2 px-3 py-1.5" style="background:#E5E7EB">
+                                                    <span class="flex items-center justify-center shrink-0" style="width:22px;height:22px;border-radius:7px;background:#059669;color:#fff">${ICONS.calendar}</span>
+                                                    <span class="font-bold text-sm" style="color:#047857">${formatDateBN(dateStr)}</span>
+                                                    <span style="width:4px;height:4px;border-radius:9999px;background:#6B7280;flex-shrink:0"></span>
+                                                    <span class="text-xs" style="color:#6B7280">${wdTop}</span>
+                                                    <span class="flex-1"></span>
+                                                    <button data-fn-click="editBazarEntry" data-args-click="s:${b.id}" title="এডিট" class="p-1 rounded-md" style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:#2563EB;background:#fff;border:1px solid #BFDBFE">${ICONS.edit}</button>
+                                                    <button data-fn-click="askDeleteBazarEntry" data-args-click="s:${b.id}" title="ডিলিট" class="p-1 rounded-md text-rose-600" style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #FECACA">${ICONS.trash}</button>
                                                 </div>
-                                                <div class="shrink-0 text-right">
-                                                    <div class="flex justify-end gap-1">
-                                                        <button data-fn-click="editBazarEntry" data-args-click="s:${b.id}" title="এডিট" class="p-1 rounded-md" style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:#2563EB;background:#EFF6FF;border:1px solid #BFDBFE">${ICONS.edit}</button>
-                                                        <button data-fn-click="askDeleteBazarEntry" data-args-click="s:${b.id}" title="ডিলিট" class="p-1 rounded-md text-rose-600" style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:#FEF2F2;border:1px solid #FECACA">${ICONS.trash}</button>
+                                                <div class="flex items-center gap-3 px-3 py-2">
+                                                    <span style="border:1px solid #A7F3D0;border-radius:14px;display:inline-flex">${renderAvatar(member, 'w-9 h-9', 'text-sm')}</span>
+                                                    <div class="min-w-0 flex-1">
+                                                        <div class="font-bold text-sm truncate" style="color:#2563EB">${escapeHtml(member ? member.name : 'অজানা মেম্বার')}</div>
+                                                        <div class="text-[11px]" style="color:#6B7280">${escapeHtml(member && member.room ? (String(member.room).startsWith('রুম') ? member.room : 'রুম ' + member.room) : '')}</div>
                                                     </div>
-                                                    <div class="text-xs font-bold mt-1" style="color:#047857">মাসিক বাজার</div>
-                                                    <div class="text-[11px] whitespace-nowrap" style="color:#DC2626">বাজার না করলে ২০০ টাকা জরিমানা</div>
+                                                    <div class="shrink-0 text-right">
+                                                        <div class="text-xs font-bold" style="color:#047857">মাসিক বাজার</div>
+                                                        <div class="text-[11px] whitespace-nowrap" style="color:#DC2626">বাজার না করলে ২০০ টাকা জরিমানা</div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         `;
