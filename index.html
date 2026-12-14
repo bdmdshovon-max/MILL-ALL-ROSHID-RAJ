@@ -5975,6 +5975,7 @@ width: 2rem;
             out.cleanupV3DeletedIds = base.cleanupV3DeletedIds.slice();
             cleanupV3AdoptTombstone(out.cleanupV3DeletedIds);
         }
+        dedupeMonthArrays(out);
         // CHANGE 7 (সংশোধিত): লুকানো লেজার সারির id মাসের ডকুমেন্টেই
         // থাকে — প্রতি ব্যবহারকারীর আলাদা তালিকা (hiddenLedgerTxIdsByUser)।
         // চলতি মাস হলে state-এর ম্যাপ থেকে, অন্য মাস হলে ক্যাশে /
@@ -6843,6 +6844,7 @@ width: 2rem;
         let parsed = null;
         try { parsed = JSON.parse(json); } catch (e) { return; }
         if (!parsed) return;
+        dedupeMonthArrays(parsed);
         const isSelected = (year === state.selectedYear && month === state.selectedMonth);
         let draftSlotEntriesJson = '';
         let draftSnapshot = null;
@@ -6997,6 +6999,44 @@ width: 2rem;
     // base (শেষবার ক্লাউডে দেখা অবস্থা) থেকে লোকালে বদলানো আইটেম লোকালটাই
     // থাকে, লোকালে ডিলিট করা আইটেম বাদ যায়, ক্লাউডে নতুন আসা আইটেম
     // ক্লাউড থেকেই নেওয়া হয়। ডেটা-স্প্লিটে শেয়ার/মাস আলাদা করে মার্জ হয়।
+
+    // fix187: ডাবল-প্রতিরোধ — লোড/মার্জ/সেভ সব পথে একই নিয়ম।
+    // টাকার লেনদেন এখানে মোছা হয় না (ব্যালেন্স বদলাবে না); শুধু
+    // ডুপ্লিকেট বাজার-ডেট/লগ/খরচ/গ্যাস-বিল রেকর্ড একটা থাকে।
+    function dedupeMonthArrays(o) {
+        if (!o || typeof o !== 'object') return o;
+        const uniq = (arr, keyFn, keepLast) => {
+            if (!Array.isArray(arr)) return arr;
+            const seen = {}; const out = [];
+            const list = keepLast ? arr.slice().reverse() : arr;
+            list.forEach(it => { const k = it ? keyFn(it) : null; if (k && seen[k]) return; if (k) seen[k] = 1; out.push(it); });
+            return keepLast ? out.reverse() : out;
+        };
+        const dstr = b => (typeof b.date === 'string' && b.date.indexOf('-') !== -1) ? b.date : `${b.year}-${String((b.month||0)+1).padStart(2,'0')}-${String(Number(b.date)||1).padStart(2,'0')}`;
+        if (Array.isArray(o.bazarSchedule)) {
+            o.bazarSchedule = uniq(o.bazarSchedule, b => 'd:' + dstr(b));
+            o.bazarSchedule = uniq(o.bazarSchedule, b => 'u:' + b.year + '-' + b.month + '-' + b.userId);
+        }
+        o.dailyBazarLogs = uniq(o.dailyBazarLogs, b => [b.date,b.userId,b.budget,b.spent,b.note||''].join('|'));
+        o.otherExpenses = uniq(o.otherExpenses, b => [b.date,(b.title||'').trim(),b.amount].join('|'));
+        o.gasPurchases = uniq(o.gasPurchases, b => [b.date,b.gasPrice,b.transportCost,b.total].join('|'));
+        if (Array.isArray(o.otherBills)) {
+            const seenGas = {};
+            o.otherBills = o.otherBills.filter(b => {
+                const isGas = b && (b.kind === 'gas' || (b.title||'').indexOf('গ্যাস') !== -1);
+                if (!isGas) return true;
+                const k = b.year + '-' + b.month;
+                if (seenGas[k]) return false;
+                seenGas[k] = 1; return true;
+            });
+        }
+        o.meals = uniq(o.meals, b => b.date + '|' + b.slot, true);
+        o.transactions = uniq(o.transactions, b => b.id ? 'id:' + b.id : null);
+        o.mealCollections = uniq(o.mealCollections, b => [b.date,b.userId,b.slot].join('|'));
+        o.foodQualityVotes = uniq(o.foodQualityVotes, b => [b.date,b.userId].join('|'), true);
+        return o;
+    }
+
     function mergeCollectionsInto(cloudPayload, localPayload, basePayload, collections) {
         let changed = false;
         collections.forEach(key => {
@@ -7228,6 +7268,7 @@ width: 2rem;
             if (!cloudPayload || !localPayload) return null;
             const basePayload = baseJson ? JSON.parse(baseJson) : null;
             let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload, MONTH_FIELDS);
+            const _beforeDedupe = JSON.stringify(cloudPayload); dedupeMonthArrays(cloudPayload); if (JSON.stringify(cloudPayload) !== _beforeDedupe) changed = true;
             // CHANGE 7 (সংশোধিত): লুকানো ম্যাপ mergeCollectionsInto-তে
             // যায় না — সেটি শুধু অ্যারে বোঝে; ম্যাপের ইউনিয়ন আলাদা
             // (প্রতি userId-র তালিকা আলাদা করে) — একজনের সেভে
@@ -11110,7 +11151,7 @@ width: 2rem;
 
         state.otherBills = [
             {
-                id: generateId('bil'), year: y, month: m, date: day1,
+                id: 'gasbill-' + year + '-' + month, year: y, month: m, date: day1,
                 title: 'বুয়া ও Wi-Fi বিল', amount: 250,
                 memberIds: ['u_1', 'u_2', 'u_3', 'u_4']
             }
@@ -15707,7 +15748,7 @@ width: 2rem;
             showToast('বাজারের ডেট সফলভাবে আপডেট হয়েছে।', 'success');
         } else {
             state.bazarSchedule.push({
-                id: generateId('bz'),
+                id: 'bz-' + date,
                 year,
                 month,
                 date,
@@ -15757,7 +15798,7 @@ width: 2rem;
             return;
         }
         state.bazarSchedule.push({
-            id: generateId('bz'),
+            id: 'bz-' + dateStr,
             year,
             month,
             date: dateStr,
@@ -16145,8 +16186,9 @@ width: 2rem;
         const year = y;
         const month = m - 1;
 
+        if (state.otherExpenses.some(e => e.date === date && (e.title||'').trim() === cleanTitle && Number(e.amount) === numAmt)) { showToast('একই খরচ আগেই আছে — ডাবল যোগ করা যাবে না।', 'error'); return; }
         state.otherExpenses.unshift({
-            id: generateId('oth'),
+            id: 'oth-' + date + '-' + cleanTitle + '-' + numAmt,
             year,
             month,
             date,
@@ -16399,7 +16441,7 @@ width: 2rem;
         }
 
         state.otherBills.unshift({
-            id: generateId('bil'),
+            id: 'gasbill-' + year + '-' + month,
             year,
             month,
             date,
@@ -16411,8 +16453,9 @@ width: 2rem;
 
         selectedMembers.forEach(u => {
             u.balance -= numAmt;
+            if (state.transactions.some(tx => tx.id === 'tx-gas-' + year + '-' + month + '-' + u.id)) return;
             state.transactions.unshift({
-                id: generateId('tx'),
+                id: 'tx-gas-' + year + '-' + month + '-' + u.id,
                 userId: u.id,
                 year,
                 month,
