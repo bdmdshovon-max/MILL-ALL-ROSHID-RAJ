@@ -21463,7 +21463,7 @@ width: 2rem;
                                                         <div class="font-bold text-sm" style="color:#2563EB;line-height:1.35">${escapeHtml(member ? member.name : 'অজানা মেম্বার')}</div>
                                                         <div class="text-[11px]" style="color:#6B7280;line-height:1.15;margin-top:-2px">${escapeHtml(member && member.room ? (String(member.room).startsWith('রুম') ? member.room : 'রুম ' + member.room) : '')}</div>
                                                     </div>
-                                                    <div class="shrink-0 text-right" style="background:#fff;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:4px 6px;margin:-8px -8px -8px 0;border-left:1px solid #E5E7EB">
+                                                    <div class="shrink-0 text-right">
                                                         <div class="text-xs font-bold" style="color:#047857">মাসিক বাজার</div>
                                                         <div class="text-[11px] whitespace-nowrap" style="color:#DC2626">বাজার না করলে ২০০ টাকা জরিমানা</div>
                                                     </div>
@@ -22384,7 +22384,7 @@ width: 2rem;
                                 <div class="font-extrabold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
                                 <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || '')}</div>
                             </div>
-                            <div class="shrink-0 text-right">
+                            <div class="shrink-0 text-right" style="background:#fff;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding:4px 8px;margin:-8px -8px -8px 0;border-left:1px solid #E5E7EB">
                                 <span class="inline-flex items-center justify-center gap-1 px-1.5 rounded-full text-[9px] font-extrabold" style="height:18px;line-height:1;border:1px solid ${color};color:${color};background:#fff"><span style="width:5px;height:5px;border-radius:9999px;background:${color};display:inline-block${st.online ? ';animation:presencePulse 1.2s ease-in-out infinite' : '' }"></span>${st.online ? 'Online' : 'Offline'}</span>
                                 <div class="mt-2 text-[10px] leading-tight" style="color:#64748B">${st.line1}</div>
                                 <div class="text-[10px] leading-tight" style="color:#64748B">${st.line2}</div>
