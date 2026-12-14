@@ -22336,7 +22336,7 @@ width: 2rem;
         const body = logs.length ? `<div class="space-y-2.5">${logs.slice().sort((a,b)=>((getMemberSerial(smsLogUser(a))??999)-(getMemberSerial(smsLogUser(b))??999))||((Number(b.ts)||0)-(Number(a.ts)||0))).map(l => {
             const u = smsLogUser(l);
             return `
-                        <button data-fn-click="openSmsHistoryMember" data-args-click="s:${escapeHtml(l.userId)},s:${escapeHtml(l.id)}" data-sms-row="${escapeHtml(l.id)}" class="w-full bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm text-left transition" style="position:relative">
+                        <button data-fn-click="openSmsHistoryMember" data-args-click="s:${escapeHtml(l.userId)}|s:${escapeHtml(l.id)}" data-sms-row="${escapeHtml(l.id)}" class="w-full bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm text-left transition" style="position:relative">
                             <div class="flex items-center gap-2.5">
                                 ${renderAvatar(u, 'w-8 h-8').replace('right:-4px;bottom:-4px;width:16px;height:16px','right:-2px;bottom:-2px;width:10px;height:10px').replace('width:9px;height:9px','width:6px;height:6px')}
                                 <div class="min-w-0 flex-1">
