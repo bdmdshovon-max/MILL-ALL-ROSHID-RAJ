@@ -5276,7 +5276,7 @@ width: 2rem;
         smsLogs: [], // SMS হিস্ট্রি (fix48): { id, userId, name, room, kind, year, month, date, ts, status } — সার্ভার লেখে, অ্যাপ শুধু পড়ে; মাসভিত্তিক
         mealCollections: [], // মিল সংগ্রহ (fix33): { id, userId, year, month, date, slot, collected, collectedAt } — মাসভিত্তিক, টাকার হিসাব নয়
         correctionNotices: [], // সংশোধনে ফেরতের নোটিশ (fix5): { id, userId, year, month, date, kind, amount, reason? } — মাসভিত্তিক, kind: meal|fine|gas|other
-        memberMealAccess: false, // মেম্বার মিল অন/অফ ফিচার চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
+        memberMealAccess: false, // মেম্বার মিল ON/OFF ফিচার চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
         mealCollectAccess: false, // মেম্বার মিল সংগ্রহ ফিচার চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
         mealCarryForward: false, // মিল ক্যারি-ফরওয়ার্ড: আগের দিনের মিল কপি করে নতুন তারিখের খসড়া ভরানো (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
         smsAccess: false, // SMS সার্ভিস চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ; শুধু মেইন অ্যাডমিন বদলাতে পারে)
@@ -5317,7 +5317,7 @@ width: 2rem;
     /* =========================================================================
        মেম্বার সিরিয়াল নাম্বার — প্রতিটি মেম্বারের একটি করে সিরিয়াল নাম্বার
        থাকে, যা শুধুমাত্র মেইন অ্যাডমিন ম্যানুয়ালি দেন/বদলান
-       (user.serialNo ফিল্ডে থাকে; অটোমেটিক দেওয়া হয় না)। মিল অন/অফ
+       (user.serialNo ফিল্ডে থাকে; অটোমেটিক দেওয়া হয় না)। মিল ON/OFF
        তালিকা, মেম্বার তালিকা প্রভৃতি এই সিরিয়াল অনুযায়ী সাজানো হয়,
        আর প্রতিটি কার্ডের উপরে ডান দিকে রঙিন ব্যাজে সিরিয়ালটি দেখা যায় —
        মিল তালিকা, মেম্বার তালিকাসহ সব জায়গায়, যে-ই দেখুন না কেন।
@@ -5349,7 +5349,7 @@ width: 2rem;
     // সাব-অ্যাডমিন ব্যাজের মতো রঙিন ব্যাজ — "সিরিয়াল 01" আকারে দেখায়; সব কার্ডে উপরে ডান দিকে বসে; সিরিয়াল না থাকলে কিছুই দেখায় না।
     // সক্রিয় সাব-অ্যাডমিন মেম্বারের কার্ডে কোথাও সিরিয়াল ব্যাজ দেখায় না (ডেটায় serialNo থাকলেও রেন্ডার হয় না) —
     // এটা আসল কোডেরই নিয়ম, আগের মতোই আছে। আর দর্শক যেই হোন (মেইন অ্যাডমিন, সাব-অ্যাডমিন বা মেম্বার),
-    // মিল অন/অফ তালিকা, মেম্বার তালিকা, হিস্ট্রি, বিল/জরিমানার তালিকা, ডিটেইল পপআপ ও প্রোফাইল কার্ডে
+    // মিল ON/OFF তালিকা, মেম্বার তালিকা, হিস্ট্রি, বিল/জরিমানার তালিকা, ডিটেইল পপআপ ও প্রোফাইল কার্ডে
     // সিরিয়াল ব্যাজ আগের মতোই দেখা যাবে — সিরিয়াল দেখা নিয়ে কোনো বদল নেই। শুধু সিরিয়াল বদলানো/
     // মোছার কন্ট্রোল ("মেম্বার সিরিয়াল" পেজ) শুধুমাত্র মেইন অ্যাডমিনের।
     function renderSerialBadge(user, extraClass = '', warm = false, oldStyle = false, force = false, triSize = 48) {
@@ -5766,7 +5766,7 @@ width: 2rem;
     const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'smsAccess', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; // শেষের ছয়টি: একবারের ডেটা-ক্লিনআপের চিহ্ন (v1, v2, v3, v3b, v3c ও v3d — v3b ডাবল গ্যাস ক্রয় + ডাবল ফেরতের মেরামত, v3c সুবিরের বাড়তি মিল চার্জের মেরামত, v3d অনাথ রেকর্ডের পরিষ্কার, 2026-12-11)
     // মাসভিত্তিক ফিল্ড — messApp/YYYY-MM ডকুমেন্টে থাকে
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections', 'smsLogs'];
-    // মেম্বার মিল অন/অফের পছন্দ (2026-12-10) — রেকর্ডের আকার:
+    // মেম্বার মিল ON/OFFের পছন্দ (2026-12-10) — রেকর্ডের আকার:
     // { id, userId, year, month, date, slot, on, guests }
     // id = generateId('mmc'), slot = 'lunch' | 'dinner' | 'morning',
     // on = বুলিয়ান, guests = sanitizeGuestCount করা পূর্ণসংখ্যা।
@@ -10973,7 +10973,7 @@ width: 2rem;
         state.messName = 'আল-রশিদ ছাত্রাবাস';
         state.messSubtitle = 'মালোপাড়া, রাজশাহী';
         state.messLogo = '';
-        state.memberMealAccess = false; // ডেমোতে মেম্বার মিল অন/অফ ফিচার বন্ধ থাকে
+        state.memberMealAccess = false; // ডেমোতে মেম্বার মিল ON/OFF ফিচার বন্ধ থাকে
         state.mealCarryForward = false; // ডেমোতে মিল ক্যারি-ফরওয়ার্ড বন্ধ থাকে
         state.smsAccess = false; // ডেমোতে SMS সার্ভিস বন্ধ থাকে
         state.mealSheetPasswordHash = ''; // ডেমোতে মিলশীটের পাসওয়ার্ড সেট থাকে না
@@ -12569,7 +12569,7 @@ width: 2rem;
     /* =========================================================================
        5D. সব মাসের সব হিস্ট্রি ডিলিট (শুধুমাত্র মেইন অ্যাডমিন)
        নিয়ম: মেইন অ্যাডমিন চাইলে সব মাসের পুরো হিস্ট্রি একবারে ডিলিট করতে
-       পারবেন — মিল (অন/অফ ও গেস্ট), বাজারের ডেট, দৈনিক বাজার হিসাব,
+       পারবেন — মিল (ON/OFF ও গেস্ট), বাজারের ডেট, দৈনিক বাজার হিসাব,
        অন্যান্য খরচ, অন্যান্য বিল, গ্যাস ক্রয় হিসাব এবং সব জমা-খরচ
        (ট্রান্স্যাকশন) রেকর্ড; সেই সঙ্গে সবার ব্যালেন্স ৳0 হয়ে যাবে।
        মেম্বারদের অ্যাকাউন্ট (নাম, মোবাইল, রুম, পাসওয়ার্ড), ছাত্রাবাসের নাম-লোগো
@@ -12589,7 +12589,7 @@ width: 2rem;
         }
         openConfirmModal(
             'সব মাসের সব হিস্ট্রি ডিলিট করবেন?',
-            `${stats.monthCount}টি মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (অন/অফ ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি ও গ্যাস ক্রয় হিসাব ${stats.gasCount}টি। সবার ব্যালেন্স ৳0 হয়ে যাবে। মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+            `${stats.monthCount}টি মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (ON/OFF ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি ও গ্যাস ক্রয় হিসাব ${stats.gasCount}টি। সবার ব্যালেন্স ৳0 হয়ে যাবে। মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
             'আমি বুঝেছি, পরের ধাপে যান',
             'bg-rose-600 hover:bg-rose-700',
             () => { askDeleteAllHistoryFinal(); }
@@ -12835,7 +12835,7 @@ width: 2rem;
         }
         openConfirmModal(
             `${MONTHS_BN[month]} ${year}-এর হিস্ট্রি ডিলিট করবেন?`,
-            `${MONTHS_BN[month]} ${year} মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (অন/অফ ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি ও গ্যাস ক্রয় হিসাব ${stats.gasCount}টি। ওই মাসের জমা-খরচ অনুযায়ী সবার ব্যালেন্স শুধু ওই মাসের অংশটুকুই ঠিক করা হবে — অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে।${settleNote} মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+            `${MONTHS_BN[month]} ${year} মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (ON/OFF ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি ও গ্যাস ক্রয় হিসাব ${stats.gasCount}টি। ওই মাসের জমা-খরচ অনুযায়ী সবার ব্যালেন্স শুধু ওই মাসের অংশটুকুই ঠিক করা হবে — অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে।${settleNote} মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
             'আমি বুঝেছি, পরের ধাপে যান',
             'bg-rose-600 hover:bg-rose-700',
             () => { askDeleteMonthHistoryFinal(year, month); }
@@ -13600,8 +13600,8 @@ width: 2rem;
     // গত দিনের মিল থেকে নতুন তারিখের খসড়া ভরানো (2026-12-10,
     // ক্যারি-ফরওয়ার্ড) — টগল (state.mealCarryForward, শেয়ার করা
     // সেটিং, ডিফল্ট বন্ধ) চালু থাকলে গত দিনের সেভ করা এন্ট্রি
-    // (অন/অফ + গেস্ট + রেট) খসড়ার ভিত্তি হয়; বন্ধ থাকলে বা গত
-    // দিনের এন্ট্রি না থাকলে আগের মতো সব অফ + ডিফল্ট রেট। গত দিন
+    // (ON/OFF + গেস্ট + রেট) খসড়ার ভিত্তি হয়; বন্ধ থাকলে বা গত
+    // দিনের এন্ট্রি না থাকলে আগের মতো সব OFF + ডিফল্ট রেট। গত দিন
     // অন্য মাসে হলে ওই মাসের অ্যারে (state / monthCache) থেকে পড়া
     // হয় — মাসটি লোড না হয়ে থাকলে loadMonthDoc দিয়ে লোড করে
     // তারপর আবার সিঙ্ক করা হয় (অ্যাডমিন ততক্ষণে খসড়া বদলে থাকলে
@@ -13660,7 +13660,7 @@ width: 2rem;
                     guests[u.id] = 0;
                 });
             }
-            // মেম্বার মিল অন/অফ (2026-12-10): মেম্বারের আগাম জানানো পছন্দ
+            // মেম্বার মিল ON/OFF (2026-12-10): মেম্বারের আগাম জানানো পছন্দ
             // থাকলে সেটাই ড্রাফটে বসবে — অ্যাডমিন চাইলে এখান থেকে বদলাতে
             // পারবেন (অ্যাডমিনের বদলানো সংস্করণই চূড়ান্ত)। রেট ছোঁয়া হয় না।
             approved.forEach(u => {
@@ -13698,7 +13698,7 @@ width: 2rem;
             });
         }
     }
-    // মেম্বার মিল অন/অফ — কোর লজিক (2026-12-10, ওয়ার্কস্ট্রিম ১; UI নেই)।
+    // মেম্বার মিল ON/OFF — কোর লজিক (2026-12-10, ওয়ার্কস্ট্রিম ১; UI নেই)।
     // memberMealAccess (শেয়ার করা সেটিং, ডিফল্ট বন্ধ) চালু থাকলে মেম্বার
     // নিজের মিলের পছন্দ আগাম জানাতে পারে; পছন্দ মাসভিত্তিক ডেটা।
     // রেকর্ডের আকার: { id, userId, year, month, date, slot, on, guests }
@@ -13958,8 +13958,8 @@ width: 2rem;
         render();
     }
 
-    // মাস্টার অন/অফ: সব মেম্বারের সব বেলা একসাথে অন বা অফ করা।
-    // সব অন থাকলে চাপ দিলে সব অফ হবে, নাহলে সব অন হবে।
+    // মাস্টার ON/OFF: সব মেম্বারের সব বেলা একসাথে অন বা অফ করা।
+    // সব ON থাকলে চাপ দিলে সব OFF হবে, নাহলে সব ON হবে।
     function toggleAllMealDraftSlots() {
         const approved = getApprovedMembers();
         if (approved.length === 0) return;
@@ -14489,7 +14489,7 @@ width: 2rem;
         const numRate = Number(draft.rate) || 0;
         const onCount = approved.filter(u => draft.toggles[u.id]).length;
         const totalGuestCount = approved.reduce((s, u) => s + sanitizeGuestCount(draft.guests[u.id]), 0);
-        // রেট-শুধু এডিটর (আইটেম ১১): অন/অফ ও গেস্ট এখানে বদলানো যায় না —
+        // রেট-শুধু এডিটর (আইটেম ১১): ON/OFF ও গেস্ট এখানে বদলানো যায় না —
         // toggles/guests আগের সংরক্ষিত মানেই থাকে, তাই পার্থক্য শুধু রেটের।
         const rateChanged = !existing || numRate !== Number(existing.rate);
 
@@ -14520,7 +14520,7 @@ width: 2rem;
                                 <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5" style="line-height:1.15;margin-top:-2px">
                                     <span>${escapeHtml(u.room)}</span>
 </div></div></div><div class="flex items-center gap-1 shrink-0" style="transform:translate(-3px,4px)">
-                                <span class="text-xs font-bold" style="color:${isOn ? '#047857' : '#DC2626'}">${isOn ? 'অন' : 'অফ'}</span>
+                                <span class="text-xs font-bold" style="color:${isOn ? '#047857' : '#DC2626'}">${isOn ? 'ON' : 'OFF'}</span>
                                 ${gCount > 0 ? `<span class="meal-guest-badge rounded font-bold" style="background:#FACC15;color:#713F12;line-height:1.5;transform:scale(.65);transform-origin:left center;margin-left:0">+${gCount} গেস্ট</span>` : ''}
                             </div>
                         </div>
@@ -14569,7 +14569,7 @@ width: 2rem;
     }
 
     // সারাদিনের মিলের হিসাব (আইটেম ১০): এক মেম্বারের তিন বেলার
-    // মোট — কত বেলা অন, মোট গেস্ট, সারাদিনের মিল চার্জ।
+    // মোট — কত বেলা ON, মোট গেস্ট, সারাদিনের মিল চার্জ।
     function getMemberDayMeal(dateStr, userId) {
         let slotsOn = 0;
         let totalGuests = 0;
@@ -14614,7 +14614,7 @@ width: 2rem;
     }
 
     // হিস্ট্রি ডিটেইল পপআপ (আইটেম ১০): এক মেম্বারের তিন বেলার
-    // অন/অফ + গেস্ট একসাথে এডিট। খসড়া ক্ষণস্থায়ী — ক্লাউডে যায় না।
+    // ON/OFF + গেস্ট একসাথে এডিট। খসড়া ক্ষণস্থায়ী — ক্লাউডে যায় না।
     function openHistoryMemberPopup(userId) {
         const draft = state.historyEditDraft;
         if (!draft) return;
@@ -14658,7 +14658,7 @@ width: 2rem;
                                     <div role="button" tabindex="0" class="flex items-center justify-between gap-2 cursor-pointer select-none" data-fn-click="toggleHistoryPopupSlot" data-args-click="s:${sk}">
                                         <span class="font-bold text-slate-900 text-sm">${MEAL_SLOTS[sk].label}</span>
                                         <div class="flex items-center gap-2 shrink-0">
-                                            <span class="text-xs font-bold ${on ? 'text-emerald-700' : 'text-slate-400'}">${on ? 'অন' : 'অফ'}</span>
+                                            <span class="text-xs font-bold ${on ? 'text-emerald-700' : 'text-slate-400'}">${on ? 'ON' : 'OFF'}</span>
                                             <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${on ? 'bg-emerald-600' : 'bg-rose-500'}">
                                                 <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${on ? 'translate-x-5' : 'translate-x-0'}"></div>
                                             </div>
@@ -14845,7 +14845,7 @@ width: 2rem;
                                     const c = (l, v, col, red) => `<div class="flex-1 flex items-center justify-between" style="min-width:0;gap:2px;padding:7px 4px;border-radius:10px;background:${red ? '#F87171' : '#FFFFFF'}"><span class="truncate" style="font-size:10.5px;color:${red ? '#FFFFFF' : '#111827'}">${l}</span><span class="shrink-0 text-center font-extrabold" style="min-width:18px;padding:1px 3px;border:1px solid #E2E8F0;border-radius:6px;background:#FFFFFF;color:${col};font-size:10px;line-height:1.3">${v}</span></div>`;
                                     return ['lunch', 'dinner', 'morning'].map(sk => {
                                         const s = dayTotals.slots[sk] || { rate: 0, on: 0, guests: 0, bill: 0 };
-                                        return `<div class="flex" style="gap:5px;min-width:0"><div class="shrink-0 flex items-center justify-center" style="width:28px;border-radius:10px;background:#FFFFFF;color:#047857;overflow:hidden"><span class="whitespace-nowrap font-extrabold" style="font-size:11px;transform:rotate(-90deg)">${MEAL_SLOTS[sk].label}</span></div>${c('রেট', '৳' + s.rate, '#059669')}${c('অন', s.on, '#059669')}${c('গেস্ট', s.guests, '#D97706')}${c('অতিরিক্ত', sanitizeExtraMealCount(ex[sk]), '#2563EB')}${c('বিল', '৳' + s.bill, '#DC2626', true)}</div>`;
+                                        return `<div class="flex" style="gap:5px;min-width:0"><div class="shrink-0 flex items-center justify-center" style="width:28px;border-radius:10px;background:#FFFFFF;color:#047857;overflow:hidden"><span class="whitespace-nowrap font-extrabold" style="font-size:11px;transform:rotate(-90deg)">${MEAL_SLOTS[sk].label}</span></div>${c('রেট', '৳' + s.rate, '#059669')}${c('ON', s.on, '#059669')}${c('গেস্ট', s.guests, '#D97706')}${c('অতিরিক্ত', sanitizeExtraMealCount(ex[sk]), '#2563EB')}${c('বিল', '৳' + s.bill, '#DC2626', true)}</div>`;
                                     }).join('');
                                 })()}
                                 </div>
@@ -14873,7 +14873,7 @@ width: 2rem;
                                                     <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${
                                                     day.anyOn ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-700'
                                                 }">
-                                                        ${day.anyOn ? `${day.slotsOn} বেলা অন (-৳${day.dayCharge})` : 'সব অফ'}
+                                                        ${day.anyOn ? `${day.slotsOn} বেলা ON (-৳${day.dayCharge})` : 'সব OFF'}
                                                     </span>
                                                     ${day.totalGuests > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[11px] font-bold">+${day.totalGuests} গেস্ট (-৳${day.guestCharge})</span>` : ''}
                                                 </div>
@@ -16190,7 +16190,7 @@ width: 2rem;
         render();
     }
 
-    // বিলের সবার টগল — একটাই সুইচ (2026-12-07): "সব অন" / "সব অফ"
+    // বিলের সবার টগল — একটাই সুইচ (2026-12-07): "সব ON" / "সব OFF"
     // দুটো আলাদা বাটনের বদলে এখন একটা টগল সুইচ। অন করলে সবার থেকে
     // বিল কাটা হবে, অফ করলে কারো থেকেই কাটা হবে না।
     function toggleAllBillDraft() {
@@ -16714,7 +16714,7 @@ width: 2rem;
         render();
     }
 
-    // জরিমানার সবার টগল — একটাই সুইচ (2026-12-07): "সব অন" / "সব অফ"
+    // জরিমানার সবার টগল — একটাই সুইচ (2026-12-07): "সব ON" / "সব OFF"
     // দুটো আলাদা বাটনের বদলে এখন একটা টগল সুইচ। অন করলে সবাইকে
     // জরিমানা করা হবে, অফ করলে কাউকেই করা হবে না।
     function toggleAllFineDraft() {
@@ -19022,7 +19022,7 @@ width: 2rem;
 
     // নোটিফিকেশন (2026-12-11, fix5) — মোট ১০ ধরন: মিলের অবস্থা,
     // নিজের টাকা জমা, জরিমানা, গ্যাস বিল, অন্যান্য বিল, সংশোধনে
-    // ফেরত, আগামীকালের বাজার স্মরণ, মিল অন/অফের স্মরণ ও সময়-শেষ, ও জরুরি ঘোষণা। লেখাগুলো
+    // ফেরত, আগামীকালের বাজার স্মরণ, মিল ON/OFFের স্মরণ ও সময়-শেষ, ও জরুরি ঘোষণা। লেখাগুলো
     // হুবহু পুশ নোটিফিকেশনেও যাবে — বদলালে দুই জায়গাতেই বদলাতে হবে।
     // একদিনের মিল = একটা নোটিফিকেশন (id 'ntf:mealstatus:<date>');
     // ডিলিট করলে এন্ট্রিটা dismissedNotifications-এ যায়, ব্যাজের
@@ -19081,7 +19081,7 @@ width: 2rem;
                 const isOn = !!(entry && entry.records && entry.records[userId]);
                 (isOn ? onSlots : offSlots).push(MEAL_SLOTS[slot].label);
             });
-            const desc = `${namePrefix}আপনার (${dmy(d)}) তারিখের মিল অন/অফ আপডেট হয়েছে`;
+            const desc = `${namePrefix}আপনার (${dmy(d)}) তারিখের মিল ON/OFF আপডেট হয়েছে`;
             const descHtml = escapeHtml(desc);
             items.push({ id: 'ntf:mealstatus:' + d, kind: 'meal', date: d, ts: Math.max(0, ...dayMeals.map(recTs)), title: 'মিল', desc, descHtml });
         });
@@ -19138,18 +19138,18 @@ width: 2rem;
         if ((all.bazarSchedule || []).some(b => b && b.userId === userId && b.date === tomorrow)) {
             items.push({ id: 'ntf:bazarreminder:' + tomorrow, kind: 'bazarreminder', date: today, title: 'বাজার', desc: `${namePrefix}আপনার আগামীকাল (${digitsToBn(String(tomorrowDate.getDate()))} ${MONTHS_BN[tomorrowDate.getMonth()]} ${digitsToBn(String(tomorrowDate.getFullYear()))}) আল-রশিদ ছাত্রাবাসের মাসিক বাজার` });
         }
-        // মিল অন/অফের উইন্ডো (শুধু মিল এক্সেস চালু থাকলে, মেইন
+        // মিল ON/OFFের উইন্ডো (শুধু মিল এক্সেস চালু থাকলে, মেইন
         // অ্যাডমিন বাদে): আগের দিন রাত ১০টায় স্মরণ, রাত ১১টায়
         // সময় শেষ — সময়-শেষেরটা মিলের দিন রাত ১০টা পর্যন্ত থাকে,
         // তখন পরের দিনের স্মরণ এসে তার জায়গা নেয় (একসাথে একটাই)
         if (state.memberMealAccess && me.role !== 'admin') {
             const hourNow = new Date().getHours();
             if (hourNow === 22) {
-                items.push({ id: 'ntf:mealreminder:' + tomorrow, kind: 'mealreminder', date: today, title: 'মিল অন/অফ', desc: `${namePrefix}আপনার আগামীকাল (${digitsToBn(pad2(tomorrowDate.getDate()) + '/' + pad2(tomorrowDate.getMonth() + 1) + '/' + tomorrowDate.getFullYear())}) তারিখের মিল অন/অফ আজ রাত ১১:০০ টার ভিতর করুন` });
+                items.push({ id: 'ntf:mealreminder:' + tomorrow, kind: 'mealreminder', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আপনার আগামীকাল (${digitsToBn(pad2(tomorrowDate.getDate()) + '/' + pad2(tomorrowDate.getMonth() + 1) + '/' + tomorrowDate.getFullYear())}) তারিখের মিল ON/OFF আজ রাত ১১:০০ টার ভিতর করুন` });
             } else if (hourNow === 23) {
-                items.push({ id: 'ntf:mealtimeover:' + tomorrow, kind: 'mealtimeover', date: today, title: 'মিল অন/অফ', desc: `${namePrefix}আপনার আগামীকালের (${digitsToBn(pad2(tomorrowDate.getDate()) + '/' + pad2(tomorrowDate.getMonth() + 1) + '/' + tomorrowDate.getFullYear())}) তারিখের মিল অন/অফের সময় শেষ` });
+                items.push({ id: 'ntf:mealtimeover:' + tomorrow, kind: 'mealtimeover', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আপনার আগামীকালের (${digitsToBn(pad2(tomorrowDate.getDate()) + '/' + pad2(tomorrowDate.getMonth() + 1) + '/' + tomorrowDate.getFullYear())}) তারিখের মিল ON/OFFের সময় শেষ` });
             } else {
-                items.push({ id: 'ntf:mealtimeover:' + today, kind: 'mealtimeover', date: today, title: 'মিল অন/অফ', desc: `${namePrefix}আপনার আজকের (${digitsToBn(pad2(todayParts[2]) + '/' + pad2(todayParts[1]) + '/' + todayParts[0])}) তারিখের মিল অন/অফের সময় শেষ` });
+                items.push({ id: 'ntf:mealtimeover:' + today, kind: 'mealtimeover', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আপনার আজকের (${digitsToBn(pad2(todayParts[2]) + '/' + pad2(todayParts[1]) + '/' + todayParts[0])}) তারিখের মিল ON/OFFের সময় শেষ` });
             }
         }
         // খাবারের মানের ভোট স্মরণ: রাত ৯টার পর আজ ভোট না দিলে (মেইন অ্যাডমিন বাদে)
@@ -19564,14 +19564,14 @@ width: 2rem;
                     </button>
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #D1FAE5">
                         <div class="access-head" style="background:#D1FAE5;color:#047857">${ICONS.shield} Access</div>
-                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বাররা নিজের মিল অন/অফ করতে পারবে কিনা।</p>
+                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বাররা নিজের মিল ON/OFF করতে পারবে কিনা।</p>
                         <div class="flex items-center justify-between gap-2 pt-1">
                             <span class="text-xs font-bold ${on ? 'text-emerald-700' : 'text-rose-600'}">${on ? 'চালু আছে' : 'বন্ধ আছে'}</span>
                             <button type="button" role="switch" aria-checked="${on}" aria-label="মিল এক্সেস চালু বা বন্ধ করুন" data-fn-click="toggleMemberMealAccess" class="w-11 h-6 rounded-full p-0.5 transition-colors ${on ? 'bg-emerald-600' : 'bg-rose-500'}">
                                 <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${on ? 'translate-x-5' : 'translate-x-0'}"></div>
                             </button>
                         </div>
-                        <p class="text-xs text-slate-500 leading-relaxed">${on ? 'মেম্বাররা মিল অন/অফ ফিচারটি ব্যবহার করতে পারবে (রাত ১২টা থেকে রাত ১১টার নিয়মসহ)।' : 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।'}</p>
+                        <p class="text-xs text-slate-500 leading-relaxed">${on ? 'মেম্বাররা মিল ON/OFF ফিচারটি ব্যবহার করতে পারবে (রাত ১২টা থেকে রাত ১১টার নিয়মসহ)।' : 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।'}</p>
                     </div>
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #FEF3C7">
                         <div class="access-head" style="background:#FEF3C7;color:#B45309">${ICONS.basket} মিল সংগ্রহ এক্সেস</div>
@@ -19593,7 +19593,7 @@ width: 2rem;
                                 <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${carryOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                             </button>
                         </div>
-                        <p class="text-xs text-slate-500 leading-relaxed">${carryOn ? 'নতুন তারিখে আগের দিনের মিল ভরা থাকবে।' : 'নতুন তারিখ খালি (সব অফ) থেকে শুরু হবে।'}</p>                    </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">${carryOn ? 'নতুন তারিখে আগের দিনের মিল ভরা থাকবে।' : 'নতুন তারিখ খালি (সব OFF) থেকে শুরু হবে।'}</p>                    </div>
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #CCFBF1">
                         <div class="access-head" style="background:#CCFBF1;color:#0F766E">${ICONS.bell} SMS সার্ভিস</div>
                         <p class="text-xs text-slate-500 leading-relaxed">বাকি ও বাজারের SMS মেম্বারদের মোবাইলে যাবে কিনা।</p>
@@ -20398,8 +20398,8 @@ width: 2rem;
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-700">সব মেম্বারের সব বেলা</span>
                                 <div class="flex items-center gap-1.5">
-                                    <span class="text-[11px] font-bold ${allSlotsOn ? 'text-emerald-700' : 'text-slate-400'}">${allSlotsOn ? 'সব অন' : 'সব অফ'}</span>
-                                    <button type="button" role="switch" aria-checked="${allSlotsOn}" aria-label="সব মেম্বারের সব বেলা অন/অফ করুন" data-fn-click="toggleAllMealDraftSlots" class="w-11 h-6 rounded-full p-0.5 transition-colors ${allSlotsOn ? 'bg-emerald-600' : 'bg-rose-500'}">
+                                    <span class="text-[11px] font-bold ${allSlotsOn ? 'text-emerald-700' : 'text-slate-400'}">${allSlotsOn ? 'সব ON' : 'সব OFF'}</span>
+                                    <button type="button" role="switch" aria-checked="${allSlotsOn}" aria-label="সব মেম্বারের সব বেলা ON/OFF করুন" data-fn-click="toggleAllMealDraftSlots" class="w-11 h-6 rounded-full p-0.5 transition-colors ${allSlotsOn ? 'bg-emerald-600' : 'bg-rose-500'}">
                                         <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${allSlotsOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                                     </button>
                                 </div>
@@ -20505,7 +20505,7 @@ width: 2rem;
                                                     }).join('')}
                                                         ${guestStatusNote ? `<div>${guestStatusNote}</div>` : ''}
                                                     ` : `
-                                                        <div class="text-[11px] font-semibold text-slate-400">কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন</div>
+                                                        <div class="text-[11px] font-semibold text-slate-400">কোনো বেলা ON নেই — গেস্ট দিতে একটি বেলা ON করুন</div>
                                                     `}
                                                 </div>
                                             </div>
@@ -21541,8 +21541,8 @@ width: 2rem;
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-700">কার কার কাছ থেকে বিল কাটা হবে? (অন: ${selectedCount}/${approved.length} জন)</span>
                                 <div class="flex items-center gap-1.5">
-                                    <span class="text-[11px] font-bold" style="${allBillOn ? 'color:#059669' : 'color:#94A3B8'}">${allBillOn ? 'সব অন' : 'সব অফ'}</span>
-                                    <button type="button" role="switch" aria-checked="${allBillOn}" aria-label="সবার বিল অন/অফ করুন" data-fn-click="toggleAllBillDraft" class="w-11 h-6 rounded-full p-0.5 transition-colors" style="${allBillOn ? 'background-color:#059669' : 'background-color:#DC2626'}">
+                                    <span class="text-[11px] font-bold" style="${allBillOn ? 'color:#059669' : 'color:#94A3B8'}">${allBillOn ? 'সব ON' : 'সব OFF'}</span>
+                                    <button type="button" role="switch" aria-checked="${allBillOn}" aria-label="সবার বিল ON/OFF করুন" data-fn-click="toggleAllBillDraft" class="w-11 h-6 rounded-full p-0.5 transition-colors" style="${allBillOn ? 'background-color:#059669' : 'background-color:#DC2626'}">
                                         <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${allBillOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                                     </button>
                                 </div>
@@ -21570,7 +21570,7 @@ width: 2rem;
                                                     </div>
                                                 </div>
                                                 <div class="flex items-center gap-1.5 shrink-0" style="margin-right:-5px">
-                                                    <span class="text-xs font-bold" style="${isOn ? 'color:#059669' : 'color:#94A3B8'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
+                                                    <span class="text-xs font-bold" style="${isOn ? 'color:#059669' : 'color:#94A3B8'}">${isOn ? `ON (-৳${numAmt})` : 'OFF'}</span>
                                                     <div class="rounded-full transition-colors" style="width:32px;height:16px;padding:2px;${isOn ? 'background-color:#059669' : 'background-color:#DC2626'}">
                                                         <div class="rounded-full bg-white shadow toggle-dot" style="width:12px;height:12px;transform:translateX(${isOn ? '16px' : '0'})"></div>
                                                     </div>
@@ -21679,8 +21679,8 @@ width: 2rem;
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-700">${isOther ? 'কাকে বা কাদের অন্যান্য বিল করা হবে?' : 'কাকে/কাদের জরিমানা করা হবে?'} (অন: ${selectedCount}/${approved.length} জন)</span>
                                 <div class="flex items-center gap-1.5">
-                                    <span class="text-[11px] font-bold" style="${allFineOn ? 'color:#059669' : 'color:#94A3B8'}">${allFineOn ? 'সব অন' : 'সব অফ'}</span>
-                                    <button type="button" role="switch" aria-checked="${allFineOn}" aria-label="${isOther ? 'সবার অন্যান্য বিল অন/অফ করুন' : 'সবার জরিমানা অন/অফ করুন'}" data-fn-click="toggleAllFineDraft" class="w-11 h-6 rounded-full p-0.5 transition-colors" style="${allFineOn ? 'background-color:#059669' : 'background-color:#DC2626'}">
+                                    <span class="text-[11px] font-bold" style="${allFineOn ? 'color:#059669' : 'color:#94A3B8'}">${allFineOn ? 'সব ON' : 'সব OFF'}</span>
+                                    <button type="button" role="switch" aria-checked="${allFineOn}" aria-label="${isOther ? 'সবার অন্যান্য বিল ON/OFF করুন' : 'সবার জরিমানা ON/OFF করুন'}" data-fn-click="toggleAllFineDraft" class="w-11 h-6 rounded-full p-0.5 transition-colors" style="${allFineOn ? 'background-color:#059669' : 'background-color:#DC2626'}">
                                         <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${allFineOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                                     </button>
                                 </div>
@@ -21709,7 +21709,7 @@ width: 2rem;
                                                     </div>
                                                     
                                                     <div class="flex items-center gap-1.5 shrink-0" style="margin-right:-5px">
-                                                        <span class="text-xs font-bold" style="${isOn ? fc.text : 'color:#94A3B8'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
+                                                        <span class="text-xs font-bold" style="${isOn ? fc.text : 'color:#94A3B8'}">${isOn ? `ON (-৳${numAmt})` : 'OFF'}</span>
                                                         <div class="rounded-full transition-colors" style="width:32px;height:16px;padding:2px;${isOn ? fc.on : fc.off}">
                                                             <div class="rounded-full bg-white shadow toggle-dot" style="width:12px;height:12px;transform:translateX(${isOn ? '16px' : '0'})"></div>
                                                         </div>
@@ -22492,7 +22492,7 @@ width: 2rem;
     /* =========================================================================
        13. MEMBER PANEL VIEWS (MEALS + GUESTS, BAZAR LOG, BAZAR DATE, LEDGER)
        ========================================================================= */
-    // মেম্বার মিল অন/অফ (2026-12-10, ওয়ার্কস্ট্রিম ২): মেম্বার নিজে
+    // মেম্বার মিল ON/OFF (2026-12-10, ওয়ার্কস্ট্রিম ২): মেম্বার নিজে
     // তার মিলের পছন্দ জানায় — অ্যাডমিন কনফার্ম না করা পর্যন্ত টাকা
     // কাটে না। পছন্দ state.memberMealChoices-এ থাকে (কোর
     // ওয়ার্কস্ট্রিমের saveMemberMealChoices সেভ করে); বিলড রেকর্ড
@@ -22526,7 +22526,7 @@ width: 2rem;
     }
 
 
-    // মেম্বার মিল অন/অফ ইনলাইন এডিটর (2026-12-10) — মেম্বার মিল
+    // মেম্বার মিল ON/OFF ইনলাইন এডিটর (2026-12-10) — মেম্বার মিল
     // হিস্ট্রি পেজে স্ট্যাট গ্রিডের নিচে সরাসরি বসে; কোনো বোতাম,
     // মোডাল বা নতুন পেজ নেই। অ্যাডমিনের মিল এন্ট্রির স্লট বক্স +
     // গেস্ট স্টেপারের মতোই, শুধু একজন মেম্বারের জন্য, রেট ইনপুট
@@ -22555,7 +22555,7 @@ width: 2rem;
         const disDate = (off || showPending) ? 'disabled' : '';
         return `
                 <div class="member-meal-inline-editor bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden">
-                    <div class="box-head-strip" style="background-color:#059669">আমার মিল অন/অফ করুন</div>
+                    <div class="box-head-strip" style="background-color:#059669">আমার মিল ON/OFF করুন</div>
                     ${off ? `<div class="flex justify-end"><div class="px-3 py-2 rounded-xl text-xs font-bold" style="background-color:#FEE2E2;color:#B91C1C;border:1px solid #FCA5A5;">এই ফিচারটি এখন বন্ধ আছে।</div></div>` : ''}
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
@@ -22603,7 +22603,7 @@ width: 2rem;
                                 `;
                         }).join('')}
                         ` : `
-                            <div class="text-[11px] font-semibold text-slate-400">কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন</div>
+                            <div class="text-[11px] font-semibold text-slate-400">কোনো বেলা ON নেই — গেস্ট দিতে একটি বেলা ON করুন</div>
                         `}
                     </div>
                     <p class="text-xs text-slate-500 font-semibold">যেকোনো তারিখের মিল তার আগের দিন রাত ১২টা থেকে রাত ১১টা পর্যন্ত বদলানো যাবে।</p>
@@ -22912,7 +22912,7 @@ width: 2rem;
                     </div>`;
         }).join('')}</div>`;
     }
-    // মেম্বারের হলুদ সংগ্রহ বক্স (অন/অফ বক্সের নিচে, আলাদা বক্স)
+    // মেম্বারের হলুদ সংগ্রহ বক্স (ON/OFF বক্সের নিচে, আলাদা বক্স)
     function renderMemberCollectBox(user) {
         const dateStr = state.memberCollectDate || getTodayStr();
         const past = dateStr < getTodayStr();
@@ -22944,13 +22944,13 @@ width: 2rem;
                     </div>
                 </div>`;
     }
-    // মিল অন অফ / মিল সংগ্রহ পেজ — অন/অফ বক্স অপরিবর্তিত, নিচে সংগ্রহ বক্স
+    // মিল ON OFF / মিল সংগ্রহ পেজ — ON/OFF বক্স অপরিবর্তিত, নিচে সংগ্রহ বক্স
     function renderMemberMealCollectPage(user) {
         const head = (color, icon, title) => `<div class="flex items-center justify-between gap-2"><span class="flex items-center gap-2"><span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${color}">${icon}</span><span class="text-lg font-extrabold text-slate-900">${title}</span></span><span class="member-tab-title-month">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span></div>`;
         return `
                 <div class="animate-fade-up" style="display:flex;flex-direction:column;gap:36px">
                     <div class="space-y-2">
-                        ${head('#DC2626', ICONS.utensils, 'মিল অন অফ')}
+                        ${head('#DC2626', ICONS.utensils, 'মিল ON OFF')}
                         ${buildMemberMealEditorHtml()}
                     </div>
                     <div class="space-y-2">
@@ -23066,7 +23066,7 @@ width: 2rem;
         });
 
         const dates = Object.keys(byDate).sort((a, b) => a.localeCompare(b));
-        // মেম্বার মিল অন/অফ (2026-12-10): শুধু অপেক্ষমাণ পছন্দ
+        // মেম্বার মিল ON/OFF (2026-12-10): শুধু অপেক্ষমাণ পছন্দ
         // আছে এমন তারিখও তালিকায় আসে — ওই তারিখে এখনো কোনো
         // বিলড মিল রেকর্ড না থাকলেও মেম্বার তার পছন্দ দেখতে পায়।
         if (typeof getMemberMealChoice === 'function') {
@@ -23147,7 +23147,7 @@ width: 2rem;
                                                             <div class="p-2 rounded-xl border text-center" style="position:relative;overflow:hidden;${pendingChoice ? 'background:#FFFBEB;border-color:#FEF3C7' : 'background:#FFFFFF;border-color:rgba(226,232,240,.6)'}">
                                                                 ${pendingChoice ? '<span style="position:absolute;left:0;top:0;bottom:0;width:18px;background:#FDE68A"><span style="position:absolute;left:50%;top:50%;width:44px;text-align:center;transform:translate(-50%,-50%) rotate(-90deg);font-size:5.5px;line-height:1;font-weight:800;color:#92400E;white-space:nowrap">অপেক্ষমাণ<span class="pending-seq-dot" style="display:inline-block;width:1.5px;height:1.5px;border-radius:9999px;background:#92400E;margin-left:3px;vertical-align:middle"></span><span class="pending-seq-dot" style="display:inline-block;width:1.5px;height:1.5px;border-radius:9999px;background:#92400E;margin-left:2px;vertical-align:middle;animation-delay:0.7s"></span><span class="pending-seq-dot" style="display:inline-block;width:1.5px;height:1.5px;border-radius:9999px;background:#92400E;margin-left:2px;vertical-align:middle;animation-delay:1.4s"></span></span></span>' : ''}
                                                                 <div style="${pendingChoice ? 'margin-left:18px' : ''}"><div class="text-[10px] font-bold text-slate-400">${MEAL_SLOTS[sk].label}</div>
-                                                                ${pendingChoice ? `<div class="text-[11px] font-extrabold mt-0.5 ${pendingChoice.on ? 'text-emerald-700' : 'text-rose-600'}">${pendingChoice.on ? 'অন' : 'অফ'}</div>${sanitizeGuestCount(pendingChoice.guests) > 0 ? `<div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold inline-block">+${sanitizeGuestCount(pendingChoice.guests)} গেস্ট</div>` : '' }` : `<div class="text-[11px] text-slate-400 mt-0.5">—</div>`}</div>
+                                                                ${pendingChoice ? `<div class="text-[11px] font-extrabold mt-0.5 ${pendingChoice.on ? 'text-emerald-700' : 'text-rose-600'}">${pendingChoice.on ? 'ON' : 'OFF'}</div>${sanitizeGuestCount(pendingChoice.guests) > 0 ? `<div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold inline-block">+${sanitizeGuestCount(pendingChoice.guests)} গেস্ট</div>` : '' }` : `<div class="text-[11px] text-slate-400 mt-0.5">—</div>`}</div>
                                                             </div>
                                                         `;
                                                 }
@@ -23813,7 +23813,7 @@ width: 2rem;
 
     function renderMemberLayout(user) {
         const navItems = [
-            { id: 'mealcollect', label: 'মিল অন অফ / মিল সংগ্রহ', icon: ICONS.utensils, color: '#DC2626' },
+            { id: 'mealcollect', label: 'মিল ON OFF / মিল সংগ্রহ', icon: ICONS.utensils, color: '#DC2626' },
             { id: 'foodquality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
             { id: 'meals', label: 'মিল হিস্ট্রি', icon: ICONS.clock, color: '#DB2777' },
             { id: 'bazar', label: 'বাজারের ডেট', icon: ICONS.calendar, color: '#059669' },
@@ -24041,7 +24041,7 @@ width: 2rem;
     // saveData() ডাকা হয়; মাসের ডেটা বদলায়নি বলে মাসের ডক
     // ক্লাউডে আবার লেখা হয় না, শুধু শেয়ার করা (main) ডক আপডেট
     // হয়। চালু থাকলে নতুন তারিখের খসড়া গত দিনের মিল থেকে ভরে;
-    // বন্ধ থাকলে সব অফ থেকে শুরু হয়।
+    // বন্ধ থাকলে সব OFF থেকে শুরু হয়।
     function toggleMealCarryForward() {
         if (!isMainAdmin(getCurrentUser())) {
             showToast('দুঃখিত, মিল ক্যারি-ফরওয়ার্ড বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -24599,7 +24599,7 @@ ${drawerShowMain ? `
     // গড় খাবারের মানের সংখ্যা গোনা (2026-12-09): বার ভরার সঙ্গে
     // % সংখ্যাটা ০ থেকে গুনে ওঠে; নতুন পেজে ঢুকলে বা মাস/বছর
     // বদলালেও আবার চলবে (selectMonth/selectYear ফ্ল্যাগ রিসেট করে) —
-    // সাধারণ ট্যাপে (মিল অন/অফ) render() চললেও আর চলবে না
+    // সাধারণ ট্যাপে (মিল ON/OFF) render() চললেও আর চলবে না
     if (!foodQualityAvgAnimPlayed) {
         foodQualityAvgAnimPlayed = true;
         document.querySelectorAll('.food-quality-avg-badge-anim').forEach(function (el) {
