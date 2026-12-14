@@ -23255,7 +23255,7 @@ width: 2rem;
                                             </div>
                                             <div class="flex items-center justify-between gap-3 px-3 py-2">
                                                 <div class="flex items-center gap-3 min-w-0">
-                                                    <div style="width:36px;height:36px;border-radius:9999px;background:#F3F4F6;display:flex;align-items:center;justify-content:center;color:#6B7280;font-weight:700;font-size:13px;flex-shrink:0">${toBanglaNumber(day)}</div>
+                                                    <div style="width:36px;height:36px;border-radius:9999px;background:#F3F4F6;display:flex;align-items:center;justify-content:center;color:#6B7280;font-weight:700;font-size:13px;flex-shrink:0">${String(day).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d])}</div>
                                                     <div class="text-sm text-slate-500">${isPast ? 'পার হয়ে গেছে' : 'ফাঁকা — এখনো কেউ বাজার নেননি'}</div>
                                                 </div>
                                                 ${isPast ? '' : `<button data-fn-click="claimBazarDate" data-args-click="s:${dateStr}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0">এই ডেট নিন</button>`}
