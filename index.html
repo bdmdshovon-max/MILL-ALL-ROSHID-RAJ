@@ -1588,7 +1588,7 @@ box-shadow: 0 14px 30px -12px rgba(5, 150, 105, 0.55), 0 0 26px -8px rgba(16, 18
 #app button.header-bell-btn svg { width: 16px !important; height: 16px !important; }
 #app button.header-menu-pill { background-color: transparent !important; border-color: #22C55E !important; color: #15803D !important; }
 #app button.header-menu-pill:hover { border-color: #16A34A !important; color: #166534 !important; }
-#app button.header-menu-pill svg { width: 14px !important; height: 14px !important; }
+#app button.header-menu-pill > svg { width: 14px !important; height: 14px !important; }
 #modal-root .ntf-icon-meal svg, #app .ntf-icon-meal svg { width: 14px !important; height: 14px !important; }
 #modal-root span[class*="ntf-icon-"] svg { width: 14px !important; height: 14px !important; }
 #app .drawer-menu-title { color: #059669 !important; }
@@ -4934,7 +4934,7 @@ width: 2rem;
                 `;
         }
         else _avHtml = `
-                <div class="${sizeClass} avatar-fallback rounded-full text-white flex items-center justify-center shrink-0" style="border:1.5px solid #059669" role="img" aria-label="${escapeHtml((user && user.name) || 'প্রোফাইল')}">
+                <div class="${sizeClass} avatar-fallback rounded-2xl text-white flex items-center justify-center shrink-0" style="border:1.5px solid #059669" role="img" aria-label="${escapeHtml((user && user.name) || 'প্রোফাইল')}">
                     ${AVATAR_SILHOUETTE}
                 </div>
             `;
@@ -11962,7 +11962,7 @@ width: 2rem;
 
                     
                     <div class="member-profile-banner flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl border border-slate-200">
-                        <div class="w-20 h-20 ${draft.avatar ? 'rounded-3xl bg-emerald-600' : 'avatar-fallback rounded-full'} overflow-hidden shadow flex items-center justify-center shrink-0" style="border:1.5px solid #059669">
+                        <div class="w-20 h-20 ${draft.avatar ? 'rounded-3xl bg-emerald-600' : 'avatar-fallback rounded-2xl'} overflow-hidden shadow flex items-center justify-center shrink-0" style="border:1.5px solid #059669">
                             ${draft.avatar
                             ? `<img src="${draft.avatar}" alt="প্রোফাইল ছবি" class="w-full h-full object-cover">`
                             : `<span class="text-white flex items-center justify-center w-full h-full">${AVATAR_SILHOUETTE}</span>`
@@ -14509,7 +14509,7 @@ width: 2rem;
                     isOn ? 'border-emerald-500 bg-emerald-50/40' : (gCount > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50/70')
                 }" style="position:relative;border-top-right-radius:0">
                         ${getMemberSerial(u) !== null ? renderSerialBadge(u, 'meal-edit-serial', false, false, true, 28).replace('top:0;right:0', 'top:-2px;right:-2px;margin-top:0') : ''}
-<div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span style="border-radius:9999px;overflow:hidden;flex-shrink:0;display:inline-flex">${renderAvatar(u, 'w-8 h-8').replace('border:1.5px solid #059669', 'border:none')}</span><div class="min-w-0">
+<div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span style="border-radius:9999px;flex-shrink:0;display:inline-flex">${renderAvatar(u, 'w-8 h-8').replace('border:1.5px solid #059669', 'border:none')}</span><div class="min-w-0">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="font-bold text-slate-900 text-sm truncate" style="line-height:1.3;padding-top:1px">${escapeHtml(u.name)}</span>
                                 </div>
@@ -21555,7 +21555,7 @@ width: 2rem;
                                             }" style="${isOn ? 'border-color:#10B981;background-color:#ECFDF5;' : ''}position:relative;overflow:hidden">
                                                 
                                                 <div class="flex items-start justify-between gap-2">
-                                                <div class="flex items-start gap-2.5 min-w-0">
+                                                <div class="flex items-center gap-2.5 min-w-0">
                                                     ${renderAvatar(u, 'w-9 h-9', 'text-xs')}
                                                     <div class="min-w-0">
                                                         <div class="font-bold text-slate-900 text-sm leading-snug truncate">${escapeHtml(u.name)}</div>
@@ -21703,7 +21703,7 @@ width: 2rem;
                                             }" style="${isOn ? fc.card + ';' : ''}position:relative;overflow:hidden">
                                                 
                                                 <div class="flex items-start justify-between gap-3">
-                                                    <div class="flex items-start gap-3 min-w-0">
+                                                    <div class="flex items-center gap-3 min-w-0">
                                                         ${renderAvatar(u, 'w-12 h-12', 'text-lg')}
                                                         <div class="min-w-0">
                                                             <div class="font-extrabold text-slate-900 text-base leading-snug truncate">${escapeHtml(u.name)}</div>
@@ -22443,7 +22443,7 @@ width: 2rem;
                             </button>
                             <button data-fn-click="openSideMenu" title="মেনু"
                                 class="header-menu-pill${headerMenuEnterAnimClass()} inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white border border-slate-300 text-slate-700 text-[11px] font-extrabold shadow-sm hover:bg-slate-50 transition shrink-0">
-                                ${renderAvatar(user, 'w-6 h-6').replace('rounded-2xl','rounded-full').replace('width:16px;height:16px','width:8px;height:8px').replace('width:9px;height:9px','width:0;height:0')} ${ICONS.menu} <span>মেনু</span>
+                                ${renderAvatar(user, 'w-5 h-5').replace('rounded-2xl','rounded-full').replace('width:16px;height:16px','width:8px;height:8px').replace('width:9px;height:9px','width:0;height:0')} ${ICONS.menu} <span>মেনু</span>
                             </button>
                         </div>
                     </div>
@@ -23888,7 +23888,7 @@ width: 2rem;
                             </button>
                             <button data-fn-click="openSideMenu" title="মেনু"
                                 class="header-menu-pill${headerMenuEnterAnimClass()} inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white border border-slate-300 text-slate-700 text-[11px] font-extrabold shadow-sm hover:bg-slate-50 transition shrink-0">
-                                ${renderAvatar(user, 'w-6 h-6').replace('rounded-2xl','rounded-full').replace('width:16px;height:16px','width:8px;height:8px').replace('width:9px;height:9px','width:0;height:0')} ${ICONS.menu} <span>মেনু</span>
+                                ${renderAvatar(user, 'w-5 h-5').replace('rounded-2xl','rounded-full').replace('width:16px;height:16px','width:8px;height:8px').replace('width:9px;height:9px','width:0;height:0')} ${ICONS.menu} <span>মেনু</span>
                             </button>
                         </div>
                     </div>
@@ -24235,7 +24235,7 @@ width: 2rem;
                             </div>
                         </div>
                         <div class="mx-3 mt-4 border-t border-blue-100"></div>
-                        <div class="mx-3 mt-4 drawer-subadmin-badge"><span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-violet-600 text-white text-[11px] font-extrabold shadow-sm shadow-violet-600/40">এই মাসের আর বাকি ${getDaysLeftInMonth()} দিন</span></div>
+                        <div class="mx-3 mt-4 drawer-subadmin-badge"><span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-violet-600 text-white text-[11px] font-extrabold shadow-sm shadow-violet-600/40">এই মাসের আরো বাকি ${getDaysLeftInMonth()} দিন</span></div>
                         <div class="mx-3 mt-1 text-[11px] text-slate-500">আজকের তারিখ: ${formatDateBN(getTodayStr())}</div>
                         <div class="px-3 mt-1">
                             <button data-fn-click="menuGoHome" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
