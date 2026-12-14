@@ -22408,7 +22408,7 @@ width: 2rem;
                                 <div class="flex items-center gap-1.5">
                                     <h1 class="font-extrabold text-slate-900 truncate" style="font-family:Galada,cursive;font-size:20px;line-height:1.2">${escapeHtml(state.messName)}</h1>
                                 </div>
-                                <div class="text-slate-500 truncate" style="font-family:Galada,cursive;font-size:14px;line-height:1.2">${escapeHtml(state.messSubtitle)} • <span style="color:${mainAdmin ? '#D97706' : '#7C3AED'}">${mainAdmin ? 'মেইন অ্যাডমিন প্যানেল' : 'সাব-অ্যাডমিন প্যানেল'}</span></div>
+                                <div class="flex items-center gap-1.5" style="font-family:Galada,cursive;font-size:13px;line-height:1.4"><span class="text-slate-500 truncate">${escapeHtml(state.messSubtitle)}</span><span style="font-family:'Hind Siliguri',sans-serif;font-size:10px;font-weight:700;line-height:1.6;padding:1px 7px;border-radius:999px;background:${mainAdmin ? '#FEF3C7' : '#EDE9FE'};color:${mainAdmin ? '#B45309' : '#7C3AED'};white-space:nowrap">${mainAdmin ? 'মেইন অ্যাডমিন' : 'সাব-অ্যাডমিন'}</span></div>
                             </div>
                         </div>
 
@@ -23876,7 +23876,7 @@ width: 2rem;
                             ${renderMessLogo('w-10 h-10', 'rounded-2xl', '', 'header-logo-anim')}
                             <div class="min-w-0${headerNameAnimClass()}">
                                 <h1 class="font-extrabold text-slate-900 truncate" style="font-family:Galada,cursive;font-size:20px;line-height:1.2">${escapeHtml(state.messName)}</h1>
-                                <div class="text-slate-500 truncate" style="font-family:Galada,cursive;font-size:14px;line-height:1.2">${escapeHtml(state.messSubtitle)} • <span style="color:#059669">মেম্বার প্যানেল</span></div>
+                                <div class="text-slate-500 truncate" style="font-family:Galada,cursive;font-size:13px;line-height:1.4">${escapeHtml(state.messSubtitle)}</div>
                             </div>
                         </div>
 
