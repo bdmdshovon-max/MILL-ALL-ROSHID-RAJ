@@ -1,50 +1,10 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>নমুনা নিজে ঠিক করুন</title>
-<body style="font-family:sans-serif;margin:16px;background:#F7FAF7">
-<p>সবকিছু আঙুল দিয়ে টেনে সরান। কোণার সবুজ বৃত্ত টেনে সাইজ ছোট-বড় করুন। ঠিক হলে স্ক্রিনশট পাঠান।</p>
-<div id="stage" style="position:relative;height:120px;border:2px solid #10B981;background:#ECFDF5;border-radius:14px;border-top-right-radius:0;touch-action:none;overflow:hidden">
-<div class="drag" data-k="corner" style="position:absolute;left:0;top:0;touch-action:none;background:linear-gradient(135deg,#5EEAD4,#0D9488);clip-path:polygon(0 0,100% 0,100% 100%)"><span style="position:absolute;top:35%;right:35%;transform:translate(50%,-50%);color:#fff;font-weight:800;font-size:11px">09</span></div>
-<div class="drag" data-k="photo" style="position:absolute;left:0;top:0;border-radius:50%;background:#FDE68A;touch-action:none"><span class="handle" style="position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#059669;border:2px solid #fff"></span></div>
-<div class="drag" data-k="name" style="position:absolute;left:0;top:0;touch-action:none"><div class="t" style="font-weight:800">শাওন (১)</div><div class="t2" style="color:#64748B">রুমঃ 202</div><span class="handle" style="position:absolute;right:-10px;bottom:-10px;width:18px;height:18px;border-radius:50%;background:#059669;border:2px solid #fff"></span></div>
-<div class="drag" data-k="on" style="position:absolute;left:0;top:0;touch-action:none;font-weight:800;color:#047857"><span class="t">অন</span><span class="handle" style="position:absolute;right:-12px;bottom:-10px;width:18px;height:18px;border-radius:50%;background:#059669;border:2px solid #fff"></span></div>
-<div class="drag" data-k="guest" style="position:absolute;left:0;top:0;touch-action:none;background:#FACC15;color:#713F12;border-radius:6px;font-weight:800;padding:0 4px"><span class="t">+1 গেস্ট</span><span class="handle" style="position:absolute;right:-10px;bottom:-10px;width:18px;height:18px;border-radius:50%;background:#CA8A04;border:2px solid #fff"></span></div>
-<div class="drag" data-k="unch" style="position:absolute;left:0;top:0;touch-action:none;color:#94A3B8"><span class="t">অপরিবর্তিত</span><span class="handle" style="position:absolute;right:-12px;bottom:-10px;width:18px;height:18px;border-radius:50%;background:#059669;border:2px solid #fff"></span></div>
-</div>
-<p>বক্সের উচ্চতা <b id="boxVal"></b><input id="boxRange" type="range" min="70" max="180" value="120" style="width:100%"></p>
-<p id="vals" style="font-size:13px;color:#475569"></p>
-<button onclick="location.reload()" style="padding:8px 16px;border-radius:999px">আবার আগের মতো</button>
-<script>
-var W=document.getElementById('stage').clientWidth;
-var st={corner:{x:W-28,y:0,s:28},photo:{x:12,y:18,s:32},name:{x:54,y:22,s:16},on:{x:W-100,y:30,s:14},guest:{x:W-68,y:28,s:9},unch:{x:W-68,y:56,s:11},box:120};
-var els={};document.querySelectorAll('.drag').forEach(function(el){els[el.dataset.k]=el});
-function render(){
- for(var k in els)els[k].style.transform='translate('+st[k].x+'px,'+st[k].y+'px)';
- els.photo.style.width=st.photo.s+'px';els.photo.style.height=st.photo.s+'px';
- els.corner.style.width=st.corner.s+'px';els.corner.style.height=st.corner.s+'px';
- els.name.querySelector('.t').style.fontSize=st.name.s+'px';
- els.name.querySelector('.t2').style.fontSize=Math.round(st.name.s*.75)+'px';
- els.on.querySelector('.t').style.fontSize=st.on.s+'px';
- els.guest.querySelector('.t').style.fontSize=st.guest.s+'px';
- els.unch.querySelector('.t').style.fontSize=st.unch.s+'px';
- document.getElementById('stage').style.height=st.box+'px';
- document.getElementById('boxVal').textContent=st.box;
- document.getElementById('vals').textContent=Object.keys(els).map(function(k){return k+' '+st[k].x+','+st[k].y+' সাইজ '+st[k].s}).join(' • ')+' • বক্স '+st.box;
-}
-var drag=null;
-document.querySelectorAll('.drag').forEach(function(el){
- el.addEventListener('pointerdown',function(e){
-  drag={k:el.dataset.k,resize:!!e.target.closest('.handle'),sx:e.clientX,sy:e.clientY,ox:st[el.dataset.k].x,oy:st[el.dataset.k].y,os:st[el.dataset.k].s};
-  e.preventDefault();
- });
-});
-window.addEventListener('pointermove',function(e){
- if(!drag)return;
- var dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
- if(drag.resize)st[drag.k].s=Math.max(6,Math.round(drag.os+dx/2));
- else{st[drag.k].x=Math.round(drag.ox+dx);st[drag.k].y=Math.round(drag.oy+dy);}
- render();
-});
-window.addEventListener('pointerup',function(){drag=null});
-document.getElementById('boxRange').oninput=function(e){st.box=+e.target.value;render()};
-render();
-</script>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Box Adjust</title>
+<style>body{font-family:sans-serif;background:#F2F8F4;padding:16px} .card{background:#F3F4F6;border:1px solid #D1D5DB;border-radius:16px;padding:8px;display:flex;align-items:center;overflow:hidden} .right{background:#fff;margin:-8px -8px -8px auto;padding:8px;text-align:right} #badge{border:1px solid red;color:red;border-radius:999px;background:#fff;display:inline-flex;align-items:center;justify-content:center} input{width:100%} button{padding:12px;width:100%}</style>
+<div class=card><b>মোঃ শোভন</b><div class=right><span id=badge>● Offline</span><div>কখনো<br>অনলাইন হয়নি</div></div></div>
+<p>Box width <input id=w type=range min=40 max=120 value=70></p>
+<p>Box height <input id=h type=range min=10 max=40 value=14></p>
+<p>Text size <input id=t type=range min=6 max=20 value=9></p>
+<p>Right gap <input id=r type=range min=0 max=40 value=8></p>
+<p>Top gap <input id=top type=range min=0 max=40 value=8></p>
+<button onclick="navigator.clipboard.writeText(out.textContent);alert('Copy হয়েছে')">Copy করে পাঠান</button><pre id=out></pre>
+<script>function u(){badge.style.width=w.value+'px';badge.style.height=h.value+'px';badge.style.fontSize=t.value+'px';badge.style.marginRight=r.value+'px';badge.style.marginTop=top.value+'px';out.textContent=`width:${w.value}px height:${h.value}px text:${t.value}px right:${r.value}px top:${top.value}px`}document.querySelectorAll('input').forEach(x=>x.oninput=u);u()</script>
