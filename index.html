@@ -21167,9 +21167,9 @@ width: 2rem;
                                             <div class="flex items-center justify-between gap-2">
                                                 <span class="font-extrabold text-slate-900 text-sm group-hover:text-emerald-700 shrink-0 flex items-center gap-2"><span class="w-5 h-5 rounded-full text-white flex items-center justify-center shrink-0" style="background:#059669"><svg style="width:11px;height:11px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span style="line-height:1;font-size:12px">${formatDateBN(dateKey)}<span style="display:block;font-size:10px;font-weight:700;color:#9CA3AF">${getWeekdayBN(dateKey)}</span></span></span>
                                                 ${dayTotalFeeCount > 0 ? `
-                                                    <span class="px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold whitespace-nowrap">গেস্ট: ${dayTotalFeeCount} জন</span>
+                                                    <span class="px-1.5 py-0.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="background:#FACC15;color:#713F12;margin-left:8px">গেস্ট: ${dayTotalFeeCount} জন</span>
                                                 ` : ''}
-                                                <span class="text-xs font-bold text-emerald-700 flex items-center gap-1 shrink-0" style="margin-left:auto">${ICONS.edit} দেখুন / এডিট</span>
+                                                <span class="text-xs font-bold flex items-center gap-1 shrink-0" style="margin-left:auto;color:#2563EB">${ICONS.edit} দেখুন / এডিট</span>
                                             </div>
                                             <div class="grid grid-cols-3 gap-2">
                                                 ${['lunch', 'dinner', 'morning'].map(sk => {
