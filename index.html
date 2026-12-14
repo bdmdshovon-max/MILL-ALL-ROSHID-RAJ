@@ -5280,7 +5280,7 @@ width: 2rem;
         memberMealAccess: false, // মেম্বার মিল ON/OFF ফিচার চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
         mealCollectAccess: false, // মেম্বার মিল সংগ্রহ ফিচার চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
         mealCarryForward: false, // মিল ক্যারি-ফরওয়ার্ড: আগের দিনের মিল কপি করে নতুন তারিখের খসড়া ভরানো (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
-        smsAccess: false, smsBalance: null, // SMS সার্ভিস চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ; শুধু মেইন অ্যাডমিন বদলাতে পারে)
+        smsAccess: false, smsBalance: null, smsTotalSent: null, // SMS সার্ভিস চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ; শুধু মেইন অ্যাডমিন বদলাতে পারে)
         mealSheetPasswordHash: '',
         adminPasswordHash: '', // অ্যাডমিন প্যানেলের পাসওয়ার্ডের হ্যাশ (শেয়ার করা সেটিং; খালি = পাসওয়ার্ড সেট হয়নি)
         adminFcmTokens: [], // fix8: অ্যাডমিন ডিভাইসের FCM টোকেন (main ডক)
@@ -5766,7 +5766,7 @@ width: 2rem;
     // messApp/main ডকুমেন্টে, (২) প্রতিটি মাসের ১১টি অ্যারে messApp/YYYY-MM ডকুমেন্টে।
 
     // শেয়ার করা (মাস-নিরপেক্ষ) ফিল্ড — messApp/main-এ থাকে
-    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; // শেষের ছয়টি: একবারের ডেটা-ক্লিনআপের চিহ্ন (v1, v2, v3, v3b, v3c ও v3d — v3b ডাবল গ্যাস ক্রয় + ডাবল ফেরতের মেরামত, v3c সুবিরের বাড়তি মিল চার্জের মেরামত, v3d অনাথ রেকর্ডের পরিষ্কার, 2026-12-11)
+    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'smsTotalSent', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; // শেষের ছয়টি: একবারের ডেটা-ক্লিনআপের চিহ্ন (v1, v2, v3, v3b, v3c ও v3d — v3b ডাবল গ্যাস ক্রয় + ডাবল ফেরতের মেরামত, v3c সুবিরের বাড়তি মিল চার্জের মেরামত, v3d অনাথ রেকর্ডের পরিষ্কার, 2026-12-11)
     // মাসভিত্তিক ফিল্ড — messApp/YYYY-MM ডকুমেন্টে থাকে
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections', 'smsLogs'];
     // মেম্বার মিল ON/OFFের পছন্দ (2026-12-10) — রেকর্ডের আকার:
@@ -7159,7 +7159,7 @@ width: 2rem;
             const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || [])); // fix8: adminFcmTokens ইউনিয়ন মার্জ
             if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
             // ছাত্রাবাসের নাম/সাবটাইটেল/লোগো/ঘোষণা — লোকালে বদলে থাকলে লোকালটাই থাকবে
-            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
+            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'smsTotalSent', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
                 // P2: শিট-পাসওয়ার্ড / অ্যাডমিন-পাসওয়ার্ড / রিকভারি-কোডের
                 // খালি লোকাল মান কখনো সেট করা ক্লাউড মানকে ঢাকবে না — base
                 // না থাকলে (undefined) খালি মানকে "লোকালে বদলেছে" ধরা
@@ -10801,7 +10801,7 @@ width: 2rem;
         state.memberMealAccess = parsed.memberMealAccess === true;
         state.mealCollectAccess = parsed.mealCollectAccess === true;
         state.mealCarryForward = parsed.mealCarryForward === true;
-        state.smsAccess = parsed.smsAccess === true; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance));
+        state.smsAccess = parsed.smsAccess === true; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent));
         // P4: ক্লাউডের খালি হ্যাশ এই সেশনের জানা সেট করা হ্যাশ মুছবে না —
         // পাসওয়ার্ড মোছার বৈধ পথ নেই, তাই খালি আসা মানেই পুরনো লেখা (W1);
         // সেট করা মান এলে সেটাই বসে (বদলানো পাসওয়ার্ড শেখা যায়)
@@ -22349,7 +22349,7 @@ width: 2rem;
                         ${ICONS.history}
                         <span>SMS হিস্ট্রি</span>
                     </div>
-                    <div class="bg-white rounded-3xl shadow-sm" style="border:2px solid #0F766E;padding:14px"><div class="font-extrabold text-sm" style="color:#0F766E">SMS ব্যালেন্স</div><div class="font-extrabold" style="font-size:26px;color:#111827">৳${state.smsBalance==null?'--':Number(state.smsBalance).toFixed(2)}</div><div class="text-sm font-bold" style="color:#374151">আর পাঠানো যাবে: ${state.smsBalance==null?'--':Math.floor(Number(state.smsBalance)/0.35)}টা SMS</div><div class="text-xs font-bold" style="color:#6B7280">প্রতি SMS ৳0.35</div></div>
+                    <div class="bg-white rounded-3xl shadow-sm" style="border:2px solid #059669;overflow:hidden"><div class="font-extrabold text-sm" style="background:#059669;color:#fff;padding:8px 14px">SMS ব্যালেন্স</div><div style="padding:12px 14px"><div class="font-extrabold" style="font-size:26px;color:#111827">৳${state.smsBalance==null?'--':Number(state.smsBalance).toFixed(2)}</div><div class="text-sm font-bold" style="color:#374151">আর পাঠানো যাবে: ${state.smsBalance==null?'--':Math.floor(Number(state.smsBalance)/0.35)}টা SMS</div><div class="text-xs font-bold" style="color:#6B7280">প্রতি SMS ৳0.35</div><div class="text-sm font-bold" style="color:#374151;margin-top:6px">সর্বমোট পাঠানো হয়েছে: ${state.smsTotalSent==null?'--':state.smsTotalSent}টা SMS</div></div></div>
                     ${body}
                 </div>`;
     }
