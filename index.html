@@ -5744,8 +5744,7 @@ width: 2rem;
 
     function renderSubAdminBadge(user, extraClass = '') {
         if (!isSubAdminActive(user)) return '';
-        const months = formatSubAdminMonths(user);
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-violet-600 text-white text-[11px] font-extrabold shadow-sm shadow-violet-600/40 ${extraClass}">সাব-অ্যাডমিন • ${months}</span>`;
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-lg text-white text-[11px] font-extrabold ${extraClass}" style="background:#7C3AED">সাব-অ্যাডমিন</span>`;
     }
 
     // এই বুটে লোকাল ডেটা একদম না থাকায় ডেমো সিড তৈরি হয়েছে কিনা — ক্লাউড
@@ -24213,10 +24212,17 @@ width: 2rem;
                                 ${renderAvatar(user, 'w-14 h-14', 'text-lg')}
                                 ${getMemberSerial(user) !== null ? renderSerialBadge(user, '', false, false, true, 48) : ''}
                             </div>
-                            <div class="mt-2.5 min-w-0">
-                                <div class="font-extrabold text-white text-base truncate">${escapeHtml(user.name)}</div>
-                                ${user.room ? `<div class="text-sm text-slate-200 truncate">${escapeHtml(user.room)}</div>` : ''}
-                                ${user.mobile ? `<div class="text-sm text-slate-200 truncate">${escapeHtml(user.mobile)}</div>` : ''}
+                            <div class="mt-2.5 flex items-end justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-extrabold text-white text-base truncate">${escapeHtml(user.name)}</div>
+                                    ${user.room ? `<div class="text-sm text-slate-200 truncate">${escapeHtml(user.room)}</div>` : ''}
+                                    ${user.mobile ? `<div class="text-sm text-slate-200 truncate">${escapeHtml(user.mobile)}</div>` : ''}
+                                </div>
+                                ${isSubAdminActive(user) ? `
+                                <div class="shrink-0 text-right">
+                                    <div class="drawer-subadmin-badge">${renderSubAdminBadge(user)}</div>
+                                    ${formatSubAdminMonths(user) ? `<div class="mt-1 text-[11px] text-slate-200" style="text-align:right">মাস: ${formatSubAdminMonths(user)}</div>` : ''}
+                                </div>` : ''}
                             </div>
                         </div>
                         <div class="mx-3 mt-3 p-3 rounded-2xl bg-violet-50 border border-violet-200">
@@ -24313,7 +24319,7 @@ width: 2rem;
                                 ${isSubAdminActive(user) ? `
                                 <div class="shrink-0 text-right">
                                     <div class="drawer-subadmin-badge">${renderSubAdminBadge(user)}</div>
-                                    ${formatSubAdminMonths(user) ? `<div class="mt-1 text-[11px] text-slate-200">মাস: ${formatSubAdminMonths(user)}</div>` : ''}
+                                    ${formatSubAdminMonths(user) ? `<div class="mt-1 text-[11px] text-slate-200" style="text-align:right">মাস: ${formatSubAdminMonths(user)}</div>` : ''}
                                 </div>` : ''}
                             </div>
                         </div>
