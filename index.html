@@ -14461,10 +14461,6 @@ width: 2rem;
             badges.push(`<span class="inline-block px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">গেস্ট চার্জ কমবে: +৳${extraDiff}</span>`);
         } else if (extraDiff < 0) {
             badges.push(`<span class="inline-block px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold">গেস্ট চার্জ: -৳${Math.abs(extraDiff)}</span>`);
-        } else if (newG > 0 && draftSlot === 'morning') {
-            badges.push(`<span class="inline-block px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-semibold">সকালের গেস্টে অতিরিক্ত চার্জ নেই</span>`);
-        } else if (newG > 0) {
-            badges.push(`<span class="inline-block px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-semibold">দৈনিক গেস্ট চার্জ আগেই হিসাবকৃত: ৳${newFeeCount * GUEST_MEAL_EXTRA_FEE} (প্রতি গেস্ট প্রতিদিন একবার)</span>`);
         }
 
         if (badges.length === 0) {
@@ -14505,21 +14501,21 @@ width: 2rem;
             return `
                     <div class="px-3 pt-2 pb-3 rounded-2xl border-2 transition space-y-1.5 ${
                     isOn ? 'border-emerald-500 bg-emerald-50/40' : (gCount > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50/70')
-                }" style="position:relative;overflow:hidden">
+                }" style="position:relative;overflow:hidden;border-top-right-radius:0">
                         ${getMemberSerial(u) !== null ? renderSerialBadge(u, 'meal-edit-serial', false, false, true, 28).replace('top:0;right:0', 'top:-2px;right:-2px') : ''}
-<div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span style="border-radius:9999px;overflow:hidden;flex-shrink:0;display:inline-flex">${renderAvatar(u).replace('border:1.5px solid #059669', 'border:none')}</span><div class="min-w-0">
+<div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span style="border-radius:9999px;overflow:hidden;flex-shrink:0;display:inline-flex">${renderAvatar(u, 'w-8 h-8').replace('border:1.5px solid #059669', 'border:none')}</span><div class="min-w-0">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="font-bold text-slate-900 text-sm truncate" style="line-height:1">${escapeHtml(u.name)}</span>
                                 </div>
                                 <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5" style="line-height:1;margin-top:2px">
                                     <span>${escapeHtml(u.room)}</span>
-</div></div></div><div class="flex items-center gap-2 shrink-0">
+</div></div></div><div class="flex items-center gap-1 shrink-0">
                                 <span class="text-xs font-bold" style="color:${isOn ? '#047857' : '#DC2626'}">${isOn ? 'অন' : 'অফ'}</span>
-                                ${gCount > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[11px] font-bold">+${gCount} গেস্ট</span>` : ''}
+                                ${gCount > 0 ? `<span class="px-1.5 py-0 rounded-md text-[9px] font-bold" style="background:#FACC15;color:#713F12">+${gCount} গেস্ট</span>` : ''}
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap gap-1">${adj.badgeHtml}</div>
+                        <div class="flex flex-wrap gap-1 justify-end" style="margin-top:-2px">${adj.badgeHtml}</div>
                     </div>
                 `;
         }).join('');
