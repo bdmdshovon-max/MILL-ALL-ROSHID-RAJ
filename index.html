@@ -21656,7 +21656,7 @@ width: 2rem;
             const allFineOn = approved.length > 0 && selectedCount === approved.length;
 
             const monthFines = state.fines
-                .filter(f => f.year === state.selectedYear && f.month === state.selectedMonth)
+                .filter(f => f.year === state.selectedYear && f.month === state.selectedMonth && (f.kind === 'other') === isOther)
                 .sort((a, b) => a.date.localeCompare(b.date));
 
             return `
@@ -21748,9 +21748,9 @@ width: 2rem;
 
                     
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — অন্যান্য / জরিমানার তালিকা</h3>
+                        <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — ${isOther ? 'অন্যান্যর তালিকা' : 'জরিমানার তালিকা'}</h3>
                         ${monthFines.length === 0 ? `
-                            <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো অন্যান্য / জরিমানা এন্ট্রি করা হয়নি।</div>
+                            <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">${isOther ? 'এই মাসে কোনো অন্যান্য এন্ট্রি করা হয়নি।' : 'এই মাসে কোনো জরিমানা এন্ট্রি করা হয়নি।'}</div>
                         ` : `
                             <div class="space-y-2.5">
                                 ${monthFines.map(fine => `
