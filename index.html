@@ -14505,18 +14505,15 @@ width: 2rem;
                     <div class="p-3 rounded-2xl border-2 transition space-y-2.5 ${
                     isOn ? 'border-emerald-500 bg-emerald-50/40' : (gCount > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50/70')
                 }" style="position:relative;overflow:hidden">
-                        ${getMemberSerial(u) !== null ? `<div class="flex justify-end">${renderSerialBadge(u)}</div>` : ''}
-<div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span style="border-radius:9999px;overflow:hidden;flex-shrink:0;display:inline-flex">${renderAvatar(u)}</span><div class="min-w-0">
+                        ${getMemberSerial(u) !== null ? renderSerialBadge(u, '', false, false, false, 28) : ''}
+<div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span style="border-radius:9999px;overflow:hidden;flex-shrink:0;display:inline-flex">${renderAvatar(u).replace('border:1.5px solid #059669', 'border:none')}</span><div class="min-w-0">
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="font-bold text-slate-900 text-sm truncate">${escapeHtml(u.name)}</span>
                                 </div>
                                 <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
                                     <span>${escapeHtml(u.room)}</span>
-                                    <span>•</span>
-                                    <span>বর্তমান: <strong>${curBal >= 0 ? `৳${curBal}` : `-৳${Math.abs(curBal)}`}</strong></span>
-                                    ${adj.diff !== 0 ? `<span>→ <strong class="${adj.newBalance >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${adj.newBalance >= 0 ? `৳${adj.newBalance}` : `-৳${Math.abs(adj.newBalance)}`}</strong></span>` : ''}
 </div></div></div><div class="flex items-center gap-2 shrink-0">
-                                <span class="text-xs font-bold ${isOn ? 'text-emerald-700' : 'text-slate-400'}">${isOn ? 'অন' : 'অফ'}</span>
+                                <span class="text-xs font-bold" style="color:${isOn ? '#047857' : '#DC2626'}">${isOn ? 'অন' : 'অফ'}</span>
                                 ${gCount > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[11px] font-bold">+${gCount} গেস্ট</span>` : ''}
                             </div>
                         </div>
