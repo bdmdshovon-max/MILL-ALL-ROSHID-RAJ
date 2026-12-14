@@ -22136,7 +22136,7 @@ width: 2rem;
             const user = presenceEligibleUser();
             if (!user) { stopPresenceHeartbeatTimer(); presenceHeartbeatUserId = null; presenceLastSentAt = 0; return; }
             if (presenceHeartbeatUserId !== user.id) { presenceHeartbeatUserId = user.id; presenceLastSentAt = 0; }
-            if (!presenceLastSentAt) sendPresenceHeartbeat(false);
+            sendPresenceHeartbeat(false);
             if (!presenceHeartbeatTimer && !(typeof document !== 'undefined' && document.hidden)) {
                 presenceHeartbeatTimer = setInterval(function () { sendPresenceHeartbeat(false); }, 60000);
             }
@@ -22172,7 +22172,7 @@ width: 2rem;
                 presenceLoadError = true;
                 if (state.activeTab === 'memberonline' && isMainAdmin(getCurrentUser())) render();
             }, 5000);
-            const p = cloudDocRef('presence').get();
+            const p = cloudDocRef('presence').get({source:'server'});
             if (p && typeof p.then === 'function') {
                 p.then(function (snap) {
                     const wasSettled = settled;
@@ -22385,7 +22385,7 @@ width: 2rem;
                                 <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || '')}</div>
                             </div>
                             <div class="shrink-0 text-right">
-                                <span class="inline-flex items-center gap-1 px-1.5 py-0 rounded-full text-[9px] font-extrabold" style="border:1px solid ${color};color:${color};background:transparent"><span style="width:5px;height:5px;border-radius:9999px;background:${color};display:inline-block${st.online ? ';animation:presencePulse 1.2s ease-in-out infinite' : '' }"></span>${st.online ? 'Online' : 'Offline'}</span>
+                                <span class="inline-flex items-center justify-center gap-1 px-1.5 rounded-full text-[9px] font-extrabold" style="height:18px;line-height:1" style="border:1px solid ${color};color:${color};background:transparent"><span style="width:5px;height:5px;border-radius:9999px;background:${color};display:inline-block${st.online ? ';animation:presencePulse 1.2s ease-in-out infinite' : '' }"></span>${st.online ? 'Online' : 'Offline'}</span>
                                 <div class="mt-2 text-[10px] leading-tight" style="color:#64748B">${st.line1}</div>
                                 <div class="text-[10px] leading-tight" style="color:#64748B">${st.line2}</div>
                             </div>
