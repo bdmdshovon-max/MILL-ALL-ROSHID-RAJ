@@ -13530,7 +13530,7 @@ width: 2rem;
         window.__splAllow = 1;
         document.body.classList.add('splOn');
         render();
-        playSwitchSplash(state.panelMode === 'admin' ? (isMasterAdmin(user) ? 'adm' : 'sub') : 'member');
+        playSwitchSplash(state.panelMode === 'admin' ? (isMasterAdmin(user) && state.adminViewKind !== 'sub' ? 'adm' : 'sub') : 'member');
         window.scrollTo(0, 0);
     }
 
@@ -24305,7 +24305,7 @@ width: 2rem;
                         ${isMasterAdmin(user) ? `
                         <div class="mx-3 mt-3 border-t border-blue-100"></div>
                         <div class="px-3 mt-3">
-                            <button data-fn-click="menuGoAdminPanel" data-args-click="s:sub" class="w-full p-3 rounded-2xl text-left shadow-sm text-white transition" style="background:#7C3AED;border:1px solid #7C3AED;margin-bottom:8px"><div class="flex items-center gap-2.5"><span class="drawer-nav-icon" style="color:#FFFFFF">${ICONS.users}</span><div class="font-bold text-sm">সাব-অ্যাডমিন</div></div></button><button data-fn-click="menuGoAdminPanel" data-args-click="s:main" class="w-full p-3 rounded-2xl text-left shadow-sm text-white transition" style="background:#B45309;border:1px solid #B45309"><div class="flex items-center gap-2.5"><span class="drawer-nav-icon" style="color:#FFFFFF">${ICONS.shield}</span><div class="font-bold text-sm">মেইন অ্যাডমিন</div></div></button>
+                            <button data-fn-click="menuGoAdminPanel" data-args-click="s:sub" class="w-full p-3 rounded-2xl text-left shadow-sm text-white transition" style="background:#7C3AED;border:1px solid #7C3AED;margin-bottom:8px"><div class="flex items-center gap-2.5"><span class="drawer-nav-icon" style="color:#FFFFFF">${ICONS.shield}</span><div class="font-bold text-sm">সাব-অ্যাডমিন</div></div></button><button data-fn-click="menuGoAdminPanel" data-args-click="s:main" class="w-full p-3 rounded-2xl text-left shadow-sm text-white transition" style="background:#B45309;border:1px solid #B45309"><div class="flex items-center gap-2.5"><span class="drawer-nav-icon" style="color:#FFFFFF">${ICONS.shield}</span><div class="font-bold text-sm">মেইন অ্যাডমিন</div></div></button>
                         </div>` : isSubAdminActive(user) ? `
                         <div class="mx-3 mt-3 border-t border-blue-100"></div>
                         <div class="px-3 mt-3">
