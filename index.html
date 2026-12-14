@@ -14516,7 +14516,7 @@ width: 2rem;
                                 <div class="flex items-center gap-1.5 min-w-0">
                                     <span class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</span>
                                 </div>
-                                <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5" style="line-height:1;margin-top:0">
+                                <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5" style="line-height:1.15;margin-top:-2px">
                                     <span>${escapeHtml(u.room)}</span>
 </div></div></div><div class="flex items-center gap-1 shrink-0" style="transform:translate(-3px,4px)">
                                 <span class="text-xs font-bold" style="color:${isOn ? '#047857' : '#DC2626'}">${isOn ? 'অন' : 'অফ'}</span>
@@ -17882,8 +17882,8 @@ width: 2rem;
                         <div class="flex items-center gap-3 min-w-0">
                             ${renderAvatar(user, 'w-12 h-12', 'text-lg')}
                             <div class="min-w-0">
-                                <h3 class="text-lg font-extrabold text-slate-900 truncate">${escapeHtml(user.name)}</h3>
-                                <p class="text-xs text-slate-500">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
+                                <h3 class="text-lg font-extrabold text-slate-900" style="line-height:1.35">${escapeHtml(user.name)}</h3>
+                                <p class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
                             </div>
                         </div>
                         <button data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
@@ -17958,8 +17958,8 @@ width: 2rem;
                         <div class="flex items-center gap-3 min-w-0">
                             ${renderAvatar(user, 'w-12 h-12', 'text-lg')}
                             <div class="min-w-0">
-                                <h3 class="text-lg font-extrabold text-slate-900 truncate">${escapeHtml(user.name)}</h3>
-                                <p class="text-xs text-slate-500">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
+                                <h3 class="text-lg font-extrabold text-slate-900" style="line-height:1.35">${escapeHtml(user.name)}</h3>
+                                <p class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
                             </div>
                         </div>
                         <button data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
@@ -18032,8 +18032,8 @@ width: 2rem;
                         <div class="flex items-center gap-3 min-w-0">
                             ${renderAvatar(user, 'w-12 h-12', 'text-lg')}
                             <div class="min-w-0">
-                                <h3 class="text-lg font-extrabold text-slate-900 truncate">${escapeHtml(user.name)}</h3>
-                                <p class="text-xs text-slate-500">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
+                                <h3 class="text-lg font-extrabold text-slate-900" style="line-height:1.35">${escapeHtml(user.name)}</h3>
+                                <p class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
                             </div>
                         </div>
                         <div class="flex flex-col items-end gap-2 shrink-0">
@@ -21959,7 +21959,7 @@ width: 2rem;
                                             <div class="flex items-center gap-4 min-w-0">
                                                 <span style="position:relative;display:inline-block;flex-shrink:0">${renderAvatar(u, 'w-10 h-10', 'text-base')}</span>
                                                 <div class="min-w-0" style="display:flex;flex-direction:column;justify-content:center;align-self:stretch">
-                                                    <div class="font-extrabold text-slate-900 text-xs group-hover:text-emerald-700" style="line-height:1.35">${escapeHtml(u.name)}</div>
+                                                    <div class="font-extrabold text-slate-900 text-sm group-hover:text-emerald-700" style="line-height:1.35">${escapeHtml(u.name)}</div>
                                                     <span class="inline-flex items-center text-[11px] font-extrabold text-emerald-700 leading-none" style="margin-top:-2px">${escapeHtml(u.room)}</span>
                                                 </div>
                                             </div>
@@ -22274,7 +22274,7 @@ width: 2rem;
             const u = smsLogUser(l);
             return `
                         <button data-fn-click="openSmsHistoryMember" data-args-click="s:${escapeHtml(l.userId)}" class="w-full bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm text-left transition">
-                            <div class="flex items-start gap-3">
+                            <div class="flex items-center gap-3">
                                 ${renderPresenceAvatar(u)}
                                 <div class="min-w-0 flex-1">
                                     <div class="font-extrabold text-slate-900 text-base" style="line-height:1.35">${escapeHtml(u.name || l.name || '')}</div>
