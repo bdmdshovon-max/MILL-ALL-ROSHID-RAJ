@@ -21066,6 +21066,8 @@ width: 2rem;
         return null;
     }
     function ledgerLongPressStart(ev) {
+        const smsEl = ev.target.closest ? ev.target.closest('[data-sms-row]') : null;
+        if (smsEl) { ledgerLongPressCancel(); const sid = smsEl.getAttribute('data-sms-row'); ledgerLongPressStartX = ev.clientX||0; ledgerLongPressStartY = ev.clientY||0; ledgerLongPressTimer = setTimeout(function(){ ledgerLongPressTimer=null; ledgerLongPressSuppressClick=true; if(!smsSelectedIds.includes(sid)) smsSelectedIds.push(sid); render(); },500); return; }
         const rowEl = ledgerRowFromEventTarget(ev.target);
         if (!rowEl) return;
         if (ev.pointerType === 'mouse' && ev.button !== undefined && ev.button !== 0) return;
@@ -21112,7 +21114,7 @@ width: 2rem;
     function ledgerRowClickAfterLongPress(ev) {
         if (!ledgerLongPressSuppressClick) return false;
         ledgerLongPressSuppressClick = false;
-        return Boolean(ledgerRowFromEventTarget(ev.target));
+        return Boolean(ledgerRowFromEventTarget(ev.target) || (ev.target.closest && ev.target.closest('[data-sms-row]')));
     }
     function setAdminDrawerFilter(filter) {
         if (!isMainAdmin(getCurrentUser())) return;
@@ -22259,6 +22261,9 @@ width: 2rem;
     // শুধু পড়ে দেখায়, কখনো লেখে/মোছে না (MONTH_FIELDS মার্জে id ধরে
     // সার্ভারের লগ অক্ষত থাকে)।
     let smsHistoryUserId = null;
+    let smsSelectedIds = [];
+    function toggleSmsSelect(id){const i=smsSelectedIds.indexOf(id);if(i>=0)smsSelectedIds.splice(i,1);else smsSelectedIds.push(id);render();}
+    function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;if(!confirm(smsSelectedIds.length+'টি SMS হিস্ট্রি ডিলিট করবেন?'))return;state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));smsSelectedIds=[];saveData();render();}
     function smsLogKindLabel(kind) { return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : 'বাকির SMS'; }
     function smsLogBadge(status) {
         const sent = status === 'sent';
@@ -22274,8 +22279,9 @@ width: 2rem;
     function smsLogUser(log) {
         return state.users.find(u => u.id === log.userId) || { id: log.userId, name: log.name || '', room: log.room || '' };
     }
-    function openSmsHistoryMember(userId) {
+    function openSmsHistoryMember(userId, logId) {
         if (!isMainAdmin(getCurrentUser())) return;
+        if (smsSelectedIds.length && logId) { toggleSmsSelect(logId); return; }
         smsHistoryUserId = userId;
         render();
     }
@@ -22329,14 +22335,14 @@ width: 2rem;
         const body = logs.length ? `<div class="space-y-2.5">${logs.slice().sort((a,b)=>((getMemberSerial(smsLogUser(a))??999)-(getMemberSerial(smsLogUser(b))??999))||((Number(b.ts)||0)-(Number(a.ts)||0))).map(l => {
             const u = smsLogUser(l);
             return `
-                        <button data-fn-click="openSmsHistoryMember" data-args-click="s:${escapeHtml(l.userId)}" class="w-full bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm text-left transition" style="position:relative">
+                        <button data-fn-click="openSmsHistoryMember" data-args-click="s:${escapeHtml(l.userId)},s:${escapeHtml(l.id)}" data-sms-row="${escapeHtml(l.id)}" class="w-full bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm text-left transition" style="position:relative">
                             <div class="flex items-center gap-2.5">
                                 ${renderAvatar(u, 'w-8 h-8').replace('right:-4px;bottom:-4px;width:16px;height:16px','right:-2px;bottom:-2px;width:10px;height:10px').replace('width:9px;height:9px','width:6px;height:6px')}
                                 <div class="min-w-0 flex-1">
                                     <div class="font-extrabold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name || l.name || '')}</div>
                                     <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || l.room || '')}</div>
                                 </div>
-                                <span style="position:absolute;top:8px;right:8px">${smsLogBadge(l.status)}</span>
+                                <span style="position:absolute;top:8px;right:8px">${smsLogBadge(l.status)}</span>${smsSelectedIds.length?`<span style="position:absolute;top:42px;right:12px;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${smsSelectedIds.includes(l.id)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${smsSelectedIds.includes(l.id)?'✓':''}</span>`:``}
                             </div>
                             <div class="text-sm font-bold" style="color:#4B5563;margin-top:14px">${smsLogKindLabel(l.kind)} <span style="color:#9CA3AF">•</span> ${formatDateBN(l.date)}, ${timeBN(l.ts)}</div>
                         </button>`;
@@ -22349,8 +22355,8 @@ width: 2rem;
                         ${ICONS.sms}
                         <span>SMS ব্যালেন্স ও হিস্ট্রি</span>
                     </div>
-                    <div class="rounded-3xl shadow-sm" style="background:#ECFDF5;border:2px solid #059669;overflow:hidden"><div class="font-extrabold text-sm" style="background:#059669;color:#fff;padding:8px 14px;display:flex;align-items:center;gap:6px"><span style="display:inline-flex;width:16px;height:16px;color:#fff;align-items:center;justify-content:center;line-height:0">${ICONS.sms}</span><span>SMS ব্যালেন্স</span><span class="text-xs font-bold" style="margin-left:auto">AwajDigital</span></div><div style="padding:18px 14px 12px;position:relative"><div class="font-extrabold" style="font-size:22px;color:#111827">ব্যালেন্স: ৳${state.smsBalance==null?'--':Number(state.smsBalance).toFixed(2)}</div><div class="text-xs font-bold" style="position:absolute;top:6px;right:12px;background:#fff;border:1px solid #A7F3D0;border-radius:10px;padding:3px 8px;color:#6B7280">প্রতি SMS ৳0.35</div><div style="display:flex;gap:8px;margin-top:18px"><div style="flex:1;display:flex;align-items:center;background:#fff;border:1px solid #6EE7B7;border-radius:14px;overflow:hidden"><div class="text-xs font-bold" style="flex:1.8;background:#D1FAE5;padding:10px 8px;color:#374151">SMS পাঠানো যাবে</div><div class="text-xs font-extrabold" style="flex:1;padding:10px 4px;color:#059669;text-align:center">${state.smsBalance==null?'--':Math.floor(Number(state.smsBalance)/0.35)} টি</div></div><div style="flex:1;display:flex;align-items:center;background:#fff;border:1px solid #6EE7B7;border-radius:14px;overflow:hidden"><div class="text-xs font-bold" style="flex:1.8;background:#D1FAE5;padding:10px 8px;color:#374151">SMS পাঠানো হয়েছে</div><div class="text-xs font-extrabold" style="flex:1;padding:10px 4px;color:#059669;text-align:center">${state.smsTotalSent==null?'--':state.smsTotalSent} টি</div></div></div></div></div>
-                    <div class="flex items-center gap-2 font-extrabold" style="font-size:20px;color:#111827;margin:26px 0 8px"><span style="display:inline-flex;width:22px;height:22px;color:#059669;align-items:center;justify-content:center;line-height:0">${ICONS.history}</span><span>SMS হিস্ট্রি</span></div>
+                    <div class="rounded-3xl shadow-sm" style="background:#ECFDF5;border:2px solid #059669;overflow:hidden"><div class="font-extrabold text-sm" style="background:#059669;color:#fff;padding:8px 14px;display:flex;align-items:center;gap:6px"><span style="display:inline-flex;width:16px;height:16px;color:#fff;align-items:center;justify-content:center;line-height:0">${ICONS.sms}</span><span>SMS ব্যালেন্স</span><span class="text-xs font-bold" style="margin-left:auto">AwajDigital</span></div><div style="padding:18px 14px 12px;position:relative"><div class="font-extrabold" style="font-size:22px;color:#111827">ব্যালেন্স: ৳${state.smsBalance==null?'--':Number(state.smsBalance).toFixed(2)}</div><div class="text-xs font-bold" style="position:absolute;top:6px;right:12px;background:#fff;border:1px solid #A7F3D0;border-radius:10px;padding:3px 8px;color:#6B7280">প্রতি SMS ৳0.35</div><div style="display:flex;gap:8px;margin-top:18px"><div style="flex:1;display:flex;align-items:center;background:#fff;border:1px solid #6EE7B7;border-radius:14px;overflow:hidden"><div class="text-xs font-bold" style="flex:1.8;background:#D1FAE5;padding:10px 8px;color:#374151">SMS পাঠানো যাবে</div><div class="text-xs font-extrabold" style="flex:1;padding:10px 4px;color:#059669;text-align:center">${state.smsBalance==null?'--':Math.floor(Number(state.smsBalance)/0.35)} টি</div></div><div style="flex:1;display:flex;align-items:center;background:#fff;border:1px solid #6EE7B7;border-radius:14px;overflow:hidden"><div class="text-xs font-bold" style="flex:1.8;background:#D1FAE5;padding:10px 8px;color:#374151">SMS পাঠানো হয়েছে</div><div class="text-xs font-extrabold" style="flex:1;padding:10px 4px;color:#DC2626;text-align:center">${state.smsTotalSent==null?'--':state.smsTotalSent} টি</div></div></div></div></div>
+                    <div class="flex items-center gap-2 font-extrabold" style="font-size:20px;color:#111827;margin:26px 0 8px"><span style="display:inline-flex;width:22px;height:22px;color:#059669;align-items:center;justify-content:center;line-height:0">${ICONS.history}</span><span>SMS হিস্ট্রি</span>${smsSelectedIds.length?`<button data-fn-click="deleteSelectedSmsLogs" style="margin-left:auto;background:#DC2626;color:#fff;border-radius:9999px;padding:6px 16px;font-size:13px;font-weight:800">ডিলিট (${smsSelectedIds.length})</button>`:``}</div>
                     ${body}
                 </div>`;
     }
