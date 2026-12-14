@@ -14499,7 +14499,7 @@ width: 2rem;
             }
 
             return `
-                    <div class="px-3 pt-2 pb-3 rounded-2xl border-2 transition space-y-1.5 ${
+                    <div class="px-3 pt-1 pb-1.5 rounded-2xl border-2 transition ${
                     isOn ? 'border-emerald-500 bg-emerald-50/40' : (gCount > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50/70')
                 }" style="position:relative;border-top-right-radius:0">
                         ${getMemberSerial(u) !== null ? renderSerialBadge(u, 'meal-edit-serial', false, false, true, 28).replace('top:0;right:0', 'top:-2px;right:-2px;margin-top:0') : ''}
