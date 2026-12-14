@@ -17062,7 +17062,7 @@ width: 2rem;
                                             <div class="flex items-center gap-2.5 min-w-0">
                                                 <div class="gas-flame-icon rounded-xl bg-orange-600 text-white flex items-center justify-center shrink-0" style="width:28px;height:28px">${ICONS.flame.replace('class="w-5 h-5"','style="width:16px;height:16px"')}</div>
                                                 <div class="min-w-0">
-                                                    <div class="font-extrabold text-slate-900 text-sm">${dateTimeLabel(item.date, item)}</div>
+                                                    <div class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5"><span>${formatDateBN(item.date)}</span><span class="text-[11px] font-normal text-slate-500">• ${getWeekdayBN(item.date)}</span></div>
                                                     <div class="text-xs text-slate-500 truncate">${escapeHtml(item.note || 'গ্যাস ক্রয়')}</div>
                                                 </div>
                                             </div>
@@ -17074,15 +17074,15 @@ width: 2rem;
                                             </div>
                                         </div>
                                         <div class="grid grid-cols-3 gap-2.5">
-                                            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80 gas-card-box gas-card-box--price">
+                                            <div class="rounded-xl bg-white border border-slate-200/80 gas-card-box gas-card-box--price" style="padding:8px">
                                                 <div class="text-[11px] text-slate-500">গ্যাসের প্রকৃত মূল্য</div>
                                                 <div class="text-base font-extrabold text-slate-900 mt-0.5 gas-card-amount">৳${gasPrice}</div>
                                             </div>
-                                            <div class="p-2.5 rounded-xl bg-white border border-amber-200 gas-card-box gas-card-box--transport">
+                                            <div class="rounded-xl bg-white border border-amber-200 gas-card-box gas-card-box--transport" style="padding:8px">
                                                 <div class="text-[11px] text-slate-500">যাতায়াত খরচ</div>
                                                 <div class="text-base font-extrabold text-amber-700 mt-0.5 gas-card-amount">৳${transport}</div>
                                             </div>
-                                            <div class="p-2.5 rounded-xl bg-orange-600 text-white gas-card-box gas-card-box--total">
+                                            <div class="rounded-xl bg-orange-600 text-white gas-card-box gas-card-box--total" style="padding:8px">
                                                 <div class="text-[11px] opacity-85">মোট খরচ</div>
                                                 <div class="text-base font-extrabold mt-0.5">৳${total}</div>
                                             </div>
