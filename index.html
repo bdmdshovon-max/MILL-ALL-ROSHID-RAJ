@@ -14505,17 +14505,17 @@ width: 2rem;
                         ${getMemberSerial(u) !== null ? renderSerialBadge(u, 'meal-edit-serial', false, false, true, 28).replace('top:0;right:0', 'top:-2px;right:-2px;margin-top:0') : ''}
 <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span style="border-radius:9999px;overflow:hidden;flex-shrink:0;display:inline-flex">${renderAvatar(u, 'w-8 h-8').replace('border:1.5px solid #059669', 'border:none')}</span><div class="min-w-0">
                                 <div class="flex items-center gap-1.5 min-w-0">
-                                    <span class="font-bold text-slate-900 text-sm truncate" style="line-height:1">${escapeHtml(u.name)}</span>
+                                    <span class="font-bold text-slate-900 text-sm truncate" style="line-height:1.3;padding-top:1px">${escapeHtml(u.name)}</span>
                                 </div>
                                 <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5" style="line-height:1;margin-top:2px">
                                     <span>${escapeHtml(u.room)}</span>
 </div></div></div><div class="flex items-center gap-1 shrink-0">
                                 <span class="text-xs font-bold" style="color:${isOn ? '#047857' : '#DC2626'}">${isOn ? 'অন' : 'অফ'}</span>
-                                ${gCount > 0 ? `<span class="px-1.5 py-0 rounded-md text-[9px] font-bold" style="background:#FACC15;color:#713F12">+${gCount} গেস্ট</span>` : ''}
+                                ${gCount > 0 ? `<span class="px-1 py-0 rounded text-[8px] font-bold" style="background:#FACC15;color:#713F12;line-height:1.5">+${gCount} গেস্ট</span>` : ''}
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap gap-1 justify-end" style="margin-top:-2px">${adj.badgeHtml}</div>
+                        <div class="flex flex-wrap gap-1 justify-end" style="margin-top:0">${adj.badgeHtml}</div>
                     </div>
                 `;
         }).join('');
