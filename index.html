@@ -16064,13 +16064,9 @@ width: 2rem;
                                     <div class="bazar-log-card p-3 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-2">
                                         <div class="flex items-start justify-between gap-3">
                                             <div class="flex items-center gap-2.5 min-w-0">
-                                                ${member
-                                                ? renderAvatar(member, 'w-9 h-9', 'text-sm')
-                                                : `<div class="w-9 h-9 rounded-2xl bg-slate-800 text-white flex items-center justify-center shrink-0">${ICONS.bazar}</div>`
-                                            }
                                                 <div class="min-w-0">
-                                                    <div class="bazar-log-date font-extrabold text-slate-900 text-sm">${dateTimeLabel(item.date, item)}</div>
-                                                    <div class="bazar-log-by text-xs text-slate-500 truncate">
+                                                    <div class="bazar-log-date font-extrabold text-slate-900 text-sm flex items-center gap-2"><span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:#059669"><svg style="width:14px;height:14px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span>${formatDateBN(item.date)} <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color:#9CA3AF;vertical-align:middle"><span style="width:5px;height:5px;border-radius:9999px;background:#9CA3AF;display:inline-block"></span>${getWeekdayBN(item.date)}</span></span></div>
+                                                    <div class="bazar-log-by text-xs text-slate-500 truncate" style="margin-left:32px">
                                                         বাজারকারী: <strong class="text-slate-700">${escapeHtml(member ? `${member.name} (${member.room})` : 'ছাত্রাবাস যৌথ বাজার')}</strong>
                                                     </div>
                                                 </div>
