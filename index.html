@@ -20440,7 +20440,7 @@ width: 2rem;
                                         }" style="position:relative;overflow:hidden">
                                                 
                                                 <div class="flex items-start justify-between gap-2">
-                                                    <div class="flex items-start gap-2 min-w-0">
+                                                    <div class="flex items-center gap-2 min-w-0">
                                                         ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                                         <div class="min-w-0">
                                                             <div class="flex items-center gap-1.5 min-w-0">
@@ -20451,7 +20451,7 @@ width: 2rem;
                                                     </div>
                                                     <div class="shrink-0 flex flex-col items-end gap-1.5">
                                                         ${renderSerialBadge(u, 'meal-serial-badge', true)}
-                                                        ${renderBalanceBadge(mealMonthBalance, true)}
+                                                        <span style="display:inline-block;transform:translate(-38px,-22px)">${renderBalanceBadge(mealMonthBalance, true)}</span>
                                                     </div>
                                                 </div>
 
