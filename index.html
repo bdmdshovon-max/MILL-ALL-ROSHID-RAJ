@@ -23220,9 +23220,9 @@ width: 2rem;
                         ` : `
                             <div class="space-y-2">
                                 ${myBazar.map(b => `
-                                    <div class="p-3 rounded-2xl bg-white border border-emerald-200 flex items-center justify-between gap-2" style="background-color:#FFFFFF;border-color:#A7F3D0">
-                                        <div class="font-bold text-sm" style="color:#047857">${dateTimeLabel(b.date, b)}</div>
-                                        <div class="text-xs" style="color:#047857">${b.note ? escapeHtml(b.note) : `<span>মাসিক বাজার |</span> <span style="color:#DC2626">বাজার না করলে ২০০ টাকা জরিমানা</span>`}</div>
+                                    <div class="p-3 rounded-2xl bg-white border border-emerald-200 flex items-start justify-between gap-2" style="background-color:#FFFFFF;border-color:#A7F3D0">
+                                        <div><div class="font-bold text-sm" style="color:#047857">${formatDateBN(b.date)}</div><div class="text-xs font-bold mt-0.5" style="color:#9CA3AF">${getWeekdayBN(b.date)}</div></div>
+                                        <div class="text-xs text-right shrink-0"><div style="color:#047857">মাসিক বাজার</div><div class="mt-0.5" style="color:#DC2626">বাজার না করলে ২০০ টাকা জরিমানা</div></div>
                                     </div>
                                 `).join('')}
                             </div>
@@ -23241,6 +23241,7 @@ width: 2rem;
                                         <div class="cv flex items-center justify-between gap-3 p-3.5 rounded-2xl ${isPast ? 'border border-slate-200/80 bg-slate-50 opacity-70' : 'border border-dashed border-slate-300 bg-slate-50'}">
                                             <div>
                                                 <div class="font-bold text-sm" style="color:#DC2626">${formatDateBN(dateStr)}</div>
+                                                <div class="text-xs font-bold mt-0.5" style="color:#9CA3AF">${getWeekdayBN(dateStr)}</div>
                                                 <div class="text-xs text-slate-500 mt-0.5">${isPast ? 'পার হয়ে গেছে' : 'ফাঁকা — এখনো কেউ বাজার নেননি'}</div>
                                             </div>
                                             ${isPast ? '' : `
@@ -23255,7 +23256,7 @@ width: 2rem;
                                 const member = getUserById(b.userId);
                                 const isMe = b.userId === user.id;
                                 return `
-                                        <div class="cv flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${
+                                        <div class="cv flex items-start justify-between gap-3 p-3.5 rounded-2xl border ${
                                         isMe ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200/80'
                                     }">
                                             <div>
@@ -23263,10 +23264,13 @@ width: 2rem;
                                                     ${escapeHtml(member ? member.name : 'মেম্বার')}
                                                     ${isMe ? `<span class="ml-1.5 px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px]">আপনি</span>` : ''}
                                                 </div>
-                                                <div class="text-xs text-slate-500 mt-0.5"><strong style="color:#047857">${formatDateBN(dateStr)}</strong>${b.note ? ` • ${escapeHtml(b.note)}` : ''}</div>
+                                                <div class="text-xs mt-0.5"><strong style="color:#047857">${formatDateBN(dateStr)}</strong></div>
+                                                <div class="text-xs font-bold mt-0.5" style="color:#9CA3AF">${getWeekdayBN(dateStr)}</div>
                                             </div>
-                                            <div class="flex items-center gap-2 shrink-0">
+                                            <div class="text-right shrink-0">
                                                 <div class="text-xs font-bold text-slate-600">${escapeHtml(member ? member.room : '')}</div>
+                                                <div class="text-xs mt-1" style="color:#047857">মাসিক বাজার</div>
+                                                <div class="text-xs mt-0.5" style="color:#DC2626">বাজার না করলে ২০০ টাকা জরিমানা</div>
                                             </div>
                                         </div>
                                     `;
