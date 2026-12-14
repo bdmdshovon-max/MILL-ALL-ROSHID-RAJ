@@ -21375,7 +21375,7 @@ width: 2rem;
                                 if (!entries.length) {
                                     return `
                                             <div class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden">
-                                                <div class="flex items-center gap-2 px-3 py-1.5" style="background:#E5E7EB">
+                                                <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB">
                                                     <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#DC2626">${ICONS.calendar.replace('w-5 h-5','w-3 h-3')}</span>
                                                     <span class="font-bold text-sm" style="color:#DC2626">${formatDateBN(dateStr)}</span>
                                                     <span style="width:4px;height:4px;border-radius:9999px;background:#6B7280;flex-shrink:0"></span>
@@ -21392,7 +21392,7 @@ width: 2rem;
                                     const member = getUserById(b.userId);
                                     return `
                                             <div class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden">
-                                                <div class="flex items-center gap-2 px-3 py-1.5" style="background:#E5E7EB">
+                                                <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB">
                                                     <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#047857">${ICONS.calendar.replace('w-5 h-5','w-3 h-3')}</span>
                                                     <span class="font-bold text-sm" style="color:#047857">${formatDateBN(dateStr)}</span>
                                                     <span style="width:4px;height:4px;border-radius:9999px;background:#6B7280;flex-shrink:0"></span>
@@ -21404,8 +21404,8 @@ width: 2rem;
                                                 <div class="flex items-center gap-3 px-3 py-2">
                                                     <span style="border-radius:9999px;overflow:hidden;display:inline-flex">${renderAvatar(member, 'w-9 h-9', 'text-sm').replace('rounded-2xl','rounded-full').replace('border:1.5px solid #059669','border:none')}</span>
                                                     <div class="min-w-0 flex-1">
-                                                        <div class="font-bold text-sm truncate" style="color:#2563EB">${escapeHtml(member ? member.name : 'অজানা মেম্বার')}</div>
-                                                        <div class="text-[11px]" style="color:#6B7280">${escapeHtml(member && member.room ? (String(member.room).startsWith('রুম') ? member.room : 'রুম ' + member.room) : '')}</div>
+                                                        <div class="font-bold text-sm truncate" style="color:#2563EB;line-height:1.15">${escapeHtml(member ? member.name : 'অজানা মেম্বার')}</div>
+                                                        <div class="text-[11px]" style="color:#6B7280;line-height:1.15;margin-top:-1px">${escapeHtml(member && member.room ? (String(member.room).startsWith('রুম') ? member.room : 'রুম ' + member.room) : '')}</div>
                                                     </div>
                                                     <div class="shrink-0 text-right">
                                                         <div class="text-xs font-bold" style="color:#047857">মাসিক বাজার</div>
