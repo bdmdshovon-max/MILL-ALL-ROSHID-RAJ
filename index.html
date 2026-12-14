@@ -5494,8 +5494,10 @@ width: 2rem;
         return formatMonthKeyList(getSubAdminMonths(user));
     }
 
+    function isOriginalMainAdmin(user) { return Boolean(user && user.role === 'admin'); }
+    function isMasterAdmin(user) { return Boolean(user && user.role === 'member' && user.status === 'approved' && user.isMasterAdmin); }
     function isMainAdmin(user) {
-        return Boolean(user && user.role === 'admin');
+        return isOriginalMainAdmin(user) || (isMasterAdmin(user) && state.currentUserId === user.id && state.panelMode === 'admin');
     }
 
     // সাব-অ্যাডমিন অ্যাক্সেস সক্রিয় কিনা — এখন মাসের তালিকাই নির্ধারক:
@@ -5510,7 +5512,7 @@ width: 2rem;
     // কখনো বাধা পান না; সাধারণ মেম্বারও না (মাস-লক শুধু সাব-অ্যাডমিনের)
     function isMonthAllocatedForUser(user, year, month) {
         if (!user) return false;
-        if (isMainAdmin(user)) return true;
+        if (isMainAdmin(user) || isMasterAdmin(user)) return true;
         if (!isSubAdminActive(user)) return true;
         return getSubAdminMonths(user).indexOf(monthKey(year, month)) !== -1;
     }
@@ -5539,7 +5541,7 @@ width: 2rem;
     // নিয়ে যাওয়া হয় (লগইন / ভিউ বদল / ক্লাউড সিঙ্কের পর) — মাস
     // বদলের আসল কাজ selectMonth-ই করে, তাই ডেটা লোড/ড্রাফট সব ঠিক থাকে
     function applySubAdminLandingMonth(user) {
-        if (!user || !isSubAdminActive(user)) return false;
+        if (!user || isMasterAdmin(user) || !isSubAdminActive(user)) return false;
         if (state.panelMode !== 'admin') return false;
         if (isMonthAllocatedForUser(user, state.selectedYear, state.selectedMonth)) return false;
         const landing = getSubAdminLandingMonth(user);
@@ -5550,7 +5552,7 @@ width: 2rem;
     }
 
     function hasAdminAccess(user) {
-        return isMainAdmin(user) || isSubAdminActive(user);
+        return isMainAdmin(user) || isMasterAdmin(user) || isSubAdminActive(user);
     }
 
     function canApproveMembers(user) {
@@ -5735,7 +5737,7 @@ width: 2rem;
     function isSubAdminMonthActionBlocked(fnName) {
         if (SUBADMIN_MONTH_ALLOWED_HANDLERS.has(fnName)) return false;
         const user = getCurrentUser();
-        if (!user || !isSubAdminActive(user)) return false;
+        if (!user || isMasterAdmin(user) || !isSubAdminActive(user)) return false;
         return !canSubAdminActInMonth(user);
     }
 
@@ -6774,6 +6776,7 @@ width: 2rem;
         const _migratedShared = subAdminMonthsMigrated || messNameMigrated;
         if (_migratedShared) { subAdminMonthsMigrated = false; messNameMigrated = false; saveData(); } // মাইগ্রেশনে বদলে যাওয়া মাসের তালিকা ক্লাউডেও ওঠে
         const _syncMe = getCurrentUser();
+        if (_syncMe && state.panelMode === 'admin' && !isOriginalMainAdmin(_syncMe) && !isMasterAdmin(_syncMe) && !isSubAdminActive(_syncMe)) { state.panelMode = 'member'; savePanelMode(); }
         if (_syncMe && isSubAdminActive(_syncMe) && state.panelMode === 'admin' && !isMonthAllocatedForUser(_syncMe, state.selectedYear, state.selectedMonth)) applySubAdminLandingMonth(_syncMe);
         try {
             // আইটেম ১৬: মাইগ্রেশন/হ্যাশ-গার্ডে লোকাল কপি আলাদা না হলে
@@ -6896,7 +6899,7 @@ width: 2rem;
             // অ্যাডমিন লিংকে সবসময় মেইন অ্যাডমিন হিসেবেই থাকতে হবে —
             // অন্য কেউ (যেমন আগের সেশনের সাব-অ্যাডমিন) থাকলে বাদ দিয়ে
             // নিচে মেইন অ্যাডমিন হিসেবে সরাসরি প্রবেশ হবে
-            if (valid && isAdminEntry() && !isMainAdmin(u)) valid = false;
+            if (valid && isAdminEntry() && !isOriginalMainAdmin(u) && !isMasterAdmin(u)) valid = false;
             if (!valid) {
                 state.currentUserId = null;
                 clearSession();
@@ -11587,7 +11590,7 @@ width: 2rem;
             freshLaunch = !isSheetEntry() && consumeFreshLaunch();
             if (freshLaunch) {
                 // ফ্রেশ লঞ্চ: সাব-অ্যাডমিন মেম্বার প্যানেলের হোমে নামবেন — অ্যাডমিন প্যানেলে যাওয়া প্রতিবার হাতে করে
-                if (isSubAdminActive(user)) state.panelMode = 'member';
+                if (isMasterAdmin(user) || isSubAdminActive(user)) state.panelMode = 'member';
             } else {
                 restorePanelMode();
             }
@@ -12400,6 +12403,18 @@ width: 2rem;
             `);
     }
 
+    function openMasterAdminPicker() {
+        if (!isOriginalMainAdmin(getCurrentUser())) { showToast('দুঃখিত, মাস্টার অ্যাডমিন করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
+        const members = sortMembersBySerial(getApprovedMembers());
+        openModal(`<div class="p-6 space-y-4"><div class="flex items-start justify-between gap-3"><div><h3 class="text-lg font-bold text-slate-900">মাস্টার অ্যাডমিন করুন</h3><p class="text-xs text-slate-500 mt-0.5">কোনো মেয়াদ নেই — আপনি না সরালে থেকে যাবে।</p></div><button type="button" data-fn-click="closeModal" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button></div><div class="space-y-2 max-h-[60vh] overflow-y-auto pr-0.5">${members.map(u => `<div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200"><div class="flex items-center gap-2.5 min-w-0">${renderAvatar(u, 'w-10 h-10', 'text-sm')}<div class="min-w-0"><div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div><div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}</div></div></div><button type="button" data-fn-click="askToggleMasterAdmin" data-args-click="s:${u.id}" class="px-3 py-2 rounded-xl text-white text-xs font-bold shrink-0 transition" style="background:${isMasterAdmin(u) ? '#DC2626' : '#B45309'}">${isMasterAdmin(u) ? 'সরান' : 'মাস্টার করুন'}</button></div>`).join('')}</div></div>`);
+    }
+    function askToggleMasterAdmin(userId) {
+        if (!isOriginalMainAdmin(getCurrentUser())) { showToast('দুঃখিত, মাস্টার অ্যাডমিন করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
+        const u = getUserById(userId);
+        if (!u || u.role !== 'member' || u.status !== 'approved') return;
+        const removing = isMasterAdmin(u);
+        openConfirmModal(removing ? 'মাস্টার অ্যাডমিন সরাবেন?' : 'মাস্টার অ্যাডমিন করবেন?', removing ? `${u.name}-এর মাস্টার অ্যাডমিন অ্যাক্সেস এখনই বন্ধ হয়ে যাবে।` : `${u.name} মেইন অ্যাডমিনের সব ক্ষমতা পাবেন। কোনো মেয়াদ নেই — আপনি না সরালে থেকে যাবে।`, removing ? 'হ্যাঁ, সরান' : 'হ্যাঁ, মাস্টার করুন', removing ? 'bg-rose-600 hover:bg-rose-700' : 'bg-amber-600 hover:bg-amber-700', () => { u.isMasterAdmin = !removing; saveData(); closeModal(); showToast(removing ? `${u.name}-এর মাস্টার অ্যাডমিন অ্যাক্সেস সরানো হয়েছে।` : `${u.name}-কে মাস্টার অ্যাডমিন করা হয়েছে।`, 'success'); render(); });
+    }
     function askRemoveSubAdmin(userId) {
         if (!canManageSubAdmins(getCurrentUser())) {
             showToast('দুঃখিত, সাব-অ্যাডমিন রিমুভ করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -13404,7 +13419,7 @@ width: 2rem;
         const user = getCurrentUser();
         if (!user) return state.panelMode;
         if (isMainAdmin(user)) return 'admin';
-        if (isSubAdminActive(user)) return state.panelMode;
+        if (isMasterAdmin(user) || isSubAdminActive(user)) return state.panelMode;
         return 'member';
     }
     function isSavedTabAllowed(tab, user) {
@@ -13488,7 +13503,7 @@ width: 2rem;
 
     function togglePanelMode() {
         const user = getCurrentUser();
-        if (!user || isMainAdmin(user) || !isSubAdminActive(user)) return;
+        if (!user || isOriginalMainAdmin(user) || (!isMasterAdmin(user) && !isSubAdminActive(user))) return;
         // যেকোনো লিংকেই সাব-অ্যাডমিন ভিউ বদলাতে পারবেন — মেম্বার লিংক
         // দিয়েও তিনি নিজের মেম্বার ভিউ থেকে অ্যাডমিন প্যানেলে যেতে পারবেন
         state.panelMode = state.panelMode === 'member' ? 'admin' : 'member';
@@ -13508,13 +13523,13 @@ width: 2rem;
         foodQualityAvgAnimPlayed = false;
         // মেম্বার হোমের অ্যানিমেশনও ভিউ বদলে আবার চলবে (2026-12-10)
         memberHomeAnimPlayed = false;
-        if (state.panelMode === 'admin') applySubAdminLandingMonth(user); // মাস-স্কোপ (2026-12-11): অ্যাডমিন প্যানেলে গেলেই বরাদ্দ মাসে নামে
+        if (state.panelMode === 'admin' && !isMasterAdmin(user)) applySubAdminLandingMonth(user); // মাস-স্কোপ (2026-12-11): অ্যাডমিন প্যানেলে গেলেই বরাদ্দ মাসে নামে
         saveSavedTab();
         window.__spl = 1;
         window.__splAllow = 1;
         document.body.classList.add('splOn');
         render();
-        playSwitchSplash(state.panelMode === 'admin' ? 'sub' : 'member');
+        playSwitchSplash(state.panelMode === 'admin' ? (isMasterAdmin(user) ? 'adm' : 'sub') : 'member');
         window.scrollTo(0, 0);
     }
 
@@ -18776,7 +18791,8 @@ width: 2rem;
                                             <button type="button" data-fn-click="askRemoveSubAdmin" data-args-click="s:${u.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition" style="background:#FFFFFF;color:#DC2626;border:1px solid #FECACA">মুছে ফেলুন</button>
                                         </div>
                                     </div>
-                    `).join('')}` : ''}
+                    `).join('')}
+                    ${isOriginalMainAdmin(viewer) ? `<div class="bg-white rounded-3xl border border-amber-200 shadow-sm p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-amber-600">${ICONS.shield}</span> মাস্টার অ্যাডমিন (${sortMembersBySerial(state.users.filter(u => isMasterAdmin(u))).length} জন)</h3><button data-fn-click="openMasterAdminPicker" class="px-3 py-1.5 rounded-xl text-white text-xs font-bold transition" style="background:#B45309">মাস্টার অ্যাডমিন করুন</button></div><p class="text-xs text-slate-500">কোনো মেয়াদ নেই — আপনি না সরালে থেকে যাবে।</p>${sortMembersBySerial(state.users.filter(u => isMasterAdmin(u))).map(u => `<div class="flex items-center justify-between gap-3"><div class="flex items-center gap-2.5 min-w-0">${renderAvatar(u, 'w-9 h-9', 'text-xs')}<div class="min-w-0"><div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div><div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}</div></div></div><button type="button" data-fn-click="askToggleMasterAdmin" data-args-click="s:${u.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition" style="background:#FFFFFF;color:#DC2626;border:1px solid #FECACA">মুছে ফেলুন</button></div>`).join('')}</div>` : ''}` : ''}
                 </div>
             `;
     }
@@ -24285,7 +24301,11 @@ width: 2rem;
                                 <span class="drawer-nav-icon text-violet-600">${ICONS.shield}</span> হোম পেজে যান
                             </button>
                         </div>
-                        ${isSubAdminActive(user) ? `
+                        ${isMasterAdmin(user) ? `
+                        <div class="mx-3 mt-3 border-t border-blue-100"></div>
+                        <div class="px-3 mt-3">
+                            <button data-fn-click="menuGoAdminPanel" class="w-full p-3 rounded-2xl text-left shadow-sm text-white transition" style="background:#B45309;border:1px solid #B45309"><div class="flex items-center gap-2.5"><span class="drawer-nav-icon" style="color:#FFFFFF">${ICONS.shield}</span><div class="min-w-0"><div class="font-bold text-sm">মেইন অ্যাডমিন সুইচ</div></div></div></button>
+                        </div>` : isSubAdminActive(user) ? `
                         <div class="mx-3 mt-3 border-t border-blue-100"></div>
                         <div class="px-3 mt-3">
                             <button data-fn-click="menuGoAdminPanel" class="w-full p-3 rounded-2xl text-left shadow-sm text-white transition" style="background:#7C3AED;border:1px solid #7C3AED">
@@ -24376,7 +24396,7 @@ width: 2rem;
                                 <button data-fn-click="setAdminDrawerFilter" data-args-click="s:main" style="background:${drawerShowMain ? '#059669' : '#FFFFFF'};color:${drawerShowMain ? '#FFFFFF' : '#059669'};border:1px solid ${drawerShowMain ? '#059669' : '#059669'}" class="w-full px-2 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center justify-center gap-2"><span>${ICONS.shield}</span> মেইন অ্যাডমিন</button>
                                 <button data-fn-click="setAdminDrawerFilter" data-args-click="s:sub" style="background:${drawerShowSub ? '#7C3AED' : '#FFFFFF'};color:${drawerShowSub ? '#FFFFFF' : '#7C3AED'};border:1px solid ${drawerShowSub ? '#7C3AED' : '#7C3AED'}" class="w-full px-2 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center justify-center gap-2"><span>${ICONS.users}</span> সাব-অ্যাডমিন</button>
                             </div>` : ''}
-                            ${isSubAdminActive(user) ? `
+                            ${(isMasterAdmin(user) || isSubAdminActive(user)) ? `
                             <button data-fn-click="menuGoMemberView" class="w-full p-3 rounded-2xl text-left shadow-sm text-white transition" style="background:#059669;border:1px solid #059669">
                                 <div class="flex items-center gap-2.5">
                                     <span class="drawer-nav-icon" style="color:#FFFFFF">${ICONS.users}</span>
@@ -24755,7 +24775,7 @@ ${drawerShowMain ? `
         // অ্যাডমিন পাসওয়ার্ড গেট (ব্যাকস্টপ): পাসওয়ার্ড বদলের পর
         // পুরনো সেশন / ক্লাউড আসার আগের অটো-প্রবেশে ঢুকে থাকলেও গেট
         // আবার আটকায় — হ্যাশ বদলে গেলে মনে রাখা আনলক আর মেলে না
-        if (isAdminEntry() && isMainAdmin(user) && state.adminPasswordHash && !isAdminPanelUnlocked()) {
+        if (isAdminEntry() && isOriginalMainAdmin(user) && state.adminPasswordHash && !isAdminPanelUnlocked()) {
             perfSetAppHtml(root, renderAdminPasswordGate());
             return;
         }
@@ -24851,6 +24871,8 @@ ${drawerShowMain ? `
         openNotifications: openNotifications,
         clearNotifications: clearNotifications,
         askRemoveSubAdmin: askRemoveSubAdmin,
+        openMasterAdminPicker: openMasterAdminPicker,
+        askToggleMasterAdmin: askToggleMasterAdmin,
         dismissUserMessages: dismissUserMessages,
         markBlockedMessagesSeen: markBlockedMessagesSeen,
         askToggleMemberBlock: askToggleMemberBlock,
