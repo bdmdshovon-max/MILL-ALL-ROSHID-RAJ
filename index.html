@@ -21410,7 +21410,7 @@ width: 2rem;
                                                     <button data-fn-click="askDeleteBazarEntry" data-args-click="s:${b.id}" title="ডিলিট" class="p-1 rounded-md text-rose-600" style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #FECACA">${ICONS.trash}</button>
                                                 </div>
                                                 <div class="flex items-center gap-3 px-3 py-2">
-                                                    <span style="border-radius:9999px;overflow:visible;display:inline-flex;position:relative">${renderAvatar(member, 'w-9 h-9', 'text-sm').replace('rounded-2xl','rounded-full').replace('border:1px solid #059669','border:none').replace(/<span style="position:absolute;right:-4px;bottom:-4px;[^<]*<svg[\s\S]*?<\/svg><\/span>/,'<span style="position:absolute;right:1px;bottom:1px;width:6px;height:6px;border-radius:9999px;background:#7C3AED;border:1.5px solid #FFFFFF;z-index:2"></span>')}</span>
+                                                    <span style="border-radius:9999px;overflow:visible;display:inline-flex;position:relative">${renderAvatar(member, 'w-9 h-9', 'text-sm').replace('rounded-2xl','rounded-full').replace('border:1px solid #059669','border:none').replace(/<span style="position:absolute;right:-4px;bottom:-4px;[^<]*<svg[\s\S]*?<\/svg><\/span>/,'<span style="position:absolute;right:1px;bottom:1px;width:8px;height:8px;border-radius:9999px;background:#7C3AED;border:1.5px solid #FFFFFF;z-index:2"></span>')}</span>
                                                     <div class="min-w-0 flex-1">
                                                         <div class="font-bold text-sm" style="color:#2563EB;line-height:1.35">${escapeHtml(member ? member.name : 'অজানা মেম্বার')}</div>
                                                         <div class="text-[11px]" style="color:#6B7280;line-height:1.15;margin-top:-2px">${escapeHtml(member && member.room ? (String(member.room).startsWith('রুম') ? member.room : 'রুম ' + member.room) : '')}</div>
@@ -22215,7 +22215,7 @@ width: 2rem;
     function smsLogBadge(status) {
         const sent = status === 'sent';
         const color = sent ? '#059669' : '#DC2626';
-        return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0" style="border:2px solid ${color};color:${color};background:#FFFFFF"><span style="width:8px;height:8px;border-radius:9999px;background:${color};display:inline-block"></span>${sent ? 'প্রদান' : 'যায়নি'}</span>`;
+        return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0" style="border:2px solid ${color};color:${color};background:#FFFFFF"><span style="width:6px;height:6px;border-radius:9999px;background:${color};display:inline-block"></span>${sent ? 'প্রদান' : 'যায়নি'}</span>`;
     }
     function smsLogsForSelectedMonth() {
         return (state.smsLogs || [])
