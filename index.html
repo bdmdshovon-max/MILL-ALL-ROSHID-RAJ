@@ -22326,7 +22326,7 @@ width: 2rem;
                     <div class="space-y-2.5">${rows}</div>
                 </div>`;
         }
-        const body = logs.length ? `<div class="space-y-2.5">${logs.map(l => {
+        const body = logs.length ? `<div class="space-y-2.5">${logs.slice().sort((a,b)=>((getMemberSerial(smsLogUser(a))??999)-(getMemberSerial(smsLogUser(b))??999))||((Number(b.ts)||0)-(Number(a.ts)||0))).map(l => {
             const u = smsLogUser(l);
             return `
                         <button data-fn-click="openSmsHistoryMember" data-args-click="s:${escapeHtml(l.userId)}" class="w-full bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm text-left transition" style="position:relative">
@@ -22345,7 +22345,7 @@ width: 2rem;
         return `
                 <div class="space-y-4 animate-fade-up">
                     ${backBtn}
-                    <div class="member-tab-title">
+                    <div class="member-tab-title" style="margin-bottom:-4px">
                         ${ICONS.sms}
                         <span>SMS ব্যালেন্স ও হিস্ট্রি</span>
                     </div>
