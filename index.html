@@ -3933,8 +3933,8 @@ width: 2rem;
     // historydetail / mealpdf are transient detail views (they need
     // historyEditDraft / mealPdfDate, which are never persisted), so
     // they are deliberately NOT in these lists.
-    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect'];
-    const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline'];
+    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory'];
+    const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory'];
     const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome'];
     const GUEST_MEAL_EXTRA_FEE = 10; // দৈনিক গেস্ট চার্জ: প্রতি গেস্টের জন্য দিনে একবারই অতিরিক্ত ১০ টাকা — শুধু দুপুর/রাতের গেস্টে প্রযোজ্য (সকালে প্রযোজ্য নয়)
 
@@ -13379,7 +13379,7 @@ width: 2rem;
             if (isSheetEntry()) return;
             if (!state.currentUserId) return;
             if (!isSavedTabAllowed(state.activeTab, getCurrentUser())) return;
-            localStorage.setItem(SAVED_TAB_KEY, JSON.stringify({ panel: getSavedTabPanel(), tab: state.activeTab }));
+            localStorage.setItem(SAVED_TAB_KEY, JSON.stringify({ panel: getSavedTabPanel(), tab: state.activeTab, sub: state.adminOtherSubTab, kind: state.fineDraft ? state.fineDraft.kind : '' }));
         } catch (e) {}
     }
     function clearSavedTab() {
@@ -13392,7 +13392,7 @@ width: 2rem;
         try { saved = JSON.parse(localStorage.getItem(SAVED_TAB_KEY) || 'null'); } catch (e) { return; }
         if (!saved || typeof saved.tab !== 'string' || saved.panel !== getSavedTabPanel()) return;
         if (!isSavedTabAllowed(saved.tab, user)) return;
-        state.activeTab = saved.tab;
+        state.activeTab = saved.tab; if (['expense','gas','bill','fine'].indexOf(saved.sub) !== -1) state.adminOtherSubTab = saved.sub; if (saved.kind === 'other' || saved.kind === 'fine') state.fineDraft.kind = saved.kind;
     }
 
 
@@ -13590,6 +13590,7 @@ width: 2rem;
         if (subTab === 'otherbill') { state.fineDraft.kind = 'other'; subTab = 'fine'; }
         if (subTab === 'finebill') { state.fineDraft.kind = 'fine'; subTab = 'fine'; }
         state.adminOtherSubTab = subTab;
+        saveSavedTab();
         render();
     }
 
