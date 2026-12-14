@@ -1470,7 +1470,8 @@ box-shadow: 0 6px 14px -8px rgba(225, 29, 72, 0.30) !important;
 #app button.admin-menu-card--emergencycontacts div.flex > span.shrink-0 { color: #DC2626 !important; }
 #app button.admin-menu-card--deletehistory div.font-bold { color: #DC2626 !important; }
 #app button.admin-menu-card--deletehistory div.flex > span.shrink-0 { color: #DC2626 !important; }
-#app .access-head { margin:calc(-.75rem - 2.5px) calc(-.75rem - 2.5px) .25rem; padding:.55rem .75rem; border-radius:.875rem .875rem 0 0; display:flex; gap:.5rem; align-items:center; font-weight:800; font-size:13px; }
+#app .meal-edit-serial { display:none !important; }
+        #app .access-head { margin:calc(-.75rem - 2.5px) calc(-.75rem - 2.5px) .25rem; padding:.55rem .75rem; border-radius:.875rem .875rem 0 0; display:flex; gap:.5rem; align-items:center; font-weight:800; font-size:13px; }
 #app button.admin-menu-card.admin-menu-card div.flex > span.shrink-0 { width:28px; height:28px; border-radius:9999px; display:flex; align-items:center; justify-content:center; color:#FFFFFF !important; flex-shrink:0; }
 #app button.admin-menu-card div.flex > span.shrink-0 svg { width:15px; height:15px; display:block; }
 #app button.admin-menu-card--mealcollect div.flex > span.shrink-0 svg { transform: translateY(0.4px); }
@@ -14502,15 +14503,15 @@ width: 2rem;
             }
 
             return `
-                    <div class="p-3 rounded-2xl border-2 transition space-y-2.5 ${
+                    <div class="p-3 rounded-2xl border-2 transition space-y-1.5 ${
                     isOn ? 'border-emerald-500 bg-emerald-50/40' : (gCount > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50/70')
                 }" style="position:relative;overflow:hidden">
-                        ${getMemberSerial(u) !== null ? renderSerialBadge(u, '', false, false, false, 28) : ''}
+                        ${getMemberSerial(u) !== null ? renderSerialBadge(u, 'meal-edit-serial', false, false, false, 28) : ''}
 <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><span style="border-radius:9999px;overflow:hidden;flex-shrink:0;display:inline-flex">${renderAvatar(u).replace('border:1.5px solid #059669', 'border:none')}</span><div class="min-w-0">
                                 <div class="flex items-center gap-1.5 min-w-0">
-                                    <span class="font-bold text-slate-900 text-sm truncate">${escapeHtml(u.name)}</span>
+                                    <span class="font-bold text-slate-900 text-sm truncate" style="line-height:1">${escapeHtml(u.name)}</span>
                                 </div>
-                                <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
+                                <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5" style="line-height:1;margin-top:2px">
                                     <span>${escapeHtml(u.room)}</span>
 </div></div></div><div class="flex items-center gap-2 shrink-0">
                                 <span class="text-xs font-bold" style="color:${isOn ? '#047857' : '#DC2626'}">${isOn ? 'অন' : 'অফ'}</span>
