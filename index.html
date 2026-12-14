@@ -22442,8 +22442,8 @@ width: 2rem;
                                 ${unreadNotifCount > 0 ? `<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">${unreadNotifCount > 99 ? '99+' : unreadNotifCount}</span>` : ''}
                             </button>
                             <button data-fn-click="openSideMenu" title="মেনু"
-                                class="header-menu-pill${headerMenuEnterAnimClass()} inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-300 text-slate-700 text-[11px] font-extrabold shadow-sm hover:bg-slate-50 transition shrink-0">
-                                ${ICONS.menu} <span>মেনু</span>
+                                class="header-menu-pill${headerMenuEnterAnimClass()} inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white border border-slate-300 text-slate-700 text-[11px] font-extrabold shadow-sm hover:bg-slate-50 transition shrink-0">
+                                ${renderAvatar(user, 'w-6 h-6').replace('rounded-2xl','rounded-full').replace('width:16px;height:16px','width:8px;height:8px').replace('width:9px;height:9px','width:0;height:0')} ${ICONS.menu} <span>মেনু</span>
                             </button>
                         </div>
                     </div>
@@ -23887,8 +23887,8 @@ width: 2rem;
                                 ${unreadNotifCount > 0 ? `<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">${unreadNotifCount > 99 ? '99+' : unreadNotifCount}</span>` : ''}
                             </button>
                             <button data-fn-click="openSideMenu" title="মেনু"
-                                class="header-menu-pill${headerMenuEnterAnimClass()} inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-300 text-slate-700 text-[11px] font-extrabold shadow-sm hover:bg-slate-50 transition shrink-0">
-                                ${ICONS.menu} <span>মেনু</span>
+                                class="header-menu-pill${headerMenuEnterAnimClass()} inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white border border-slate-300 text-slate-700 text-[11px] font-extrabold shadow-sm hover:bg-slate-50 transition shrink-0">
+                                ${renderAvatar(user, 'w-6 h-6').replace('rounded-2xl','rounded-full').replace('width:16px;height:16px','width:8px;height:8px').replace('width:9px;height:9px','width:0;height:0')} ${ICONS.menu} <span>মেনু</span>
                             </button>
                         </div>
                     </div>
