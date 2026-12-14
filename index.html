@@ -23149,9 +23149,10 @@ width: 2rem;
                                                 const pendingChoice = getMemberMealChoice(dateKey, sk, user.id);
                                                 if (!m) {
                                                     return `
-                                                            <div class="p-2 rounded-xl bg-white border border-slate-200/60 text-center">
-                                                                <div class="text-[10px] font-bold text-slate-400">${MEAL_SLOTS[sk].label}</div>
-                                                                ${pendingChoice ? `<div class="text-[11px] font-extrabold mt-0.5 ${pendingChoice.on ? 'text-emerald-700' : 'text-rose-600'}">${pendingChoice.on ? 'অন' : 'অফ'}</div>${sanitizeGuestCount(pendingChoice.guests) > 0 ? `<div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold inline-block">+${sanitizeGuestCount(pendingChoice.guests)} গেস্ট</div>` : '' }<div class="mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold inline-block" style="background-color:#FEF3C7;color:#B45309">অপেক্ষমাণ</div>` : `<div class="text-[11px] text-slate-400 mt-0.5">—</div>`}
+                                                            <div class="p-2 rounded-xl border text-center" style="position:relative;overflow:hidden;${pendingChoice ? 'background:#FFFBEB;border-color:#FEF3C7' : 'background:#FFFFFF;border-color:rgba(226,232,240,.6)'}">
+                                                                ${pendingChoice ? '<span style="position:absolute;left:0;top:0;bottom:0;width:18px;background:#FDE68A;display:flex;align-items:center;justify-content:center"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;font-weight:800;color:#92400E;white-space:nowrap">অপেক্ষমাণ<span class="pending-dot" style="display:inline-block;width:3px;height:3px;border-radius:9999px;background:#92400E;margin-top:2px"></span><span class="pending-dot" style="display:inline-block;width:3px;height:3px;border-radius:9999px;background:#92400E;margin-top:2px;animation-delay:0.18s"></span><span class="pending-dot" style="display:inline-block;width:3px;height:3px;border-radius:9999px;background:#92400E;margin-top:2px;animation-delay:0.36s"></span></span></span>' : ''}
+                                                                <div style="${pendingChoice ? 'margin-left:18px' : ''}"><div class="text-[10px] font-bold text-slate-400">${MEAL_SLOTS[sk].label}</div>
+                                                                ${pendingChoice ? `<div class="text-[11px] font-extrabold mt-0.5 ${pendingChoice.on ? 'text-emerald-700' : 'text-rose-600'}">${pendingChoice.on ? 'অন' : 'অফ'}</div>${sanitizeGuestCount(pendingChoice.guests) > 0 ? `<div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold inline-block">+${sanitizeGuestCount(pendingChoice.guests)} গেস্ট</div>` : '' }` : `<div class="text-[11px] text-slate-400 mt-0.5">—</div>`}</div>
                                                             </div>
                                                         `;
                                                 }
@@ -23163,9 +23164,9 @@ width: 2rem;
                                                 const dispOn = hasPendingDiff ? pendingOn : isOn;
                                                 const dispGuests = hasPendingDiff ? pendingGuests : gCount;
                                                 return `
-                                                        <div class="p-2 rounded-xl border text-center ${
-                                                        dispOn ? 'bg-emerald-50 border-emerald-200' : (dispGuests > 0 ? 'bg-amber-50 border-amber-200' : 'bg-rose-50/70 border-rose-200')
-                                                    }">
+                                                        <div class="p-2 rounded-xl border text-center" style="position:relative;overflow:hidden;${hasPendingDiff ? 'background:#FFFBEB;border-color:#FEF3C7' : (dispOn ? 'background:#ECFDF5;border-color:#A7F3D0' : (dispGuests > 0 ? 'background:#FFFBEB;border-color:#FDE68A' : 'background:rgba(255,241,242,.7);border-color:#FECDD3'))}">
+                                                            ${hasPendingDiff ? '<span style="position:absolute;left:0;top:0;bottom:0;width:18px;background:#FDE68A;display:flex;align-items:center;justify-content:center"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;font-weight:800;color:#92400E;white-space:nowrap">অপেক্ষমাণ<span class="pending-dot" style="display:inline-block;width:3px;height:3px;border-radius:9999px;background:#92400E;margin-top:2px"></span><span class="pending-dot" style="display:inline-block;width:3px;height:3px;border-radius:9999px;background:#92400E;margin-top:2px;animation-delay:0.18s"></span><span class="pending-dot" style="display:inline-block;width:3px;height:3px;border-radius:9999px;background:#92400E;margin-top:2px;animation-delay:0.36s"></span></span></span>' : ''}
+                                                            <div style="${hasPendingDiff ? 'margin-left:18px' : ''}">
                                                             <div class="text-[10px] font-bold text-slate-700">${MEAL_SLOTS[sk].label}</div>
                                                             <div class="text-[11px] font-extrabold mt-0.5 ${dispOn ? 'text-emerald-700' : 'text-rose-600'}">
                                                                 ${dispOn ? `অন (৳${m.rate})` : 'অফ ছিল'}
@@ -23175,9 +23176,7 @@ width: 2rem;
                                                                     +${dispGuests} গেস্ট (৳${dispGuests * m.rate})
                                                                 </div>
                                                             ` : ''}
-                                                            ${hasPendingDiff ? `
-                                                                <div class="mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold inline-block" style="background-color:#FEF3C7;color:#B45309">অপেক্ষমাণ</div>
-                                                            ` : ''}
+                                                            </div>
                                                         </div>
                                                     `;
                                             }).join('')}
