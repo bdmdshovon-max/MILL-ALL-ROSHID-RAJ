@@ -25084,7 +25084,7 @@ ${drawerShowMain ? `
                             return;
                         }
                         const raw = node.getAttribute('data-args-' + type);
-                        const args = raw ? raw.split('|').map(tok => resolveDelegatedArg(tok, node, ev)) : [];
+                        const args = raw ? raw.split('|').map(tok => resolveDelegatedArg(tok, node, ev)) : [ev];
                         fn.apply(node, args);
                         if (ev.cancelBubble) return;
                     } else {
