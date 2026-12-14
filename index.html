@@ -1471,6 +1471,7 @@ box-shadow: 0 6px 14px -8px rgba(225, 29, 72, 0.30) !important;
 #app button.admin-menu-card--deletehistory div.font-bold { color: #DC2626 !important; }
 #app button.admin-menu-card--deletehistory div.flex > span.shrink-0 { color: #DC2626 !important; }
 #app .meal-edit-serial { display:none !important; }
+#app .meal-guest-badge { font-size:8px !important; padding:0 4px !important; line-height:1.5 !important; }
         #app .access-head { margin:calc(-.75rem - 2.5px) calc(-.75rem - 2.5px) .25rem; padding:.55rem .75rem; border-radius:.875rem .875rem 0 0; display:flex; gap:.5rem; align-items:center; font-weight:800; font-size:13px; }
 #app button.admin-menu-card.admin-menu-card div.flex > span.shrink-0 { width:28px; height:28px; border-radius:9999px; display:flex; align-items:center; justify-content:center; color:#FFFFFF !important; flex-shrink:0; }
 #app button.admin-menu-card div.flex > span.shrink-0 svg { width:15px; height:15px; display:block; }
@@ -14511,11 +14512,11 @@ width: 2rem;
                                     <span>${escapeHtml(u.room)}</span>
 </div></div></div><div class="flex items-center gap-1 shrink-0">
                                 <span class="text-xs font-bold" style="color:${isOn ? '#047857' : '#DC2626'}">${isOn ? 'অন' : 'অফ'}</span>
-                                ${gCount > 0 ? `<span class="px-1 py-0 rounded text-[8px] font-bold" style="background:#FACC15;color:#713F12;line-height:1.5">+${gCount} গেস্ট</span>` : ''}
+                                ${gCount > 0 ? `<span class="meal-guest-badge rounded font-bold" style="background:#FACC15;color:#713F12;line-height:1.5">+${gCount} গেস্ট</span>` : ''}
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap gap-1 justify-end" style="margin-top:0">${adj.badgeHtml}</div>
+                        <div class="flex flex-wrap gap-1 justify-end" style="margin-top:-4px">${adj.badgeHtml}</div>
                     </div>
                 `;
         }).join('');
