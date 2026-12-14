@@ -21964,17 +21964,16 @@ width: 2rem;
                                         
                                         <div class="flex items-start justify-between gap-1">
                                             <div class="flex items-start gap-4 min-w-0">
-                                                ${renderAvatar(u, 'w-10 h-10', 'text-base')}
+                                                <span style="position:relative;display:inline-block;flex-shrink:0">${renderAvatar(u, 'w-10 h-10', 'text-base')}${isSubAdminActive(u) ? `<span style="position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:9999px;background:#059669;border:2px solid #FFFFFF;color:#FFFFFF;display:flex;align-items:center;justify-content:center">${ICONS.shield.replace('class="w-5 h-5"','style="width:9px;height:9px"')}</span>` : ''}</span>
                                                 <div class="min-w-0">
                                                     <div class="font-extrabold text-slate-900 text-xs leading-tight group-hover:text-emerald-700 truncate">${escapeHtml(u.name)}</div>
                                                     
                                                     <span class="-mt-0.5 inline-flex items-center text-[11px] font-extrabold text-emerald-700 leading-none">${escapeHtml(u.room)}</span>
-                                                    ${isSubAdminActive(u) ? `<div class="mt-0.5 flex flex-wrap items-center gap-1">${renderSubAdminBadge(u)}</div>` : ''}
                                                 </div>
                                             </div>
                                             
                                             <div class="member-list-actions flex flex-col items-end gap-1 shrink-0" style="gap:4px">
-                                                ${!isSubAdminActive(u) ? renderSerialBadge(u, 'ml-serial-badge-green') : ''}
+                                                ${renderSerialBadge(u, 'ml-serial-badge-green', false, false, true)}
                                                 ${u.joinedAt ? `<span class="text-[11px] font-bold text-slate-600">জয়েন: ${formatDateBN(u.joinedAt)}</span>` : ''}
                                             </div>
                                         </div>
