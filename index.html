@@ -18434,42 +18434,42 @@ width: 2rem;
                             <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.wallet}</span> মাস ভিত্তিক ছাত্রাবাসের সর্বমোট আয় ব্যয় হিসাব</h3>
                         </div>
                         <div class="text-[11px] text-slate-500"><span style="color:#047857;font-weight:700">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span> • নির্বাচিত মাস</div>
-                        <div class="month-balance-row month-balance-row--selected w-full p-3.5 rounded-2xl border bg-emerald-50 border-emerald-300 space-y-1.5">
-                            <div class="font-bold text-slate-900 text-sm">এই মাসে সর্বমোট বাজার হিসাব</div>
+                        <div class="month-balance-row month-balance-row--selected w-full p-3.5 rounded-2xl border bg-emerald-50 border-emerald-300 space-y-1.5" style="overflow:hidden">
+                            <div class="font-bold text-slate-900 text-sm" style="background:#D1FAE5;margin:-8px -8px 6px;padding:6px 8px">এই মাসে সর্বমোট বাজার হিসাব</div>
                             <div class="flex items-center justify-between gap-3"><span class="text-xs text-slate-700 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.wallet}</span>বাজারের বাজেট:</span><span class="text-xs font-bold text-slate-900">৳${bazarLogStats.totalBudget}</span></div>
                             <div class="flex items-center justify-between gap-3"><span class="text-xs text-slate-700 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.bazar}</span>বাজারের খরচ:</span><span class="text-xs font-bold text-slate-900">৳${bazarLogStats.totalSpent}</span></div>
                             <div class="text-xs font-bold ${bazarLogStats.totalSpent > bazarLogStats.totalBudget ? 'text-rose-600' : 'text-emerald-700'}">${bazarLogStats.totalSpent > bazarLogStats.totalBudget ? `বাড়তি লাগছে: ৳${bazarLogStats.totalSpent - bazarLogStats.totalBudget}` : bazarLogStats.totalSpent < bazarLogStats.totalBudget ? `অবশিষ্ট রয়েছে: ৳${bazarLogStats.totalBudget - bazarLogStats.totalSpent}` : 'অবশিষ্ট: ৳0'}</div>
                         </div>
-                        <div class="income-box--gas border rounded-2xl px-3.5 py-2.5 space-y-1.5">
-                            <div class="font-bold text-slate-900 text-sm">এই মাসে সর্বমোট গ্যাস হিসাব</div>
+                        <div class="income-box--gas border rounded-2xl px-3.5 py-2.5 space-y-1.5" style="overflow:hidden">
+                            <div class="font-bold text-slate-900 text-sm" style="background:#FFEDD5;margin:-10px -14px 6px;padding:6px 14px">এই মাসে সর্বমোট গ্যাস হিসাব</div>
                             <div class="flex items-center justify-between gap-3">
                                 <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.flame}</span>গ্যাস ক্রয় (খরচ)</span>
                                 <span class="text-sm font-extrabold text-rose-600">৳${monthExtraTotals.gasTotal}</span>
                             </div>
                         </div>
-                        <div class="income-box--other border rounded-2xl px-3.5 py-2.5 space-y-1.5">
-                            <div class="font-bold text-slate-900 text-sm">এই মাসে সর্বমোট অন্যান্য খরচের হিসাব</div>
+                        <div class="income-box--other border rounded-2xl px-3.5 py-2.5 space-y-1.5" style="overflow:hidden">
+                            <div class="font-bold text-slate-900 text-sm" style="background:#FEF3C7;margin:-10px -14px 6px;padding:6px 14px">এই মাসে সর্বমোট অন্যান্য খরচের হিসাব</div>
                             <div class="flex items-center justify-between gap-3">
                                 <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.expense}</span>অন্যান্য বাবদ (খরচ)</span>
                                 <span class="text-sm font-extrabold text-rose-600">৳${monthExtraTotals.otherTotal}</span>
                             </div>
                         </div>
-                        <div class="income-box--guest border rounded-2xl px-3.5 py-2.5 space-y-1.5">
-                            <div class="font-bold text-slate-900 text-sm">এই মাসে সর্বমোট গেস্ট মিল হিসাব</div>
+                        <div class="income-box--guest border rounded-2xl px-3.5 py-2.5 space-y-1.5" style="overflow:hidden">
+                            <div class="font-bold text-slate-900 text-sm" style="background:#DBEAFE;margin:-10px -14px 6px;padding:6px 14px">এই মাসে সর্বমোট গেস্ট মিল হিসাব</div>
                             <div class="flex items-center justify-between gap-3">
                                 <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.guest}</span>গেস্ট মিল অতিরিক্ত চার্জ (আদায়)</span>
                                 <span class="text-sm font-extrabold text-emerald-700">৳${monthExtraTotals.guestFeeTotal}</span>
                             </div>
                         </div>
-                        <div class="income-box--fine border rounded-2xl px-3.5 py-2.5 space-y-1.5">
-                            <div class="font-bold text-slate-900 text-sm">এই মাসে সর্বমোট জরিমানা হিসাব</div>
+                        <div class="income-box--fine border rounded-2xl px-3.5 py-2.5 space-y-1.5" style="overflow:hidden">
+                            <div class="font-bold text-slate-900 text-sm" style="background:#EDE9FE;margin:-10px -14px 6px;padding:6px 14px">এই মাসে সর্বমোট জরিমানা হিসাব</div>
                             <div class="flex items-center justify-between gap-3">
                                 <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.fine}</span>জরিমানা (আদায়)</span>
                                 <span class="text-sm font-extrabold text-emerald-700">৳${monthExtraTotals.fineTotal}</span>
                             </div>
                         </div>
-                        <div class="income-box--members border rounded-2xl px-3.5 py-2.5 space-y-1.5">
-                            <div class="font-bold text-slate-900 text-sm">এই মাসে সব মেম্বার মিলে সর্বমোট হিসাব</div>
+                        <div class="income-box--members border rounded-2xl px-3.5 py-2.5 space-y-1.5" style="overflow:hidden">
+                            <div class="font-bold text-slate-900 text-sm" style="background:#FCE7F3;margin:-10px -14px 6px;padding:6px 14px">এই মাসে সব মেম্বার মিলে সর্বমোট হিসাব</div>
                             <div class="flex items-center justify-between gap-3">
                                 <span class="text-xs text-slate-600 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.wallet}</span>মোট বাকি (মেম্বারদের দিতে হবে)</span>
                                 <span class="text-sm font-extrabold text-rose-600">৳${membersDueTotal}</span>
