@@ -21422,7 +21422,7 @@ width: 2rem;
 
     function renderAdminOther() {
         const approved = sortMembersBySerial(getApprovedMembers());
-        const subTab = state.adminOtherSubTab;
+        let subTab = state.adminOtherSubTab; if (state.activeTab === 'bills' && subTab !== 'bill' && subTab !== 'fine') subTab = 'bill'; if (state.activeTab === 'other' && subTab !== 'expense' && subTab !== 'gas') subTab = 'expense';
         const isGas = subTab === 'gas';
         const isBill = subTab === 'bill';
         const isFine = subTab === 'fine';
@@ -21433,12 +21433,16 @@ width: 2rem;
                         ${icon} <span>${label}</span>
                     </button>`;
 
-        const subTabSwitcher = `
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
-                    ${subTabBtn('expense', ICONS.expense, 'অন্যান্য খরচ')}
+        const inBills = state.activeTab === 'bills';
+        const subTabSwitcher = inBills ? `
+                <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
                     ${subTabBtn('bill', ICONS.wallet, 'গ্যাস বিল')}
-                    ${subTabBtn('gas', ICONS.flame, 'গ্যাস ক্রয় হিসাব')}
                     ${subTabBtn('fine', ICONS.fine, 'অন্যান্য / জরিমানা')}
+                </div>
+            ` : `
+                <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    ${subTabBtn('expense', ICONS.expense, 'অন্যান্য খরচ')}
+                    ${subTabBtn('gas', ICONS.flame, 'গ্যাস ক্রয় হিসাব')}
                 </div>
             `;
 
