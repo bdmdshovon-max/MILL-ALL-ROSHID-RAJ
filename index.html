@@ -16066,7 +16066,7 @@ width: 2rem;
                                             <div class="flex items-center gap-2.5 min-w-0">
                                                 <div class="min-w-0">
                                                     <div class="bazar-log-date font-extrabold text-slate-900 text-sm flex items-center gap-2"><span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:#059669"><svg style="width:14px;height:14px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span>${formatDateBN(item.date)} <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color:#9CA3AF;vertical-align:middle"><span style="width:5px;height:5px;border-radius:9999px;background:#9CA3AF;display:inline-block"></span>${getWeekdayBN(item.date)}</span></span></div>
-                                                    <div class="bazar-log-by text-xs text-slate-500 truncate" style="margin-left:32px">
+                                                    <div class="bazar-log-by text-xs text-slate-500 truncate" style="margin-left:32px;margin-top:-4px">
                                                         বাজারকারী: <strong class="text-slate-700">${escapeHtml(member ? `${member.name} (${member.room})` : 'ছাত্রাবাস যৌথ বাজার')}</strong>
                                                     </div>
                                                 </div>
@@ -16095,9 +16095,9 @@ width: 2rem;
                                                 <div class="text-[10px] text-slate-500">বাজার হয়েছে</div>
                                                 <div class="bazar-day-spent-value text-sm font-extrabold text-blue-700 mt-0.5">৳${spent}</div>
                                             </div>
-                                            <div class="p-2 rounded-xl bg-white border ${diff > 0 ? 'border-emerald-200' : diff < 0 ? 'border-rose-200' : 'border-slate-200/80'}">
-                                                <div class="text-[10px] text-slate-500">অবশিষ্ট</div>
-                                                <div class="text-sm font-extrabold ${diff > 0 ? 'text-emerald-700' : diff < 0 ? 'text-rose-600' : 'text-slate-900'} mt-0.5">${diff > 0 ? `৳${diff}` : diff < 0 ? `বেশি ৳${Math.abs(diff)}` : '৳0'}</div>
+                                            <div class="p-2 rounded-xl border" style="background:${diff < 0 ? '#FEE2E2' : '#D1FAE5'};border-color:${diff < 0 ? '#FECACA' : '#A7F3D0'}">
+                                                <div class="text-[10px] text-slate-500">${diff < 0 ? 'বাড়তি' : 'অবশিষ্ট'}</div>
+                                                <div class="text-sm font-extrabold mt-0.5" style="color:${diff < 0 ? '#B91C1C' : '#047857'}">৳${Math.abs(diff)}</div>
                                             </div>
                                         </div>
 
