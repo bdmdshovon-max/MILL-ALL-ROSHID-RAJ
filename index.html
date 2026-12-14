@@ -18410,11 +18410,11 @@ width: 2rem;
         return `
                                     <div role="button" tabindex="0" data-fn-click="openMemberDetailModal" data-args-click="s:${u.id}"
                                         class="cv cursor-pointer flex items-center justify-between p-3.5 rounded-2xl bg-rose-50/70 hover:bg-rose-50 border border-rose-200/80 transition">
-                                        <div class="flex items-center gap-3 min-w-0">
+                                        <div class="flex items-center gap-2.5 min-w-0">
                                             ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                             <div class="min-w-0">
                                                 <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
-                                                <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)} • ${renderMobileContact(u, true)}</div>
+                                                <div class="text-[11px] text-slate-500 flex items-center gap-1.5" style="margin-top:-2px"><span>${escapeHtml(u.room)} •</span> ${renderMobileContact(u, true)}</div>
                                             </div>
                                         </div>
                                         <div class="text-right shrink-0">
