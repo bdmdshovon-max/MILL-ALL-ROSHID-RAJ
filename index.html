@@ -21581,7 +21581,7 @@ width: 2rem;
                                                     </div>
                                                 </div>
                                                 <span style="position:absolute;left:50%;bottom:7px;transform:translateX(-50%)">${renderBalanceBadge(getDerivedBalance(u.id))}</span>
-                                                ${getMemberSerial(u) !== null ? renderSerialBadge(u, '', false, false, false, 40) : ''}
+                                                <span style="position:absolute;top:0;right:0;width:0;height:0">${getMemberSerial(u) !== null ? renderSerialBadge(u, '', false, false, false, 40) : ''}</span>
                                                 </div>
                                             </div>
                                         `;
@@ -21720,7 +21720,7 @@ width: 2rem;
                                                         </div>
                                                     </div>
                                                     <span style="position:absolute;left:50%;bottom:7px;transform:translateX(-50%)">${renderBalanceBadge(bal)}</span>
-                                                    ${getMemberSerial(u) !== null ? renderSerialBadge(u, '', false, false, false, 40) : ''}
+                                                    <span style="position:absolute;top:0;right:0;width:0;height:0">${getMemberSerial(u) !== null ? renderSerialBadge(u, '', false, false, false, 40) : ''}</span>
                                                 </div>
                                             </div>
                                         `;
