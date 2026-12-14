@@ -4442,8 +4442,8 @@ width: 2rem;
                     <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200/90 flex items-center gap-3 text-left">
                         ${renderAvatar(u, 'w-12 h-12', 'text-base')}
                         <div class="min-w-0 flex-1">
-                            <div class="font-extrabold text-slate-900" style="line-height:1.35">${escapeHtml(u.name)}</div>
-                            <div class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)} • ${escapeHtml(u.mobile)}</div>
+                            <div class="font-extrabold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
+                            <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)} • ${escapeHtml(u.mobile)}</div>
                             ${u.joinedAt ? `<div class="text-[11px] text-slate-400">আবেদনের তারিখ: ${escapeHtml(formatDateBN(u.joinedAt))}</div>` : ''}
                         </div>
                         <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0" style="background-color:#FACC15;color:#78350F">অপেক্ষমাণ (পেন্ডিং)</span>
@@ -12348,7 +12348,7 @@ width: 2rem;
                                     ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                     <div class="min-w-0">
                                         <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
-                                        <div class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}</div>
+                                        <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}</div>
                                     </div>
                                 </div>
                                 <button type="button" data-fn-click="openSubAdminModal" data-args-click="s:${u.id}|s:grant" class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shrink-0 transition">সাব-অ্যাডমিন করুন</button>
@@ -17882,8 +17882,8 @@ width: 2rem;
                         <div class="flex items-center gap-3 min-w-0">
                             ${renderAvatar(user, 'w-12 h-12', 'text-lg')}
                             <div class="min-w-0">
-                                <h3 class="text-lg font-extrabold text-slate-900" style="line-height:1.35">${escapeHtml(user.name)}</h3>
-                                <p class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
+                                <h3 class="text-sm font-extrabold text-slate-900" style="line-height:1.35">${escapeHtml(user.name)}</h3>
+                                <p class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
                             </div>
                         </div>
                         <button data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
@@ -17958,8 +17958,8 @@ width: 2rem;
                         <div class="flex items-center gap-3 min-w-0">
                             ${renderAvatar(user, 'w-12 h-12', 'text-lg')}
                             <div class="min-w-0">
-                                <h3 class="text-lg font-extrabold text-slate-900" style="line-height:1.35">${escapeHtml(user.name)}</h3>
-                                <p class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
+                                <h3 class="text-sm font-extrabold text-slate-900" style="line-height:1.35">${escapeHtml(user.name)}</h3>
+                                <p class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
                             </div>
                         </div>
                         <button data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
@@ -18032,8 +18032,8 @@ width: 2rem;
                         <div class="flex items-center gap-3 min-w-0">
                             ${renderAvatar(user, 'w-12 h-12', 'text-lg')}
                             <div class="min-w-0">
-                                <h3 class="text-lg font-extrabold text-slate-900" style="line-height:1.35">${escapeHtml(user.name)}</h3>
-                                <p class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
+                                <h3 class="text-sm font-extrabold text-slate-900" style="line-height:1.35">${escapeHtml(user.name)}</h3>
+                                <p class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
                             </div>
                         </div>
                         <div class="flex flex-col items-end gap-2 shrink-0">
@@ -18413,7 +18413,7 @@ width: 2rem;
                                             ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                             <div class="min-w-0">
                                                 <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
-                                                <div class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)} • ${renderMobileContact(u, true)}</div>
+                                                <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)} • ${renderMobileContact(u, true)}</div>
                                             </div>
                                         </div>
                                         <div class="text-right shrink-0">
@@ -18552,7 +18552,7 @@ width: 2rem;
                                             ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                             <div class="min-w-0">
                                                 <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)} <span class="ml-1 px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-bold">ব্লক করা</span></div>
-                                                <div class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)} • ব্লক করা আছে</div>
+                                                <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)} • ব্লক করা আছে</div>
                                             </div>
                                         </div>
                                         ${renderBalanceBadge(getDerivedBalance(u.id))}
@@ -18772,7 +18772,7 @@ width: 2rem;
                                             ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                             <div class="min-w-0">
                                                 <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
-                                                <div class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}</div>
+                                                <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}</div>
                                             </div>
                                         </div>
                                         <div class="flex flex-wrap items-center gap-2 mt-2.5">
@@ -20642,7 +20642,7 @@ width: 2rem;
                                                     ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                                     <div class="min-w-0">
                                                         <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
-                                                        <div class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}</div>
+                                                        <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}</div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -21881,7 +21881,7 @@ width: 2rem;
                                         ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                         <div>
                                             <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
-                                            <div class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)} • ${renderMobileContact(u)}</div>
+                                            <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)} • ${renderMobileContact(u)}</div>
                                         </div>
                                     </div>
                                     <button data-fn-click="approveMember" data-args-click="s:${u.id}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition">
@@ -21917,7 +21917,7 @@ width: 2rem;
                                             ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                             <div>
                                                 <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
-                                                <div class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)} • ${renderMobileContact(u)}</div>
+                                                <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)} • ${renderMobileContact(u)}</div>
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-2">
@@ -21994,7 +21994,7 @@ width: 2rem;
                                                 ${renderAvatar(u, 'w-11 h-11', 'text-base')}
                                                 <div class="min-w-0">
                                                     <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)} <span class="ml-1 px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-bold">ব্লক করা</span></div>
-                                                    <div class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)} • ${renderMobileContact(u)}</div>
+                                                    <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)} • ${renderMobileContact(u)}</div>
                                                 </div>
                                             </div>
                                             <div class="text-right shrink-0">
@@ -22191,7 +22191,7 @@ width: 2rem;
         const name = String((user && user.name) || '').trim();
         const initial = escapeHtml(Array.from(name)[0] || '?');
         const src = user && typeof user.avatar === 'string' ? user.avatar.trim() : '';
-        const circle = 'width:52px;height:52px;border-radius:9999px;background:#D1FAE5;color:#047857;border:1.5px solid #059669;box-sizing:border-box;';
+        const circle = 'width:52px;height:52px;border-radius:9999px;background:#D1FAE5;color:#047857;border:1px solid #059669;box-sizing:border-box;';
         if (src) {
             return `<div class="relative shrink-0" style="${circle}overflow:hidden"><img src="${escapeHtml(src)}" alt="${escapeHtml(name)}" loading="lazy" decoding="async" class="w-full h-full object-cover" data-fn-error="avatarImgError"><span style="display:none;${circle}" class="w-full h-full items-center justify-center font-extrabold text-lg">${initial}</span></div>`;
         }
@@ -22263,8 +22263,8 @@ width: 2rem;
                     <div class="rounded-3xl shadow-sm p-4 flex items-center gap-3" style="background:#059669">
                         ${renderPresenceAvatar(u)}
                         <div class="min-w-0">
-                            <div class="font-extrabold text-white text-lg truncate">${escapeHtml(u.name || '')}</div>
-                            <div class="text-sm font-bold truncate" style="color:#D1FAE5">${escapeHtml(u.room || '')} • ${MONTHS_BN[state.selectedMonth]} ${digitsToBn(String(state.selectedYear))}</div>
+                            <div class="font-extrabold text-white text-sm" style="line-height:1.35">${escapeHtml(u.name || '')}</div>
+                            <div class="text-[11px] font-bold" style="color:#D1FAE5;margin-top:-2px">${escapeHtml(u.room || '')} • ${MONTHS_BN[state.selectedMonth]} ${digitsToBn(String(state.selectedYear))}</div>
                         </div>
                     </div>
                     <div class="space-y-2.5">${rows}</div>
@@ -22277,8 +22277,8 @@ width: 2rem;
                             <div class="flex items-center gap-3">
                                 ${renderPresenceAvatar(u)}
                                 <div class="min-w-0 flex-1">
-                                    <div class="font-extrabold text-slate-900 text-base" style="line-height:1.35">${escapeHtml(u.name || l.name || '')}</div>
-                                    <div class="text-sm text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || l.room || '')}</div>
+                                    <div class="font-extrabold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name || l.name || '')}</div>
+                                    <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || l.room || '')}</div>
                                 </div>
                                 ${smsLogBadge(l.status)}
                             </div>
@@ -22325,8 +22325,8 @@ width: 2rem;
                         <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm flex items-center gap-3">
                             ${renderPresenceAvatar(u)}
                             <div class="min-w-0 flex-1">
-                                <div class="font-extrabold text-slate-900 text-base" style="line-height:1.35">${escapeHtml(u.name)}</div>
-                                <div class="text-sm text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || '')}</div>
+                                <div class="font-extrabold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
+                                <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || '')}</div>
                             </div>
                             <div class="shrink-0 text-right">
                                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold" style="border:1.5px solid ${color};color:${color};background:transparent"><span style="width:6px;height:6px;border-radius:9999px;background:${color};display:inline-block"></span>${st.online ? 'অনলাইন' : 'অফলাইন'}</span>
@@ -23654,7 +23654,7 @@ width: 2rem;
                                 ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                 <div class="min-w-0">
                                     <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
-                                    <div class="text-xs text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}${u.mobile ? ` • <a href="${tel}" class="font-bold text-slate-700">${escapeHtml(u.mobile)}</a>` : ''}</div>
+                                    <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}${u.mobile ? ` • <a href="${tel}" class="font-bold text-slate-700">${escapeHtml(u.mobile)}</a>` : ''}</div>
                                 </div>
                             </div>
                             ${tel ? `<a href="${tel}" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">${ICONS.phone} কল করুন</a>` : ''}
