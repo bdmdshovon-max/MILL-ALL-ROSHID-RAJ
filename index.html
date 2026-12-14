@@ -22944,13 +22944,13 @@ width: 2rem;
                     </div>
                 </div>`;
     }
-    // মিল ON OFF / মিল সংগ্রহ পেজ — ON/OFF বক্স অপরিবর্তিত, নিচে সংগ্রহ বক্স
+    // মিল ON/OFF / মিল সংগ্রহ পেজ — ON/OFF বক্স অপরিবর্তিত, নিচে সংগ্রহ বক্স
     function renderMemberMealCollectPage(user) {
         const head = (color, icon, title) => `<div class="flex items-center justify-between gap-2"><span class="flex items-center gap-2"><span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${color}">${icon}</span><span class="text-lg font-extrabold text-slate-900">${title}</span></span><span class="member-tab-title-month">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span></div>`;
         return `
                 <div class="animate-fade-up" style="display:flex;flex-direction:column;gap:36px">
                     <div class="space-y-2">
-                        ${head('#DC2626', ICONS.utensils, 'মিল ON OFF')}
+                        ${head('#DC2626', ICONS.utensils, 'মিল ON/OFF')}
                         ${buildMemberMealEditorHtml()}
                     </div>
                     <div class="space-y-2">
@@ -23813,7 +23813,7 @@ width: 2rem;
 
     function renderMemberLayout(user) {
         const navItems = [
-            { id: 'mealcollect', label: 'মিল ON OFF / মিল সংগ্রহ', icon: ICONS.utensils, color: '#DC2626' },
+            { id: 'mealcollect', label: 'মিল ON/OFF / মিল সংগ্রহ', icon: ICONS.utensils, color: '#DC2626' },
             { id: 'foodquality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
             { id: 'meals', label: 'মিল হিস্ট্রি', icon: ICONS.clock, color: '#DB2777' },
             { id: 'bazar', label: 'বাজারের ডেট', icon: ICONS.calendar, color: '#059669' },
