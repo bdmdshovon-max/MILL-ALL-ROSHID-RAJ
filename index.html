@@ -47,7 +47,7 @@
 #spl.out .spk,#spl.out #splDots span,#splSwitch.out .spk,#splSwitch.out #splDots span{animation:none!important}
 @media(prefers-reduced-motion:reduce){#spl,#spl *{animation-duration:.01s!important;animation-delay:0s!important}}
 body{margin:0;background:#f5f5f4;font-family:"AdorshoDigits","Hind Siliguri","Inter",sans-serif}
-.bill-avatar-thin>div{border-width:1px!important}
+.bill-avatar-thin div{border-width:1px!important;border-radius:50%!important}
 </style>
     
 </head>
@@ -21574,13 +21574,13 @@ width: 2rem;
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="flex items-center gap-1.5 shrink-0" style="margin-top:-12px;margin-right:-5px">
+                                                <div class="flex items-center gap-1.5 shrink-0" style="margin-top:-6px;margin-right:-5px">
                                                     <span class="text-xs font-bold" style="${isOn ? 'color:#059669' : 'color:#94A3B8'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
                                                     <div class="rounded-full transition-colors" style="width:32px;height:16px;padding:2px;${isOn ? 'background-color:#059669' : 'background-color:#DC2626'}">
                                                         <div class="rounded-full bg-white shadow toggle-dot" style="width:12px;height:12px;transform:translateX(${isOn ? '16px' : '0'})"></div>
                                                     </div>
                                                 </div>
-                                                <span style="position:absolute;left:50%;bottom:7px;transform:translateX(-50%)">${renderBalanceBadge(getDerivedBalance(u.id))}</span>
+                                                <span style="position:absolute;left:50%;bottom:7px;transform:translateX(-50%);background:#fff;border:1.5px solid ${getDerivedBalance(u.id)>=0?'#34D399':'#F87171'};color:${getDerivedBalance(u.id)>=0?'#34D399':'#F87171'};padding:1px 7px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap">${getDerivedBalance(u.id)>=0?'জমা: ৳'+getDerivedBalance(u.id):'বাকি: ৳'+Math.abs(getDerivedBalance(u.id))}</span>
                                                 <span style="position:absolute;top:0;right:0;width:0;height:0">${getMemberSerial(u) !== null ? renderSerialBadge(u, '', false, false, false, 20) : ''}</span>
                                                 </div>
                                             </div>
@@ -21713,13 +21713,13 @@ width: 2rem;
                                                         </div>
                                                     </div>
                                                     
-                                                    <div class="flex items-center gap-1.5 shrink-0" style="margin-top:-12px;margin-right:-5px">
+                                                    <div class="flex items-center gap-1.5 shrink-0" style="margin-top:-6px;margin-right:-5px">
                                                         <span class="text-xs font-bold" style="${isOn ? fc.text : 'color:#94A3B8'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
                                                         <div class="rounded-full transition-colors" style="width:32px;height:16px;padding:2px;${isOn ? fc.on : fc.off}">
                                                             <div class="rounded-full bg-white shadow toggle-dot" style="width:12px;height:12px;transform:translateX(${isOn ? '16px' : '0'})"></div>
                                                         </div>
                                                     </div>
-                                                    <span style="position:absolute;left:50%;bottom:7px;transform:translateX(-50%)">${renderBalanceBadge(bal)}</span>
+                                                    <span style="position:absolute;left:50%;bottom:7px;transform:translateX(-50%);background:#fff;border:1.5px solid ${bal>=0?'#34D399':'#F87171'};color:${bal>=0?'#34D399':'#F87171'};padding:1px 7px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap">${bal>=0?'জমা: ৳'+bal:'বাকি: ৳'+Math.abs(bal)}</span>
                                                     <span style="position:absolute;top:0;right:0;width:0;height:0">${getMemberSerial(u) !== null ? renderSerialBadge(u, '', false, false, false, 20) : ''}</span>
                                                 </div>
                                             </div>
