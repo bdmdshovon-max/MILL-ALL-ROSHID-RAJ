@@ -21244,7 +21244,7 @@ width: 2rem;
         const bazarEntriesByDay = {};
         monthBazar.forEach(b => {
             const d = bazarEntryDay(b);
-            if (d >= 1 && d <= bazarDaysInMonth) (bazarEntriesByDay[d] = bazarEntriesByDay[d] || []).push(b);
+            if (d >= 1 && d <= bazarDaysInMonth && !(bazarEntriesByDay[d] || []).some(x => x.userId === b.userId)) (bazarEntriesByDay[d] = bazarEntriesByDay[d] || []).push(b);
         });
 
         return `
@@ -23207,7 +23207,7 @@ width: 2rem;
         const memberBazarEntriesByDay = {};
         allMonthBazar.forEach(b => {
             const d = bazarEntryDay(b);
-            if (d >= 1 && d <= memberBazarDaysInMonth) (memberBazarEntriesByDay[d] = memberBazarEntriesByDay[d] || []).push(b);
+            if (d >= 1 && d <= memberBazarDaysInMonth && !(memberBazarEntriesByDay[d] || []).some(x => x.userId === b.userId)) (memberBazarEntriesByDay[d] = memberBazarEntriesByDay[d] || []).push(b);
         });
 
         return `
