@@ -18104,7 +18104,7 @@ width: 2rem;
 
                         <div class="grid grid-cols-3 gap-2">
                             <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-                                <div class="text-[10px] text-emerald-700">মিল অন</div>
+                                <div class="text-[10px] text-emerald-700">মিল ON</div>
                                 <div class="text-sm font-extrabold text-emerald-900">${summary.onCount} বেলা</div>
                             </div>
                             <div class="month-guest-box p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
@@ -22935,7 +22935,7 @@ width: 2rem;
                                 ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#FACC15;color:#713F12;min-width:128px">সংগৃহীত ✓</button>`
                                 : status === 'pending'
                                 ? `<button type="button" ${off ? 'disabled' : ''} data-fn-click="memberCollectMeal" data-args-click="s:${sk}" class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap${off ? ' opacity-50' : ''}" style="background:#059669;min-width:128px">সংগ্রহ করুন</button>`
-                                : `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap" style="background:#9CA3AF;min-width:128px">মিল অফ</button>`;
+                                : `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap" style="background:#9CA3AF;min-width:128px">মিল OFF</button>`;
                             return `<div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white" style="border:1px solid #FDE68A">
                                 <div class="font-extrabold text-slate-900 text-sm">${MEAL_SLOTS[sk].label}</div>
                                 ${btn}
@@ -23081,7 +23081,7 @@ width: 2rem;
         const summary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
         // একটাই মার্জড বক্সে তিন গ্রুপের বেলাভিত্তিক হিসাব (2026-12-10) —
         // দুপুর / রাত / সকাল আলাদা করে, নিচে মোট। তিন গ্রুপ পাশাপাশি
-        // তিন কলামে (মিল অন → মিল অফ ছিল → গেস্ট মিল); প্রতিটা লাইন
+        // তিন কলামে (মিল অন → মিল OFF ছিল → গেস্ট মিল); প্রতিটা লাইন
         // নিজের সাদা চিকন বক্সে: নির্দিষ্ট প্রস্থের লেবেল, যাতে সব
         // কোলন (:) এক লাইনে থাকে। সরু কলামে জায়গা বাঁচাতে লাইনগুলো
         // কমপ্যাক্ট — আইকন নেই, লেখা 10px, লেবেল w-9 (সর্বমোট 32.8px),
@@ -23104,11 +23104,11 @@ width: 2rem;
                             <div class="box-head-strip" style="background-color:#059669">মিল হিস্ট্রি</div>
                             <div class="mt-1.5 grid grid-cols-3 gap-1.5">
                                 <div>
-                                    <div class="text-center text-[12px] font-extrabold text-emerald-700 mb-1">মিল অন</div>
+                                    <div class="text-center text-[12px] font-extrabold text-emerald-700 mb-1">মিল ON</div>
                                     <div class="space-y-1 text-[10px] font-bold text-left text-emerald-700">${slotLines(summary.onBySlot, 'বেলা')}${statLine('সর্বমোট', 'w-9', `${summary.onCount} বেলা`)}</div>
                                 </div>
                                 <div>
-                                    <div class="text-center text-[12px] font-extrabold text-rose-600 mb-1">মিল অফ ছিল</div>
+                                    <div class="text-center text-[12px] font-extrabold text-rose-600 mb-1">মিল OFF ছিল</div>
                                     <div class="space-y-1 text-[10px] font-bold text-left text-rose-600">${slotLines(summary.offBySlot, 'বেলা')}${statLine('সর্বমোট', 'w-9', `${summary.offCount} বেলা`)}</div>
                                 </div>
                                 <div>
@@ -23165,7 +23165,7 @@ width: 2rem;
                                                             <div style="${hasPendingDiff ? 'margin-left:18px' : ''}">
                                                             <div class="text-[10px] font-bold text-slate-700">${MEAL_SLOTS[sk].label}</div>
                                                             <div class="text-[11px] font-extrabold mt-0.5 ${dispOn ? 'text-emerald-700' : 'text-rose-600'}">
-                                                                ${dispOn ? `অন (৳${m.rate})` : 'অফ ছিল'}
+                                                                ${dispOn ? `ON (৳${m.rate})` : 'OFF ছিল'}
                                                             </div>
                                                             ${dispGuests > 0 ? `
                                                                 <div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold inline-block">
