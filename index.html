@@ -22365,7 +22365,8 @@ width: 2rem;
             { id: 'meal', label: 'মিল', icon: ICONS.utensils },
             { id: 'bazar', label: 'বাজার', icon: ICONS.bazar },
             { id: 'other', label: 'অন্যান্য', icon: ICONS.expense },
-            { id: 'users', label: 'মেম্বার', icon: ICONS.users, badge: pendingCount }
+            { id: 'users', label: 'মেম্বার', icon: ICONS.users, badge: pendingCount },
+            { id: 'bills', label: 'বিল সমূহ', icon: ICONS.wallet }
         ];
 
         let content = '';
@@ -22380,7 +22381,7 @@ width: 2rem;
         else if (state.activeTab === 'historydetail') content = renderAdminHistoryDetail();
         else if (state.activeTab === 'mealpdf') content = renderAdminMealPdf();
         else if (state.activeTab === 'bazar') content = renderAdminBazar();
-        else if (state.activeTab === 'other') content = renderAdminOther();
+        else if (state.activeTab === 'other' || state.activeTab === 'bills') content = renderAdminOther();
         else if (state.activeTab === 'linkbranding') content = renderAdminLinkBranding();
         else if (state.activeTab === 'subadmins') content = renderAdminSubAdmins();
         else if (state.activeTab === 'memberserial') content = renderAdminMemberSerial();
@@ -22480,7 +22481,7 @@ width: 2rem;
 
                 
                 <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-gold-300/50 shadow-[0_-10px_28px_-16px_rgba(6,78,59,0.35)] px-2 py-1.5" style="background-color:#ffffff">
-                    <div class="grid grid-cols-5 gap-1">
+                    <div class="grid grid-cols-6 gap-1">
                         ${navItems.map(item => `
                             <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"
                                 class="bottom-nav-btn bottom-nav-btn--${item.id} relative py-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${
