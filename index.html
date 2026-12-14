@@ -21965,9 +21965,9 @@ width: 2rem;
                                         <div class="flex items-start justify-between gap-1">
                                             <div class="flex items-center gap-4 min-w-0">
                                                 <span style="position:relative;display:inline-block;flex-shrink:0">${renderAvatar(u, 'w-10 h-10', 'text-base')}${isSubAdminActive(u) ? `<span style="position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:9999px;background:#7C3AED;border:2px solid #FFFFFF;color:#FFFFFF;display:flex;align-items:center;justify-content:center">${ICONS.shield.replace('class="w-5 h-5"','style="width:9px;height:9px"')}</span>` : ''}</span>
-                                                <div class="min-w-0">
-                                                    <div class="font-extrabold text-slate-900 text-xs group-hover:text-emerald-700 truncate" style="line-height:1.15">${escapeHtml(u.name)}</div>
-                                                    <span class="inline-flex items-center text-[11px] font-extrabold text-emerald-700 leading-none" style="margin-top:1px">${escapeHtml(u.room)}</span>
+                                                <div class="min-w-0" style="display:flex;flex-direction:column;justify-content:center;align-self:stretch">
+                                                    <div class="font-extrabold text-slate-900 text-xs group-hover:text-emerald-700 truncate" style="line-height:1">${escapeHtml(u.name)}</div>
+                                                    <span class="inline-flex items-center text-[11px] font-extrabold text-emerald-700 leading-none" style="margin-top:2px">${escapeHtml(u.room)}</span>
                                                 </div>
                                             </div>
                                             
