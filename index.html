@@ -5257,7 +5257,7 @@ width: 2rem;
 
         // সাব-অ্যাডমিন (ছাপ এডমিন) ব্যবস্থাপনা
         subAdminGrant: null, // { userId, mode: 'grant' | 'extend', months: ['YYYY-MM', ...], year } — গ্র্যান্ট মডালের খসড়া (ক্ষণস্থায়ী)
-        panelMode: 'admin', // সাব-অ্যাডমিনের জন্য: 'admin' | 'member' (নিজের মেম্বার ভিউ)
+        panelMode: 'admin', adminViewKind: 'main', // সাব-অ্যাডমিনের জন্য: 'admin' | 'member' (নিজের মেম্বার ভিউ)
 
         blockedUsers: [], // [{ id: userId, userId, reason, blockedAt }] — শেয়ার করা ক্লাউড ডেটাতেই থাকে
         userLicenses: [], // [{ id, userId, endsAt, createdAt }] — সময়ভিত্তিক লাইসেন্স; endsAt = epoch ms
@@ -5498,7 +5498,7 @@ width: 2rem;
     function isOriginalMainAdmin(user) { return Boolean(user && user.role === 'admin'); }
     function isMasterAdmin(user) { return Boolean(user && user.role === 'member' && user.status === 'approved' && user.isMasterAdmin); }
     function isMainAdmin(user) {
-        return isOriginalMainAdmin(user) || (isMasterAdmin(user) && state.currentUserId === user.id && state.panelMode === 'admin');
+        return isOriginalMainAdmin(user) || (isMasterAdmin(user) && state.currentUserId === user.id && state.panelMode === 'admin' && state.adminViewKind !== 'sub');
     }
 
     // সাব-অ্যাডমিন অ্যাক্সেস সক্রিয় কিনা — এখন মাসের তালিকাই নির্ধারক:
@@ -13502,12 +13502,12 @@ width: 2rem;
         } catch (e) {}
     }
 
-    function togglePanelMode() {
+    function togglePanelMode(kind) { if(kind==='sub'||kind==='main') state.adminViewKind=kind;
         const user = getCurrentUser();
         if (!user || isOriginalMainAdmin(user) || (!isMasterAdmin(user) && !isSubAdminActive(user))) return;
         // যেকোনো লিংকেই সাব-অ্যাডমিন ভিউ বদলাতে পারবেন — মেম্বার লিংক
         // দিয়েও তিনি নিজের মেম্বার ভিউ থেকে অ্যাডমিন প্যানেলে যেতে পারবেন
-        state.panelMode = state.panelMode === 'member' ? 'admin' : 'member';
+        state.panelMode = kind ? 'admin' : (state.panelMode === 'member' ? 'admin' : 'member');
         savePanelMode();
         clearLedgerSelection(); // CHANGE 7 (সংশোধিত): ভিউ বদলে সিলেকশন মুছে যায় — অ্যাডমিন পেজের সিলেকশন মেম্বার পেজে যাবে না
         // 'bazar', 'other', 'foodquality', 'memberinfo' ও 'ledger' দুই প্যানেলেই আছে, তাই সেগুলো 그대로 থাকে; বাকি ট্যাবগুলো মিলিয়ে নেওয়া হয়
@@ -24050,7 +24050,7 @@ width: 2rem;
     function menuGoClaimBazar() { sideMenuOpen = false; setActiveTab('bazar'); }
     function menuGoEmergencyContacts() { sideMenuOpen = false; setActiveTab('emergencycontacts'); }
     function menuGoMonthlyIncome() { sideMenuOpen = false; setActiveTab('monthlyincome'); }
-    function menuGoAdminPanel() { sideMenuOpen = false; togglePanelMode(); }
+    function menuGoAdminPanel(kind) { sideMenuOpen = false; togglePanelMode(kind); }
     function menuGoMemberView() { sideMenuOpen = false; togglePanelMode(); }
     function menuGoAdminLinkBranding() { sideMenuOpen = false; setActiveTab('linkbranding'); }
     function menuGoAdminMealHistory() { sideMenuOpen = false; setActiveTab('mealhistory'); }
@@ -24305,7 +24305,7 @@ width: 2rem;
                         ${isMasterAdmin(user) ? `
                         <div class="mx-3 mt-3 border-t border-blue-100"></div>
                         <div class="px-3 mt-3">
-                            <button data-fn-click="menuGoAdminPanel" class="w-full p-3 rounded-2xl text-left shadow-sm text-white transition" style="background:#B45309;border:1px solid #B45309"><div class="flex items-center gap-2.5"><span class="drawer-nav-icon" style="color:#FFFFFF">${ICONS.shield}</span><div class="min-w-0"><div class="font-bold text-sm">মেইন অ্যাডমিন সুইচ</div></div></div></button>
+                            <button data-fn-click="menuGoAdminPanel" data-args-click="s:sub" class="w-full p-3 rounded-2xl text-left shadow-sm text-white transition" style="background:#7C3AED;border:1px solid #7C3AED;margin-bottom:8px"><div class="flex items-center gap-2.5"><span class="drawer-nav-icon" style="color:#FFFFFF">${ICONS.users}</span><div class="font-bold text-sm">সাব-অ্যাডমিন</div></div></button><button data-fn-click="menuGoAdminPanel" data-args-click="s:main" class="w-full p-3 rounded-2xl text-left shadow-sm text-white transition" style="background:#B45309;border:1px solid #B45309"><div class="flex items-center gap-2.5"><span class="drawer-nav-icon" style="color:#FFFFFF">${ICONS.shield}</span><div class="font-bold text-sm">মেইন অ্যাডমিন</div></div></button>
                         </div>` : isSubAdminActive(user) ? `
                         <div class="mx-3 mt-3 border-t border-blue-100"></div>
                         <div class="px-3 mt-3">
@@ -24397,6 +24397,7 @@ width: 2rem;
                                 <button data-fn-click="setAdminDrawerFilter" data-args-click="s:main" style="background:${drawerShowMain ? '#059669' : '#FFFFFF'};color:${drawerShowMain ? '#FFFFFF' : '#059669'};border:1px solid ${drawerShowMain ? '#059669' : '#059669'}" class="w-full px-2 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center justify-center gap-2"><span>${ICONS.shield}</span> মেইন অ্যাডমিন</button>
                                 <button data-fn-click="setAdminDrawerFilter" data-args-click="s:sub" style="background:${drawerShowSub ? '#7C3AED' : '#FFFFFF'};color:${drawerShowSub ? '#FFFFFF' : '#7C3AED'};border:1px solid ${drawerShowSub ? '#7C3AED' : '#7C3AED'}" class="w-full px-2 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center justify-center gap-2"><span>${ICONS.users}</span> সাব-অ্যাডমিন</button>
                             </div>` : ''}
+                            ${isMasterAdmin(user) && state.adminViewKind==='sub' ? `<button data-fn-click="menuGoAdminPanel" data-args-click="s:main" class="w-full p-3 rounded-2xl text-left shadow-sm text-white transition" style="background:#B45309;border:1px solid #B45309"><div class="flex items-center gap-2.5"><span class="drawer-nav-icon" style="color:#FFFFFF">${ICONS.shield}</span><div class="font-bold text-sm">মেইন অ্যাডমিন</div></div></button>` : ''}
                             ${(isMasterAdmin(user) || isSubAdminActive(user)) ? `
                             <button data-fn-click="menuGoMemberView" class="w-full p-3 rounded-2xl text-left shadow-sm text-white transition" style="background:#059669;border:1px solid #059669">
                                 <div class="flex items-center gap-2.5">
