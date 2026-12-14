@@ -7750,7 +7750,7 @@ width: 2rem;
                 }
             });
         });
-        // গেস্ট ফি: প্রতিদিন একবার — দুপুর/রাতের মধ্যে বড় গেস্ট সংখ্যা × ৳১০
+        // গেস্ট ফি: প্রতিদিন একবার — দুপুর/রাতের মধ্যে বড় গেস্ট সংখ্যা × ৳10
         const feeGuests = {}; // 'userId|date' -> সর্বোচ্চ গেস্ট সংখ্যা
         ['lunch', 'dinner'].forEach(slot => {
             Object.keys(kept).forEach(k => {
@@ -7780,7 +7780,7 @@ width: 2rem;
                 actualFee[key] = (actualFee[key] || 0) + amt;
             } else if (tx.type === 'refund') {
                 // ফি-র ফেরত আগে — তার বিবরণেও ' মিল' থাকে, তাই মিলের
-                // ফেরত ভেবে ভুল হবে (২০২৬-১২-০১-এর ৳১০-এর পাঠ)
+                // ফেরত ভেবে ভুল হবে (২০২৬-১২-০১-এর ৳10-এর পাঠ)
                 if (isGuestFeeRefundTx(tx)) actualFee[key] = (actualFee[key] || 0) + amt;
                 else if (isMealRefundTx(tx)) actualMeal[key] = (actualMeal[key] || 0) + amt;
             }
@@ -8032,7 +8032,7 @@ width: 2rem;
                         <h4 class="text-sm font-extrabold text-slate-900 mb-2">যা এখনো বাকি / যাচাই দরকার</h4>
                         <div class="space-y-1.5">${unresolved.map(t => `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800">${t}</div>`).join('')}</div>
                     </div>` : ''}
-                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">গ্যাস কেনার দুটি একই রেকর্ড (প্রতিটি ৳২,০৪০) ছোঁয়া হয়নি — একটা না দুটো আসল কেনা, তা যাচাই করে জানাবেন।</div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">গ্যাস কেনার দুটি একই রেকর্ড (প্রতিটি ৳2,040) ছোঁয়া হয়নি — একটা না দুটো আসল কেনা, তা যাচাই করে জানাবেন।</div>
                     <button data-fn-click="closeModal" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-sm font-extrabold transition">ঠিক আছে</button>
                 </div>`;
     }
@@ -8471,7 +8471,7 @@ width: 2rem;
                         <h4 class="text-sm font-extrabold text-slate-900 mb-2">যা এখনো বাকি / যাচাই দরকার</h4>
                         <div class="space-y-1.5">${unresolved.map(t => `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800">${t}</div>`).join('')}</div>
                     </div>` : ''}
-                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">গ্যাস কেনার দুটি একই রেকর্ড (প্রতিটি ৳২,০৪০) ছোঁয়া হয়নি — একটা না দুটো আসল কেনা, তা যাচাই করে জানাবেন।</div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">গ্যাস কেনার দুটি একই রেকর্ড (প্রতিটি ৳2,040) ছোঁয়া হয়নি — একটা না দুটো আসল কেনা, তা যাচাই করে জানাবেন।</div>
                     <button data-fn-click="closeModal" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-sm font-extrabold transition">ঠিক আছে</button>
                 </div>`;
     }
@@ -8793,7 +8793,7 @@ width: 2rem;
                         <div class="space-y-1.5">${unresolved.map(t => `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800">${t}</div>`).join('')}</div>
                     </div>` : ''}
                     <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-[11px] font-bold text-sky-800">মেরামতের ১ মিনিট পর আবার তাজা যাচাই হবে — তখনো কিছু ফিরে এলে আবার মেরামত হবে।</div>
-                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">গ্যাস কেনার দুটি একই রেকর্ড (প্রতিটি ৳২,০৪০) ছোঁয়া হয়নি — একটা না দুটো আসল কেনা, তা যাচাই করে জানাবেন।</div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">গ্যাস কেনার দুটি একই রেকর্ড (প্রতিটি ৳2,040) ছোঁয়া হয়নি — একটা না দুটো আসল কেনা, তা যাচাই করে জানাবেন।</div>
                     <button data-fn-click="closeModal" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-sm font-extrabold transition">ঠিক আছে</button>
                 </div>`;
     }
@@ -8844,7 +8844,7 @@ width: 2rem;
     // v3 ব্যালেন্স পুনর্গঠন — প্রত্যেক মেম্বারের সংরক্ষিত ব্যালেন্স :=
     // তাঁর সব মাসের লেনদেনের যোগফল (মোছার পরের ঠিক করা লেনদেন)।
     // অজানা ইউজার (u_1796452510840_yv21l) state.users-এ নেই বলে তাঁর
-    // লেনদেন কোনো ব্যালেন্সে যায় না — তাঁর +৳৪৫০ কারো ব্যালেন্সে যোগ হয় না।
+    // লেনদেন কোনো ব্যালেন্সে যায় না — তাঁর +৳450 কারো ব্যালেন্সে যোগ হয় না।
     // খালি/না-লোড হওয়া স্লাইসে চলবে না — এটাই শূন্য-ব্যালেন্সের ঘটনার গার্ড:
     // মোট লেনদেন ০ হলে বা ডিসেম্বরের স্লাইস না থাকলে refused:true ফেরত যায়।
     function rebuildCleanupV3Balances(allSlices) {
@@ -9315,10 +9315,10 @@ width: 2rem;
 
     // একবারের ডাবল-মেরামত v3b (2026-12-11): v3-এর মেরামতের পরেও
     // লাইভে থেকে যাওয়া দুটি ডাবল — (ক) ২০২৬-১২-০৩-এর দুটি হুবহু
-    // এক গ্যাস ক্রয় (৳২,০৪০ করে) — একটিই কেনা ধরে একটা মোছা হয়;
-    // (খ) সুবিরের ২০২৬-১২-১০-এর ৩টি ফেরত গ্রুপ (সকাল ৳১০, রাত ৳৫০,
-    // দুপুর ৳৫০ — প্রত্যেকটি ×২) — প্রতি গ্রুপের এক কপি মোছা হয়
-    // (মোট ৳১১০ — তাঁর ব্যালেন্স ওই টাকাই কমে, এটাই সংশোধন)।
+    // এক গ্যাস ক্রয় (৳2,040 করে) — একটিই কেনা ধরে একটা মোছা হয়;
+    // (খ) সুবিরের ২০২৬-১২-১০-এর ৩টি ফেরত গ্রুপ (সকাল ৳10, রাত ৳50,
+    // দুপুর ৳50 — প্রত্যেকটি ×২) — প্রতি গ্রুপের এক কপি মোছা হয়
+    // (মোট ৳110 — তাঁর ব্যালেন্স ওই টাকাই কমে, এটাই সংশোধন)।
     // গ্রুপিংয়ের চাবি নজরদারি স্ক্যানের (৬)/(৭)-এর চাবিই — একই
     // নিয়ম, দুই জায়গায় দুই রকম ডিটেক্টর নয়। হার্ডকোড করা id নয়:
     // লাইভ ডেটা থেকেই ডাবল বের করা হয়, তাই নতুন ডাবল এলে সেটাও
@@ -9835,17 +9835,17 @@ width: 2rem;
     }
 
     // একবারের মেরামত v3c (2026-12-11): সুবিরের ২০২৬-১২-১০-এর
-    // বাড়তি ৩টি মিল চার্জ ('মিল অন করায় কর্তন' — সকাল ৳১০,
-    // রাত ৳৫০, দুপুর ৳৫০) মোছা হয়। আসল চার্জ ('সকাল/রাত/দুপুর
+    // বাড়তি ৩টি মিল চার্জ ('মিল অন করায় কর্তন' — সকাল ৳10,
+    // রাত ৳50, দুপুর ৳50) মোছা হয়। আসল চার্জ ('সকাল/রাত/দুপুর
     // মিল (১০ ডিসেম্বর, ২০২৬)') আর একক ফেরত সেট ('মিল অফ করায়
     // ফেরত') ছোঁয়া হয় না — প্রতি বেলায় ১টি চার্জ + ১টি ফেরত
-    // থাকে, নিট ৳০ = মিল রেকর্ড ৳০ (তিন বেলাই অফ)। v3b-এর
+    // থাকে, নিট ৳0 = মিল রেকর্ড ৳0 (তিন বেলাই অফ)। v3b-এর
     // ছাঁচেই: আলাদা চিহ্ন (dataCleanupV3c), মেইন অ্যাডমিন ছাড়া
     // চলবে না, v3b-এর চিহ্ন আসার পরেই চলবে, যাচাই-তারপর-মোছা
     // + read-back, ফিরে এলে আবার মেরামত, পরিষ্কার থাকলে ০ মোছা।
     // ব্যালেন্স: মোছা চার্জের টাকা stored ব্যালেন্সেও যোগ হয়
     // (dual-write — u.balance -= amount; amount ঋণাত্মক বলে
-    // ব্যালেন্স বাড়ে, -৳২১০ → -৳১০০); ডেরাইভড ব্যালেন্স
+    // ব্যালেন্স বাড়ে, -৳210 → -৳100); ডেরাইভড ব্যালেন্স
     // লেনদেন থেকেই বাড়ে। v3-এর টম্বস্টোনই ব্যবহার হয়।
     const CLEANUP_V3C_SUBIR_USER_ID = 'u_1796719350639_peq0p';
     const CLEANUP_V3C_DATE = '2026-12-10';
@@ -9895,7 +9895,7 @@ width: 2rem;
             plan.keepRefunds.push(refunds[0].id);
         });
         if (plan.diffs.length > 0) return plan;
-        // মিল রেকর্ড: ১০ ডিসেম্বরে সুবিরের তিন বেলাই অফ — নইলে নিট ৳০ হওয়ার কথা নয়
+        // মিল রেকর্ড: ১০ ডিসেম্বরে সুবিরের তিন বেলাই অফ — নইলে নিট ৳0 হওয়ার কথা নয়
         const meals = Array.isArray(decSlice.meals) ? decSlice.meals : [];
         meals.forEach(m => {
             if (!m || m.date !== CLEANUP_V3C_DATE) return;
@@ -9976,13 +9976,13 @@ width: 2rem;
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <h3 class="text-lg font-extrabold text-slate-900">সুবিরের বাড়তি মিল চার্জ ঠিক করা হয়েছে</h3>
-                            <p class="text-xs text-slate-500 mt-1">১০ ডিসেম্বরের বাড়তি ৩টি চার্জ মোছা হয়েছে — আসল চার্জ আর ফেরত রয়ে গেছে, প্রতি বেলায় নিট ৳০। ক্লাউড থেকে আবার পড়ে যাচাই করা হয়েছে।</p>
+                            <p class="text-xs text-slate-500 mt-1">১০ ডিসেম্বরের বাড়তি ৩টি চার্জ মোছা হয়েছে — আসল চার্জ আর ফেরত রয়ে গেছে, প্রতি বেলায় নিট ৳0। ক্লাউড থেকে আবার পড়ে যাচাই করা হয়েছে।</p>
                         </div>
                         <button data-fn-click="closeModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0">${ICONS.x}</button>
                     </div>
                     ${summary.alreadyClean ? `<div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-[11px] font-bold text-sky-800">ডেটা আগেই পরিষ্কার ছিল — কিছু মোছা হয়নি (০টি)।</div>` : ''}
                     <div class="space-y-2 text-xs font-bold text-slate-700">
-                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>বাড়তি মিল চার্জ মোছা (সকাল ৳১০ + রাত ৳৫০ + দুপুর ৳৫০)</span><span class="shrink-0">${summary.deletedChargeTxs}টি — ৳${-summary.deletedChargeTotal}</span></div>
+                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>বাড়তি মিল চার্জ মোছা (সকাল ৳10 + রাত ৳50 + দুপুর ৳50)</span><span class="shrink-0">${summary.deletedChargeTxs}টি — ৳${-summary.deletedChargeTotal}</span></div>
                         ${balRows}
                         ${rbRows}
                     </div>
@@ -10197,12 +10197,12 @@ width: 2rem;
     // এমন দুই ইউজারের ৪টি অনাথ রেকর্ড মোছা হয় — মেম্বার
     // রেকর্ড আগেই নেই (আর ফেরানো যায় না), শুধু ছিটকে পড়া
     // লেনদেন/লগ/ভোটগুলোই মোছা হয়: (ক) u_1796452510840_yv21l-এর
-    // ৮ ডিসেম্বরের লেনদেন ২টি (দুপুর মিল -৳৫০, জমা +৳৫০০);
+    // ৮ ডিসেম্বরের লেনদেন ২টি (দুপুর মিল -৳50, জমা +৳500);
     // (খ) ওই ইউজারের ১ ডিসেম্বরের বাজার-লগ ১টি (বাজেট ২০০০ /
     // খরচ ১৯০০ — ডিসেম্বর ১-এর বাজার মোট এই লগের টাকাই কমবে);
     // (গ) u_1796886163043_gkmgj-এর ১০ ডিসেম্বরের খাবারের মানের
     // ভোট ১টি (১০০ — ওই দিনের গড় শুধু মেম্বারদের ভোটেই বের হবে)।
-    // কোনো মেম্বারের ব্যালেন্স ছোঁয়া হয় না (অনাথ ২ জনের +৳৪৫০
+    // কোনো মেম্বারের ব্যালেন্স ছোঁয়া হয় না (অনাথ ২ জনের +৳450
     // নিট কারো মোটে যোগ হয় না); v3c-এর মতোই আলাদা চিহ্ন
     // (dataCleanupV3d), মেইন অ্যাডমিন ছাড়া চলবে না, v3c-এর
     // চিহ্ন আসার পরেই চলবে, যাচাই-তারপর-মোছা + read-back,
@@ -10359,8 +10359,8 @@ width: 2rem;
                     </div>
                     ${summary.alreadyClean ? `<div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-[11px] font-bold text-sky-800">ডেটা আগেই পরিষ্কার ছিল — কিছু মোছা হয়নি (০টি)।</div>` : ''}
                     <div class="space-y-2 text-xs font-bold text-slate-700">
-                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>অনাথ লেনদেন মোছা (দুপুর মিল -৳৫০, জমা +৳৫০০)</span><span class="shrink-0">${summary.deletedTxCount}টি</span></div>
-                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>অনাথ বাজার-লগ মোছা (১ ডিসেম্বর, বাজেট ৳২০০০ / খরচ ৳১৯০০)</span><span class="shrink-0">${summary.deletedLogCount}টি</span></div>
+                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>অনাথ লেনদেন মোছা (দুপুর মিল -৳50, জমা +৳500)</span><span class="shrink-0">${summary.deletedTxCount}টি</span></div>
+                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>অনাথ বাজার-লগ মোছা (১ ডিসেম্বর, বাজেট ৳2000 / খরচ ৳1900)</span><span class="shrink-0">${summary.deletedLogCount}টি</span></div>
                         <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>অনাথ ভোট মোছা (১০ ডিসেম্বর, ১০০)</span><span class="shrink-0">${summary.deletedVoteCount}টি</span></div>
                         ${rbRows}
                     </div>
@@ -11047,7 +11047,7 @@ width: 2rem;
                 joinedAt: getTodayStr()
             },
             {
-                // ডেমো: সাধারণ মেম্বার (জমা ৳১০০০ − বিল ৳২৫০ = জমা ৳৭৫০)
+                // ডেমো: সাধারণ মেম্বার (জমা ৳1000 − বিল ৳250 = জমা ৳750)
                 id: 'u_6',
                 name: 'আরিফুল ইসলাম',
                 mobile: '01766666666',
@@ -11136,7 +11136,7 @@ width: 2rem;
             { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day1, type: 'meal', amount: -10, description: `সকাল মিল (${formatDateBN(day1)})` },
 
             { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'meal', amount: -100, description: `দুপুর মিল + ১ গেস্ট মিল (${formatDateBN(day1)})` },
-            { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'guest_fee', amount: -10, description: `গেস্ট মিল অতিরিক্ত চার্জ (দুপুর ১ জন × ৳১০) — ${formatDateBN(day1)}` },
+            { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'guest_fee', amount: -10, description: `গেস্ট মিল অতিরিক্ত চার্জ (দুপুর ১ জন × ৳10) — ${formatDateBN(day1)}` },
             { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day1)})` },
             { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day1)})` },
             { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day1)})` },
@@ -13929,17 +13929,17 @@ width: 2rem;
             </div>`;
         }).join('');
         const billCells = ['lunch', 'dinner', 'morning'].map(sk => `
-                    <div class="flex-1 text-center font-extrabold" style="min-width:0;padding:6px 2px;border:1px solid #A7F3D0;border-radius:8px;background:#ECFDF5;color:#047857;font-size:11px">${MEAL_SLOTS[sk].label} ৳${bn(s.slotStats[sk].bill || 0)}</div>`).join('');
+                    <div class="flex-1 text-center font-extrabold" style="min-width:0;padding:6px 2px;border:1px solid #A7F3D0;border-radius:8px;background:#ECFDF5;color:#047857;font-size:11px">${MEAL_SLOTS[sk].label} ৳${s.slotStats[sk].bill || 0}</div>`).join('');
         return rows + `
                 <div style="padding:10px 12px;border-radius:12px;background:#FFFFFF;color:#111827">
                     <div class="font-extrabold" style="font-size:13px;margin-bottom:8px">মিল বিল</div>
                     <div class="flex" style="gap:6px;min-width:0">${billCells}
                     </div>
-                    <div class="font-extrabold" style="font-size:12px;margin-top:8px;color:#2563EB">অতিরিক্ত মিল চার্জ: ৳${bn(s.guestFeeTotal || 0)}</div>
+                    <div class="font-extrabold" style="font-size:12px;margin-top:8px;color:#2563EB">অতিরিক্ত মিল চার্জ: ৳${s.guestFeeTotal || 0}</div>
                 </div>
                 <div class="flex items-center justify-between" style="gap:8px;padding:9px 12px;border-radius:12px;background:#F87171;color:#FFFFFF">
                     <span class="font-extrabold" style="font-size:13px">সর্বমোট মিল বিল</span>
-                    <span class="shrink-0 text-center font-extrabold" style="min-width:72px;padding:4px 10px;border-radius:8px;background:#FFFFFF;color:#DC2626;font-size:13px">৳${bn(s.mealBill || 0)}</span>
+                    <span class="shrink-0 text-center font-extrabold" style="min-width:72px;padding:4px 10px;border-radius:8px;background:#FFFFFF;color:#DC2626;font-size:13px">৳${s.mealBill || 0}</span>
                 </div>`;
     }
     function setMealDraftRate(slot, val) {
@@ -16118,7 +16118,7 @@ width: 2rem;
        9. ADMIN OTHER EXPENSES (শুধু দেখার হিসাব) & OTHER BILLS (অন করা মেম্বারদের থেকে কাটা)
        অন্যান্য খরচ: ছাত্রাবাসে কী খরচ হয়েছে তার রেকর্ড মাত্র — কারো ব্যালেন্স থেকে
        কোনো টাকা কাটা হয় না, সব মেম্বার শুধু দেখতে পাবেন।
-       অন্যান্য বিল: প্রতি মাসের নির্দিষ্ট অঙ্ক (যেমন ৳২৫০) — অটো সবার থেকে
+       অন্যান্য বিল: প্রতি মাসের নির্দিষ্ট অঙ্ক (যেমন ৳250) — অটো সবার থেকে
        কাটা হয় না। ফর্মে সব মেম্বার দেখানো হয়; অ্যাডমিন যাদের অন করে দেবেন,
        শুধুমাত্র তাদের ব্যালেন্স থেকে জনপ্রতি সমান অঙ্ক কেটে নেওয়া হয়।
        ========================================================================= */
@@ -17246,7 +17246,7 @@ width: 2rem;
         // উপর কাটা অন্যান্য বিল (গ্যাস বিল পেজের বিল), জরিমানা = এই
         // মাসের জরিমানা — দুটোই লেনদেন থেকে, আর পরে মুছে ফেলা বিল/
         // জরিমানার ফেরত বাদ দিয়ে (নিট খরচ)। মিল বাবদ = মিলের রেটের
-        // টাকা (নিজের + গেস্টের), গেস্ট অতিরিক্ত = দৈনিক ৳১০ চার্জ।
+        // টাকা (নিজের + গেস্টের), গেস্ট অতিরিক্ত = দৈনিক ৳10 চার্জ।
         // ফাইন পেজের অন্যান্য চার্জ (বিবরণ ঠিক 'অন্যান্য বিল') গ্যাস
         // বিলের লাইনে যাবে না — আলাদা 'অন্যান্য বিল' লাইন (2026-12-11)
         const otherFineCharges = txs.filter(tx => tx.type === 'other_bill' && (tx.description || '') === 'অন্যান্য বিল').reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
@@ -19176,7 +19176,7 @@ width: 2rem;
             const dueTotal = -netTotal;
             if (dueTotal > 0) {
                 const costTotal = depositTotal + dueTotal;
-                const bnAmt = (v) => '৳' + digitsToBn(String(Math.round(v * 100) / 100));
+                const bnAmt = (v) => '৳' + String(Math.round(v * 100) / 100);
                 items.push({ id: 'ntf:due:' + today, kind: 'due', date: today, title: 'বাকি', desc: `${namePrefix}আপনার বাকি (১ থেকে ${digitsToBn(String(todayParts[2]))} ${MONTHS_BN[todayParts[1] - 1]} ${digitsToBn(String(todayParts[0]))}) সর্বমোট জমা: ${bnAmt(depositTotal)}, সর্বমোট খরচ: ${bnAmt(costTotal)}, বর্তমান বাকি: ${bnAmt(dueTotal)}। অনুগ্রহ করে বাকি টাকা জমা দিন।` });
             }
         }
@@ -19831,8 +19831,8 @@ width: 2rem;
             unknownMap[tx.userId].net += (Number(tx.amount) || 0);
         });
         // (১০)–(১৪) নো-রিফান্ড হ্যান্ডঅফ (§12, 2026-12-11): ফেরতের
-        // সারি না থাকা নিজে কোনো সমস্যা নয় — চার্জ কমিয়ে (যেমন ৳১১০
-        // → ৳১০০) করা হলে ফেরতের সারি থাকার কথা নয়। যা ধরা হয় তা
+        // সারি না থাকা নিজে কোনো সমস্যা নয় — চার্জ কমিয়ে (যেমন ৳110
+        // → ৳100) করা হলে ফেরতের সারি থাকার কথা নয়। যা ধরা হয় তা
         // হলো আসল অমিল: ডাবল চার্জের নিট রেকর্ডের সঙ্গে না মেলা,
         // রেকর্ড ছাড়া চার্জ, গেস্ট ফি-র অমিল, চার্জ-ছাড়া পুরনো
         // ফেরত, সরে যাওয়া/হারানো সেটেলমেন্ট। ডাবল এন্ট্রি থাকলে
@@ -19902,7 +19902,7 @@ width: 2rem;
         });
         const orphanMealCharges = { groups: orphanMealRows.length, extraCount: orphanMealRows.length, extraTotal: orphanMealRows.reduce((s, r) => s + r.amount, 0), rows: orphanMealRows };
         // (১২) গেস্ট ফি: দেওয়া উচিত = রাখা এন্ট্রির দুপুর/রাতের
-        // গেস্ট সংখ্যার বড়টা × ৳১০; দেওয়া হয়েছে = গেস্ট-ফি সারির
+        // গেস্ট সংখ্যার বড়টা × ৳10; দেওয়া হয়েছে = গেস্ট-ফি সারির
         // যোগফল − পুরনো ফি-ফেরত। শুধু ওই (মেম্বার, তারিখ) দেখা হয়
         // যেখানে গেস্ট আছে বা ফি/ফেরতের সারি আছে।
         const guestFeeRows = [];
@@ -20574,7 +20574,7 @@ width: 2rem;
     }
 
     // পরিশোধ চিহ্ন (2026-12-09): ওই মাসে এই মেম্বারের 'বকেয়া পরিশোধ'
-    // লেনদেন আছে কি না — মাসের নিট ৳০ হলে আর এই লেনদেন থাকলে মেম্বার
+    // লেনদেন আছে কি না — মাসের নিট ৳0 হলে আর এই লেনদেন থাকলে মেম্বার
     // হোমের হিরো সবুজ 'পরিশোধ' দেখায়; নতুন খরচ হলে মাসের নিট আবার
     // বাকি/জমা হয়, তাই এই অবস্থা নিজে থেকেই সরে যায়।
     // পরিশোধ লেনদেন চেনা (অডিট ঠিক 2026-12-10, F6/b3): আসল পরিশোধে
@@ -20625,7 +20625,7 @@ width: 2rem;
                 ? { label: 'জমা', text: `৳${net}`, box: 'bg-emerald-50 border-emerald-200', val: 'text-emerald-700' }
                 : settled
                     ? { label: 'পরিশোধ', text: 'পরিশোধ', box: 'bg-emerald-50 border-emerald-200', val: 'text-emerald-700' }
-                    : { label: 'জমা', text: '৳০', box: 'bg-slate-50 border-slate-200', val: 'text-slate-600' };
+                    : { label: 'জমা', text: '৳0', box: 'bg-slate-50 border-slate-200', val: 'text-slate-600' };
         // সিরিয়াল (2026-12-09): এই পেজে সবার সারিতে নীল সিরিয়াল
         // ব্যাজ দেখায় — অ্যাপের অন্য জায়গার সবুজ ব্যাজ বদলায় না।
         const serialHtml = renderSerialBadge(u, '', true, false, true);
@@ -23486,7 +23486,7 @@ width: 2rem;
 
     // জমা-খরচের বিস্তারিত: একই দিনের মিল এক লাইনে (2026-12-09) —
     // দুপুর/রাত/সকালের চার্জ + গেস্ট মিল (রেটের টাকা) মিলিয়ে ওই দিনের
-    // মোট মিল খরচ এক লাইনে দেখায়; গেস্টের ৳১০ অতিরিক্ত চার্জ আলাদা
+    // মোট মিল খরচ এক লাইনে দেখায়; গেস্টের ৳10 অতিরিক্ত চার্জ আলাদা
     // লাইনে থাকে; একই দিনের জমাও এক লাইনে। গ্যাস বিল, জরিমানা, ফেরত
     // ইত্যাদি অন্য লেনদেন আগের মতো আলাদা লাইনেই থাকে।
     // লেজারে দেখানো চার্জের শিরোনাম (2026-12-11, file D — শুধু
@@ -23859,7 +23859,7 @@ width: 2rem;
         const heroMonthSummary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
         const heroMonthNet = heroMonthSummary.monthNet;
         // পরিশোধ (2026-12-09): নির্বাচিত মাসের হিসাব মিটে গেলে (মাসের
-        // নিট ৳০ + ওই মাসে পরিশোধ লেনদেন আছে) হিরো সবুজ হয়ে 'পরিশোধ'
+        // নিট ৳0 + ওই মাসে পরিশোধ লেনদেন আছে) হিরো সবুজ হয়ে 'পরিশোধ'
         // দেখায়; নতুন খরচ হলে মাসের নিট আবার বাকি/জমা হয়, তাই এই
         // অবস্থা নিজে থেকেই সরে যায়।
         const heroIsSettled = heroMonthNet === 0 && hasSettledDue(user.id, state.selectedYear, state.selectedMonth);
