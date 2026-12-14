@@ -5360,7 +5360,7 @@ width: 2rem;
             : 'linear-gradient(90deg,#5EEAD4,#0D9488)';
         if (oldStyle) return `<span class="inline-flex items-center px-1.5 rounded-md text-white font-extrabold shrink-0 ${extraClass}" style="background:${bg};height:16px;box-sizing:border-box"><span style="font-size:6.5px;line-height:1;align-self:flex-end;margin-bottom:2px">সিরিয়াল</span><span style="font-size:13px;line-height:1;margin-left:5px">${pad2(serial)}</span></span>`;
         const tri = warm ? 'linear-gradient(135deg,#93C5FD,#2563EB)' : 'linear-gradient(135deg,#5EEAD4,#0D9488)';
-        return `<span class="shrink-0 ${extraClass}" style="display:inline-block;width:60px;height:24px" aria-hidden="true"></span><span style="position:absolute;top:0;right:0;width:${triSize}px;height:${triSize}px;background:${tri};clip-path:polygon(0 0,100% 0,100% 100%);pointer-events:none"><span class="text-white font-extrabold" style="position:absolute;top:${Math.round(triSize/3)}px;right:${Math.round(triSize/3)}px;transform:translate(50%,-50%);font-size:${triSize<48?11:13}px;line-height:1">${pad2(serial)}</span></span>`;
+        return `<span class="shrink-0 ${extraClass}" style="display:inline-block;width:60px;height:24px" aria-hidden="true"></span><span style="position:absolute;top:0;right:0;width:${triSize}px;height:${triSize}px;background:${tri};clip-path:polygon(0 0,100% 0,100% 100%);pointer-events:none"><span class="text-white font-extrabold" style="position:absolute;top:${Math.round(triSize/3)}px;right:${Math.round(triSize/3)}px;transform:translate(50%,-50%);font-size:${triSize<=24?8:triSize<48?11:13}px;line-height:1">${pad2(serial)}</span></span>`;
     }
 
     // সিরিয়াল অনুযায়ী সাজানো (ছোট সিরিয়াল আগে); সিরিয়াল না থাকলে শেষে — সেখানে রুম নম্বরের ক্রমই থাকে
@@ -21568,20 +21568,20 @@ width: 2rem;
                                                 <div class="flex items-center gap-2.5 min-w-0">
                                                     <span class="bill-avatar-thin">${renderAvatar(u, 'w-10 h-10', 'text-xs')}</span>
                                                     <div class="min-w-0">
-                                                        <div class="font-bold text-slate-900 text-sm leading-snug truncate">${escapeHtml(u.name)}</div>
+                                                        <div class="font-bold text-slate-900 text-sm truncate" style="line-height:1.15">${escapeHtml(u.name)}</div>
                                                         <div class="mt-0.5 text-[11px] text-slate-500 flex items-center gap-1.5">
                                                             <span>${escapeHtml(u.room)}</span>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="flex items-center gap-1.5 shrink-0" style="margin-top:-14px">
+                                                <div class="flex items-center gap-1.5 shrink-0" style="margin-top:-12px;margin-right:-5px">
                                                     <span class="text-xs font-bold" style="${isOn ? 'color:#059669' : 'color:#94A3B8'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
-                                                    <div class="rounded-full transition-colors" style="width:38px;height:20px;padding:2px;${isOn ? 'background-color:#059669' : 'background-color:#DC2626'}">
-                                                        <div class="rounded-full bg-white shadow toggle-dot" style="width:16px;height:16px;transform:translateX(${isOn ? '18px' : '0'})"></div>
+                                                    <div class="rounded-full transition-colors" style="width:32px;height:16px;padding:2px;${isOn ? 'background-color:#059669' : 'background-color:#DC2626'}">
+                                                        <div class="rounded-full bg-white shadow toggle-dot" style="width:12px;height:12px;transform:translateX(${isOn ? '16px' : '0'})"></div>
                                                     </div>
                                                 </div>
                                                 <span style="position:absolute;left:50%;bottom:7px;transform:translateX(-50%)">${renderBalanceBadge(getDerivedBalance(u.id))}</span>
-                                                <span style="position:absolute;top:0;right:0;width:0;height:0">${getMemberSerial(u) !== null ? renderSerialBadge(u, '', false, false, false, 40) : ''}</span>
+                                                <span style="position:absolute;top:0;right:0;width:0;height:0">${getMemberSerial(u) !== null ? renderSerialBadge(u, '', false, false, false, 20) : ''}</span>
                                                 </div>
                                             </div>
                                         `;
@@ -21707,20 +21707,20 @@ width: 2rem;
                                                     <div class="flex items-center gap-2.5 min-w-0">
                                                         <span class="bill-avatar-thin">${renderAvatar(u, 'w-10 h-10', 'text-xs')}</span>
                                                         <div class="min-w-0">
-                                                            <div class="font-bold text-slate-900 text-sm leading-snug truncate">${escapeHtml(u.name)}</div>
+                                                            <div class="font-bold text-slate-900 text-sm truncate" style="line-height:1.15">${escapeHtml(u.name)}</div>
                                                             
                                                             <span class="mt-0.5 inline-flex items-center text-[11px] text-slate-500 leading-snug">${escapeHtml(u.room)}</span>
                                                         </div>
                                                     </div>
                                                     
-                                                    <div class="flex items-center gap-1.5 shrink-0" style="margin-top:-14px">
+                                                    <div class="flex items-center gap-1.5 shrink-0" style="margin-top:-12px;margin-right:-5px">
                                                         <span class="text-xs font-bold" style="${isOn ? fc.text : 'color:#94A3B8'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
-                                                        <div class="rounded-full transition-colors" style="width:38px;height:20px;padding:2px;${isOn ? fc.on : fc.off}">
-                                                            <div class="rounded-full bg-white shadow toggle-dot" style="width:16px;height:16px;transform:translateX(${isOn ? '18px' : '0'})"></div>
+                                                        <div class="rounded-full transition-colors" style="width:32px;height:16px;padding:2px;${isOn ? fc.on : fc.off}">
+                                                            <div class="rounded-full bg-white shadow toggle-dot" style="width:12px;height:12px;transform:translateX(${isOn ? '16px' : '0'})"></div>
                                                         </div>
                                                     </div>
                                                     <span style="position:absolute;left:50%;bottom:7px;transform:translateX(-50%)">${renderBalanceBadge(bal)}</span>
-                                                    <span style="position:absolute;top:0;right:0;width:0;height:0">${getMemberSerial(u) !== null ? renderSerialBadge(u, '', false, false, false, 40) : ''}</span>
+                                                    <span style="position:absolute;top:0;right:0;width:0;height:0">${getMemberSerial(u) !== null ? renderSerialBadge(u, '', false, false, false, 20) : ''}</span>
                                                 </div>
                                             </div>
                                         `;
