@@ -18815,7 +18815,7 @@ width: 2rem;
                     ${viewerIsMain ? `
                     <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FED7AA">
                         <div class="flex items-center gap-2.5">
-                            <span class="delete-head-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF">${ICONS.calendarX}</span>
+                            <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF">${ICONS.calendarX}</span>
                             <h3 class="font-extrabold text-base" style="color:#0F172A">একটি হিসাব ডিলিট <span class="text-sm font-bold" style="color:#64748B">(${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</span></h3>
                         </div>
                         <div>
@@ -18839,7 +18839,7 @@ width: 2rem;
                     </div>
                     <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FED7AA">
                         <div class="flex items-center gap-2.5">
-                            <span class="delete-head-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF">${ICONS.calendarX}</span>
+                            <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF">${ICONS.calendarX}</span>
                             <h3 class="font-extrabold text-base" style="color:#0F172A">মাসের হিস্ট্রি ডিলিট <span class="text-sm font-bold" style="color:#64748B">(${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</span></h3>
                         </div>
                         ${monthStats.totalEntries > 0 ? `
@@ -18850,7 +18850,7 @@ width: 2rem;
                             <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট জমা ৳${monthStats.totalDeposits}</span>
                             <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট কাটা/খরচ ৳${monthStats.totalCharges}</span>${monthStats.deductTotal > 0 ? `<span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মাইনাস ৳${monthStats.deductTotal}</span>` : ''}
                         </div>
-                        <button data-fn-click="askDeleteMonthHistory" data-args-click="n:${state.selectedYear}|n:${state.selectedMonth}" class="w-full px-4 py-3 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#EA580C;color:#FFFFFF">
+                        <button data-fn-click="askDeleteMonthHistory" data-args-click="n:${state.selectedYear}|n:${state.selectedMonth}" class="mx-auto w-56 px-4 py-2 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#EA580C;color:#FFFFFF">
                             <span class="delete-head-icon flex items-center">${ICONS.calendarX}</span> মাসের হিস্ট্রি ডিলিট
                         </button>
                         <p class="text-[11px] font-semibold leading-snug" style="color:#C2410C">সতর্কতা: ডিলিট হয়ে গেলে ওই মাসের হিস্ট্রি আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
@@ -18860,7 +18860,7 @@ width: 2rem;
                     </div>
                     <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FEE2E2">
                         <div class="flex items-center gap-2.5">
-                            <span class="delete-head-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#DC2626;color:#FFFFFF">${ICONS.trash}</span>
+                            <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#DC2626;color:#FFFFFF">${ICONS.trash}</span>
                             <h3 class="font-extrabold text-base" style="color:#0F172A">সব মাসের হিস্ট্রি ডিলিট</h3>
                         </div>
                         ${historyStats.totalEntries > 0 ? `
@@ -18872,7 +18872,7 @@ width: 2rem;
                             <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট জমা ৳${historyStats.totalDeposits}</span>
                             <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট কাটা/খরচ ৳${historyStats.totalCharges}</span>${historyStats.deductTotal > 0 ? `<span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মাইনাস ৳${historyStats.deductTotal}</span>` : ''}
                         </div>
-                        <button data-fn-click="askDeleteAllHistory" class="w-full px-4 py-3 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#DC2626;color:#FFFFFF">
+                        <button data-fn-click="askDeleteAllHistory" class="mx-auto w-56 px-4 py-2 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#DC2626;color:#FFFFFF">
                             <span class="delete-head-icon flex items-center">${ICONS.trash}</span> সব মাসের হিস্ট্রি ডিলিট
                         </button>
                         <p class="text-[11px] font-semibold leading-snug" style="color:#DC2626">সতর্কতা: ডিলিট হয়ে গেলে হিস্ট্রি আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
@@ -18882,11 +18882,11 @@ width: 2rem;
                     </div>
                     <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FCA5A5">
                         <div class="flex items-center gap-2.5">
-                            <span class="delete-head-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#7F1D1D;color:#FFFFFF">${ICONS.reset}</span>
+                            <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#7F1D1D;color:#FFFFFF">${ICONS.reset}</span>
                             <h3 class="font-extrabold text-base" style="color:#0F172A">ফ্যাক্টরি রিসেট</h3>
                         </div>
                         ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" style="color:#7F1D1D">অ্যাডমিন প্যানেলের পাসওয়ার্ড এখনো সেট করা হয়নি — আগে মিল এক্সেস পেজ থেকে পাসওয়ার্ড সেট করুন, তারপর এখান থেকে রিসেট করা যাবে।</p>` : ''}
-                        <button data-fn-click="askResetDemoData" class="w-full px-4 py-3 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#7F1D1D;color:#FFFFFF">
+                        <button data-fn-click="askResetDemoData" class="mx-auto w-56 px-4 py-2 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#7F1D1D;color:#FFFFFF">
                             <span class="delete-head-icon flex items-center">${ICONS.reset}</span> ফ্যাক্টরি রিসেট
                         </button>
                         <p class="text-[11px] font-semibold leading-snug" style="color:#7F1D1D">সতর্কতা: রিসেট হয়ে গেলে কোনো ডেটাই আর ফেরত আনা যাবে না — তাই পাসওয়ার্ড ও দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
