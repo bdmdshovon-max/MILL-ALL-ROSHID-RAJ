@@ -21242,8 +21242,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">বাজারের তারিখ *</label>
-                                    <input type="date" required value="${dDraft.date}" data-fn-change="setDailyBazarDraftField" data-args-change="s:date|tv"
-                                        class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold">
+                                    <div class="flex gap-2"><input type="date" required value="${dDraft.date}" data-fn-change="setDailyBazarDraftField" data-args-change="s:date|tv" class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(dDraft.date,'g')}</div>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">কে বাজার করেছেন</label>
@@ -21299,8 +21298,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">বাজারের তারিখ *</label>
-                                    <input type="date" required value="${date}" data-fn-change="setBazarDraftField" data-args-change="s:date|tv"
-                                        class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold">
+                                    <div class="flex gap-2"><input type="date" required value="${date}" data-fn-change="setBazarDraftField" data-args-change="s:date|tv" class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(date,'g')}</div>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">মেম্বার নির্বাচন *</label>
@@ -21431,7 +21429,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">গ্যাস কেনার তারিখ *</label>
-                                <input type="date" required value="${g.date}" data-fn-change="setGasDraftField" data-args-change="s:date|tv" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-orange-500 outline-none text-sm font-bold">
+                                <div class="flex gap-2"><input type="date" required value="${g.date}" data-fn-change="setGasDraftField" data-args-change="s:date|tv" class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-orange-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(g.date,'g')}</div>
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">গ্যাসের প্রকৃত মূল্য *</label>
@@ -21487,8 +21485,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ *</label>
-                                <input type="date" required value="${date}" data-fn-change="setBillDraftField" data-args-change="s:date|tv"
-                                    class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-500 outline-none text-sm font-bold">
+                                <div class="flex gap-2"><input type="date" required value="${date}" data-fn-change="setBillDraftField" data-args-change="s:date|tv" class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(date,'g')}</div>
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">জনপ্রতি টাকার পরিমাণ *</label>
@@ -21598,8 +21595,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ *</label>
-                                <input type="date" required value="${date}" data-fn-change="setFineDraftField" data-args-change="s:date|tv"
-                                    class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-rose-500 outline-none text-sm font-bold">
+                                <div class="flex gap-2"><input type="date" required value="${date}" data-fn-change="setFineDraftField" data-args-change="s:date|tv" class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-rose-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(date,'g')}</div>
                             </div>
 
                             <div>
@@ -21700,8 +21696,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ *</label>
-                                <input type="date" required value="${date}" data-fn-change="setOtherDraftField" data-args-change="s:date|tv"
-                                    class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-teal-600 outline-none text-sm font-bold">
+                                <div class="flex gap-2"><input type="date" required value="${date}" data-fn-change="setOtherDraftField" data-args-change="s:date|tv" class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-teal-600 outline-none text-sm font-bold text-slate-800">${weekdayBox(date,'g')}</div>
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">খরচের বিবরণ *</label>
@@ -22759,7 +22754,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
             if (el) { el.focus(); el.setSelectionRange(val.length, val.length); }
         }, 250);
     }
-    function weekdayBox(d, c) { const p = String(d).split('-').map(Number); const w = DAYS_BN[new Date(p[0], p[1] - 1, p[2]).getDay()] || ''; return `<span class="flex items-center justify-center rounded-2xl text-sm font-extrabold shrink-0" style="width:96px;background:#FFFFFF;border:1px solid #D1D5DB;color:#1F2937">${w}</span>`; }
+    function weekdayBox(d, c) { const p = String(d).split('-').map(Number); const w = DAYS_BN[new Date(p[0], p[1] - 1, p[2]).getDay()] || ''; return `<span class="flex items-center justify-center rounded-2xl text-sm font-extrabold shrink-0" style="width:128px;background:#FFFFFF;border:1px solid #D1D5DB;color:#1F2937">${w}</span>`; }
     function renderCollectSearch() {
         return `<input id="collect-search" type="text" value="${escapeHtml(state.collectSearch || '')}" data-fn-input="onCollectSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল / মোবাইল দিয়ে খুঁজুন" class="w-full px-4 py-2 rounded-full border outline-none text-sm" style="border-color:#D1D5DB">`;
     }
