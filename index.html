@@ -15885,6 +15885,12 @@ width: 2rem;
             render();
             return;
         }
+        const _nowB = new Date(); const _deadline = new Date(parts[0], parts[1]-1, parts[2]-1, 20, 0, 0);
+        if (_nowB > _deadline) {
+            showToast('বাজার ডেট আগের দিন রাত ৮টার ভিতর নিতে হবে — এই তারিখের সময় পার হয়ে গেছে।', 'error');
+            render();
+            return;
+        }
         const dayEntries = getBazarEntriesForDateStr(dateStr);
         if (dayEntries.length > 0) {
             const other = getUserById(dayEntries[0].userId);
