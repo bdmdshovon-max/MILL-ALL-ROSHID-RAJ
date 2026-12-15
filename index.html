@@ -6075,7 +6075,7 @@ width: 2rem;
         } catch (e) {   }
     }
     function saveData(options) {
-        try{if(typeof cloudReady!=='undefined'&&cloudReady){const _idx=getMonthsIndex();const _sel=monthKey(state.selectedYear,state.selectedMonth);if(_idx.every(k=>k===_sel||monthCache[k])){(state.users||[]).forEach(u=>{if(u&&u.id)u.balance=getDerivedBalance(u.id);});}}}catch(e){}
+        try{if(typeof cloudReady!=='undefined'&&cloudReady){const _idx=getMonthsIndex();const _sel=monthKey(state.selectedYear,state.selectedMonth);if(_idx.every(k=>k===_sel||monthCache[k])){(state.users||[]).forEach(u=>{if(u&&u.id)u.balance=getDerivedBalance(u.id,null,null);});}}}catch(e){}
         bumpPerfDataVersion(); 
         writeSplMeta();
         options = options || {};
@@ -6460,18 +6460,21 @@ width: 2rem;
     
     
     
-    function getDerivedBalance(userId) {
+    function getDerivedBalance(userId, year, month) {
         if (!userId) return 0;
+        const _y = year === undefined ? state.selectedYear : year;
+        const _m = month === undefined ? state.selectedMonth : month;
         
         if (perfBalanceCache.version !== perfDataVersion || perfBalanceCache.fp !== perfLengthsFingerprint()) {
             const map = {};
             (collectAllMonthRecordsCached().transactions || []).forEach(tx => {
-                if (tx && tx.userId) map[tx.userId] = (map[tx.userId] || 0) + (Number(tx.amount) || 0);
+                if (tx && tx.userId) { const k = tx.userId + '|' + tx.year + '-' + tx.month; map[k] = (map[k] || 0) + (Number(tx.amount) || 0); map[tx.userId] = (map[tx.userId] || 0) + (Number(tx.amount) || 0); }
             });
             perfBalanceCache = { version: perfDataVersion, fp: perfLengthsFingerprint(), map };
         }
         triggerDerivedBalanceLoad();
-        return perfBalanceCache.map[userId] || 0;
+        if (_y === null) return perfBalanceCache.map[userId] || 0;
+        return perfBalanceCache.map[userId + '|' + _y + '-' + _m] || 0;
     }
 
     
@@ -17971,7 +17974,7 @@ width: 2rem;
         const targetIsBlocked = isUserBlocked(user);
         const targetIsSubAdmin = isSubAdminActive(user);
         const summary = getMemberMonthSummary(user.id, modal.year, modal.month);
-        const derivedBalance = getDerivedBalance(user.id);
+        const derivedBalance = getDerivedBalance(user.id, modal.year, modal.month);
         const years = [];
         for (let y = INITIAL_YEAR - 5; y <= INITIAL_YEAR + 5; y++) years.push(y);
 
