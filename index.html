@@ -10849,7 +10849,7 @@ width: 2rem;
         state.memberMealAccess = parsed.memberMealAccess === true;
         state.mealCollectAccess = parsed.mealCollectAccess === true;
         state.mealCarryForward = parsed.mealCarryForward === true;
-        state.smsAccess = parsed.smsAccess === true; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
+        state.smsAccess = parsed.smsAccess === true; state.smsKinds = parsed.smsKinds || {registration:true,due:true,bazar:true,settlement:true}; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
         
         
         
@@ -19598,7 +19598,7 @@ width: 2rem;
                             </button>
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${smsOn ? 'বাকি থাকলে ৫, ১০, ১৫, ২০, ২৫, ৩০ তারিখে ও বাজারের আগের দিন রাত ৮টায় SMS যাবে।' : 'কোনো SMS যাবে না।'}</p>
-                        ${smsOn ? [['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','সেটেলমেন্ট SMS']].map(([k,label])=>{const kon=!state.smsKinds||state.smsKinds[k]!==false;return `<div class="flex items-center justify-between gap-2 pt-1"><span class="text-xs font-bold ${kon?'text-emerald-700':'text-rose-600'}">${label} — ${kon?'চালু':'বন্ধ'}</span><button type="button" role="switch" aria-checked="${kon}" data-fn-click="toggleSmsKind" data-args-click="s:${k}" class="w-11 h-6 rounded-full p-0.5 transition-colors ${kon?'bg-emerald-600':'bg-rose-500'}"><div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${kon?'translate-x-5':'translate-x-0'}"></div></button></div>`;}).join('') : ''}
+                        ${smsOn ? [['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','পরিশোধ SMS']].map(([k,label])=>{const kon=!state.smsKinds||state.smsKinds[k]!==false;return `<div class="flex items-center justify-between gap-2 pt-1"><span class="text-xs font-bold ${kon?'text-emerald-700':'text-rose-600'}">${label} — ${kon?'চালু':'বন্ধ'}</span><button type="button" role="switch" aria-checked="${kon}" data-fn-click="toggleSmsKind" data-args-click="s:${k}" class="w-11 h-6 rounded-full p-0.5 transition-colors ${kon?'bg-emerald-600':'bg-rose-500'}"><div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${kon?'translate-x-5':'translate-x-0'}"></div></button></div>`;}).join('') : ''}
                     </div>
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #EDE9FE">
                         <div class="access-head" style="background:#EDE9FE;color:#6D28D9">${ICONS.shield} মিলশীট প্রিন্ট / মিল সংগ্রহের পাসওয়ার্ড</div>
