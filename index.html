@@ -21801,7 +21801,7 @@ width: 2rem;
                                     <div data-fine-item="${fine.id}" data-fn-click="toggleFineSelect" data-args-click="s:${fine.id}" class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                                         <div>
                                             <div class="font-bold text-slate-900 text-sm">${escapeHtml(fine.title)}</div>
-                                            <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(fine.date, fine)} • ${(fine.memberIds || []).length} জন মেম্বারকে ${fine.kind === 'other' ? 'অন্যান্য বিল করা হয়েছে' : 'জরিমানা করা হয়েছে'} • জনপ্রতি ৳${fine.amount}</div>
+                                            <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(fine.date, fine)}</div><div class="text-xs text-slate-500 mt-0.5">${(fine.memberIds || []).length} জন মেম্বারকে ${fine.kind === 'other' ? 'অন্যান্য বিল করা হয়েছে' : 'জরিমানা করা হয়েছে'} • জনপ্রতি ৳${fine.amount}</div>
                                         </div>
                                         <div class="flex items-center gap-2.5 shrink-0">
                                             <span class="font-extrabold text-sm" style="color:${fine.kind === 'other' ? '#2563EB' : '#DC2626'}">৳${fine.amount * (fine.memberIds || []).length}</span>
