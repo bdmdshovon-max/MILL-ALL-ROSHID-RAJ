@@ -13102,6 +13102,7 @@ width: 2rem;
             { key: 'fine', label: 'জরিমানা', balanceNote: 'ওই মাসের জরিমানার চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হবে।' },
             { key: 'gas', label: 'গ্যাস ক্রয়', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
             { key: 'expense', label: 'অন্যান্য খরচ', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
+            { key: 'sms', label: 'SMS হিস্ট্রি', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
             { key: 'history', label: 'হিস্ট্রি', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না — লেনদেনের ডেটা থেকে যাবে, শুধু ওই মাসের জমা ও খরচের বিস্তারিত (হিস্টোরি) সবার কাছে আর দেখা যাবে না।' },
         ];
     }
@@ -13126,6 +13127,7 @@ width: 2rem;
             fine: slice.fines.filter(inMonth).length,
             gas: slice.gasPurchases.filter(inMonth).length,
             expense: slice.otherExpenses.filter(inMonth).length,
+            sms: (slice.smsLogs||[]).filter(inMonth).length,
             
             history: isLedgerHiddenAll(year, month) ? 0 : groupLedgerTxs(slice.transactions.filter(inMonth)).length,
         };
@@ -13310,6 +13312,9 @@ width: 2rem;
         } else if (catKey === 'expense') {
             state.otherExpenses = state.otherExpenses.filter(o => !inMonth(o));
             if (isCurrentMonth) state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
+        } else if (catKey === 'sms') {
+            markDeletedIds((state.smsLogs||[]).filter(inMonth).map(l=>l.id),year,month);
+            state.smsLogs = (state.smsLogs||[]).filter(l => !inMonth(l));
         } else if (catKey === 'history') {
             
             
@@ -18783,7 +18788,7 @@ width: 2rem;
             fine: [ICONS.fine, '#7C3AED'],
             gas: [ICONS.flame, '#D97706'],
             expense: [ICONS.expense, '#0891B2'],
-            history: [ICONS.history, '#475569'],
+            history: [ICONS.history, '#475569'], sms: [ICONS.bell, '#0891B2'],
         };
         return `
                 <div class="space-y-5 animate-fade-up">
