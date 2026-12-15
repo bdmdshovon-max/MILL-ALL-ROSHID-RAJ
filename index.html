@@ -22313,7 +22313,7 @@ width: 2rem;
                                     <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color:#9CA3AF"><span style="width:5px;height:5px;border-radius:9999px;background:#9CA3AF;display:inline-block"></span>${['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'][new Date(l.ts).getDay()]}</span>
                                 </div>
                                 ${smsLogBadge(l.status)}
-                            </div>${smsSelectedIds.length?`<span style="position:absolute;top:42px;right:16px;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${smsSelectedIds.includes(l.id)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${smsSelectedIds.includes(l.id)?'✓':''}</span>`:``}
+                            </div>${smsSelectedIds.length?`<span style="position:absolute;top:40px;right:16px;width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${smsSelectedIds.includes(l.id)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${smsSelectedIds.includes(l.id)?'✓':''}</span>`:``}
                             <div class="mt-2 text-sm font-bold" style="color:#374151">${smsLogKindLabel(l.kind)} <span style="color:#9CA3AF">•</span> <span style="color:#6B7280">${timeBN(l.ts)}</span></div>
                         </div>`).join('')
                 : `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">এই মাসে এই মেম্বারকে কোনো SMS পাঠানো হয়নি।</div>`;
@@ -22321,7 +22321,7 @@ width: 2rem;
                 <div class="space-y-4 animate-fade-up">
                     <button data-fn-click="closeSmsHistoryMember" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← SMS হিস্ট্রিতে ফিরুন
-                    </button>${smsSelectedIds.length?`<button data-fn-click="deleteSelectedSmsLogs" style="float:right;background:#DC2626;color:#fff;border-radius:9999px;padding:8px 18px;font-size:13px;font-weight:800">ডিলিট (${smsSelectedIds.length})</button>`:``}
+                    </button>
                     <div class="rounded-3xl shadow-sm flex items-center gap-2.5" style="background:#059669;padding:12px;position:relative;clear:both;width:100%;box-sizing:border-box">
                         ${renderAvatar(u, 'w-9 h-9').replace('right:-4px;bottom:-4px;width:16px;height:16px','right:-2px;bottom:-2px;width:10px;height:10px').replace('width:9px;height:9px','width:6px;height:6px')}
                         <div class="min-w-0">
@@ -22330,7 +22330,7 @@ width: 2rem;
                         </div>
                         <span style="position:absolute;top:8px;right:8px;background:#FFFFFF;color:#059669;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800">${MONTHS_BN[state.selectedMonth]} ${digitsToBn(String(state.selectedYear))}</span>
                     </div>
-                    <div class="space-y-2.5">${rows}</div>
+                    ${smsSelectedIds.length?`<div style="text-align:right"><button data-fn-click="deleteSelectedSmsLogs" style="background:#DC2626;color:#fff;border-radius:9999px;padding:8px 18px;font-size:13px;font-weight:800">ডিলিট (${smsSelectedIds.length})</button></div>`:``}<div class="space-y-2.5">${rows}</div>
                 </div>`;
         }
         const grouped = {};
@@ -24882,6 +24882,8 @@ ${drawerShowMain ? `
        tv = element.value, s: = string, n: = number, b: = boolean.
        ========================================================================= */
     const HANDLER_MAP = {
+        toggleSmsSelectIfActive: toggleSmsSelectIfActive,
+        deleteSelectedSmsLogs: deleteSelectedSmsLogs,
         dismissAppUpdateBanner: dismissAppUpdateBanner,
         openAppUpdateDownload: openAppUpdateDownload,
         approveMember: approveMember,
