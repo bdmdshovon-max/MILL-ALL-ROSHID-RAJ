@@ -17015,6 +17015,11 @@ width: 2rem;
     function renderGasSummaryAndList(isAdmin = false) {
         const stats = getMonthlyGasStats(state.selectedYear, state.selectedMonth);
         return `
+                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-1.5"><span class="flex items-center justify-center shrink-0" style="color:#059669"><svg style="width:16px;height:16px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span>${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — সর্বমোট গ্যাস হিসাব</h3>
+                        <p class="text-xs text-slate-500" style="margin-left:22px;margin-top:1px">পুরো মাসের গ্যাসের মূল্য ও যাতায়াত খরচ</p>
+                    </div>
                 <div class="grid grid-cols-3 gap-2">
                     <div class="bg-white rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #A7F3D0 !important">
                         <div class="text-[11px] font-bold whitespace-nowrap py-1.5" style="background:#A7F3D0;color:#065F46">গ্যাসের মোট মূল্য</div>
@@ -17032,13 +17037,15 @@ width: 2rem;
                         <div class="gas-total-note text-[11px] font-semibold mt-0.5 pb-2">মূল্য + যাতায়াত</div>
                     </div>
                 </div>
+                </div>
 
                 <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <h3 class="font-extrabold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — গ্যাস ক্রয় হিসাব</h3>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-extrabold text-slate-900 text-base">গ্যাস ক্রয় হিসাব তালিকা</h3>
+                            <span class="px-2.5 py-1 rounded-xl bg-orange-50 text-orange-700 text-xs font-bold">${stats.logs.length}টি এন্ট্রি</span>${isAdmin&&gasSelectedIds.length?`<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:nowrap;white-space:nowrap">${gasSelectedIds.length>1?`<button data-fn-click="selectAllGas" style="display:flex;align-items:center;gap:5px;background:#fff;color:#334155;border:1px solid #CBD5E1;border-radius:9999px;padding:4px 10px;font-size:12px;font-weight:800"><span style="width:16px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;${gasSelectedIds.length>=stats.logs.length?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${gasSelectedIds.length>=stats.logs.length?'✓':''}</span>সব সিলেক্ট</button>`:``}${gasSelectedIds.length===1?`<button data-fn-click="editSelectedGas" style="background:#2563EB;color:#fff;border-radius:9999px;padding:5px 12px;font-size:12px;font-weight:800">এডিট</button>`:``}<button data-fn-click="deleteSelectedGas" style="background:#DC2626;color:#fff;border-radius:9999px;padding:5px 12px;font-size:12px;font-weight:800">ডিলিট (${gasSelectedIds.length})</button></span>`:``}
                         </div>
-                        <span class="px-2.5 py-1 rounded-xl bg-orange-50 text-orange-700 text-xs font-bold">${stats.logs.length}টি এন্ট্রি</span>${isAdmin&&gasSelectedIds.length?`<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:nowrap;white-space:nowrap">${gasSelectedIds.length>1?`<button data-fn-click="selectAllGas" style="display:flex;align-items:center;gap:5px;background:#fff;color:#334155;border:1px solid #CBD5E1;border-radius:9999px;padding:4px 10px;font-size:12px;font-weight:800"><span style="width:16px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;${gasSelectedIds.length>=stats.logs.length?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${gasSelectedIds.length>=stats.logs.length?'✓':''}</span>সব সিলেক্ট</button>`:``}${gasSelectedIds.length===1?`<button data-fn-click="editSelectedGas" style="background:#2563EB;color:#fff;border-radius:9999px;padding:5px 12px;font-size:12px;font-weight:800">এডিট</button>`:``}<button data-fn-click="deleteSelectedGas" style="background:#DC2626;color:#fff;border-radius:9999px;padding:5px 12px;font-size:12px;font-weight:800">ডিলিট (${gasSelectedIds.length})</button></span>`:``}
+                        <p class="text-xs text-slate-500" style="margin-top:1px">প্রতিবারের গ্যাস ক্রয় ও যাতায়াত খরচ</p>
                     </div>
                     ${stats.logs.length === 0 ? `
                         <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে এখনো কোনো গ্যাস ক্রয় হিসাব যোগ করা হয়নি।</div>
