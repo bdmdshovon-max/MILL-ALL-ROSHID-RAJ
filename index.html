@@ -5278,6 +5278,7 @@ width: 2rem;
         correctionNotices: [], 
         memberMealAccess: false, 
         mealCollectAccess: false, 
+        bazarDateAccess: true, 
         mealCarryForward: false, 
         smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true}, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093', 
         mealSheetPasswordHash: '',
@@ -5767,7 +5768,7 @@ width: 2rem;
     
 
     
-    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; 
+    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'bazarDateAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; 
     
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections', 'smsLogs'];
     
@@ -7203,7 +7204,7 @@ width: 2rem;
             const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || [])); 
             if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
             
-            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
+            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'bazarDateAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
                 
                 
                 
@@ -10848,6 +10849,7 @@ width: 2rem;
         state.adminFcmTokens = normalizeFcmTokens((state.adminFcmTokens || []).concat(parsed.adminFcmTokens || [])); 
         state.memberMealAccess = parsed.memberMealAccess === true;
         state.mealCollectAccess = parsed.mealCollectAccess === true;
+        state.bazarDateAccess = parsed.bazarDateAccess !== false;
         state.mealCarryForward = parsed.mealCarryForward === true;
         state.smsAccess = parsed.smsAccess === true; state.smsKinds = parsed.smsKinds || {registration:true,due:true,bazar:true,settlement:true}; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
         
@@ -15869,6 +15871,7 @@ width: 2rem;
     
     function claimBazarDate(dateStr) {
         const me = getCurrentUser();
+        if (state.bazarDateAccess === false) { showToast('বাজার ডেট নেওয়া বন্ধ আছে।', 'error'); render(); return; }
         if (!me || me.role !== 'member' || me.status !== 'approved') {
             showToast('বাজারের ডেট নিতে লগইন করা মেম্বার হতে হবে।', 'error');
             return;
@@ -19572,6 +19575,7 @@ width: 2rem;
         }
         const on = state.memberMealAccess === true;
         const collectOn = state.mealCollectAccess === true;
+        const bazarOn = state.bazarDateAccess !== false;
         const carryOn = state.mealCarryForward === true;
         const smsOn = state.smsAccess === true;
         const hasSheetPw = !!state.mealSheetPasswordHash;
@@ -19603,6 +19607,17 @@ width: 2rem;
                             </button>
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${collectOn ? 'মেম্বাররা মিল সংগ্রহ ফিচারটি ব্যবহার করতে পারবে।' : 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।'}</p>
+                    </div>
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #D1FAE5">
+                        <div class="access-head" style="background:#D1FAE5;color:#047857">${ICONS.calendar} বাজার ডেট এক্সেস</div>
+                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বাররা নিজে নিজে বাজার ডেট নিতে পারবে কিনা।</p>
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <span class="text-xs font-bold ${bazarOn ? 'text-emerald-700' : 'text-rose-600'}">${bazarOn ? 'চালু আছে' : 'বন্ধ আছে'}</span>
+                            <button type="button" role="switch" aria-checked="${bazarOn}" aria-label="বাজার ডেট এক্সেস চালু বা বন্ধ করুন" data-fn-click="toggleBazarDateAccess" class="w-11 h-6 rounded-full p-0.5 transition-colors ${bazarOn ? 'bg-emerald-600' : 'bg-rose-500'}">
+                                <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${bazarOn ? 'translate-x-5' : 'translate-x-0'}"></div>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">${bazarOn ? 'মেম্বাররা নিজে ফাঁকা বাজার ডেট নিতে পারবে।' : 'মেম্বাররা বাজার ডেট নিতে পারবে না — ফাঁকা তারিখে "বাজার ডেট নেওয়া বন্ধ আছে" দেখাবে।'}</p>
                     </div>
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #DBEAFE">
                         <div class="access-head" style="background:#DBEAFE;color:#1D4ED8">${ICONS.utensils} মিল ক্যারি-ফরওয়ার্ড</div>
@@ -23265,7 +23280,7 @@ width: 2rem;
                                                     <div style="width:36px;height:36px;border-radius:9999px;background:#F3F4F6;display:flex;align-items:center;justify-content:center;color:#6B7280;font-weight:700;font-size:13px;flex-shrink:0">${String(day).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d])}</div>
                                                     <div class="text-sm text-slate-500">${isPast ? 'পার হয়ে গেছে' : 'ফাঁকা — এখনো কেউ বাজার নেননি'}</div>
                                                 </div>
-                                                ${isPast ? '' : (new Date() > new Date(Number(dateStr.slice(0,4)), Number(dateStr.slice(5,7))-1, Number(dateStr.slice(8,10))-1, 20, 0, 0) ? `<span class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0" style="background:#E5E7EB;color:#6B7280">সময় শেষ</span>` : `<button data-fn-click="claimBazarDate" data-args-click="s:${dateStr}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0">এই ডেট নিন</button>`)}
+                                                ${isPast ? '' : (state.bazarDateAccess === false ? `<span class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0" style="background:#E5E7EB;color:#6B7280">বাজার ডেট নেওয়া বন্ধ আছে</span>` : (new Date() > new Date(Number(dateStr.slice(0,4)), Number(dateStr.slice(5,7))-1, Number(dateStr.slice(8,10))-1, 20, 0, 0) ? `<span class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0" style="background:#E5E7EB;color:#6B7280">সময় শেষ</span>` : `<button data-fn-click="claimBazarDate" data-args-click="s:${dateStr}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0">এই ডেট নিন</button>`))}
                                             </div>
                                         </div>
                                     `;
@@ -24044,6 +24059,16 @@ width: 2rem;
     // সেটিং state.memberMealAccess উল্টে saveData() ডাকা হয়; মাসের
     // ডেটা বদলায়নি বলে মাসের ডক ক্লাউডে আবার লেখা হয় না, শুধু
     // শেয়ার করা (main) ডক আপডেট হয়।
+    function toggleBazarDateAccess() {
+        if (!isMainAdmin(getCurrentUser())) {
+            showToast('দুঃখিত, বাজার ডেট এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+            return;
+        }
+        state.bazarDateAccess = state.bazarDateAccess === false ? true : false;
+        saveData();
+        showToast(state.bazarDateAccess ? 'বাজার ডেট এক্সেস চালু করা হয়েছে।' : 'বাজার ডেট এক্সেস বন্ধ করা হয়েছে।', 'success');
+        render();
+    }
     function toggleMemberMealAccess() {
         if (!isMainAdmin(getCurrentUser())) {
             showToast('দুঃখিত, মিল এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -24925,6 +24950,7 @@ ${drawerShowMain ? `
         closeSmsHistoryMember: closeSmsHistoryMember,
         saveAnnouncement: saveAnnouncement,
         toggleMemberMealAccess: toggleMemberMealAccess,
+        toggleBazarDateAccess: toggleBazarDateAccess,
         toggleMealCollectAccess: toggleMealCollectAccess,
         setMemberBillsTab: setMemberBillsTab, setMemberMealTab: setMemberMealTab,
         setMemberCollectDate: setMemberCollectDate,
