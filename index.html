@@ -17134,7 +17134,7 @@ width: 2rem;
                                             </div>
                                         </div>
                                         <div class="grid grid-cols-3 gap-2.5">
-                                            <div class="rounded-xl bg-white border border-slate-200/80 gas-card-box gas-card-box--price" style="padding:8px">
+                                            <div class="rounded-xl bg-white border border-slate-200/80 gas-card-box gas-card-box--price" style="padding:8px 8px 8px 14px">
                                                 <div class="text-[11px] text-slate-500">গ্যাসের প্রকৃত মূল্য</div>
                                                 <div class="text-base font-extrabold text-slate-900 mt-0.5 gas-card-amount">৳${gasPrice}</div>
                                             </div>
@@ -22334,19 +22334,25 @@ width: 2rem;
                     <div class="space-y-2.5">${rows}</div>
                 </div>`;
         }
-        const body = logs.length ? `<div class="space-y-2.5">${logs.slice().sort((a,b)=>((getMemberSerial(smsLogUser(a))??999)-(getMemberSerial(smsLogUser(b))??999))||((Number(b.ts)||0)-(Number(a.ts)||0))).map(l => {
-            const u = smsLogUser(l);
+        const grouped = {};
+        logs.forEach(l => { if (!grouped[l.userId]) grouped[l.userId] = []; grouped[l.userId].push(l); });
+        const groups = Object.values(grouped).sort((a,b)=>((getMemberSerial(smsLogUser(a[0]))??999)-(getMemberSerial(smsLogUser(b[0]))??999)));
+        const body = groups.length ? `<div class="space-y-2.5">${groups.map(g => {
+            const l = g[0]; const u = smsLogUser(l);
             return `
-                        <button data-fn-click="openSmsHistoryMember" data-args-click="s:${escapeHtml(l.userId)}|s:${escapeHtml(l.id)}" data-sms-row="${escapeHtml(l.id)}" class="w-full bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm text-left transition" style="position:relative">
-                            <div class="flex items-center gap-2.5">
-                                ${renderAvatar(u, 'w-8 h-8').replace('right:-4px;bottom:-4px;width:16px;height:16px','right:-2px;bottom:-2px;width:10px;height:10px').replace('width:9px;height:9px','width:6px;height:6px')}
-                                <div class="min-w-0 flex-1">
+                        <button data-fn-click="openSmsHistoryMember" data-args-click="s:${escapeHtml(l.userId)}" class="w-full text-left transition" style="position:relative;background:#F3F4F6;border:1px solid #9CA3AF;border-radius:18px;overflow:hidden;padding:0">
+                            ${getMemberSerial(u)!==null?`<span style="position:absolute;top:0;left:0;width:28px;height:28px;background:linear-gradient(225deg,#93C5FD,#2563EB);clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none;z-index:2"><span class="text-white font-extrabold" style="position:absolute;top:9px;left:9px;transform:translate(-50%,-50%);font-size:11px;line-height:1">${pad2(getMemberSerial(u))}</span></span>`:''}
+                            <div class="flex items-center gap-2.5" style="padding:8px">
+                                ${renderAvatar(u, 'w-9 h-9').replace('right:-4px;bottom:-4px;width:16px;height:16px','right:-2px;bottom:-2px;width:10px;height:10px').replace('width:9px;height:9px','width:6px;height:6px')}
+                                <div class="min-w-0 flex-1" style="margin-left:4px">
                                     <div class="font-extrabold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name || l.name || '')}</div>
                                     <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || l.room || '')}</div>
                                 </div>
-                                <span style="position:absolute;top:8px;right:8px">${smsLogBadge(l.status)}</span>${smsSelectedIds.length?`<span style="position:absolute;top:42px;right:12px;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${smsSelectedIds.includes(l.id)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${smsSelectedIds.includes(l.id)?'✓':''}</span>`:``}
+                                <div style="background:#fff;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px 14px;margin:-8px -8px -8px 0;border-left:1px solid #9CA3AF">
+                                    <div class="text-[10px] font-bold" style="color:#374151">সর্বমোট SMS প্রদান</div>
+                                    <div class="text-sm font-extrabold" style="color:#059669">${g.length} টি</div>
+                                </div>
                             </div>
-                            <div class="text-sm font-bold" style="color:#4B5563;margin-top:14px">${smsLogKindLabel(l.kind)} <span style="color:#9CA3AF">•</span> ${formatDateBN(l.date)}, ${timeBN(l.ts)}</div>
                         </button>`;
         }).join('')}</div>`
             : `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">এই মাসে এখনো কোনো SMS পাঠানো হয়নি।</div>`;
