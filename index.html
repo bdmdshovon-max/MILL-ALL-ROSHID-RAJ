@@ -3935,7 +3935,7 @@ width: 2rem;
     // historydetail / mealpdf are transient detail views (they need
     // historyEditDraft / mealPdfDate, which are never persisted), so
     // they are deliberately NOT in these lists.
-    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory'];
+    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail'];
     const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory'];
     const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome'];
     const GUEST_MEAL_EXTRA_FEE = 10; // দৈনিক গেস্ট চার্জ: প্রতি গেস্টের জন্য দিনে একবারই অতিরিক্ত ১০ টাকা — শুধু দুপুর/রাতের গেস্টে প্রযোজ্য (সকালে প্রযোজ্য নয়)
@@ -4689,7 +4689,6 @@ width: 2rem;
         const t = recTs(rec);
         return formatDateBN(dateStr) + (t ? ' \u2022 ' + timeBN(t) : '');
     }
-    function slotsTs(slots) { return Math.max(0, ...Object.values(slots || {}).map(recTs)); }
 
     function getWeekdayBN(dateStr) {
         if (!dateStr) return '';
@@ -6008,7 +6007,8 @@ width: 2rem;
         else if (base && base.ledgerHiddenAll === true) _ledHidden = true;
         if (_ledHidden) out.ledgerHiddenAll = true;
         const _delSet=deletedIdSet(base&&base.deletedIds,state.deletedIdsByMonth&&state.deletedIdsByMonth[key],monthCache[key]&&monthCache[key].deletedIds);
-        if(isSelected&&lastCloudJsonByDoc[key]){try{if(!cloudReady)throw 0;const _cloud=JSON.parse(lastCloudJsonByDoc[key]);( _cloud.deletedIds||[]).forEach(id=>_delSet.add(String(id)));MONTH_FIELDS.forEach(k=>{const cur=new Set((out[k]||[]).map(it=>it&&it.id).filter(Boolean));(_cloud[k]||[]).forEach(it=>{if(it&&it.id&&!cur.has(it.id))_delSet.add(String(it.id));});});['fines','otherBills'].forEach(k=>{(_cloud[k]||[]).forEach(cr=>{const lr=(out[k]||[]).find(r=>r&&r.id===cr.id);if(lr)(cr.memberIds||[]).forEach(uid=>{if(!(lr.memberIds||[]).includes(uid))_delSet.add(cr.id+'|'+uid);});});});}catch(e){}}
+        if((isSelected||monthCache[key])&&lastCloudJsonByDoc[key]){try{if(!cloudReady)throw 0;const _cloud=JSON.parse(lastCloudJsonByDoc[key]);( _cloud.deletedIds||[]).forEach(id=>_delSet.add(String(id)));MONTH_FIELDS.forEach(k=>{const cur=new Set((out[k]||[]).map(it=>it&&it.id).filter(Boolean));(_cloud[k]||[]).forEach(it=>{if(it&&it.id&&!cur.has(it.id))_delSet.add(String(it.id));});});['fines','otherBills'].forEach(k=>{(_cloud[k]||[]).forEach(cr=>{const lr=(out[k]||[]).find(r=>r&&r.id===cr.id);if(lr)(cr.memberIds||[]).forEach(uid=>{if(!(lr.memberIds||[]).includes(uid))_delSet.add(cr.id+'|'+uid);});});});}catch(e){}}
+        try{(out.otherBills||[]).filter(b=>b&&(b.kind==='gas'||(b.title||'').indexOf('গ্যাস')!==-1)).forEach(b=>{(out.transactions||[]).forEach(tx=>{if(tx&&tx.type==='other_bill'&&tx.date===b.date&&(tx.description||'').indexOf('গ্যাস')!==-1&&!(b.memberIds||[]).includes(tx.userId)&&!_delSet.has(b.id+'|'+tx.userId)&&!_delSet.has(tx.id)){b.memberIds=b.memberIds||[];b.memberIds.push(tx.userId);if(Math.abs(Number(tx.amount)||0)!==Number(b.amount)){b.memberAmounts=b.memberAmounts||{};b.memberAmounts[tx.userId]=Math.abs(Number(tx.amount)||0);}}});});}catch(e){}
         stripDeletedFromMonth(out,_delSet);
         if(_delSet.size){out.deletedIds=Array.from(_delSet);if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={};state.deletedIdsByMonth[key]=out.deletedIds.slice();}
         return out;
@@ -7030,9 +7030,9 @@ width: 2rem;
             o.bazarSchedule = uniq(o.bazarSchedule, b => 'd:' + dstr(b));
             o.bazarSchedule = uniq(o.bazarSchedule, b => 'u:' + b.year + '-' + b.month + '-' + b.userId);
         }
-        o.dailyBazarLogs = uniq(o.dailyBazarLogs, b => [b.date,b.userId,b.budget,b.spent,b.note||''].join('|'));
-        o.otherExpenses = uniq(o.otherExpenses, b => [b.date,(b.title||'').trim(),b.amount].join('|'));
-        o.gasPurchases = uniq(o.gasPurchases, b => [b.date,b.gasPrice,b.transportCost,b.total].join('|'));
+        o.dailyBazarLogs = uniq(o.dailyBazarLogs, b => b.id ? 'id:' + b.id : null);
+        o.otherExpenses = uniq(o.otherExpenses, b => b.id ? 'id:' + b.id : null);
+        o.gasPurchases = uniq(o.gasPurchases, b => b.id ? 'id:' + b.id : null);
         if (Array.isArray(o.otherBills)) {
             const seenGas = {};
             o.otherBills = o.otherBills.filter(b => {
@@ -7044,7 +7044,7 @@ width: 2rem;
             });
         }
         o.meals = uniq(o.meals, b => b.date + '|' + b.slot, true);
-        o.transactions = uniq(o.transactions, b => b.id ? 'id:' + b.id : null);
+        o.transactions = uniq(o.transactions, b => (b.settle===true||b.description==='বকেয়া পরিশোধ') ? ['settle',b.userId,b.year,b.month,b.type,b.amount].join('|') : (b.id ? 'id:' + b.id : null));
         o.mealCollections = uniq(o.mealCollections, b => [b.date,b.userId,b.slot].join('|'));
         o.foodQualityVotes = uniq(o.foodQualityVotes, b => [b.date,b.userId].join('|'), true);
         return o;
@@ -13452,7 +13452,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
             if (isSheetEntry()) return;
             if (!state.currentUserId) return;
             if (!isSavedTabAllowed(state.activeTab, getCurrentUser())) return;
-            localStorage.setItem(SAVED_TAB_KEY, JSON.stringify({ panel: getSavedTabPanel(), tab: state.activeTab, sub: state.adminOtherSubTab, kind: state.fineDraft ? state.fineDraft.kind : '', hist: (typeof histPageOpen!=='undefined'?histPageOpen:null) }));
+            localStorage.setItem(SAVED_TAB_KEY, JSON.stringify({ panel: getSavedTabPanel(), tab: state.activeTab, sub: state.adminOtherSubTab, kind: state.fineDraft ? state.fineDraft.kind : '', hist: (typeof histPageOpen!=='undefined'?histPageOpen:null), hd: state.activeTab==='historydetail'&&state.historyEditDraft?{date:state.historyEditDraft.date,slot:state.historyEditDraft.slot}:null }));
         } catch (e) {}
     }
     function clearSavedTab() {
@@ -13465,7 +13465,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
         try { saved = JSON.parse(localStorage.getItem(SAVED_TAB_KEY) || 'null'); } catch (e) { return; }
         if (!saved || typeof saved.tab !== 'string' || saved.panel !== getSavedTabPanel()) return;
         if (!isSavedTabAllowed(saved.tab, user)) return;
-        state.activeTab = saved.tab; if (['expense','gas','bill','fine'].indexOf(saved.sub) !== -1) state.adminOtherSubTab = saved.sub; if (saved.kind === 'other' || saved.kind === 'fine') state.fineDraft.kind = saved.kind; if ((saved.hist==='bill'||saved.hist==='fine') && saved.tab==='bills') { try{ histPageOpen=saved.hist; }catch(e){} }
+        state.activeTab = saved.tab; if (['expense','gas','bill','fine'].indexOf(saved.sub) !== -1) state.adminOtherSubTab = saved.sub; if (saved.kind === 'other' || saved.kind === 'fine') state.fineDraft.kind = saved.kind; if ((saved.hist==='bill'||saved.hist==='fine') && saved.tab==='bills') { try{ histPageOpen=saved.hist; }catch(e){} } if(saved.tab==='historydetail'&&saved.hd&&saved.hd.date){try{openMealHistoryDetail(saved.hd.date,saved.hd.slot||'lunch',false);}catch(e){state.activeTab='mealhistory';}}
     }
 
 
@@ -16309,7 +16309,9 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
     // বদলায়, দ্বিতীয় বিলের চার্জ অক্ষত থাকে।
     function findOtherBillChargeTx(bill, userId, usedTxIds) {
         const desc = 'অন্যান্য বিল: ' + bill.title;
-        return (state.transactions || []).find(tx => tx && tx.type === 'other_bill' && tx.userId === userId && tx.date === bill.date && tx.description === desc && Math.abs(Number(tx.amount) || 0) === Number(bill.amount) && !(usedTxIds && usedTxIds.has(tx.id)));
+        const byRec=(state.transactions||[]).find(tx=>tx&&tx.recId===bill.id&&tx.userId===userId&&!(usedTxIds&&usedTxIds.has(tx.id)));
+        if(byRec)return byRec;
+        return (state.transactions || []).find(tx => tx && !tx.recId && tx.type === 'other_bill' && tx.userId === userId && tx.date === bill.date && tx.description === desc && Math.abs(Number(tx.amount) || 0) === recMemberAmt(bill,userId) && !(usedTxIds && usedTxIds.has(tx.id)));
     }
 
     // অন্যান্য বিল এডিট (2026-12-11): রেকর্ড একটাই থাকে — পার্থক্য
@@ -16330,18 +16332,18 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
         const newYear = parts[0];
         const newMonth = parts[1] - 1;
         const cnPrevBatch = beginCorrectionNoticeBatch(newYear, newMonth, isGasBillRecord(oldBill) ? 'gas' : 'other');
-        const chargeFresh = (uid) => {
+        const chargeFresh = (uid, amt) => { amt = amt===undefined?newAmount:amt;
             const u = getUserById(uid);
             if (!u) return;
-            u.balance -= newAmount;
+            u.balance -= amt;
             state.transactions.unshift({
-                id: generateId('tx'),
+                id: generateId('tx'), recId: oldBill.id,
                 userId: uid,
                 year: newYear,
                 month: newMonth,
                 date: newDate,
                 type: 'other_bill',
-                amount: -newAmount,
+                amount: -amt,
                 description: 'অন্যান্য বিল: ' + newTitle
             });
         };
@@ -16349,11 +16351,12 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
             const u = getUserById(uid);
             if (!u) return;
             const tx = findOtherBillChargeTx(oldBill, uid, usedTxIds);
+            const _ov=(oldBill.memberAmounts||{})[uid]; const _tgt=(_ov!==undefined&&newAmount===oldAmt)?Number(_ov)||0:newAmount; const _oldM=recMemberAmt(oldBill,uid);
             if (tx) {
                 usedTxIds.add(tx.id);
-                u.balance += (oldAmt - newAmount);
-                if (oldAmt > newAmount) addCorrectionNotice(uid, oldAmt - newAmount);
-                tx.amount = -newAmount;
+                u.balance += (_oldM - _tgt);
+                if (_oldM > _tgt) addCorrectionNotice(uid, _oldM - _tgt);
+                tx.amount = -_tgt; tx.recId = oldBill.id;
                 tx.date = newDate; tx.year = newYear; tx.month = newMonth;
                 tx.description = 'অন্যান্য বিল: ' + newTitle;
             } else {
@@ -16361,7 +16364,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                 // মেম্বার বিলে রয়ে গেছে — C3-র দুই-একই-বিলের
                 // ক্ষেত্র) — নতুন অঙ্কেই আবার চার্জ করা হয়, নইলে
                 // এডিটের পর টাকা বাকি থাকত
-                chargeFresh(uid);
+                chargeFresh(uid, _tgt);
             }
         });
         added.forEach(uid => chargeFresh(uid));
@@ -16371,15 +16374,15 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
             const tx = findOtherBillChargeTx(oldBill, uid, usedTxIds);
             if (tx) {
                 usedTxIds.add(tx.id);
-                u.balance += oldAmt;
-                addCorrectionNotice(uid, oldAmt);
+                const _rm=recMemberAmt(oldBill,uid); u.balance += _rm;
+                addCorrectionNotice(uid, _rm);
                 state.transactions = state.transactions.filter(t => t.id !== tx.id);
             }
             // চার্জ-লেনদেন না থাকলে কিছু করার নেই — টাকা আগেই ফেরত গেছে
         });
         flushCorrectionNoticeBatch(cnPrevBatch);
         oldBill.date = newDate; oldBill.year = newYear; oldBill.month = newMonth;
-        oldBill.title = newTitle; oldBill.amount = newAmount; oldBill.memberIds = newMemberIds.slice();
+        oldBill.title = newTitle; oldBill.amount = newAmount; oldBill.memberIds = newMemberIds.slice(); if(oldBill.memberAmounts){Object.keys(oldBill.memberAmounts).forEach(id=>{if(!newMemberIds.includes(id)||newAmount!==oldAmt)delete oldBill.memberAmounts[id];}); if(!Object.keys(oldBill.memberAmounts).length)delete oldBill.memberAmounts;}
         if (isGasBillRecord({ title: newTitle })) oldBill.kind = 'gas';
         else if (oldBill.kind === 'gas') delete oldBill.kind;
         return { kept: kept.length, added: added.length, removed: removed.length };
@@ -16484,7 +16487,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
             u.balance -= numAmt;
             if (state.transactions.some(tx => tx.id === 'tx-gas-' + year + '-' + month + '-' + u.id)) return;
             state.transactions.unshift({
-                id: 'tx-gas-' + year + '-' + month + '-' + u.id,
+                id: 'tx-gas-' + year + '-' + month + '-' + u.id, recId: 'gasbill-' + year + '-' + month,
                 userId: u.id,
                 year,
                 month,
@@ -16529,16 +16532,17 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
         const bill = state.otherBills.find(b => b.id === billId);
         if (!bill) return { ok: false, reason: 'not-found' };
         queueCorrectionNoticesForDelete(bill.year, bill.month, isGasBillRecord(bill) ? 'gas' : 'other', bill.memberIds,
-            uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === bill.date && tx.type === 'other_bill' && (tx.description || '') === `অন্যান্য বিল: ${bill.title}` && Math.abs(Number(tx.amount) || 0) === recMemberAmt(bill, uid)),
-            uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === bill.date && isOtherBillRefundTx(tx) && (tx.description || '') === `মুছে ফেলা অন্যান্য বিল ফেরত: ${bill.title}`));
+            uid => (state.transactions || []).find(tx => tx.recId===bill.id&&tx.userId===uid) || (state.transactions || []).find(tx => !tx.recId && tx.userId === uid && tx.date === bill.date && tx.type === 'other_bill' && (tx.description || '') === `অন্যান্য বিল: ${bill.title}` && Math.abs(Number(tx.amount) || 0) === recMemberAmt(bill, uid)),
+            uid => (state.transactions || []).find(tx => tx.recId===bill.id&&tx.userId===uid) || (state.transactions || []).find(tx => !tx.recId && tx.userId === uid && tx.date === bill.date && isOtherBillRefundTx(tx) && (tx.description || '') === `মুছে ফেলা অন্যান্য বিল ফেরত: ${bill.title}`));
         let removedAmount = 0;
         (bill.memberIds || []).forEach(uid => {
             const u = getUserById(uid);
             if (!u) return;
             // ওই মেম্বারের ওই বিলের চার্জ tx একটাই সরানো হয়
             // (হুবহু একই বিল দুবার থাকলে C3-নিয়ম: এক বিল = এক চার্জ)
-            const idx = state.transactions.findIndex(tx =>
-                tx.userId === uid && tx.date === bill.date && tx.type === 'other_bill'
+            let idx = state.transactions.findIndex(tx => tx.recId===bill.id && tx.userId === uid);
+            if(idx===-1) idx = state.transactions.findIndex(tx =>
+                !tx.recId && tx.userId === uid && tx.date === bill.date && tx.type === 'other_bill'
                 && (tx.description || '') === `অন্যান্য বিল: ${bill.title}`
                 && Math.abs(Number(tx.amount) || 0) === recMemberAmt(bill, uid));
             if (idx !== -1) {
@@ -16579,14 +16583,15 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
         const fRefundDesc = fKind === 'other' ? `মুছে ফেলা অন্যান্য বিল ফেরত: ${fine.title}` : `মুছে ফেলা জরিমানা ফেরত: ${fine.title}`;
         const fDelTitle = fine.title === fLabel ? `"${fLabel}"` : `"${fine.title}" ${fLabel}`;
         queueCorrectionNoticesForDelete(fine.year, fine.month, fKind === 'other' ? 'other' : 'fine', fine.memberIds,
-            uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === fine.date && tx.type === fCharge.type && (tx.description || '') === fCharge.desc && Math.abs(Number(tx.amount) || 0) === recMemberAmt(fine, uid)),
+            uid => (state.transactions || []).find(tx => tx.recId===fine.id&&tx.userId===uid) || (state.transactions || []).find(tx => !tx.recId && tx.userId === uid && tx.date === fine.date && tx.type === fCharge.type && (tx.description || '') === fCharge.desc && Math.abs(Number(tx.amount) || 0) === recMemberAmt(fine, uid)),
             uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === fine.date && (fKind === 'other' ? isOtherBillRefundTx(tx) : isFineRefundTx(tx)) && (tx.description || '') === fRefundDesc));
         let removedAmount = 0;
         (fine.memberIds || []).forEach(uid => {
             const u = getUserById(uid);
             if (!u) return;
-            const idx = state.transactions.findIndex(tx =>
-                tx.userId === uid && tx.date === fine.date && tx.type === fCharge.type
+            let idx = state.transactions.findIndex(tx => tx.recId===fine.id && tx.userId === uid);
+            if(idx===-1) idx = state.transactions.findIndex(tx =>
+                !tx.recId && tx.userId === uid && tx.date === fine.date && tx.type === fCharge.type
                 && (tx.description || '') === fCharge.desc
                 && Math.abs(Number(tx.amount) || 0) === recMemberAmt(fine, uid));
             if (idx !== -1) {
@@ -16692,8 +16697,8 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                 // নো-রিফান্ড (2026-12-11): বিলের চার্জ tx-ই সরানো হয় —
                 // ফেরত tx নয়।
                 queueCorrectionNoticesForDelete(bill.year, bill.month, isGasBillRecord(bill) ? 'gas' : 'other', bill.memberIds,
-                    uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === bill.date && tx.type === 'other_bill' && (tx.description || '') === `অন্যান্য বিল: ${bill.title}` && Math.abs(Number(tx.amount) || 0) === Number(bill.amount)),
-                    uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === bill.date && isOtherBillRefundTx(tx) && (tx.description || '') === `মুছে ফেলা অন্যান্য বিল ফেরত: ${bill.title}`));
+                    uid => (state.transactions || []).find(tx => tx.recId===bill.id&&tx.userId===uid) || (state.transactions || []).find(tx => !tx.recId && tx.userId === uid && tx.date === bill.date && tx.type === 'other_bill' && (tx.description || '') === `অন্যান্য বিল: ${bill.title}` && Math.abs(Number(tx.amount) || 0) === Number(bill.amount)),
+                    uid => (state.transactions || []).find(tx => tx.recId===bill.id&&tx.userId===uid) || (state.transactions || []).find(tx => !tx.recId && tx.userId === uid && tx.date === bill.date && isOtherBillRefundTx(tx) && (tx.description || '') === `মুছে ফেলা অন্যান্য বিল ফেরত: ${bill.title}`));
                 (bill.memberIds || []).forEach(uid => {
                     const u = getUserById(uid);
                     if (!u) return;
@@ -16824,13 +16829,14 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
         // মেম্বার + একই তারিখ + একই ধরন (জরিমানা/অন্যান্য) হলে টাকার
         // অঙ্ক যাই হোক সতর্কতা আসে — চার্জের আগেই থামা হয়, মোডালের
         // 'হ্যাঁ, আবার কাটুন' চাপলেই চার্জ যায় (ইচ্ছাকৃত চিহ্নসহ)
-        if(state.fineDraft.editId){doDeleteFine(state.fineDraft.editId,{quiet:true});state.fineDraft.editId=null;} const repeats = findFineRepeats(date, kind, selectedMembers);
+        const repeats = findFineRepeats(date, kind, selectedMembers, state.fineDraft.editId);
         if (repeats.length > 0) {
             openFineRepeatWarning(repeats, date, kind);
             return;
         }
 
         const [y, m] = date.split('-').map(Number);
+        if (state.fineDraft.editId) { applyFineEdit(date, numAmt, kind, fixedLabel, selectedMembers, y, m - 1); return; }
         applyFineCharge(date, numAmt, kind, fixedLabel, selectedMembers, y, m - 1, false);
     }
 
@@ -16840,13 +16846,13 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
     // এখানে আসে না। তারিখের মাসের রেকর্ড দেখা হয় (চলতি মাস হলে state,
     // ক্যাশে থাকা অন্য মাস হলে ক্যাশে) — মাসটি লোড না থাকলে খালি আসে,
     // তখন সতর্কতা ছাড়াই চার্জ যায় (নিরাপদ দিকে: ভুল বাধা নয়)।
-    function findFineRepeats(date, kind, selectedMembers) {
+    function findFineRepeats(date, kind, selectedMembers, excludeId) {
         const [y, m] = date.split('-').map(Number);
         const fines = (monthArraysOrEmpty(y, m - 1).fines || []);
         const out = [];
         (selectedMembers || []).forEach(u => {
             fines.forEach(f => {
-                if (!f || f.date !== date) return;
+                if (!f || f.date !== date || f.id === excludeId) return;
                 if (fineRecordKind(f) !== kind) return;
                 if (!(f.memberIds || []).includes(u.id)) return;
                 out.push({ userId: u.id, name: u.name, amount: Number(f.amount) || 0, kind });
@@ -16860,6 +16866,21 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
     // intentional=true হলে রেকর্ড ও প্রতিটি লেনদেনে intentionalRepeat
     // চিহ্ন থাকে — নজরদারি (computeNazardariScan) সেসব রেকর্ড
     // ডাবল হিসেবে ধরে না।
+    function applyFineEdit(date, numAmt, kind, fixedLabel, selectedMembers, year, month) {
+        const rec=(state.fines||[]).find(f=>f.id===state.fineDraft.editId);
+        if(!rec){showToast('এডিট করা হিসাব পাওয়া যায়নি।','error');return;}
+        const oldAmt=Number(rec.amount)||0, oldIds=rec.memberIds||[], newIds=selectedMembers.map(u=>u.id);
+        const type=kind==='other'?'other_bill':'fine', used=new Set();
+        const findTx=(uid)=>{let tx=(state.transactions||[]).find(t=>t.recId===rec.id&&t.userId===uid&&!used.has(t.id));if(!tx)tx=(state.transactions||[]).find(t=>!t.recId&&t.userId===uid&&t.date===rec.date&&t.type===(fineRecordKind(rec)==='other'?'other_bill':'fine')&&Math.abs(Number(t.amount)||0)===recMemberAmt(rec,uid)&&!used.has(t.id));if(tx)used.add(tx.id);return tx;};
+        newIds.forEach(uid=>{const u=getUserById(uid);if(!u)return;const ov=(rec.memberAmounts||{})[uid];const tgt=(oldIds.includes(uid)&&ov!==undefined&&numAmt===oldAmt)?Number(ov)||0:numAmt;const tx=oldIds.includes(uid)?findTx(uid):null;
+            if(tx){u.balance+=(recMemberAmt(rec,uid)-tgt);tx.amount=-tgt;tx.date=date;tx.year=year;tx.month=month;tx.type=type;tx.description=fixedLabel;tx.recId=rec.id;}
+            else{u.balance-=tgt;state.transactions.unshift({id:generateId('tx'),recId:rec.id,userId:uid,year,month,date,type,amount:-tgt,description:fixedLabel});}});
+        oldIds.filter(id=>!newIds.includes(id)).forEach(uid=>{const u=getUserById(uid);const tx=findTx(uid);if(tx){if(u)u.balance+=Math.abs(Number(tx.amount)||0);state.transactions=state.transactions.filter(t=>t.id!==tx.id);}});
+        rec.date=date;rec.year=year;rec.month=month;rec.title=fixedLabel;rec.kind=kind;rec.amount=numAmt;rec.memberIds=newIds.slice();
+        if(rec.memberAmounts){Object.keys(rec.memberAmounts).forEach(id=>{if(!newIds.includes(id)||numAmt!==oldAmt)delete rec.memberAmounts[id];});if(!Object.keys(rec.memberAmounts).length)delete rec.memberAmounts;}
+        state.fineDraft={editId:null,date:getTodayStr(),kind:'fine',amount:'',memberToggles:{}};
+        saveData();showToast(fixedLabel+' আপডেট হয়েছে।','success');render();
+    }
     function applyFineCharge(date, numAmt, kind, fixedLabel, selectedMembers, year, month, intentional) {
         const fineRecord = {
             id: generateId('fin'),
@@ -16877,7 +16898,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
         selectedMembers.forEach(u => {
             u.balance -= numAmt;
             const tx = {
-                id: generateId('tx'),
+                id: generateId('tx'), recId: fineRecord.id,
                 userId: u.id,
                 year,
                 month,
@@ -16944,6 +16965,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
         }
         const [y, m] = date.split('-').map(Number);
         closeModal();
+        if (state.fineDraft.editId) { applyFineEdit(date, numAmt, kind, fixedLabel, selectedMembers, y, m - 1); return; }
         applyFineCharge(date, numAmt, kind, fixedLabel, selectedMembers, y, m - 1, true);
     }
 
@@ -16964,7 +16986,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                 // নো-রিফান্ড (2026-12-11): জরিমানার চার্জ tx-ই সরানো হয় —
                 // ফেরত tx নয়।
                 queueCorrectionNoticesForDelete(fine.year, fine.month, fKind === 'other' ? 'other' : 'fine', fine.memberIds,
-                    uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === fine.date && tx.type === fCharge.type && (tx.description || '') === fCharge.desc && Math.abs(Number(tx.amount) || 0) === Number(fine.amount)),
+                    uid => (state.transactions || []).find(tx => tx.recId===fine.id&&tx.userId===uid) || (state.transactions || []).find(tx => !tx.recId && tx.userId === uid && tx.date === fine.date && tx.type === fCharge.type && (tx.description || '') === fCharge.desc && Math.abs(Number(tx.amount) || 0) === Number(fine.amount)),
                     uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === fine.date && (fKind === 'other' ? isOtherBillRefundTx(tx) : isFineRefundTx(tx)) && (tx.description || '') === fRefundDesc));
                 (fine.memberIds || []).forEach(uid => {
                     const u = getUserById(uid);
@@ -17677,7 +17699,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
         // নো-অপ এডিট: নিট ইতিমধ্যে ঠিক আর পুরনো ফেরত নেই — কিছুই
         // ছোঁয়া হবে না (দুটি ফি-tx একত্র করাও নয়; F-MEAL3: দ্বিতীয়
         // কনফার্মে -10/-20 দুটি tx-ই যেমন আছে তেমন থাকে)
-        if (target === net && refunds.length === 0) return { delta: 0, changed: false };
+        if (target === net && refunds.length === 0 && charges.length <= 1) return { delta: 0, changed: false };
         if (refunds.length > 0) {
             const ids = new Set(refunds.map(tx => tx.id));
             delta -= refunds.reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
@@ -19210,7 +19232,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
         const todayParts = today.split('-').map(Number);
         const tomorrowDate = new Date(todayParts[0], todayParts[1] - 1, todayParts[2] + 1);
         const tomorrow = `${tomorrowDate.getFullYear()}-${pad2(tomorrowDate.getMonth() + 1)}-${pad2(tomorrowDate.getDate())}`;
-        if ((all.bazarSchedule || []).some(b => b && b.userId === userId && b.date === tomorrow)) {
+        if (new Date().getHours() >= 20 && (all.bazarSchedule || []).some(b => b && b.userId === userId && b.date === tomorrow)) {
             items.push({ id: 'ntf:bazarreminder:' + tomorrow, kind: 'bazarreminder', date: today, title: 'বাজার', desc: `${namePrefix}আপনার আগামীকাল (${digitsToBn(String(tomorrowDate.getDate()))} ${MONTHS_BN[tomorrowDate.getMonth()]} ${digitsToBn(String(tomorrowDate.getFullYear()))}) আল-রশিদ ছাত্রাবাসের মাসিক বাজার` });
         }
         // মিল ON/OFFের উইন্ডো (শুধু মিল এক্সেস চালু থাকলে, মেইন
@@ -19239,7 +19261,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
         // বাকি স্মরণ: মাসের ৫/১০/১৫/২০/২৫/৩০ তারিখে, শুধু বাকি থাকলে;
         // হিসাব মাসের ১ তারিখ থেকে আজ পর্যন্ত। id-তে তারিখ থাকায়
         // প্রতি তারিখে একবারই আসে, পরের দিন আর দেখায় না।
-        if (me.role !== 'admin' && [5, 10, 15, 20, 25, 30].includes(todayParts[2])) {
+        if (me.role !== 'admin' && new Date().getHours() >= 16 && [5, 10, 15, 20, 25, 30].includes(todayParts[2])) {
             let depositTotal = 0, netTotal = 0;
             (all.transactions || []).forEach(tx => {
                 if (!tx || tx.userId !== userId || !tx.date) return;
@@ -20788,10 +20810,10 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
         // বিবরণ লিখে ভুয়া পরিশোধ বানানো যাবে না
         if (net < 0) {
             u.balance += -net;
-            state.transactions.unshift({ id: generateId('tx'), userId: u.id, year: state.selectedYear, month: state.selectedMonth, date, type: 'deposit', amount: -net, description: 'বকেয়া পরিশোধ', settle: true });
+            if(state.transactions.some(t=>t.settle&&t.userId===u.id&&t.year===state.selectedYear&&t.month===state.selectedMonth&&t.amount===-net))return; state.transactions.unshift({ id: 'tx-settle-'+state.selectedYear+'-'+state.selectedMonth+'-'+u.id+'-'+(-net), userId: u.id, year: state.selectedYear, month: state.selectedMonth, date, type: 'deposit', amount: -net, description: 'বকেয়া পরিশোধ', settle: true });
         } else {
             u.balance -= net;
-            state.transactions.unshift({ id: generateId('tx'), userId: u.id, year: state.selectedYear, month: state.selectedMonth, date, type: 'deduct', amount: -net, description: 'বকেয়া পরিশোধ', settle: true });
+            if(state.transactions.some(t=>t.settle&&t.userId===u.id&&t.year===state.selectedYear&&t.month===state.selectedMonth&&t.amount===-net))return; state.transactions.unshift({ id: 'tx-settle-'+state.selectedYear+'-'+state.selectedMonth+'-'+u.id+'-'+(-net), userId: u.id, year: state.selectedYear, month: state.selectedMonth, date, type: 'deduct', amount: -net, description: 'বকেয়া পরিশোধ', settle: true });
         }
         saveData();
         render();
@@ -22259,7 +22281,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
       const list=records.length===0?`<div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো এন্ট্রি করা হয়নি।</div>`:`<div class="space-y-2.5">${records.map(rec=>`<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2"><div class="flex items-center justify-between gap-3"><div><div class="font-bold text-slate-900 text-sm">${escapeHtml(rec.title)}</div><div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(rec.date,rec)}</div><div class="text-xs text-slate-500 mt-0.5">${(rec.memberIds||[]).length} জন মেম্বার থেকে কাটা হয়েছে</div></div><span class="font-extrabold text-sm" style="color:${color}">৳${recTotalAmt(rec)}</span></div><div class="space-y-1.5">${histMemberRows(rec,isBill?'bill':'fine',sel)}</div></div>`).join('')}</div>`;
       return `<div class="space-y-5 animate-fade-up"><button data-fn-click="closeHistPage" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← ফিরুন</button>${histSummaryBox(isBill?'গ্যাস বিল হিসাব':isOther?'অন্যান্য হিসাব':'জরিমানা হিসাব',color,isBill?ICONS.flame:ICONS.wallet,records)}<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — ${title}</h3>${btns}</div>${list}</div></div>`;
     }
-    let smsSelectedIds = []; let smsOuterSelectedUsers = []; let otherExpSelectedIds=[]; let gasSelectedIds=[]; let dailySelectedIds=[]; let notifSelectedIds=[]; function toggleBillSelect(id){if(!billMemberSel.length)return;const i=billMemberSel.indexOf(id);if(i>=0)billMemberSel.splice(i,1);else billMemberSel.push(id);render();} function selectAllBill(){const ids=state.otherBills.filter(b=>b.year===state.selectedYear&&b.month===state.selectedMonth).map(b=>b.id);billMemberSel=ids.every(id=>billMemberSel.includes(id))&&ids.length?[]:ids;render();} function editSelectedBill(){if(billMemberSel.length!==1)return;const id=billMemberSel[0];billMemberSel=[];editOtherBill(id);} function deleteSelectedBill(){if(!billMemberSel.length)return;appConfirmDelete(billMemberSel.length+'টি ডিলিট করবেন? চার্জ সরিয়ে ব্যালেন্স ঠিক হবে।',()=>{billMemberSel.slice().forEach(id=>doDeleteOtherBill(id,{quiet:true}));billMemberSel=[];saveData();render();});} function toggleFineSelect(id){if(!fineMemberSel.length)return;const i=fineMemberSel.indexOf(id);if(i>=0)fineMemberSel.splice(i,1);else fineMemberSel.push(id);render();} function selectAllFine(){const k=state.fineDraft.kind==='other';const ids=state.fines.filter(f=>f.year===state.selectedYear&&f.month===state.selectedMonth&&(f.kind==='other')===k).map(f=>f.id);fineMemberSel=ids.every(id=>fineMemberSel.includes(id))&&ids.length?[]:ids;render();} function editSelectedFine(){if(fineMemberSel.length!==1)return;const f=state.fines.find(x=>x.id===fineMemberSel[0]);if(!f)return;fineMemberSel=[];const t={};(f.memberIds||[]).forEach(id=>t[id]=true);state.fineDraft={editId:f.id,date:f.date,kind:f.kind==='other'?'other':'fine',amount:f.amount,memberToggles:t};render();window.scrollTo({top:0,behavior:'smooth'});} function deleteSelectedFine(){if(!fineMemberSel.length)return;appConfirmDelete(fineMemberSel.length+'টি ডিলিট করবেন? চার্জ সরিয়ে ব্যালেন্স ঠিক হবে।',()=>{fineMemberSel.slice().forEach(id=>doDeleteFine(id,{quiet:true}));fineMemberSel=[];saveData();render();});} function toggleNotifSelect(id){if(!notifSelectedIds.length)return;const i=notifSelectedIds.indexOf(id);if(i>=0)notifSelectedIds.splice(i,1);else notifSelectedIds.push(id);openNotifications();} function selectAllNotif(){const ids=getNotifications().map(n=>n.id);notifSelectedIds=ids.every(id=>notifSelectedIds.includes(id))&&ids.length?[]:ids;openNotifications();} function deleteSelectedNotif(){if(!notifSelectedIds.length)return;appConfirmDelete(notifSelectedIds.length+'টি নোটিফিকেশন ডিলিট করবেন?',()=>{const d=new Set(state.dismissedNotifications||[]);notifSelectedIds.forEach(id=>d.add(id));state.dismissedNotifications=[...d];notifSelectedIds=[];saveData();openNotifications();});} function toggleDailySelect(id){if(!dailySelectedIds.length)return;const i=dailySelectedIds.indexOf(id);if(i>=0)dailySelectedIds.splice(i,1);else dailySelectedIds.push(id);render();} function editSelectedDaily(){if(dailySelectedIds.length!==1)return;const id=dailySelectedIds[0];dailySelectedIds=[];editDailyBazarLog(id);} function deleteSelectedDaily(){if(!dailySelectedIds.length)return;appConfirmDelete(dailySelectedIds.length+'টি দৈনিক বাজার হিসাব ডিলিট করবেন?',()=>{const dates=state.dailyBazarLogs.filter(b=>dailySelectedIds.includes(b.id)).map(b=>b.date);state.dailyBazarLogs=state.dailyBazarLogs.filter(b=>!dates.includes(b.date));dailySelectedIds=[];saveData();render();});} function selectAllGas(){const ids=state.gasPurchases.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);gasSelectedIds=ids.every(id=>gasSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllDaily(){const ids=state.dailyBazarLogs.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);dailySelectedIds=ids.every(id=>dailySelectedIds.includes(id))&&ids.length?[]:ids;render();} function editSelectedGas(){if(gasSelectedIds.length!==1)return;const id=gasSelectedIds[0];gasSelectedIds=[];editGasPurchase(id);} function toggleGasSelect(id){if(!gasSelectedIds.length)return;const i=gasSelectedIds.indexOf(id);if(i>=0)gasSelectedIds.splice(i,1);else gasSelectedIds.push(id);render();} function deleteSelectedGas(){if(!gasSelectedIds.length)return;appConfirmDelete(gasSelectedIds.length+'টি গ্যাস ক্রয় হিসাব ডিলিট করবেন?',()=>{gasSelectedIds.slice().forEach(id=>doDeleteGasPurchase(id,{quiet:true}));gasSelectedIds=[];saveData();render();});} function toggleOtherExpSelect(id){if(!otherExpSelectedIds.length)return;const i=otherExpSelectedIds.indexOf(id);if(i>=0)otherExpSelectedIds.splice(i,1);else otherExpSelectedIds.push(id);render();} function selectAllOtherExp(){const ids=state.otherExpenses.filter(e=>e.year===state.selectedYear&&e.month===state.selectedMonth).map(e=>e.id);otherExpSelectedIds=ids.every(id=>otherExpSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsOuter(){const ids=[...new Set((state.smsLogs||[]).map(l=>l.userId))];smsOuterSelectedUsers=ids.every(id=>smsOuterSelectedUsers.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsInner(){const ids=(state.smsLogs||[]).filter(l=>l.userId===smsHistoryUserId).map(l=>l.id);smsSelectedIds=ids.every(id=>smsSelectedIds.includes(id))&&ids.length?[]:ids;render();} function deleteSelectedOtherExpenses(){if(!otherExpSelectedIds.length)return;appConfirmDelete(otherExpSelectedIds.length+'টি অন্যান্য খরচ ডিলিট করবেন?',()=>{state.otherExpenses=state.otherExpenses.filter(e=>!otherExpSelectedIds.includes(e.id));otherExpSelectedIds=[];saveData();render();});}
+    let smsSelectedIds = []; let smsOuterSelectedUsers = []; let otherExpSelectedIds=[]; let gasSelectedIds=[]; let dailySelectedIds=[]; let notifSelectedIds=[];         function toggleNotifSelect(id){if(!notifSelectedIds.length)return;const i=notifSelectedIds.indexOf(id);if(i>=0)notifSelectedIds.splice(i,1);else notifSelectedIds.push(id);openNotifications();} function selectAllNotif(){const ids=getNotifications().map(n=>n.id);notifSelectedIds=ids.every(id=>notifSelectedIds.includes(id))&&ids.length?[]:ids;openNotifications();} function deleteSelectedNotif(){if(!notifSelectedIds.length)return;appConfirmDelete(notifSelectedIds.length+'টি নোটিফিকেশন ডিলিট করবেন?',()=>{const d=new Set(state.dismissedNotifications||[]);notifSelectedIds.forEach(id=>d.add(id));state.dismissedNotifications=[...d];notifSelectedIds=[];saveData();openNotifications();});} function toggleDailySelect(id){if(!dailySelectedIds.length)return;const i=dailySelectedIds.indexOf(id);if(i>=0)dailySelectedIds.splice(i,1);else dailySelectedIds.push(id);render();} function editSelectedDaily(){if(dailySelectedIds.length!==1)return;const id=dailySelectedIds[0];dailySelectedIds=[];editDailyBazarLog(id);} function deleteSelectedDaily(){if(!dailySelectedIds.length)return;appConfirmDelete(dailySelectedIds.length+'টি দৈনিক বাজার হিসাব ডিলিট করবেন?',()=>{const dates=state.dailyBazarLogs.filter(b=>dailySelectedIds.includes(b.id)).map(b=>b.date);state.dailyBazarLogs=state.dailyBazarLogs.filter(b=>!dates.includes(b.date));dailySelectedIds=[];saveData();render();});} function selectAllGas(){const ids=state.gasPurchases.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);gasSelectedIds=ids.every(id=>gasSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllDaily(){const ids=state.dailyBazarLogs.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);dailySelectedIds=ids.every(id=>dailySelectedIds.includes(id))&&ids.length?[]:ids;render();} function editSelectedGas(){if(gasSelectedIds.length!==1)return;const id=gasSelectedIds[0];gasSelectedIds=[];editGasPurchase(id);} function toggleGasSelect(id){if(!gasSelectedIds.length)return;const i=gasSelectedIds.indexOf(id);if(i>=0)gasSelectedIds.splice(i,1);else gasSelectedIds.push(id);render();} function deleteSelectedGas(){if(!gasSelectedIds.length)return;appConfirmDelete(gasSelectedIds.length+'টি গ্যাস ক্রয় হিসাব ডিলিট করবেন?',()=>{gasSelectedIds.slice().forEach(id=>doDeleteGasPurchase(id,{quiet:true}));gasSelectedIds=[];saveData();render();});} function toggleOtherExpSelect(id){if(!otherExpSelectedIds.length)return;const i=otherExpSelectedIds.indexOf(id);if(i>=0)otherExpSelectedIds.splice(i,1);else otherExpSelectedIds.push(id);render();} function selectAllOtherExp(){const ids=state.otherExpenses.filter(e=>e.year===state.selectedYear&&e.month===state.selectedMonth).map(e=>e.id);otherExpSelectedIds=ids.every(id=>otherExpSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsOuter(){const ids=[...new Set((state.smsLogs||[]).map(l=>l.userId))];smsOuterSelectedUsers=ids.every(id=>smsOuterSelectedUsers.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsInner(){const ids=(state.smsLogs||[]).filter(l=>l.userId===smsHistoryUserId).map(l=>l.id);smsSelectedIds=ids.every(id=>smsSelectedIds.includes(id))&&ids.length?[]:ids;render();} function deleteSelectedOtherExpenses(){if(!otherExpSelectedIds.length)return;appConfirmDelete(otherExpSelectedIds.length+'টি অন্যান্য খরচ ডিলিট করবেন?',()=>{state.otherExpenses=state.otherExpenses.filter(e=>!otherExpSelectedIds.includes(e.id));otherExpSelectedIds=[];saveData();render();});}
     function toggleSmsSelectIfActive(id){if(smsSelectedIds.length)toggleSmsSelect(id);}
     function toggleSmsSelect(id){const i=smsSelectedIds.indexOf(id);if(i>=0)smsSelectedIds.splice(i,1);else smsSelectedIds.push(id);const row=document.querySelector('[data-sms-row="'+id+'"]');const mark=row?row.querySelector('[data-sms-mark]'):null;if(mark&&smsSelectedIds.length){const on=smsSelectedIds.includes(id);mark.textContent=on?'✓':'';mark.style.background=on?'#DC2626':'#fff';const btn=document.querySelector('[data-sms-delete-btn]');if(btn)btn.textContent='ডিলিট ('+smsSelectedIds.length+')';}else render();}
     function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;appConfirmDelete(smsOuterSelectedUsers.length+' জন মেম্বারের সব SMS হিস্ট্রি ডিলিট করবেন?',()=>{state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));smsOuterSelectedUsers=[];saveData();render();});} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;appConfirmDelete(smsSelectedIds.length+'টি SMS হিস্ট্রি ডিলিট করবেন?',()=>{state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));smsSelectedIds=[];saveData();render();});}
@@ -24882,7 +24904,7 @@ ${drawerShowMain ? `
     const HANDLER_MAP = {
         toggleSmsSelectIfActive: toggleSmsSelectIfActive,
         deleteSelectedSmsLogs: deleteSelectedSmsLogs,
-        deleteOuterSmsUsers: deleteOuterSmsUsers, toggleOtherExpSelect: toggleOtherExpSelect, toggleGasSelect: toggleGasSelect, toggleDailySelect: toggleDailySelect, editSelectedDaily: editSelectedDaily, deleteSelectedDaily: deleteSelectedDaily, editSelectedGas: editSelectedGas, selectAllGas: selectAllGas, selectAllDaily: selectAllDaily, toggleNotifSelect: toggleNotifSelect, selectAllNotif: selectAllNotif, deleteSelectedNotif: deleteSelectedNotif, deleteSelectedGas: deleteSelectedGas, toggleFineSelect: toggleFineSelect, selectAllFine: selectAllFine, editSelectedFine: editSelectedFine, deleteSelectedFine: deleteSelectedFine, toggleBillSelect: toggleBillSelect, selectAllBill: selectAllBill, editSelectedBill: editSelectedBill, deleteSelectedBill: deleteSelectedBill, deleteSelectedOtherExpenses: deleteSelectedOtherExpenses, selectAllOtherExp:selectAllOtherExp, selectAllSmsOuter:selectAllSmsOuter, selectAllSmsInner:selectAllSmsInner, openHistPage:openHistPage, closeHistPage:closeHistPage, toggleBillMemberSelect:toggleBillMemberSelect, toggleFineMemberSelect:toggleFineMemberSelect, selectAllBillMembers:selectAllBillMembers, selectAllFineMembers:selectAllFineMembers, editSelectedBillMember:editSelectedBillMember, saveMemberChargeEdit:saveMemberChargeEdit, editSelectedFineMember:editSelectedFineMember, deleteSelectedBillMembers:deleteSelectedBillMembers, deleteSelectedFineMembers:deleteSelectedFineMembers,
+        deleteOuterSmsUsers: deleteOuterSmsUsers, toggleOtherExpSelect: toggleOtherExpSelect, toggleGasSelect: toggleGasSelect, toggleDailySelect: toggleDailySelect, editSelectedDaily: editSelectedDaily, deleteSelectedDaily: deleteSelectedDaily, editSelectedGas: editSelectedGas, selectAllGas: selectAllGas, selectAllDaily: selectAllDaily, toggleNotifSelect: toggleNotifSelect, selectAllNotif: selectAllNotif, deleteSelectedNotif: deleteSelectedNotif, deleteSelectedGas: deleteSelectedGas, deleteSelectedOtherExpenses: deleteSelectedOtherExpenses, selectAllOtherExp:selectAllOtherExp, selectAllSmsOuter:selectAllSmsOuter, selectAllSmsInner:selectAllSmsInner, openHistPage:openHistPage, closeHistPage:closeHistPage, toggleBillMemberSelect:toggleBillMemberSelect, toggleFineMemberSelect:toggleFineMemberSelect, selectAllBillMembers:selectAllBillMembers, selectAllFineMembers:selectAllFineMembers, editSelectedBillMember:editSelectedBillMember, saveMemberChargeEdit:saveMemberChargeEdit, editSelectedFineMember:editSelectedFineMember, deleteSelectedBillMembers:deleteSelectedBillMembers, deleteSelectedFineMembers:deleteSelectedFineMembers,
         dismissAppUpdateBanner: dismissAppUpdateBanner,
         openAppUpdateDownload: openAppUpdateDownload,
         approveMember: approveMember,
