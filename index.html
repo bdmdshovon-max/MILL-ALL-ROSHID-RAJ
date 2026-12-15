@@ -1509,8 +1509,8 @@ color: #059669 !important;
 box-shadow: none !important;
 text-shadow: none !important;
 }
-#app .bazar-spent-value { color: #1D4ED8 !important; }
-#app .bazar-spent-note { color: #2563EB !important; }
+#app .bazar-spent-value { color: #2563EB !important; }
+#app .bazar-spent-note { color: #60A5FA !important; }
 #app .bazar-day-spent-value { color: #1D4ED8 !important; }
 #app .bazar-day-spent-box { border-color: #BFDBFE !important; }
 #app .month-cost-box { background-color: #FFF1F2 !important; border-color: #FDA4AF !important; }
@@ -16126,22 +16126,22 @@ width: 2rem;
 
         return `
                 <div class="grid grid-cols-3 gap-2">
-                    <div class="bg-white p-3 rounded-3xl shadow-sm" style="border:2px solid #FDBA74">
-                        <div class="text-[11px] text-slate-500 font-medium whitespace-nowrap">মোট বাজেট</div>
-                        <div class="text-2xl font-extrabold mt-1" style="color:#EA580C">৳${stats.totalBudget}</div>
-                        <div class="text-[11px] mt-0.5" style="color:#EA580C">বাজার করার কথা ছিল</div>
+                    <div class="bg-white rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #FED7AA !important">
+                        <div class="text-[11px] font-bold whitespace-nowrap py-1.5" style="background:#FED7AA;color:#EA580C">মোট বাজেট</div>
+                        <div class="text-2xl font-extrabold mt-2" style="color:#EA580C">৳${stats.totalBudget}</div>
+                        <div class="text-[11px] mt-0.5 pb-2" style="color:#FB923C">বাজার করার কথা ছিল</div>
                     </div>
-                    <div class="bg-white p-3 rounded-3xl shadow-sm" style="border:2px solid #93C5FD">
-                        <div class="text-[11px] text-slate-500 font-medium whitespace-nowrap">মোট বাজার খরচ</div>
-                        <div class="bazar-spent-value text-2xl font-extrabold text-indigo-700 mt-1">৳${stats.totalSpent}</div>
-                        <div class="bazar-spent-note text-[11px] text-indigo-600 font-semibold mt-0.5">প্রকৃত বাজার হয়েছে</div>
+                    <div class="bg-white rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #BFDBFE !important">
+                        <div class="text-[11px] font-bold whitespace-nowrap py-1.5" style="background:#BFDBFE;color:#2563EB">মোট বাজার খরচ</div>
+                        <div class="bazar-spent-value text-2xl font-extrabold mt-2">৳${stats.totalSpent}</div>
+                        <div class="bazar-spent-note text-[11px] font-semibold mt-0.5 pb-2">প্রকৃত বাজার হয়েছে</div>
                     </div>
-                    <div class="p-3 rounded-3xl shadow-sm" style="border:2px solid ${diffPositive ? '#6EE7B7' : '#FCA5A5'};background:${diffPositive ? '#ECFDF5' : '#FEF2F2'}">
-                        <div class="text-[11px] text-slate-500 font-medium whitespace-nowrap">${diffPositive ? 'অবশিষ্ট' : 'বাজেটের চেয়ে বেশি'}</div>
-                        <div class="text-2xl font-extrabold ${diffPositive ? 'text-emerald-700' : 'text-rose-600'} mt-1">
+                    <div class="rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid ${diffPositive ? '#A7F3D0' : '#FECDD3'} !important;background:${diffPositive ? '#ECFDF5' : '#FEF2F2'}">
+                        <div class="text-[11px] font-bold whitespace-nowrap py-1.5" style="background:${diffPositive ? '#A7F3D0' : '#FECDD3'};color:${diffPositive ? '#065F46' : '#DC2626'}">${diffPositive ? 'অবশিষ্ট' : 'বাজেটের চেয়ে বেশি'}</div>
+                        <div class="text-2xl font-extrabold mt-2" style="color:${diffPositive ? '#059669' : '#DC2626'}">
                             ${stats.diff === 0 ? '৳0' : (diffPositive ? `+৳${stats.diff}` : `-৳${Math.abs(stats.diff)}`)}
                         </div>
-                        <div class="text-[11px] ${diffPositive ? 'text-emerald-700' : 'text-rose-600'} font-semibold mt-0.5">
+                        <div class="text-[11px] font-semibold mt-0.5 pb-2" style="color:${diffPositive ? '#34D399' : '#F87171'}">
                             ${stats.diff === 0 ? 'বাজেট ও খরচ সমান' : (diffPositive ? 'মাসিক উদ্বৃত্ত' : 'অতিরিক্ত ব্যয়')}
                         </div>
                     </div>
