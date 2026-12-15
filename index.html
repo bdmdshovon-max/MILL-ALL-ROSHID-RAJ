@@ -4050,7 +4050,7 @@ width: 2rem;
             const bridge = window.MessAppBridge;
             if (!bridge) return false;
             try {
-                if (localStorage.getItem(APP_UPDATE_DISMISS_KEY + '_' + getAppUpdateVariant()) === appUpdateTodayKey()) return false;
+                
             } catch (e) {   }
             if (typeof bridge.getAppVersion !== 'function') return true;
             const cur = bridge.getAppVersion();
@@ -4063,14 +4063,7 @@ width: 2rem;
     function renderAppUpdateBanner() {
         if (!shouldShowAppUpdateBanner()) return '';
         const latest = getLatestAppVersion();
-        return `<div class="app-update-banner" style="background:#DBEAFE;border:1.5px solid #93C5FD;border-radius:14px;padding:10px 12px;box-sizing:border-box">
-                        <div style="color:#1E40AF;font-size:15px;font-weight:800;line-height:1.3">নতুন আপডেট এসেছে</div>
-                        <div style="color:#475569;font-size:12px;font-weight:600;margin-top:2px;line-height:1.35">ভার্সন ${latest} — আপডেট করলে নতুন সুবিধা পাবেন</div>
-                        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
-                            <button type="button" data-fn-click="dismissAppUpdateBanner" style="flex:1 1 100px;min-width:0;background:#FFFFFF;border:1.5px solid #60A5FA;color:#1D4ED8;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:800;cursor:pointer">পরে করবো</button>
-                            <button type="button" data-fn-click="openAppUpdateDownload" style="flex:1.3 1 115px;min-width:0;background:#CA8A04;border:1.5px solid #CA8A04;color:#FFFFFF;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:800;cursor:pointer">আপডেট করুন</button>
-                        </div>
-                    </div>`;
+        return `<div style="position:fixed;inset:0;z-index:99999;background:#EFF6FF;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box"><div style="text-align:center;max-width:340px"><div style="color:#1E40AF;font-size:22px;font-weight:800;line-height:1.3">নতুন আপডেট এসেছে</div><div style="color:#475569;font-size:14px;font-weight:600;margin-top:8px;line-height:1.5">ভার্সন ${latest} — অ্যাপ ব্যবহার করতে আপডেট করুন</div><button type="button" data-fn-click="openAppUpdateDownload" style="margin-top:20px;background:#CA8A04;border:1.5px solid #CA8A04;color:#FFFFFF;border-radius:999px;padding:12px 32px;font-size:16px;font-weight:800;cursor:pointer">আপডেট করুন</button></div></div>`;
     }
     function dismissAppUpdateBanner() {
         try { localStorage.setItem(APP_UPDATE_DISMISS_KEY + '_' + getAppUpdateVariant(), appUpdateTodayKey()); } catch (e) {}
