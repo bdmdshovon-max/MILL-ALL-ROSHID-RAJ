@@ -21018,7 +21018,7 @@ width: 2rem;
                 ${selectionMode ? `
                 <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
                     <button data-fn-click="toggleLedgerSelectAll" class="inline-flex items-center gap-2 text-sm font-bold text-slate-700">
-                        <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs leading-none" style="border:2px solid ${allSelected ? '#059669' : '#CBD5E1'};background:${allSelected ? '#059669' : '#FFFFFF'};color:#FFFFFF">${allSelected ? '✓' : ''}</span>
+                        <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs leading-none" style="border:2px solid ${allSelected ? '#DC2626' : '#DC2626'};background:${allSelected ? '#DC2626' : '#FFFFFF'};color:#FFFFFF">${allSelected ? '✓' : ''}</span>
                         সব সিলেক্ট করুন
                     </button>
                     <div class="flex items-center gap-2">
@@ -21031,9 +21031,9 @@ width: 2rem;
                     const rowKey = ledgerRowKey(row);
                     const isRowSelected = selectedKeys.indexOf(rowKey) !== -1;
                     return `
-                        <div data-ledger-row="${rowKey}" data-fn-click="toggleLedgerRow" data-args-click="s:${rowKey}" class="cv flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200/80 select-none${selectionMode ? ' cursor-pointer' : ''}" style="-webkit-touch-callout:none;${isRowSelected ? 'background:#EFF6FF;border-color:#2563EB;' : ''}">
+                        <div data-ledger-row="${rowKey}" data-fn-click="toggleLedgerRow" data-args-click="s:${rowKey}" class="cv flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200/80 select-none${selectionMode ? ' cursor-pointer' : ''}" style="-webkit-touch-callout:none;${isRowSelected ? 'background:#FEF2F2;border-color:#DC2626;' : ''}">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                ${selectionMode ? `<span class="w-5 h-5 shrink-0 rounded-md flex items-center justify-center text-xs leading-none" style="border:2px solid ${isRowSelected ? '#059669' : '#CBD5E1'};background:${isRowSelected ? '#059669' : '#FFFFFF'};color:#FFFFFF">${isRowSelected ? '✓' : ''}</span>` : ''}
+                                ${selectionMode ? `<span class="w-5 h-5 shrink-0 rounded-md flex items-center justify-center text-xs leading-none" style="border:2px solid #DC2626;background:${isRowSelected ? '#DC2626' : '#FFFFFF'};color:#FFFFFF">${isRowSelected ? '✓' : ''}</span>` : ''}
                                 ${ledgerRowIconHtml(row.kind)}
                                 <div class="min-w-0">
                                     <div class="font-bold text-slate-900 text-sm">${escapeHtml(row.title)}</div>
