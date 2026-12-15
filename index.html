@@ -15133,7 +15133,7 @@ width: 2rem;
             const v = getMealPdfSlotValue(dateStr, u.id, sk);
             return v === null
                 ? '<td class="meal-pdf-cell">&nbsp;</td>'
-                : `<td class="meal-pdf-cell">${v}</td>`;
+                : `<td class="meal-pdf-cell">${digitsToBn(String(v))}</td>`;
         };
         const rowHtml = (slot) => {
             const u = slot.user;
