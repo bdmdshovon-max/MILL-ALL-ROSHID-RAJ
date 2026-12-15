@@ -16155,16 +16155,12 @@ width: 2rem;
 
                 
                 <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="font-extrabold text-slate-900 text-base">দৈনিক বাজার হিসাব তালিকা</h3>
-                            <p class="text-xs text-slate-500" style="margin-top:1px">
-                                ${isAdmin
-                                ? 'প্রতিদিনের বাজার বাজেট ও প্রকৃত খরচ — যেকোনো হিসাব এডিট বা ডিলিট করতে পারবেন'
-                                : 'ছাত্রাবাসের প্রতিদিনের বাজারের বাজেট ও কত টাকার বাজার হয়েছে তা সব মেম্বার এখানে দেখতে পারবেন'}
-                            </p>
+                            <span class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">${stats.dayLogs.length} দিন</span>${isAdmin&&dailySelectedIds.length?`<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:nowrap;white-space:nowrap">${dailySelectedIds.length>1?`<button data-fn-click="selectAllDaily" style="display:flex;align-items:center;gap:5px;background:#fff;color:#334155;border:1px solid #CBD5E1;border-radius:9999px;padding:4px 10px;font-size:12px;font-weight:800"><span style="width:16px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;${dailySelectedIds.length>=stats.dayLogs.length?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${dailySelectedIds.length>=stats.dayLogs.length?'✓':''}</span>সব সিলেক্ট</button>`:``}${dailySelectedIds.length===1?`<button data-fn-click="editSelectedDaily" style="background:#2563EB;color:#fff;border-radius:9999px;padding:5px 12px;font-size:12px;font-weight:800">এডিট</button>`:``}<button data-fn-click="deleteSelectedDaily" style="background:#DC2626;color:#fff;border-radius:9999px;padding:5px 12px;font-size:12px;font-weight:800">ডিলিট (${dailySelectedIds.length})</button></span>`:``}
                         </div>
-                        <span class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">${stats.dayLogs.length} দিন</span>${isAdmin&&dailySelectedIds.length?`<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:nowrap;white-space:nowrap">${dailySelectedIds.length>1?`<button data-fn-click="selectAllDaily" style="display:flex;align-items:center;gap:5px;background:#fff;color:#334155;border:1px solid #CBD5E1;border-radius:9999px;padding:4px 10px;font-size:12px;font-weight:800"><span style="width:16px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;${dailySelectedIds.length>=stats.dayLogs.length?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${dailySelectedIds.length>=stats.dayLogs.length?'✓':''}</span>সব সিলেক্ট</button>`:``}${dailySelectedIds.length===1?`<button data-fn-click="editSelectedDaily" style="background:#2563EB;color:#fff;border-radius:9999px;padding:5px 12px;font-size:12px;font-weight:800">এডিট</button>`:``}<button data-fn-click="deleteSelectedDaily" style="background:#DC2626;color:#fff;border-radius:9999px;padding:5px 12px;font-size:12px;font-weight:800">ডিলিট (${dailySelectedIds.length})</button></span>`:``}
+                        <p class="text-xs text-slate-500" style="margin-top:1px">${isAdmin ? 'প্রতিদিনের বাজার বাজেট ও প্রকৃত খরচ — যেকোনো হিসাব এডিট বা ডিলিট করতে পারবেন' : 'ছাত্রাবাসের প্রতিদিনের বাজারের বাজেট ও কত টাকার বাজার হয়েছে তা সব মেম্বার এখানে দেখতে পারবেন'}</p>
                     </div>
 
                     ${stats.dayLogs.length === 0 ? `
