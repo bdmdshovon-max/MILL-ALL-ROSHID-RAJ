@@ -4682,9 +4682,8 @@ width: 2rem;
     function timeBN(ms) {
         const d = new Date(Number(ms) || 0); if (!d.getTime()) return '';
         const h24 = d.getHours();
-        const part = h24 < 5 ? 'রাত' : h24 < 12 ? 'সকাল' : h24 < 16 ? 'দুপুর' : h24 < 18 ? 'বিকাল' : h24 < 20 ? 'সন্ধ্যা' : 'রাত';
         let h = h24 % 12; if (!h) h = 12;
-        return part + ' ' + digitsToBn(h + ':' + pad2(d.getMinutes()));
+        return pad2(h) + ':' + pad2(d.getMinutes()) + ' ' + (h24 < 12 ? 'A.M.' : 'P.M.');
     }
     function dateTimeLabel(dateStr, rec) {
         const t = recTs(rec);
