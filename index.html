@@ -4013,8 +4013,8 @@ width: 2rem;
 
 
  
-    const APP_LATEST_VERSION_MEMBER = '1.7';
-    const APP_LATEST_VERSION_ADMIN = '1.4';
+    const APP_LATEST_VERSION_MEMBER = '1.8';
+    const APP_LATEST_VERSION_ADMIN = '1.5';
     const APP_UPDATE_DISMISS_KEY = 'mess_app_update_dismissed_v1';
     function getAppUpdateVariant() {
         try {
@@ -13526,7 +13526,7 @@ width: 2rem;
                 : 'position:relative;width:min(44vw,210px);border-radius:30px;overflow:hidden;opacity:0;transform:translateY(70px);animation:splFade 1.05s cubic-bezier(.22,1.25,.36,1) .15s forwards;box-shadow:0 22px 55px rgba(0,0,0,.5)';
             var panelText = variant === 'sub' ? 'সাব-অ্যাডমিন প্যানেল' : variant === 'adm' ? 'অ্যাডমিন প্যানেল' : 'মেম্বার প্যানেল';
             var panelBg = variant === 'sub' ? '#7C3AED' : variant === 'adm' ? '#B45309' : '#059669';
-            var ver = variant === 'adm' ? 'ভার্সন 1.4' : 'ভার্সন 1.7';
+            var ver = variant === 'adm' ? 'ভার্সন 1.5' : 'ভার্সন 1.8';
             var sparks = [[12,68,.45],[22,76,.85],[84,72,.6],[74,82,1],[50,86,.75],[34,90,1.15],[66,92,.4],[90,58,1.05],[8,56,.95],[44,78,1.25]].map(function(a){return '<span class="spk" style="left:'+a[0]+'%;top:'+a[1]+'%;animation-delay:'+a[2]+'s"></span>'}).join('');
             s.innerHTML = sparks
                 + '<div style="' + wrapStyle + '">' + logoHtml + '<div style="position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:splShine .9s ease 1.05s forwards"></div></div>'
