@@ -15133,7 +15133,7 @@ width: 2rem;
 
     
     
-    function buildMealPdfSideTableHtml(slots, dateStr) {
+    function buildMealPdfSideTableHtml(slots, dateStr, totals) {
         const cellHtml = (u, sk) => {
             const v = getMealPdfSlotValue(dateStr, u.id, sk);
             return v === null
@@ -15151,6 +15151,7 @@ width: 2rem;
                     <colgroup><col style="width:7.5%"><col style="width:13.5%"><col style="width:19.5%"><col style="width:25.4%"><col style="width:12.2%"><col style="width:11.1%"><col style="width:9.7%"></colgroup>
                     <tr><th class="meal-pdf-no">নং</th><th class="meal-pdf-room">রুম</th><th class="meal-pdf-name">নাম</th><th class="meal-pdf-blank">আগামীকালের মিল</th><th>${MEAL_SLOTS['lunch'].label}</th><th>${MEAL_SLOTS['dinner'].label}</th><th>${MEAL_SLOTS['morning'].label}</th></tr>
                     ${slots.map(rowHtml).join('')}
+                    ${totals ? `<tr><td colspan="4" style="border:1px solid #666;background:#E7E7E7;text-align:center;font-size:8.5pt;padding:1px 4px">সদস্য মিল + অতিরিক্ত</td>${MEAL_PDF_SLOTS.map(sk=>`<td style="border:1px solid #666;background:#E7E7E7;text-align:center;font-size:8.5pt;padding:1px 4px">${digitsToBn(String(totals.total[sk]))}+${digitsToBn(String(totals.extra[sk]))}</td>`).join('')}</tr><tr><td colspan="4" style="border:1px solid #666;background:#E7E7E7;text-align:center;font-size:8.5pt;padding:1px 4px;font-weight:700">সর্বমোট</td>${MEAL_PDF_SLOTS.map(sk=>`<td style="border:1px solid #666;background:#E7E7E7;text-align:center;font-size:8.5pt;padding:1px 4px;font-weight:700">${digitsToBn(String(totals.grand[sk]))}</td>`).join('')}</tr>` : ''}
                 </table>`;
     }
 
@@ -15169,9 +15170,9 @@ width: 2rem;
         });
         const slot = (serial) => ({ serial, user: bySerial.get(serial) || null });
         const leftSlots = [];
-        for (let n = 1; n <= 25; n++) leftSlots.push(slot(n));
+        for (let n = 1; n <= 26; n++) leftSlots.push(slot(n));
         const rightSlots = [];
-        for (let n = 26; n <= 50; n++) rightSlots.push(slot(n));
+        for (let n = 27; n <= 50; n++) rightSlots.push(slot(n));
         
         
         
@@ -15202,15 +15203,7 @@ width: 2rem;
                     </div>
                     <div class="meal-pdf-tables">
                         <div class="meal-pdf-side">${buildMealPdfSideTableHtml(leftSlots, dateStr)}</div>
-                        <div class="meal-pdf-side">${buildMealPdfSideTableHtml(rightSlots, dateStr)}</div>
-                    </div>
-                    <div class="meal-pdf-totals-wrap">
-                        <table class="meal-pdf-totals">
-                            <tr><th></th>${MEAL_PDF_SLOTS.map(sk => `<th>${MEAL_SLOTS[sk].label}</th>`).join('')}</tr>
-                            ${totalsRow('মোট', totals.total, '')}
-                            ${totalsRow('অতিরিক্ত', totals.extra, '')}
-                            ${totalsRow('সর্বমোট', totals.grand, 'meal-pdf-totals-grand')}
-                        </table>
+                        <div class="meal-pdf-side">${buildMealPdfSideTableHtml(rightSlots, dateStr, totals)}</div>
                     </div>
                 </div>`;
     }
