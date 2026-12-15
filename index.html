@@ -20560,7 +20560,7 @@ width: 2rem;
                         <h3 class="font-bold text-slate-900 text-sm">বকেয়া থাকা মেম্বারগণ</h3>
                         ${dueMembers.length > 0 ? `
                             <div class="space-y-2">
-                                ${dueMembers.map(u => buildDueMemberRowHtml(u)).join('')}
+                                ${withSerialGaps(dueMembers).map(u => u.__gap?gapBox(u.__gap):buildDueMemberRowHtml(u)).join('')}
                             </div>
                         ` : `
                             <p class="text-xs text-slate-500">এখন কোনো বকেয়া নেই।</p>
