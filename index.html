@@ -16514,7 +16514,7 @@ width: 2rem;
         const bill = state.otherBills.find(b => b.id === billId);
         if (!bill) return { ok: false, reason: 'not-found' };
         queueCorrectionNoticesForDelete(bill.year, bill.month, isGasBillRecord(bill) ? 'gas' : 'other', bill.memberIds,
-            uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === bill.date && tx.type === 'other_bill' && (tx.description || '') === `অন্যান্য বিল: ${bill.title}` && Math.abs(Number(tx.amount) || 0) === Number(bill.amount)),
+            uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === bill.date && tx.type === 'other_bill' && (tx.description || '') === `অন্যান্য বিল: ${bill.title}` && Math.abs(Number(tx.amount) || 0) === recMemberAmt(bill, uid)),
             uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === bill.date && isOtherBillRefundTx(tx) && (tx.description || '') === `মুছে ফেলা অন্যান্য বিল ফেরত: ${bill.title}`));
         let removedAmount = 0;
         (bill.memberIds || []).forEach(uid => {
@@ -16525,7 +16525,7 @@ width: 2rem;
             const idx = state.transactions.findIndex(tx =>
                 tx.userId === uid && tx.date === bill.date && tx.type === 'other_bill'
                 && (tx.description || '') === `অন্যান্য বিল: ${bill.title}`
-                && Math.abs(Number(tx.amount) || 0) === Number(bill.amount));
+                && Math.abs(Number(tx.amount) || 0) === recMemberAmt(bill, uid));
             if (idx !== -1) {
                 u.balance -= (Number(state.transactions[idx].amount) || 0);
                 removedAmount += (Number(state.transactions[idx].amount) || 0);
@@ -16564,7 +16564,7 @@ width: 2rem;
         const fRefundDesc = fKind === 'other' ? `মুছে ফেলা অন্যান্য বিল ফেরত: ${fine.title}` : `মুছে ফেলা জরিমানা ফেরত: ${fine.title}`;
         const fDelTitle = fine.title === fLabel ? `"${fLabel}"` : `"${fine.title}" ${fLabel}`;
         queueCorrectionNoticesForDelete(fine.year, fine.month, fKind === 'other' ? 'other' : 'fine', fine.memberIds,
-            uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === fine.date && tx.type === fCharge.type && (tx.description || '') === fCharge.desc && Math.abs(Number(tx.amount) || 0) === Number(fine.amount)),
+            uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === fine.date && tx.type === fCharge.type && (tx.description || '') === fCharge.desc && Math.abs(Number(tx.amount) || 0) === recMemberAmt(fine, uid)),
             uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === fine.date && (fKind === 'other' ? isOtherBillRefundTx(tx) : isFineRefundTx(tx)) && (tx.description || '') === fRefundDesc));
         let removedAmount = 0;
         (fine.memberIds || []).forEach(uid => {
@@ -16573,7 +16573,7 @@ width: 2rem;
             const idx = state.transactions.findIndex(tx =>
                 tx.userId === uid && tx.date === fine.date && tx.type === fCharge.type
                 && (tx.description || '') === fCharge.desc
-                && Math.abs(Number(tx.amount) || 0) === Number(fine.amount));
+                && Math.abs(Number(tx.amount) || 0) === recMemberAmt(fine, uid));
             if (idx !== -1) {
                 u.balance -= (Number(state.transactions[idx].amount) || 0);
                 removedAmount += (Number(state.transactions[idx].amount) || 0);
