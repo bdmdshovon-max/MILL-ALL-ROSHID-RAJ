@@ -5376,6 +5376,8 @@ width: 2rem;
     }
 
     
+    function withSerialGaps(members){const out=[];let prev=0;members.forEach(u=>{const sn=getMemberSerial(u);if(sn!==null&&prev&&sn>prev+1){for(let n=prev+1;n<sn;n++)out.push({__gap:n});}out.push(u);if(sn!==null)prev=sn;});return out;}
+    function gapBox(n){return `<div class="bg-white rounded-3xl border border-dashed border-slate-300 shadow-sm" style="position:relative;min-height:72px"><span style="position:absolute;top:0;right:0;width:36px;height:36px;background:linear-gradient(135deg,#CBD5E1,#94A3B8);clip-path:polygon(0 0,100% 0,100% 100%)"><span class="text-white font-extrabold" style="position:absolute;top:12px;right:12px;transform:translate(50%,-50%);font-size:11px;line-height:1">${pad2(n)}</span></span></div>`;}
     function memberSerialMatchesSearch(user, q) {
         const serial = getMemberSerial(user);
         if (serial === null) return false;
@@ -20503,7 +20505,7 @@ width: 2rem;
                                 <div class="p-6 text-center rounded-2xl bg-slate-50 text-sm text-slate-500">কোনো অনুমোদিত মেম্বার নেই।</div>
                             ` : `
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    ${approved.map(u => renderMealDraftCard(u)).join('')}
+                                    ${withSerialGaps(approved).map(u => u.__gap?gapBox(u.__gap):renderMealDraftCard(u)).join('')}
                                 </div>
                             `}
                         </div>
