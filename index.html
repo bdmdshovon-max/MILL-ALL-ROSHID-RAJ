@@ -15578,7 +15578,7 @@ width: 2rem;
             const selected = selection.includes(u.id);
             return `
                     <button type="button" data-fn-click="toggleBazarPickerMember" data-args-click="s:${u.id}"
-                        class="w-full flex items-center gap-3 p-3 rounded-2xl border ${selected ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left" style="position:relative;overflow:hidden;touch-action:pan-y">
+                        class="cv w-full flex items-center gap-3 p-3 rounded-2xl border ${selected ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left" style="position:relative;overflow:hidden;touch-action:pan-y">
                         ${renderAvatar(u, 'w-10 h-10', 'text-base')}
                         <div class="min-w-0 flex-1">
                             <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
