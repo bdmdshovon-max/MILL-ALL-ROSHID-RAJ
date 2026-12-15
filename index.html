@@ -1665,6 +1665,9 @@ margin: -0.75rem -0.75rem 0.5rem;
 .meal-pdf-table td.meal-pdf-no { font-weight: 700; background: #D9D9D9 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
 .meal-pdf-table td.meal-pdf-room { background: #FFFFFF !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
 .meal-pdf-table .meal-pdf-name { text-align: left; }
+.meal-pdf-table th.meal-pdf-no { background: #FFFFFF !important; }
+.meal-pdf-table th { border-bottom: 2.5px solid #000000; }
+.meal-pdf-table .meal-pdf-name { border-right: 2.5px solid #000000; }
 .meal-pdf-totals-wrap { display: flex; justify-content: flex-end; margin-top: 4px; }
 .meal-pdf-totals { border-collapse: collapse; }
 .meal-pdf-totals th, .meal-pdf-totals td { border: 1px solid #666666; background: #E7E7E7 !important; padding: 1px 10px; font-size: 8.5pt; line-height: 1.2; text-align: center; min-width: 50px; print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
@@ -4668,7 +4671,7 @@ width: 2rem;
         if (!dateStr) return '';
         const parts = dateStr.split('-').map(Number);
         if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2] || parts[1] < 1 || parts[1] > 12) return dateStr;
-        return `${parts[2]} ${MONTHS_BN[parts[1] - 1]}, ${parts[0]}`;
+        return digitsToBn(`${parts[2]} ${MONTHS_BN[parts[1] - 1]}, ${parts[0]}`);
     }
 
     function recTs(rec) {
@@ -15151,7 +15154,7 @@ width: 2rem;
                     <colgroup><col style="width:7.5%"><col style="width:13.5%"><col style="width:19.5%"><col style="width:25.4%"><col style="width:12.2%"><col style="width:11.1%"><col style="width:9.7%"></colgroup>
                     <tr><th class="meal-pdf-no">নং</th><th class="meal-pdf-room">রুম</th><th class="meal-pdf-name">নাম</th><th class="meal-pdf-blank">আগামীকালের মিল</th><th>${MEAL_SLOTS['lunch'].label}</th><th>${MEAL_SLOTS['dinner'].label}</th><th>${MEAL_SLOTS['morning'].label}</th></tr>
                     ${slots.map(rowHtml).join('')}
-                    ${totals ? `<tr><td colspan="4" style="border:1px solid #666;background:#E7E7E7;text-align:center;font-size:8.5pt;padding:1px 4px">সদস্য মিল + অতিরিক্ত</td>${MEAL_PDF_SLOTS.map(sk=>`<td style="border:1px solid #666;background:#E7E7E7;text-align:center;font-size:8.5pt;padding:1px 4px">${digitsToBn(String(totals.total[sk]))}+${digitsToBn(String(totals.extra[sk]))}</td>`).join('')}</tr><tr><td colspan="4" style="border:1px solid #666;background:#E7E7E7;text-align:center;font-size:8.5pt;padding:1px 4px;font-weight:700">সর্বমোট</td>${MEAL_PDF_SLOTS.map(sk=>`<td style="border:1px solid #666;background:#E7E7E7;text-align:center;font-size:8.5pt;padding:1px 4px;font-weight:700">${digitsToBn(String(totals.grand[sk]))}</td>`).join('')}</tr>` : ''}
+                    ${totals ? `<tr><td colspan="4" style="border:1px solid #666;background:#E7E7E7;text-align:right;padding:2.1px 8px">সদস্য মিল + অতিরিক্ত</td>${MEAL_PDF_SLOTS.map(sk=>`<td style="border:1px solid #666;background:#E7E7E7;text-align:center;padding:2.1px 4px">${digitsToBn(String(totals.total[sk]))}+${digitsToBn(String(totals.extra[sk]))}</td>`).join('')}</tr><tr><td colspan="4" style="border:1px solid #666;background:#E7E7E7;text-align:right;padding:2.1px 8px;font-weight:700">সর্বমোট মিল</td>${MEAL_PDF_SLOTS.map(sk=>`<td style="border:1px solid #666;background:#E7E7E7;text-align:center;padding:2.1px 4px;font-weight:700">${digitsToBn(String(totals.grand[sk]))}</td>`).join('')}</tr>` : ''}
                 </table>`;
     }
 
