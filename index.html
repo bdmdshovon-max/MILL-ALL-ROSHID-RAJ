@@ -1526,11 +1526,11 @@ box-shadow: 0 14px 30px -12px rgba(5, 150, 105, 0.55), 0 0 26px -8px rgba(16, 18
 #app .month-guest-box .month-guest-label { color: #B45309 !important; }
 #app .month-guest-box .month-guest-value { color: #92400E !important; }
 #app .gas-price-value { color: #065F46 !important; }
-#app .gas-price-note { color: #34D399 !important; }
+#app .gas-price-note { color: #94A3B8 !important; }
 #app .gas-transport-value { color: #2563EB !important; }
-#app .gas-transport-note { color: #60A5FA !important; }
+#app .gas-transport-note { color: #94A3B8 !important; }
 #app .gas-total-value { color: #EA580C !important; }
-#app .gas-total-note { color: #FB923C !important; }
+#app .gas-total-note { color: #94A3B8 !important; }
 #app .gas-flame-icon { background-color: #EA580C !important; background-image: none !important; }
 #app .gas-card-box--price { border-color: #059669 !important; }
 #app .gas-card-box--price .gas-card-amount { color: #059669 !important; }
@@ -17016,9 +17016,9 @@ width: 2rem;
                         <p class="text-xs text-slate-500" style="margin-left:22px;margin-top:1px">পুরো মাসের গ্যাসের মূল্য ও যাতায়াত খরচ</p>
                     </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <div class="rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #A7F3D0 !important;background:#A7F3D0"><div class="text-[11px] font-bold whitespace-nowrap" style="padding:3px 2px;color:#065F46">গ্যাসের মোট মূল্য</div><div style="background:#fff;border-radius:0 0 20px 20px;margin:0 -2px -2px"><div class="gas-price-value text-2xl font-extrabold pt-1.5">৳${stats.totalGasPrice}</div><div class="gas-price-note text-[10px] mt-0.5 pb-1.5" style="color:#94A3B8">${stats.logs.length} বার গ্যাস কেনা হয়েছে</div></div></div>
-                    <div class="rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #BFDBFE !important;background:#BFDBFE"><div class="text-[11px] font-bold whitespace-nowrap" style="padding:3px 2px;color:#2563EB">মোট যাতায়াত খরচ</div><div style="background:#fff;border-radius:0 0 20px 20px;margin:0 -2px -2px"><div class="gas-transport-value text-2xl font-extrabold pt-1.5">৳${stats.totalTransport}</div><div class="gas-transport-note text-[10px] mt-0.5 pb-1.5" style="color:#94A3B8">যাতায়াত বাবদ</div></div></div>
-                    <div class="rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #FED7AA !important;background:#FED7AA"><div class="text-[11px] font-bold whitespace-nowrap" style="padding:3px 2px;color:#EA580C">সর্বমোট গ্যাস খরচ</div><div style="background:#FFF7ED;border-radius:0 0 20px 20px;margin:0 -2px -2px"><div class="gas-total-value text-2xl font-extrabold pt-1.5">৳${stats.grandTotal}</div><div class="gas-total-note text-[10px] mt-0.5 pb-1.5" style="color:#94A3B8">মূল্য + যাতায়াত</div></div></div>
+                    <div class="rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #A7F3D0 !important;background:#A7F3D0"><div class="text-[11px] font-bold whitespace-nowrap" style="padding:2px;color:#065F46">গ্যাসের মোট মূল্য</div><div style="background:#fff;border-radius:0;margin:0 -2px -2px"><div class="gas-price-value text-xl font-extrabold pt-1">৳${stats.totalGasPrice}</div><div class="gas-price-note text-[10px] mt-0.5 pb-1" style="color:#94A3B8">${stats.logs.length} বার গ্যাস কেনা হয়েছে</div></div></div>
+                    <div class="rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #BFDBFE !important;background:#BFDBFE"><div class="text-[11px] font-bold whitespace-nowrap" style="padding:2px;color:#2563EB">মোট যাতায়াত খরচ</div><div style="background:#fff;border-radius:0;margin:0 -2px -2px"><div class="gas-transport-value text-xl font-extrabold pt-1">৳${stats.totalTransport}</div><div class="gas-transport-note text-[10px] mt-0.5 pb-1" style="color:#94A3B8">যাতায়াত বাবদ</div></div></div>
+                    <div class="rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #FED7AA !important;background:#FED7AA"><div class="text-[11px] font-bold whitespace-nowrap" style="padding:2px;color:#EA580C">সর্বমোট গ্যাস খরচ</div><div style="background:#FFF7ED;border-radius:0;margin:0 -2px -2px"><div class="gas-total-value text-xl font-extrabold pt-1">৳${stats.grandTotal}</div><div class="gas-total-note text-[10px] mt-0.5 pb-1" style="color:#94A3B8">মূল্য + যাতায়াত</div></div></div>
                 </div>
                 </div>
 
