@@ -15817,7 +15817,7 @@ width: 2rem;
         
         
         
-        if (movingToNewDate && isPastBazarDate(date)) {
+        if (movingToNewDate && isPastBazarDate(date) && !isMainAdmin(getCurrentUser())) {
             showToast('এই তারিখটি পার হয়ে গেছে — পার হয়ে যাওয়া তারিখের বাজার ডেট নেওয়া যাবে না।', 'error');
             return;
         }
