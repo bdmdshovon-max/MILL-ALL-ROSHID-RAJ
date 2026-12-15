@@ -5233,7 +5233,7 @@ width: 2rem;
             userIds: []
         },
 
-        adminBazarSubTab: 'daily', 
+        adminBazarSubTab: (function(){try{return localStorage.getItem('adminBazarSubTab')||'daily'}catch(e){return 'daily'}})(), 
 
         dailyBazarDraft: {
             editId: null,
@@ -15848,7 +15848,7 @@ width: 2rem;
             showToast('বাজারের ডেট সফলভাবে আপডেট হয়েছে।', 'success');
         } else {
             state.bazarSchedule.push({
-                id: 'bz-' + date,
+                id: 'bz-' + date + '-' + Date.now(),
                 year,
                 month,
                 date,
@@ -15959,7 +15959,7 @@ width: 2rem;
 
  
     function setAdminBazarSubTab(subTab) {
-        state.adminBazarSubTab = subTab;
+        state.adminBazarSubTab = subTab; try{localStorage.setItem('adminBazarSubTab',subTab)}catch(e){}
         render();
     }
 
@@ -23245,7 +23245,7 @@ width: 2rem;
                                                     <div style="width:36px;height:36px;border-radius:9999px;background:#F3F4F6;display:flex;align-items:center;justify-content:center;color:#6B7280;font-weight:700;font-size:13px;flex-shrink:0">${String(day).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d])}</div>
                                                     <div class="text-sm text-slate-500">${isPast ? 'পার হয়ে গেছে' : 'ফাঁকা — এখনো কেউ বাজার নেননি'}</div>
                                                 </div>
-                                                ${isPast ? '' : `<button data-fn-click="claimBazarDate" data-args-click="s:${dateStr}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0">এই ডেট নিন</button>`}
+                                                ${isPast ? '' : (new Date() > new Date(Number(dateStr.slice(0,4)), Number(dateStr.slice(5,7))-1, Number(dateStr.slice(8,10))-1, 20, 0, 0) ? `<span class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0" style="background:#E5E7EB;color:#6B7280">সময় শেষ</span>` : `<button data-fn-click="claimBazarDate" data-args-click="s:${dateStr}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0">এই ডেট নিন</button>`)}
                                             </div>
                                         </div>
                                     `;
