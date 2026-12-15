@@ -22180,7 +22180,7 @@ width: 2rem;
     function smsLogBadge(status) {
         const sent = status === 'sent';
         const color = sent ? '#059669' : '#DC2626';
-        return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0" style="border:2px solid ${color};color:${color};background:#FFFFFF"><span style="width:3px;height:3px;border-radius:9999px;background:${color};display:inline-block"></span>${sent ? 'প্রদান' : 'যায়নি'}</span>`;
+        return `<span class="inline-flex items-center gap-1.5 px-2 py-0 rounded-full text-[10px] font-extrabold shrink-0" style="border:2px solid ${color};color:${color};background:#FFFFFF"><span style="width:3px;height:3px;border-radius:9999px;background:${color};display:inline-block"></span>${sent ? 'প্রদান' : 'যায়নি'}</span>`;
     }
     function smsLogsForSelectedMonth() {
         return (state.smsLogs || [])
