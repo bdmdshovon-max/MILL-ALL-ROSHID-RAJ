@@ -5279,7 +5279,7 @@ width: 2rem;
         memberMealAccess: false, 
         mealCollectAccess: false, 
         mealCarryForward: false, 
-        smsAccess: false, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093', 
+        smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true}, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093', 
         mealSheetPasswordHash: '',
         adminPasswordHash: '', 
         adminFcmTokens: [], 
@@ -5767,7 +5767,7 @@ width: 2rem;
     
 
     
-    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; 
+    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; 
     
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections', 'smsLogs'];
     
@@ -19598,6 +19598,7 @@ width: 2rem;
                             </button>
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${smsOn ? 'বাকি থাকলে ৫, ১০, ১৫, ২০, ২৫, ৩০ তারিখে ও বাজারের আগের দিন রাত ৮টায় SMS যাবে।' : 'কোনো SMS যাবে না।'}</p>
+                        ${smsOn ? [['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','সেটেলমেন্ট SMS']].map(([k,label])=>{const kon=!state.smsKinds||state.smsKinds[k]!==false;return `<div class="flex items-center justify-between gap-2 pt-1"><span class="text-xs font-bold ${kon?'text-emerald-700':'text-rose-600'}">${label} — ${kon?'চালু':'বন্ধ'}</span><button type="button" role="switch" aria-checked="${kon}" data-fn-click="toggleSmsKind" data-args-click="s:${k}" class="w-11 h-6 rounded-full p-0.5 transition-colors ${kon?'bg-emerald-600':'bg-rose-500'}"><div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${kon?'translate-x-5':'translate-x-0'}"></div></button></div>`;}).join('') : ''}
                     </div>
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #EDE9FE">
                         <div class="access-head" style="background:#EDE9FE;color:#6D28D9">${ICONS.shield} মিলশীট প্রিন্ট / মিল সংগ্রহের পাসওয়ার্ড</div>
@@ -24045,6 +24046,7 @@ width: 2rem;
         render();
     }
     // SMS সার্ভিস সুইচ (শুধুমাত্র মেইন অ্যাডমিন, মিল এক্সেস পেজে)
+    function toggleSmsKind(kind){if(!isMainAdmin(getCurrentUser()))return;if(!state.smsKinds)state.smsKinds={registration:true,due:true,bazar:true,settlement:true};state.smsKinds[kind]=!state.smsKinds[kind];saveData({shared:true});render();}
     function toggleSmsAccess() {
         if (!isMainAdmin(getCurrentUser())) {
             showToast('দুঃখিত, SMS সার্ভিস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -24905,7 +24907,7 @@ ${drawerShowMain ? `
         askAdminCollectEdit: askAdminCollectEdit,
         menuGoAdminMealCollect: menuGoAdminMealCollect,
         toggleMealCarryForward: toggleMealCarryForward,
-        toggleSmsAccess: toggleSmsAccess,
+        toggleSmsAccess: toggleSmsAccess, toggleSmsKind: toggleSmsKind,
         runNazardariScan: runNazardariScan,
         askNazardariDeleteDuplicates: askNazardariDeleteDuplicates,
         clearAnnouncement: clearAnnouncement,
