@@ -21807,18 +21807,18 @@ width: 2rem;
                             <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো অন্যান্য খরচ এন্ট্রি করা হয়নি।</div>
                         ` : `
                             <div class="space-y-2.5">
-                                ${monthExpenses.map(exp => `
-                                    <div data-other-exp="${exp.id}" data-fn-click="toggleOtherExpSelect" data-args-click="s:${exp.id}" class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                                        <div>
+                                ${monthExpenses.map(exp => { const dt=dateTimeLabel(exp.date, exp).split(' \u2022 '); return `
+                                    <div data-other-exp="${exp.id}" data-fn-click="toggleOtherExpSelect" data-args-click="s:${exp.id}" class="rounded-2xl bg-white border border-slate-200/80 overflow-hidden">
+                                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F1F5F9;padding:5px 16px;margin:-1px -1px 0"><span class="text-xs text-slate-500">${dt[0]||''}</span><span class="text-xs text-slate-500">${dt[1]||''}</span></div>
+                                        <div class="flex items-center justify-between gap-3 p-4">
                                             <div class="font-bold text-slate-900 text-sm">${escapeHtml(exp.title)}</div>
-                                            <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(exp.date, exp)}</div>
-                                        </div>
-                                        <div class="flex items-center gap-2.5 shrink-0">
-                                            <span class="font-extrabold text-rose-600 text-sm">৳${exp.amount}</span>
-                                            ${otherExpSelectedIds.length?`<span style="width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${otherExpSelectedIds.includes(exp.id)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${otherExpSelectedIds.includes(exp.id)?'✓':''}</span>`:``}
+                                            <div class="flex items-center gap-2.5 shrink-0">
+                                                <span class="font-extrabold text-rose-600 text-sm">৳${exp.amount}</span>
+                                                ${otherExpSelectedIds.length?`<span style="width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${otherExpSelectedIds.includes(exp.id)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${otherExpSelectedIds.includes(exp.id)?'✓':''}</span>`:``}
+                                            </div>
                                         </div>
                                     </div>
-                                `).join('')}
+                                `; }).join('')}
                             </div>
                         `}
                     </div>
@@ -23346,15 +23346,15 @@ width: 2rem;
                             <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো অন্যান্য খরচ এন্ট্রি করা হয়নি।</div>
                         ` : `
                             <div class="space-y-2.5">
-                                ${monthExpenses.map(exp => `
-                                    <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                                        <div class="min-w-0">
-                                            <div class="font-bold text-slate-900 text-sm">${escapeHtml(exp.title)}</div>
-                                            <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(exp.date, exp)}</div>
+                                ${monthExpenses.map(exp => { const dt=dateTimeLabel(exp.date, exp).split(' \u2022 '); return `
+                                    <div class="rounded-2xl bg-white border border-slate-200/80 overflow-hidden">
+                                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F1F5F9;padding:5px 16px;margin:-1px -1px 0"><span class="text-xs text-slate-500">${dt[0]||''}</span><span class="text-xs text-slate-500">${dt[1]||''}</span></div>
+                                        <div class="flex items-center justify-between gap-3 p-4">
+                                            <div class="font-bold text-slate-900 text-sm min-w-0">${escapeHtml(exp.title)}</div>
+                                            <span class="font-extrabold text-rose-600 text-sm shrink-0">৳${exp.amount}</span>
                                         </div>
-                                        <span class="font-extrabold text-rose-600 text-sm shrink-0">৳${exp.amount}</span>
                                     </div>
-                                `).join('')}
+                                `; }).join('')}
                             </div>
                         `}
                     </div>
