@@ -14089,6 +14089,7 @@ width: 2rem;
         if (!d) return;
         d.toggles[userId] = !d.toggles[userId];
         if (!mealDraftTargetedUpdate(userId)) render();
+        const _se=document.getElementById('meal-draft-summary'); if(_se) _se.innerHTML=renderMealDraftSummaryHtml(computeMealDraftSummaryStats());
     }
 
     
