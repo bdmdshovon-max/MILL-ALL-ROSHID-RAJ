@@ -5167,7 +5167,7 @@ width: 2rem;
         emergencyContacts: [], // জরুরি যোগাযোগের তালিকা — নাম, পদবি, মোবাইল (মেইন অ্যাডমিন যোগ করে)
         dismissedNotifications: [], // মুছে ফেলা নোটিফিকেশনের id — ক্লিয়ার করা আইটেম আর দেখাবে না
         hiddenLedgerTxIdsByUserByMonth: {}, // CHANGE 7 (সংশোধিত, 2026-12-11): জমা-খরচ পেজ থেকে লুকানো সারির লেনদেন id — মাসের চাবি (YYYY-MM) ধরে, তার ভেতরে প্রতি ব্যবহারকারীর আলাদা তালিকা; লেনদেন ডেটায় থাকে, শুধু ওই ব্যবহারকারীর নিজের দলবদ্ধ ভিউ থেকে লুকায়
-        ledgerHiddenAllByMonth: {}, // হিস্ট্রি-লুকানো (2026-12-11, file G): মাসের চাবি (YYYY-MM) ধরে ওই মাসের জমা-খরচের বিস্তারিত সবার কাছে লুকানো কিনা — লেনদেন ডেটায় থাকে, শুধু দলবদ্ধ ভিউ থেকে লুকায়; ব্যালেন্স বদলায় না
+        ledgerHiddenAllByMonth: {}, deletedIdsByMonth: {}, // হিস্ট্রি-লুকানো (2026-12-11, file G): মাসের চাবি (YYYY-MM) ধরে ওই মাসের জমা-খরচের বিস্তারিত সবার কাছে লুকানো কিনা — লেনদেন ডেটায় থাকে, শুধু দলবদ্ধ ভিউ থেকে লুকায়; ব্যালেন্স বদলায় না
         ledgerSelection: [], // CHANGE 7 (সংশোধিত): জমা-খরচ পেজে সিলেক্ট করা সারির চাবি — অ্যাডমিন ও মেম্বার দুই পেজেই একই সিলেকশন; ক্ষণস্থায়ী (পেজ/মাস বদলে মুছে যায়)
         adminDrawerFilter: 'none', // CHANGE 8: মেইন-অ্যাডমিন ড্রয়ারে কোন গ্রুপ দেখাবে — 'none' | 'main' | 'sub'; ক্ষণস্থায়ী, ড্রয়ার খুললে 'none'
         emergencyContactDraft: { name: '', title: '', mobile: '' }, // যোগাযোগ যোগ/এডিটের খসড়া
@@ -5929,6 +5929,10 @@ width: 2rem;
     // থাকা ওই মাসের "ছিটকে পড়া" রেকর্ড (অন্য মাস দেখার সময় লেখা লেনদেন)
     // উপরে বসানো হয়। কোনো উৎস না থাকলে null — অর্থাৎ এই মাসের কিছুই
     // জানা নেই, আন্দাজে খালি পেলোড লেখা হবে না।
+
+    function deletedIdSet(){const set=new Set();for(let i=0;i<arguments.length;i++){const a=arguments[i];if(Array.isArray(a))a.forEach(id=>{if(id)set.add(String(id));});}return set;}
+    function stripDeletedFromMonth(o,set){if(!o||!set||!set.size)return o;MONTH_FIELDS.forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].filter(it=>!(it&&it.id&&set.has(String(it.id))));});['fines','otherBills'].forEach(k=>{(o[k]||[]).forEach(r=>{if(r&&Array.isArray(r.memberIds))r.memberIds=r.memberIds.filter(uid=>!set.has(r.id+'|'+uid));});});return o;}
+    function markDeletedIds(ids,year,month){try{const key=monthKey(year===undefined?state.selectedYear:year,month===undefined?state.selectedMonth:month);if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={};const cur=new Set(state.deletedIdsByMonth[key]||[]);(ids||[]).forEach(id=>{if(id)cur.add(String(id));});state.deletedIdsByMonth[key]=Array.from(cur);}catch(e){}}
     function buildMonthPayload(year, month) {
         const key = monthKey(year, month);
         const isSelected = (year === state.selectedYear && month === state.selectedMonth);
@@ -6003,6 +6007,10 @@ width: 2rem;
         else if (monthCache[_hidKey] && monthCache[_hidKey].ledgerHiddenAll === true) _ledHidden = true;
         else if (base && base.ledgerHiddenAll === true) _ledHidden = true;
         if (_ledHidden) out.ledgerHiddenAll = true;
+        const _delSet=deletedIdSet(base&&base.deletedIds,state.deletedIdsByMonth&&state.deletedIdsByMonth[key],monthCache[key]&&monthCache[key].deletedIds);
+        if(isSelected&&lastCloudJsonByDoc[key]){try{if(!cloudReady)throw 0;const _cloud=JSON.parse(lastCloudJsonByDoc[key]);( _cloud.deletedIds||[]).forEach(id=>_delSet.add(String(id)));MONTH_FIELDS.forEach(k=>{const cur=new Set((out[k]||[]).map(it=>it&&it.id).filter(Boolean));(_cloud[k]||[]).forEach(it=>{if(it&&it.id&&!cur.has(it.id))_delSet.add(String(it.id));});});['fines','otherBills'].forEach(k=>{(_cloud[k]||[]).forEach(cr=>{const lr=(out[k]||[]).find(r=>r&&r.id===cr.id);if(lr)(cr.memberIds||[]).forEach(uid=>{if(!(lr.memberIds||[]).includes(uid))_delSet.add(cr.id+'|'+uid);});});});}catch(e){}}
+        stripDeletedFromMonth(out,_delSet);
+        if(_delSet.size){out.deletedIds=Array.from(_delSet);if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={};state.deletedIdsByMonth[key]=out.deletedIds.slice();}
         return out;
     }
 
@@ -6064,6 +6072,7 @@ width: 2rem;
         } catch (e) { /* ignore */ }
     }
     function saveData(options) {
+        try{if(typeof cloudReady!=='undefined'&&cloudReady){const _idx=getMonthsIndex();const _sel=monthKey(state.selectedYear,state.selectedMonth);if(_idx.every(k=>k===_sel||monthCache[k])){(state.users||[]).forEach(u=>{if(u&&u.id)u.balance=getDerivedBalance(u.id);});}}}catch(e){}
         bumpPerfDataVersion(); // আইটেম ১৬: লোকাল মিউটেশনের গেটওয়ে
         writeSplMeta();
         options = options || {};
@@ -7271,7 +7280,9 @@ width: 2rem;
             const localPayload = JSON.parse(localJson);
             if (!cloudPayload || !localPayload) return null;
             const basePayload = baseJson ? JSON.parse(baseJson) : null;
+            const _delSet=deletedIdSet(cloudPayload.deletedIds,localPayload.deletedIds,basePayload&&basePayload.deletedIds);
             let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload, MONTH_FIELDS);
+            if(_delSet.size){const _b=JSON.stringify(cloudPayload);stripDeletedFromMonth(cloudPayload,_delSet);cloudPayload.deletedIds=Array.from(_delSet);if(JSON.stringify(cloudPayload)!==_b)changed=true;}
             const _beforeDedupe = JSON.stringify(cloudPayload); dedupeMonthArrays(cloudPayload); if (JSON.stringify(cloudPayload) !== _beforeDedupe) changed = true;
             // CHANGE 7 (সংশোধিত): লুকানো ম্যাপ mergeCollectionsInto-তে
             // যায় না — সেটি শুধু অ্যারে বোঝে; ম্যাপের ইউনিয়ন আলাদা
@@ -10900,13 +10911,14 @@ width: 2rem;
             if (_hidMap[uid].length === 0) delete _hidMap[uid];
         });
         if (JSON.stringify(_hidMap) !== _hidBeforeMerge) assignMonthExtrasMerged = true;
+        const _delSetA=deletedIdSet(parsed&&parsed.deletedIds,state.deletedIdsByMonth&&state.deletedIdsByMonth[key],monthCache[key]&&monthCache[key].deletedIds);stripDeletedFromMonth(arrs,_delSetA);
         const finalArrs = monthPayloadArraysOnly({ ...arrs });
         // হিস্ট্রি-লুকানো (2026-12-11, file G): ক্লাউডের ফ্ল্যাগ + এই
         // ফোনে এখনো না-ওঠা ফ্ল্যাগের OR — একবার লুকানো হলে কোনো সেভে
         // আর ফেরে না; লোকাল-শুধু ফ্ল্যাগ থাকলে মাসটি ডার্টি হয়
         const _ledHidden = (parsed && parsed.ledgerHiddenAll === true) || (state.ledgerHiddenAllByMonth && state.ledgerHiddenAllByMonth[key] === true);
         if (_ledHidden && !(parsed && parsed.ledgerHiddenAll === true)) assignMonthExtrasMerged = true;
-        monthCache[key] = { ...finalArrs, hiddenLedgerTxIdsByUser: _hidMap, ledgerHiddenAll: _ledHidden };
+        monthCache[key] = { ...finalArrs, hiddenLedgerTxIdsByUser: _hidMap, ledgerHiddenAll: _ledHidden, deletedIds: Array.from(_delSetA) }; if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={}; state.deletedIdsByMonth[key]=Array.from(_delSetA);
         updateMonthStatsCache(year, month, finalArrs);
         try { localStorage.setItem(monthLocalKey(key), JSON.stringify({ updateTime: (parsed && parsed.updateTime) || Date.now(), ...finalArrs, hiddenLedgerTxIdsByUser: _hidMap, ledgerHiddenAll: _ledHidden })); } catch (e) { /* ignore */ }
         if (assignMonthExtrasMerged) {
@@ -22221,7 +22233,7 @@ width: 2rem;
     function toggleFineMemberSelect(k){if(!fineMemberSel.length)return;const i=fineMemberSel.indexOf(k);if(i>=0)fineMemberSel.splice(i,1);else fineMemberSel.push(k);render();}
     function selectAllBillMembers(){const ids=[];state.otherBills.filter(b=>b.year===state.selectedYear&&b.month===state.selectedMonth).forEach(b=>(b.memberIds||[]).forEach(id=>ids.push(b.id+'|'+id)));billMemberSel=ids.length&&ids.every(id=>billMemberSel.includes(id))?[]:ids;render();}
     function selectAllFineMembers(){const k=state.fineDraft.kind==='other';const ids=[];state.fines.filter(f=>f.year===state.selectedYear&&f.month===state.selectedMonth&&(f.kind==='other')===k).forEach(f=>(f.memberIds||[]).forEach(id=>ids.push(f.id+'|'+id)));fineMemberSel=ids.length&&ids.every(id=>fineMemberSel.includes(id))?[]:ids;render();}
-    function removeMemberCharge(rec,uid,type,desc){const amt=recMemberAmt(rec,uid);const u=getUserById(uid);const idx=state.transactions.findIndex(tx=>tx.userId===uid&&tx.date===rec.date&&tx.type===type&&(tx.description||'')===desc&&Math.abs(Number(tx.amount)||0)===amt);if(idx!==-1){if(u)u.balance-=(Number(state.transactions[idx].amount)||0);state.transactions.splice(idx,1);}rec.memberIds=(rec.memberIds||[]).filter(id=>id!==uid);if(rec.memberAmounts)delete rec.memberAmounts[uid];}
+    function removeMemberCharge(rec,uid,type,desc){markDeletedIds([rec.id+'|'+uid],rec.year,rec.month);const amt=recMemberAmt(rec,uid);const u=getUserById(uid);const idx=state.transactions.findIndex(tx=>tx.userId===uid&&tx.date===rec.date&&tx.type===type&&(tx.description||'')===desc&&Math.abs(Number(tx.amount)||0)===amt);if(idx!==-1){if(u)u.balance-=(Number(state.transactions[idx].amount)||0);state.transactions.splice(idx,1);}rec.memberIds=(rec.memberIds||[]).filter(id=>id!==uid);if(rec.memberAmounts)delete rec.memberAmounts[uid];}
     function deleteSelectedBillMembers(){if(!billMemberSel.length)return;appConfirmDelete(billMemberSel.length+' জন মেম্বারের চার্জ ডিলিট করবেন? টাকা ফেরত যাবে।',()=>{billMemberSel.slice().forEach(k=>{const[rid,uid]=k.split('|');const b=state.otherBills.find(x=>x.id===rid);if(b)removeMemberCharge(b,uid,'other_bill','অন্যান্য বিল: '+b.title);});state.otherBills=state.otherBills.filter(b=>(b.memberIds||[]).length);billMemberSel=[];saveData();render();});}
     function deleteSelectedFineMembers(){if(!fineMemberSel.length)return;appConfirmDelete(fineMemberSel.length+' জন মেম্বারের চার্জ ডিলিট করবেন? টাকা ফেরত যাবে।',()=>{fineMemberSel.slice().forEach(k=>{const[rid,uid]=k.split('|');const f=state.fines.find(x=>x.id===rid);if(f){const c=fineChargeTxInfo(f);removeMemberCharge(f,uid,c.type,c.desc);}});state.fines=state.fines.filter(f=>(f.memberIds||[]).length);fineMemberSel=[];saveData();render();});}
     let pendingMemberChargeEdit=null; function editMemberCharge(rec,uid,type,desc){const old=recMemberAmt(rec,uid);pendingMemberChargeEdit={rec,uid,type,desc,old};openModal(`<div class="p-6 space-y-4"><h3 class="text-lg font-bold text-slate-900">টাকার পরিমাণ এডিট</h3><label class="block text-xs font-bold text-slate-700">এই মেম্বারের কাটা টাকার পরিমাণ লিখুন</label><input id="member-charge-amt" type="number" min="1" value="${old}" class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-extrabold text-slate-900"><div class="flex items-center justify-end gap-2.5 pt-2"><button data-fn-click="closeModal" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">বাতিল</button><button data-fn-click="saveMemberChargeEdit" class="px-5 py-2.5 rounded-xl text-white text-sm font-bold shadow transition bg-emerald-600 hover:bg-emerald-700">সেভ করুন</button></div></div>`);} function saveMemberChargeEdit(){if(!pendingMemberChargeEdit)return;const{rec,uid,type,desc,old}=pendingMemberChargeEdit;const el=document.getElementById('member-charge-amt');const amt=Number(el?el.value:'');if(isNaN(amt)||amt<=0){showToast('সঠিক টাকার পরিমাণ লিখুন।','error');return;}pendingMemberChargeEdit=null;closeModal();const u=getUserById(uid);const tx=state.transactions.find(t=>t.userId===uid&&t.date===rec.date&&t.type===type&&(t.description||'')===desc&&Math.abs(Number(t.amount)||0)===old);if(tx){tx.amount=-amt;if(u)u.balance+=(old-amt);}rec.memberAmounts=rec.memberAmounts||{};rec.memberAmounts[uid]=amt;saveData();render();}
