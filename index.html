@@ -21066,7 +21066,7 @@ width: 2rem;
         return null;
     }
     function ledgerLongPressStart(ev) {
-        const smsEl = ev.target.closest ? ev.target.closest('[data-sms-row]') : null;
+        const smsUserEl = ev.target.closest ? ev.target.closest('[data-sms-user]') : null; if(smsUserEl){ledgerLongPressCancel();const uid=smsUserEl.getAttribute('data-sms-user');ledgerLongPressTimer=setTimeout(function(){ledgerLongPressTimer=null;ledgerLongPressSuppressClick=true;if(!smsOuterSelectedUsers.includes(uid))smsOuterSelectedUsers.push(uid);render();},500);return;} const smsEl = ev.target.closest ? ev.target.closest('[data-sms-row]') : null;
         if (smsEl) { ledgerLongPressCancel(); const sid = smsEl.getAttribute('data-sms-row'); ledgerLongPressStartX = ev.clientX||0; ledgerLongPressStartY = ev.clientY||0; ledgerLongPressTimer = setTimeout(function(){ ledgerLongPressTimer=null; ledgerLongPressSuppressClick=true; if(!smsSelectedIds.includes(sid)) smsSelectedIds.push(sid); render(); },500); return; }
         const rowEl = ledgerRowFromEventTarget(ev.target);
         if (!rowEl) return;
@@ -21114,7 +21114,7 @@ width: 2rem;
     function ledgerRowClickAfterLongPress(ev) {
         if (!ledgerLongPressSuppressClick) return false;
         ledgerLongPressSuppressClick = false;
-        return Boolean(ledgerRowFromEventTarget(ev.target) || (ev.target.closest && ev.target.closest('[data-sms-row]')));
+        return Boolean(ledgerRowFromEventTarget(ev.target) || (ev.target.closest && (ev.target.closest('[data-sms-row]')||ev.target.closest('[data-sms-user]'))));
     }
     function setAdminDrawerFilter(filter) {
         if (!isMainAdmin(getCurrentUser())) return;
@@ -22261,10 +22261,10 @@ width: 2rem;
     // শুধু পড়ে দেখায়, কখনো লেখে/মোছে না (MONTH_FIELDS মার্জে id ধরে
     // সার্ভারের লগ অক্ষত থাকে)।
     let smsHistoryUserId = null;
-    let smsSelectedIds = [];
+    let smsSelectedIds = []; let smsOuterSelectedUsers = [];
     function toggleSmsSelectIfActive(id){if(smsSelectedIds.length)toggleSmsSelect(id);}
-    function toggleSmsSelect(id){const i=smsSelectedIds.indexOf(id);if(i>=0)smsSelectedIds.splice(i,1);else smsSelectedIds.push(id);render();}
-    function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;if(!confirm(smsSelectedIds.length+'টি SMS হিস্ট্রি ডিলিট করবেন?'))return;state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));smsSelectedIds=[];saveData();render();}
+    function toggleSmsSelect(id){const i=smsSelectedIds.indexOf(id);if(i>=0)smsSelectedIds.splice(i,1);else smsSelectedIds.push(id);const row=document.querySelector('[data-sms-row="'+id+'"]');const mark=row?row.querySelector('[data-sms-mark]'):null;if(mark&&smsSelectedIds.length){const on=smsSelectedIds.includes(id);mark.textContent=on?'✓':'';mark.style.background=on?'#DC2626':'#fff';const btn=document.querySelector('[data-sms-delete-btn]');if(btn)btn.textContent='ডিলিট ('+smsSelectedIds.length+')';}else render();}
+    function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;if(!confirm(smsOuterSelectedUsers.length+' জন মেম্বারের সব SMS হিস্ট্রি ডিলিট করবেন?'))return;state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));smsOuterSelectedUsers=[];saveData();render();} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;if(!confirm(smsSelectedIds.length+'টি SMS হিস্ট্রি ডিলিট করবেন?'))return;state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));smsSelectedIds=[];saveData();render();}
     function smsLogKindLabel(kind) { return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : 'বাকির SMS'; }
     function smsLogBadge(status) {
         const sent = status === 'sent';
@@ -22280,13 +22280,13 @@ width: 2rem;
     function smsLogUser(log) {
         return state.users.find(u => u.id === log.userId) || { id: log.userId, name: log.name || '', room: log.room || '' };
     }
-    function openSmsHistoryMember(userId, logId) {
+    function openSmsHistoryMember(userId, logId) { if(smsOuterSelectedUsers.length){const i=smsOuterSelectedUsers.indexOf(userId);if(i>=0)smsOuterSelectedUsers.splice(i,1);else smsOuterSelectedUsers.push(userId);render();return;}
         if (!isMainAdmin(getCurrentUser())) return;
         if (smsSelectedIds.length && logId) { toggleSmsSelect(logId); return; }
         smsHistoryUserId = userId;
         render();
     }
-    function closeSmsHistoryMember() { smsHistoryUserId = null; render(); }
+    function closeSmsHistoryMember() { smsHistoryUserId = null; smsSelectedIds=[]; render(); }
     function renderAdminSmsHistory() {
         const backBtn = `
                     <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
@@ -22313,7 +22313,7 @@ width: 2rem;
                                     <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color:#9CA3AF"><span style="width:5px;height:5px;border-radius:9999px;background:#9CA3AF;display:inline-block"></span>${['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'][new Date(l.ts).getDay()]}</span>
                                 </div>
                                 ${smsLogBadge(l.status)}
-                            </div>${smsSelectedIds.length?`<span style="position:absolute;top:40px;right:16px;width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${smsSelectedIds.includes(l.id)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${smsSelectedIds.includes(l.id)?'✓':''}</span>`:``}
+                            </div>${smsSelectedIds.length?`<span data-sms-mark="1" style="position:absolute;top:40px;right:16px;width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${smsSelectedIds.includes(l.id)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${smsSelectedIds.includes(l.id)?'✓':''}</span>`:``}
                             <div class="mt-2 text-sm font-bold" style="color:#374151">${smsLogKindLabel(l.kind)} <span style="color:#9CA3AF">•</span> <span style="color:#6B7280">${timeBN(l.ts)}</span></div>
                         </div>`).join('')
                 : `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">এই মাসে এই মেম্বারকে কোনো SMS পাঠানো হয়নি।</div>`;
@@ -22330,7 +22330,7 @@ width: 2rem;
                         </div>
                         <span style="position:absolute;top:8px;right:8px;background:#FFFFFF;color:#059669;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800">${MONTHS_BN[state.selectedMonth]} ${digitsToBn(String(state.selectedYear))}</span>
                     </div>
-                    ${smsSelectedIds.length?`<div style="text-align:right"><button data-fn-click="deleteSelectedSmsLogs" style="background:#DC2626;color:#fff;border-radius:9999px;padding:8px 18px;font-size:13px;font-weight:800">ডিলিট (${smsSelectedIds.length})</button></div>`:``}<div class="space-y-2.5">${rows}</div>
+                    ${smsSelectedIds.length?`<div style="text-align:right"><button data-sms-delete-btn="1" data-fn-click="deleteSelectedSmsLogs" style="background:#DC2626;color:#fff;border-radius:9999px;padding:8px 18px;font-size:13px;font-weight:800">ডিলিট (${smsSelectedIds.length})</button></div>`:``}<div class="space-y-2.5">${rows}</div>
                 </div>`;
         }
         const grouped = {};
@@ -22339,7 +22339,7 @@ width: 2rem;
         const body = groups.length ? `<div class="space-y-2.5">${groups.map(g => {
             const l = g[0]; const u = smsLogUser(l);
             return `
-                        <button data-fn-click="openSmsHistoryMember" data-args-click="s:${escapeHtml(l.userId)}" class="w-full text-left transition" style="position:relative;background:#F3F4F6;border:1px solid #9CA3AF;border-radius:18px;overflow:hidden;padding:0">
+                        <button data-sms-user="${escapeHtml(l.userId)}" data-fn-click="openSmsHistoryMember" data-args-click="s:${escapeHtml(l.userId)}" class="w-full text-left transition" style="position:relative;background:#F3F4F6;border:1px solid #9CA3AF;border-radius:18px;overflow:hidden;padding:0">
                             ${getMemberSerial(u)!==null?`<span style="position:absolute;top:0;left:0;width:28px;height:28px;background:linear-gradient(225deg,#93C5FD,#2563EB);clip-path:polygon(0 0,100% 0,0 100%);pointer-events:none;z-index:2"><span class="text-white font-extrabold" style="position:absolute;top:9px;left:9px;transform:translate(-50%,-50%);font-size:11px;line-height:1">${pad2(getMemberSerial(u))}</span></span>`:''}
                             <div class="flex items-center gap-2.5" style="padding:8px 8px 8px 22px">
                                 ${renderAvatar(u, 'w-9 h-9').replace('right:-4px;bottom:-4px;width:16px;height:16px','right:-2px;bottom:-2px;width:10px;height:10px').replace('width:9px;height:9px','width:6px;height:6px')}
@@ -22349,7 +22349,7 @@ width: 2rem;
                                 </div>
                                 <div style="background:#fff;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px 14px;margin:-8px -8px -8px 0;border-left:1px solid #9CA3AF">
                                     <div class="text-[10px] font-bold" style="color:#374151">সর্বমোট SMS প্রদান</div>
-                                    <div class="text-sm font-extrabold" style="color:#059669">${g.length} টি</div>
+                                    <div class="text-sm font-extrabold" style="color:#059669">${g.length} টি</div>${smsOuterSelectedUsers.length?`<span style="position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${smsOuterSelectedUsers.includes(l.userId)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${smsOuterSelectedUsers.includes(l.userId)?'✓':''}</span>`:``}
                                 </div>
                             </div>
                         </button>`;
@@ -22363,7 +22363,7 @@ width: 2rem;
                         <span>SMS ব্যালেন্স ও হিস্ট্রি</span>
                     </div>
                     <div class="rounded-3xl shadow-sm" style="background:#ECFDF5;border:2px solid #059669;overflow:hidden"><div class="font-extrabold text-sm" style="background:#059669;color:#fff;padding:8px 14px;display:flex;align-items:center;gap:6px"><span style="display:inline-flex;width:16px;height:16px;color:#fff;align-items:center;justify-content:center;line-height:0">${ICONS.sms}</span><span>SMS ব্যালেন্স</span><span style="margin-left:auto;text-align:center;line-height:1.15;margin-top:3px"><span class="text-xs font-bold" style="display:block">${escapeHtml(state.smsProvider||'')}</span><span style="display:block;font-size:9px;font-weight:700">${escapeHtml(state.smsSender||'')}</span></span></div><div style="padding:18px 14px 12px;position:relative"><div class="font-extrabold" style="font-size:22px;color:#111827">ব্যালেন্স: ৳${state.smsBalance==null?'--':Number(state.smsBalance).toFixed(2)}</div><div class="text-xs font-bold" style="position:absolute;top:6px;right:12px;background:#fff;border:1px solid #A7F3D0;border-radius:10px;padding:3px 8px;color:#6B7280">প্রতি SMS ৳0.35</div><div style="display:flex;gap:8px;margin-top:18px"><div style="flex:1;display:flex;align-items:center;background:#fff;border:1px solid #6EE7B7;border-radius:14px;overflow:hidden"><div class="text-xs font-bold" style="flex:1.8;background:#D1FAE5;padding:10px 8px;color:#374151">SMS পাঠানো যাবে</div><div class="text-xs font-extrabold" style="flex:1;padding:10px 4px;color:#059669;text-align:center">${state.smsBalance==null?'--':Math.floor(Number(state.smsBalance)/0.35)} টি</div></div><div style="flex:1;display:flex;align-items:center;background:#fff;border:1px solid #6EE7B7;border-radius:14px;overflow:hidden"><div class="text-xs font-bold" style="flex:1.8;background:#D1FAE5;padding:10px 8px;color:#374151">SMS পাঠানো হয়েছে</div><div class="text-xs font-extrabold" style="flex:1;padding:10px 4px;color:#DC2626;text-align:center">${state.smsTotalSent==null?'--':state.smsTotalSent} টি</div></div></div></div></div>
-                    <div class="flex items-center gap-2 font-extrabold" style="font-size:20px;color:#111827;margin:26px 0 8px"><span style="display:inline-flex;width:22px;height:22px;color:#059669;align-items:center;justify-content:center;line-height:0">${ICONS.history}</span><span>SMS হিস্ট্রি</span>${smsSelectedIds.length?`<button data-fn-click="deleteSelectedSmsLogs" style="margin-left:auto;background:#DC2626;color:#fff;border-radius:9999px;padding:6px 16px;font-size:13px;font-weight:800">ডিলিট (${smsSelectedIds.length})</button>`:``}</div>
+                    <div class="flex items-center gap-2 font-extrabold" style="font-size:20px;color:#111827;margin:26px 0 8px"><span style="display:inline-flex;width:22px;height:22px;color:#059669;align-items:center;justify-content:center;line-height:0">${ICONS.history}</span><span>SMS হিস্ট্রি</span>${smsOuterSelectedUsers.length?`<button data-fn-click="deleteOuterSmsUsers" style="margin-left:auto;background:#DC2626;color:#fff;border-radius:9999px;padding:6px 16px;font-size:13px;font-weight:800">ডিলিট (${smsOuterSelectedUsers.length})</button>`:``}${false?`<button data-fn-click="deleteSelectedSmsLogs" style="margin-left:auto;background:#DC2626;color:#fff;border-radius:9999px;padding:6px 16px;font-size:13px;font-weight:800">ডিলিট (${smsSelectedIds.length})</button>`:``}</div>
                     ${body}
                 </div>`;
     }
@@ -24884,6 +24884,7 @@ ${drawerShowMain ? `
     const HANDLER_MAP = {
         toggleSmsSelectIfActive: toggleSmsSelectIfActive,
         deleteSelectedSmsLogs: deleteSelectedSmsLogs,
+        deleteOuterSmsUsers: deleteOuterSmsUsers,
         dismissAppUpdateBanner: dismissAppUpdateBanner,
         openAppUpdateDownload: openAppUpdateDownload,
         approveMember: approveMember,
