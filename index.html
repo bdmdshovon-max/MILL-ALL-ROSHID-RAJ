@@ -5189,7 +5189,7 @@ width: 2rem;
                 dinner:  { rate: 50, toggles: {}, guests: {} },
                 morning: { rate: 10, toggles: {}, guests: {} }
             },
-            extras: { lunch: 0, dinner: 0, morning: 0 }
+            extras: { lunch: 3, dinner: 3, morning: 3 }
         },
 
         otherDraft: {
@@ -13791,7 +13791,7 @@ width: 2rem;
         const savedExtra = getExtraMealRecord(date);
         if (!state.mealDraft.extras) state.mealDraft.extras = { lunch: 0, dinner: 0, morning: 0 };
         ['lunch', 'dinner', 'morning'].forEach(sk => {
-            state.mealDraft.extras[sk] = savedExtra ? sanitizeExtraMealCount(savedExtra[sk]) : 0;
+            state.mealDraft.extras[sk] = savedExtra ? sanitizeExtraMealCount(savedExtra[sk]) : 3;
         });
         
         
