@@ -20501,7 +20501,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                                 ${renderMealDraftSummaryHtml(summary)}
                             </div>
                             <button type="button" data-fn-click="confirmMealSession"
-                                class="w-full font-extrabold text-sm shadow transition shrink-0" style="background:#fff;color:#047857;border-radius:999px;padding:12px 24px">
+                                class="w-full font-extrabold text-sm shadow transition shrink-0" style="background:#fff;color:#047857;border-radius:999px;padding:12px 24px;margin:14px 18px 2px;box-shadow:0 6px 18px rgba(0,0,0,.45)">
                                 ${anyExisting ? 'আপডেট ও ব্যালেন্স সমন্বয়' : 'কনফার্ম ও টাকা কাটুন'}
                             </button>
                         </div>
@@ -21278,7 +21278,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                                     বাজেট: ৳${dBudget} • প্রকৃত বাজার: ৳${dSpent} • ${dPreviewStatus}
                                 </div>
                                 <button type="submit"
-                                    class="w-full sm:w-auto font-extrabold text-sm shadow transition shrink-0" style="background:#fff;color:#047857;border-radius:999px;padding:12px 24px">
+                                    class="w-full sm:w-auto font-extrabold text-sm shadow transition shrink-0" style="background:#fff;color:#047857;border-radius:999px;padding:12px 24px;margin:14px 18px 2px;box-shadow:0 6px 18px rgba(0,0,0,.45)">
                                     ${dDraft.editId ? 'হিসাব আপডেট করুন' : 'বাজার হিসাব সেভ করুন'}
                                 </button>
                             </div>
@@ -21450,7 +21450,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                         </div>
                         <div class="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="text-sm font-bold">শুধুমাত্র হিসাব রাখার জন্য — কারো ব্যালেন্স থেকে টাকা কাটা হবে না</div>
-                            <button type="submit" class="font-extrabold text-sm shadow transition shrink-0" style="background:#fff;color:#047857;border-radius:999px;padding:12px 24px">${g.editId ? 'আপডেট করুন' : 'সেভ করুন'}</button>
+                            <button type="submit" class="font-extrabold text-sm shadow transition shrink-0" style="background:#fff;color:#047857;border-radius:999px;padding:12px 24px;margin:14px 18px 2px;box-shadow:0 6px 18px rgba(0,0,0,.45)">${g.editId ? 'আপডেট করুন' : 'সেভ করুন'}</button>
                         </div>
                     </form>
                     ${renderGasSummaryAndList(true, null)}
@@ -21554,7 +21554,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                             <div id="bill-draft-summary" class="text-sm font-bold">
                                 ${billDraftSummaryText()}
                             </div>
-                            <button type="submit" class="font-extrabold text-sm shadow transition shrink-0" style="background:#fff;color:#047857;border-radius:999px;padding:12px 24px">
+                            <button type="submit" class="font-extrabold text-sm shadow transition shrink-0" style="background:#fff;color:#047857;border-radius:999px;padding:12px 24px;margin:14px 18px 2px;box-shadow:0 6px 18px rgba(0,0,0,.45)">
                                 ${state.billDraft.editId ? 'আপডেট করুন' : 'কনফার্ম ও অন করা মেম্বারদের থেকে কাটুন'}
                             </button>
                         </div>
@@ -21667,7 +21667,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
                             <div id="fine-draft-summary" class="text-sm font-bold">
                                 অন করা মেম্বার: ${selectedCount} জন • জনপ্রতি ${isOther ? 'অন্যান্য বিল' : 'জরিমানা'} ৳${numAmt} • মোট কাটা হবে: ৳${selectedCount * numAmt}
                             </div>
-                            <button type="submit" class="font-extrabold text-sm shadow transition shrink-0" style="background:#fff;color:#047857;border-radius:999px;padding:12px 24px">
+                            <button type="submit" class="font-extrabold text-sm shadow transition shrink-0" style="background:#fff;color:#047857;border-radius:999px;padding:12px 24px;margin:14px 18px 2px;box-shadow:0 6px 18px rgba(0,0,0,.45)">
                                 ${isOther ? 'কনফার্ম ও অন্যান্য বিল কাটুন' : 'কনফার্ম ও জরিমানা কাটুন'}
                             </button>
                         </div>
