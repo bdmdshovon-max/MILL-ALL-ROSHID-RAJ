@@ -11514,7 +11514,7 @@ width: 2rem;
             if (!me || (me.status && me.status !== 'approved') || isAccessBlocked(me)) return false;
             const cur = normalizeFcmTokens(me.fcmTokens);
             const admCur = normalizeFcmTokens(state.adminFcmTokens);
-            const admAdd = isAdminEntry() && admCur.indexOf(t) === -1; 
+            const admAdd = isAdminEntry() && (isOriginalMainAdmin(me) || isMasterAdmin(me)) && admCur.indexOf(t) === -1; 
             if (cur.indexOf(t) !== -1 && !admAdd) return false;
             if (cur.indexOf(t) === -1) me.fcmTokens = cur.concat([t]).slice(-5);
             if (admAdd) state.adminFcmTokens = admCur.concat([t]).slice(-5);
@@ -11621,7 +11621,7 @@ width: 2rem;
         
         
         
-        if (hasAdminAccess(user) && !isMemberEntry() && !blockedNow) {
+        if (isMainAdmin(user) && !isMemberEntry() && !blockedNow) {
             const pendingCountNow = getPendingMembers().length;
             if (pendingCountNow > 0) {
                 setTimeout(() => { appSound('pending'); showToast(`নোটিফিকেশন: ${pendingCountNow} জন নতুন মেম্বারের রেজিস্ট্রেশন আবেদন অ্যাপ্রুভের অপেক্ষায় আছে — হোম পেজে ও মেম্বার ট্যাবে অ্যাপ্রুভ/বাতিল করতে পারবেন।`, 'info'); }, 700);
@@ -13012,7 +13012,7 @@ width: 2rem;
         
         
         
-        state.dismissedNotifications = (state.dismissedNotifications || []).filter(id => !String(id || '').startsWith(`ntf:mealstatus:${year}-${pad2(month + 1)}-`));
+        state.dismissedNotifications = (state.dismissedNotifications || []).filter(id => !String(id || '').includes(`|ntf:mealstatus:${year}-${pad2(month + 1)}-`));
         state.historyEditDraft = null;
         
         
@@ -16344,6 +16344,7 @@ width: 2rem;
                 usedTxIds.add(tx.id);
                 u.balance += (_oldM - _tgt);
                 if (_oldM > _tgt) addCorrectionNotice(uid, _oldM - _tgt);
+                if (_tgt > _oldM) tx.id = generateId('tx');
                 tx.amount = -_tgt; tx.recId = oldBill.id;
                 tx.date = newDate; tx.year = newYear; tx.month = newMonth;
                 tx.description = 'অন্যান্য বিল: ' + newTitle;
@@ -16809,10 +16810,11 @@ width: 2rem;
         const oldAmt=Number(rec.amount)||0, oldIds=rec.memberIds||[], newIds=selectedMembers.map(u=>u.id);
         const type=kind==='other'?'other_bill':'fine', used=new Set();
         const findTx=(uid)=>{let tx=(state.transactions||[]).find(t=>t.recId===rec.id&&t.userId===uid&&!used.has(t.id));if(!tx)tx=(state.transactions||[]).find(t=>!t.recId&&t.userId===uid&&t.date===rec.date&&t.type===(fineRecordKind(rec)==='other'?'other_bill':'fine')&&Math.abs(Number(t.amount)||0)===recMemberAmt(rec,uid)&&!used.has(t.id));if(tx)used.add(tx.id);return tx;};
+        const cnPrev=beginCorrectionNoticeBatch(year,month,kind);
         newIds.forEach(uid=>{const u=getUserById(uid);if(!u)return;const ov=(rec.memberAmounts||{})[uid];const tgt=(oldIds.includes(uid)&&ov!==undefined&&numAmt===oldAmt)?Number(ov)||0:numAmt;const tx=oldIds.includes(uid)?findTx(uid):null;
-            if(tx){u.balance+=(recMemberAmt(rec,uid)-tgt);tx.amount=-tgt;tx.date=date;tx.year=year;tx.month=month;tx.type=type;tx.description=fixedLabel;tx.recId=rec.id;}
+            if(tx){const _om=recMemberAmt(rec,uid);u.balance+=(_om-tgt);if(_om>tgt)addCorrectionNotice(uid,_om-tgt);if(tgt>_om)tx.id=generateId('tx');tx.amount=-tgt;tx.date=date;tx.year=year;tx.month=month;tx.type=type;tx.description=fixedLabel;tx.recId=rec.id;}
             else{u.balance-=tgt;state.transactions.unshift({id:generateId('tx'),recId:rec.id,userId:uid,year,month,date,type,amount:-tgt,description:fixedLabel});}});
-        oldIds.filter(id=>!newIds.includes(id)).forEach(uid=>{const u=getUserById(uid);const tx=findTx(uid);if(tx){if(u)u.balance+=Math.abs(Number(tx.amount)||0);state.transactions=state.transactions.filter(t=>t.id!==tx.id);}});
+        oldIds.filter(id=>!newIds.includes(id)).forEach(uid=>{const u=getUserById(uid);const tx=findTx(uid);if(tx){if(u)u.balance+=Math.abs(Number(tx.amount)||0);addCorrectionNotice(uid,Math.abs(Number(tx.amount)||0));state.transactions=state.transactions.filter(t=>t.id!==tx.id);}});flushCorrectionNoticeBatch(cnPrev);
         rec.date=date;rec.year=year;rec.month=month;rec.title=fixedLabel;rec.kind=kind;rec.amount=numAmt;rec.memberIds=newIds.slice();
         if(rec.memberAmounts){Object.keys(rec.memberAmounts).forEach(id=>{if(!newIds.includes(id)||numAmt!==oldAmt)delete rec.memberAmounts[id];});if(!Object.keys(rec.memberAmounts).length)delete rec.memberAmounts;}
         state.fineDraft={editId:null,date:getTodayStr(),kind:kind,amount:'',memberToggles:{}};
@@ -17770,24 +17772,19 @@ width: 2rem;
             slice.meals = slice.meals.filter(m => m.date !== date || Object.values(m.records || {}).some(Boolean) || Object.values(m.guestRecords || {}).some(g => (Number(g) || 0) > 0));
         }
         if (kind === 'other_bill' || kind === 'fine') {
-            
-            
-            
-            const list = kind === 'other_bill' ? slice.otherBills : slice.fines;
-            const prefix = kind === 'other_bill' ? 'অন্যান্য বিল: ' : 'জরিমানা: ';
-            const matches = (list || []).filter(r => r.date === date && (r.memberIds || []).includes(userId) && txs.some(tx => tx.description === prefix + r.title && Math.abs(Number(tx.amount) || 0) === Number(r.amount)));
-            
-            
-            
-            
-            if (matches.length >= 1) {
-                const rec = matches[0];
-                rec.memberIds = (rec.memberIds || []).filter(id => id !== userId);
-                if (rec.memberIds.length === 0) {
-                    if (kind === 'other_bill') slice.otherBills = slice.otherBills.filter(b => b.id !== rec.id);
-                    else slice.fines = slice.fines.filter(f => f.id !== rec.id);
-                }
-            }
+            const recIds = new Set(txs.map(tx => tx.recId).filter(Boolean));
+            const pools = [{ list: slice.fines || [], key: 'fines' }, { list: slice.otherBills || [], key: 'otherBills' }];
+            pools.forEach(pool => {
+                pool.list.slice().forEach(r => {
+                    if (!r || !(r.memberIds || []).includes(userId)) return;
+                    const byRec = recIds.has(r.id);
+                    const byMatch = !byRec && r.date === date && txs.some(tx => Math.abs(Number(tx.amount) || 0) === recMemberAmt(r, userId) && ((kind === 'fine' && tx.type === 'fine') || (kind === 'other_bill' && tx.type === 'other_bill')));
+                    if (!byRec && !byMatch) return;
+                    r.memberIds = (r.memberIds || []).filter(id => id !== userId);
+                    if (r.memberAmounts) delete r.memberAmounts[userId];
+                    if (r.memberIds.length === 0) { slice[pool.key] = slice[pool.key].filter(x => x.id !== r.id); markDeletedIds([r.id], rowYear, rowMonth); }
+                });
+            });
         }
         const cnKind = (kind === 'meal' || kind === 'guest_fee') ? 'meal' : kind === 'fine' ? 'fine' : kind === 'other_bill' ? (txs.some(tx => isGasDescription(tx.description)) ? 'gas' : 'other') : null;
         const cnAmount = -(txs.concat(extraTxs).reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0));
@@ -19062,6 +19059,8 @@ width: 2rem;
                 const my = (Number.isInteger(tx.year) && Number.isInteger(tx.month) && tx.month >= 0 && tx.month <= 11) ? MONTHS_BN[tx.month] + ' ' + digitsToBn(String(tx.year)) : monthYear(tx.date);
                 const desc = amt > 0 ? `${namePrefix}আপনার ${my}-এর বাকি পরিশোধ সম্পন্ন হয়েছে। পরিশোধ: ৳${Math.abs(amt)}` : `${namePrefix}আপনার ${my}-এর জমা টাকা ফেরত দেওয়া হয়েছে। ফেরত: ৳${Math.abs(amt)}`;
                 items.push({ id: 'ntf:settlement:' + tx.id, kind: 'settlement', date: tx.date, ts: recTs(tx), title: 'পরিশোধ', desc });
+            } else if (tx.type === 'deduct' && amt < 0) {
+                items.push({ id: 'ntf:deduct:' + tx.id, kind: 'otherbill', date: tx.date, ts: recTs(tx), title: 'টাকা কাটা', desc: `${namePrefix}আপনার ${monthYear(tx.date)}-এর অ্যাকাউন্ট থেকে ৳${Math.abs(amt)} কাটা হয়েছে` + notifDescSuffix(tx.description, 'টাকা কাটা') });
             } else if (tx.type === 'deposit') {
                 items.push({ id: 'ntf:deposit:' + tx.id, kind: 'deposit', date: tx.date, ts: recTs(tx), title: 'টাকা জমা', desc: `${namePrefix}আপনার ${monthYear(tx.date)}-এর অ্যাকাউন্টে ৳${amt} জমা হয়েছে` });
             } else if (tx.type === 'fine') {
@@ -19148,7 +19147,7 @@ width: 2rem;
             }
         }
         const dismissed = new Set(state.dismissedNotifications || []);
-        const visible = items.filter(i => !dismissed.has(i.id));
+        const visible = items.filter(i => !dismissed.has(userId + '|' + i.id));
         const prio = { urgent: 0, bazarreminder: 1, mealreminder: 1, mealtimeover: 1, votereminder: 1, due: 1, deposit: 2, fine: 2, gasbill: 2, otherbill: 2, refund: 2, mealcollect: 2, meal: 3 };
         visible.sort((a, b) => a.date !== b.date
             ? (a.date < b.date ? 1 : -1)
@@ -19215,9 +19214,9 @@ width: 2rem;
     }
 
     function clearNotifications() {
-        const ids = getNotifications().map(n => n.id);
+        const me = getCurrentUser(); const ids = getNotifications().map(n => n.id);
         const dismissed = new Set(state.dismissedNotifications || []);
-        ids.forEach(id => dismissed.add(id));
+        ids.forEach(id => dismissed.add((me ? me.id : '') + '|' + id));
         state.dismissedNotifications = [...dismissed];
         saveData();
         showToast('সব নোটিফিকেশন মুছে ফেলা হয়েছে।', 'success');
@@ -20679,13 +20678,8 @@ width: 2rem;
             : `${state.selectedYear}-${pad2(state.selectedMonth + 1)}-${pad2(new Date(state.selectedYear, state.selectedMonth + 1, 0).getDate())}`;
         
         
-        if (net < 0) {
-            u.balance += -net;
-            if(state.transactions.some(t=>t.settle&&t.userId===u.id&&t.year===state.selectedYear&&t.month===state.selectedMonth&&t.amount===-net))return; state.transactions.unshift({ id: 'tx-settle-'+state.selectedYear+'-'+state.selectedMonth+'-'+u.id+'-'+(-net), userId: u.id, year: state.selectedYear, month: state.selectedMonth, date, type: 'deposit', amount: -net, description: 'বকেয়া পরিশোধ', settle: true });
-        } else {
-            u.balance -= net;
-            if(state.transactions.some(t=>t.settle&&t.userId===u.id&&t.year===state.selectedYear&&t.month===state.selectedMonth&&t.amount===-net))return; state.transactions.unshift({ id: 'tx-settle-'+state.selectedYear+'-'+state.selectedMonth+'-'+u.id+'-'+(-net), userId: u.id, year: state.selectedYear, month: state.selectedMonth, date, type: 'deduct', amount: -net, description: 'বকেয়া পরিশোধ', settle: true });
-        }
+        u.balance += -net;
+        state.transactions.unshift({ id: 'tx-settle-'+state.selectedYear+'-'+state.selectedMonth+'-'+u.id+'-'+Date.now(), userId: u.id, year: state.selectedYear, month: state.selectedMonth, date, type: net < 0 ? 'deposit' : 'deduct', amount: -net, description: 'বকেয়া পরিশোধ', settle: true });
         saveData();
         render();
         showToast(`${u.name}-এর ${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} মাসের হিসাব পরিশোধ হয়েছে।`);
@@ -22130,7 +22124,7 @@ width: 2rem;
     function removeMemberCharge(rec,uid,type,desc){markDeletedIds([rec.id+'|'+uid],rec.year,rec.month);const amt=recMemberAmt(rec,uid);const u=getUserById(uid);const idx=state.transactions.findIndex(tx=>tx.userId===uid&&tx.date===rec.date&&tx.type===type&&(tx.description||'')===desc&&Math.abs(Number(tx.amount)||0)===amt);if(idx!==-1){if(u)u.balance-=(Number(state.transactions[idx].amount)||0);state.transactions.splice(idx,1);}rec.memberIds=(rec.memberIds||[]).filter(id=>id!==uid);if(rec.memberAmounts)delete rec.memberAmounts[uid];}
     function deleteSelectedBillMembers(){if(!billMemberSel.length)return;appConfirmDelete(billMemberSel.length+' জন মেম্বারের চার্জ ডিলিট করবেন? টাকা ফেরত যাবে।',()=>{billMemberSel.slice().forEach(k=>{const[rid,uid]=k.split('|');const b=state.otherBills.find(x=>x.id===rid);if(b){queueCorrectionNoticesForDelete(b.year,b.month,isGasBillRecord(b)?'gas':'other',[uid],u2=>(state.transactions||[]).find(tx=>tx.recId===b.id&&tx.userId===u2)||(state.transactions||[]).find(tx=>tx.userId===u2&&tx.date===b.date&&tx.type==='other_bill'&&(tx.description||'')==='অন্যান্য বিল: '+b.title&&Math.abs(Number(tx.amount)||0)===recMemberAmt(b,u2)));removeMemberCharge(b,uid,'other_bill','অন্যান্য বিল: '+b.title);}});state.otherBills=state.otherBills.filter(b=>(b.memberIds||[]).length);billMemberSel=[];saveData();render();});}
     function deleteSelectedFineMembers(){if(!fineMemberSel.length)return;appConfirmDelete(fineMemberSel.length+' জন মেম্বারের চার্জ ডিলিট করবেন? টাকা ফেরত যাবে।',()=>{fineMemberSel.slice().forEach(k=>{const[rid,uid]=k.split('|');const f=state.fines.find(x=>x.id===rid);if(f){const c=fineChargeTxInfo(f);queueCorrectionNoticesForDelete(f.year,f.month,fineRecordKind(f)==='other'?'other':'fine',[uid],u2=>(state.transactions||[]).find(tx=>tx.recId===f.id&&tx.userId===u2)||(state.transactions||[]).find(tx=>tx.userId===u2&&tx.date===f.date&&tx.type===c.type&&(tx.description||'')===c.desc&&Math.abs(Number(tx.amount)||0)===recMemberAmt(f,u2)));removeMemberCharge(f,uid,c.type,c.desc);}});state.fines=state.fines.filter(f=>(f.memberIds||[]).length);fineMemberSel=[];saveData();render();});}
-    let pendingMemberChargeEdit=null; function editMemberCharge(rec,uid,type,desc){const old=recMemberAmt(rec,uid);pendingMemberChargeEdit={rec,uid,type,desc,old};openModal(`<div class="p-6 space-y-4"><h3 class="text-lg font-bold text-slate-900">টাকার পরিমাণ এডিট</h3><label class="block text-xs font-bold text-slate-700">এই মেম্বারের কাটা টাকার পরিমাণ লিখুন</label><input id="member-charge-amt" type="number" min="1" value="${old}" class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-extrabold text-slate-900"><div class="flex items-center justify-end gap-2.5 pt-2"><button data-fn-click="closeModal" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">বাতিল</button><button data-fn-click="saveMemberChargeEdit" class="px-5 py-2.5 rounded-xl text-white text-sm font-bold shadow transition bg-emerald-600 hover:bg-emerald-700">সেভ করুন</button></div></div>`);} function saveMemberChargeEdit(){if(!pendingMemberChargeEdit)return;const{rec,uid,type,desc,old}=pendingMemberChargeEdit;const el=document.getElementById('member-charge-amt');const amt=Number(el?el.value:'');if(isNaN(amt)||amt<=0){showToast('সঠিক টাকার পরিমাণ লিখুন।','error');return;}pendingMemberChargeEdit=null;closeModal();const u=getUserById(uid);const tx=state.transactions.find(t=>t.userId===uid&&t.date===rec.date&&t.type===type&&(t.description||'')===desc&&Math.abs(Number(t.amount)||0)===old);if(tx){tx.amount=-amt;if(u)u.balance+=(old-amt);}rec.memberAmounts=rec.memberAmounts||{};rec.memberAmounts[uid]=amt;saveData();render();}
+    let pendingMemberChargeEdit=null; function editMemberCharge(rec,uid,type,desc){const old=recMemberAmt(rec,uid);pendingMemberChargeEdit={rec,uid,type,desc,old};openModal(`<div class="p-6 space-y-4"><h3 class="text-lg font-bold text-slate-900">টাকার পরিমাণ এডিট</h3><label class="block text-xs font-bold text-slate-700">এই মেম্বারের কাটা টাকার পরিমাণ লিখুন</label><input id="member-charge-amt" type="number" min="1" value="${old}" class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-extrabold text-slate-900"><div class="flex items-center justify-end gap-2.5 pt-2"><button data-fn-click="closeModal" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">বাতিল</button><button data-fn-click="saveMemberChargeEdit" class="px-5 py-2.5 rounded-xl text-white text-sm font-bold shadow transition bg-emerald-600 hover:bg-emerald-700">সেভ করুন</button></div></div>`);} function saveMemberChargeEdit(){if(!pendingMemberChargeEdit)return;const{rec,uid,type,desc,old}=pendingMemberChargeEdit;const el=document.getElementById('member-charge-amt');const amt=Number(el?el.value:'');if(isNaN(amt)||amt<=0){showToast('সঠিক টাকার পরিমাণ লিখুন।','error');return;}pendingMemberChargeEdit=null;closeModal();const u=getUserById(uid);const tx=state.transactions.find(t=>t.recId===rec.id&&t.userId===uid)||state.transactions.find(t=>!t.recId&&t.userId===uid&&t.date===rec.date&&t.type===type&&(t.description||'')===desc&&Math.abs(Number(t.amount)||0)===old);if(tx){tx.amount=-amt;tx.recId=rec.id;if(amt>old)tx.id=generateId('tx');if(u)u.balance+=(old-amt);if(amt<old){const _p=beginCorrectionNoticeBatch(rec.year,rec.month,type==='fine'?'fine':(isGasDescription(desc)?'gas':'other'));addCorrectionNotice(uid,old-amt);flushCorrectionNoticeBatch(_p);}}rec.memberAmounts=rec.memberAmounts||{};rec.memberAmounts[uid]=amt;saveData();render();}
     function editSelectedBillMember(){if(billMemberSel.length!==1)return;const[rid,uid]=billMemberSel[0].split('|');const b=state.otherBills.find(x=>x.id===rid);billMemberSel=[];if(b)editMemberCharge(b,uid,'other_bill','অন্যান্য বিল: '+b.title);else render();}
     function editSelectedFineMember(){if(fineMemberSel.length!==1)return;const[rid,uid]=fineMemberSel[0].split('|');const f=state.fines.find(x=>x.id===rid);fineMemberSel=[];if(f){const c=fineChargeTxInfo(f);editMemberCharge(f,uid,c.type,c.desc);}else render();}
 
@@ -22147,7 +22141,7 @@ width: 2rem;
       const list=records.length===0?`<div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো এন্ট্রি করা হয়নি।</div>`:`<div class="space-y-2.5">${records.map(rec=>`<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2"><div class="font-bold text-slate-900 text-sm">${escapeHtml(rec.title)}</div><div class="space-y-1.5">${histMemberRows(rec,isBill?'bill':'fine',sel)}</div></div>`).join('')}</div>`;
       return `<div class="space-y-5 animate-fade-up"><button data-fn-click="closeHistPage" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← ফিরুন</button>${histSummaryBox(isBill?'গ্যাস বিল হিসাব':isOther?'অন্যান্য হিসাব':'জরিমানা হিসাব',color,isBill?ICONS.flame:ICONS.wallet,records)}<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — ${title}</h3>${btns}</div>${list}</div></div>`;
     }
-    let smsSelectedIds = []; let smsOuterSelectedUsers = []; let otherExpSelectedIds=[]; let gasSelectedIds=[]; let dailySelectedIds=[]; let notifSelectedIds=[];         function toggleNotifSelect(id){if(!notifSelectedIds.length)return;const i=notifSelectedIds.indexOf(id);if(i>=0)notifSelectedIds.splice(i,1);else notifSelectedIds.push(id);openNotifications();} function selectAllNotif(){const ids=getNotifications().map(n=>n.id);notifSelectedIds=ids.every(id=>notifSelectedIds.includes(id))&&ids.length?[]:ids;openNotifications();} function deleteSelectedNotif(){if(!notifSelectedIds.length)return;appConfirmDelete(notifSelectedIds.length+'টি নোটিফিকেশন ডিলিট করবেন?',()=>{const d=new Set(state.dismissedNotifications||[]);notifSelectedIds.forEach(id=>d.add(id));state.dismissedNotifications=[...d];notifSelectedIds=[];saveData();openNotifications();});} function toggleDailySelect(id){if(!dailySelectedIds.length)return;const i=dailySelectedIds.indexOf(id);if(i>=0)dailySelectedIds.splice(i,1);else dailySelectedIds.push(id);render();} function editSelectedDaily(){if(dailySelectedIds.length!==1)return;const id=dailySelectedIds[0];dailySelectedIds=[];editDailyBazarLog(id);} function deleteSelectedDaily(){if(!dailySelectedIds.length)return;appConfirmDelete(dailySelectedIds.length+'টি দৈনিক বাজার হিসাব ডিলিট করবেন?',()=>{const dates=state.dailyBazarLogs.filter(b=>dailySelectedIds.includes(b.id)).map(b=>b.date);state.dailyBazarLogs=state.dailyBazarLogs.filter(b=>!dates.includes(b.date));dailySelectedIds=[];saveData();render();});} function selectAllGas(){const ids=state.gasPurchases.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);gasSelectedIds=ids.every(id=>gasSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllDaily(){const ids=state.dailyBazarLogs.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);dailySelectedIds=ids.every(id=>dailySelectedIds.includes(id))&&ids.length?[]:ids;render();} function editSelectedGas(){if(gasSelectedIds.length!==1)return;const id=gasSelectedIds[0];gasSelectedIds=[];editGasPurchase(id);} function toggleGasSelect(id){if(!gasSelectedIds.length)return;const i=gasSelectedIds.indexOf(id);if(i>=0)gasSelectedIds.splice(i,1);else gasSelectedIds.push(id);render();} function deleteSelectedGas(){if(!gasSelectedIds.length)return;appConfirmDelete(gasSelectedIds.length+'টি গ্যাস ক্রয় হিসাব ডিলিট করবেন?',()=>{gasSelectedIds.slice().forEach(id=>doDeleteGasPurchase(id,{quiet:true}));gasSelectedIds=[];saveData();render();});} function toggleOtherExpSelect(id){if(!otherExpSelectedIds.length)return;const i=otherExpSelectedIds.indexOf(id);if(i>=0)otherExpSelectedIds.splice(i,1);else otherExpSelectedIds.push(id);render();} function selectAllOtherExp(){const ids=state.otherExpenses.filter(e=>e.year===state.selectedYear&&e.month===state.selectedMonth).map(e=>e.id);otherExpSelectedIds=ids.every(id=>otherExpSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsOuter(){const ids=[...new Set((state.smsLogs||[]).map(l=>l.userId))];smsOuterSelectedUsers=ids.every(id=>smsOuterSelectedUsers.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsInner(){const ids=(state.smsLogs||[]).filter(l=>l.userId===smsHistoryUserId).map(l=>l.id);smsSelectedIds=ids.every(id=>smsSelectedIds.includes(id))&&ids.length?[]:ids;render();} function deleteSelectedOtherExpenses(){if(!otherExpSelectedIds.length)return;appConfirmDelete(otherExpSelectedIds.length+'টি অন্যান্য খরচ ডিলিট করবেন?',()=>{state.otherExpenses=state.otherExpenses.filter(e=>!otherExpSelectedIds.includes(e.id));otherExpSelectedIds=[];saveData();render();});}
+    let smsSelectedIds = []; let smsOuterSelectedUsers = []; let otherExpSelectedIds=[]; let gasSelectedIds=[]; let dailySelectedIds=[]; let notifSelectedIds=[];         function toggleNotifSelect(id){if(!notifSelectedIds.length)return;const i=notifSelectedIds.indexOf(id);if(i>=0)notifSelectedIds.splice(i,1);else notifSelectedIds.push(id);openNotifications();} function selectAllNotif(){const ids=getNotifications().map(n=>n.id);notifSelectedIds=ids.every(id=>notifSelectedIds.includes(id))&&ids.length?[]:ids;openNotifications();} function deleteSelectedNotif(){if(!notifSelectedIds.length)return;appConfirmDelete(notifSelectedIds.length+'টি নোটিফিকেশন ডিলিট করবেন?',()=>{const d=new Set(state.dismissedNotifications||[]);const _me=getCurrentUser();notifSelectedIds.forEach(id=>d.add((_me?_me.id:'')+'|'+id));state.dismissedNotifications=[...d];notifSelectedIds=[];saveData();openNotifications();});} function toggleDailySelect(id){if(!dailySelectedIds.length)return;const i=dailySelectedIds.indexOf(id);if(i>=0)dailySelectedIds.splice(i,1);else dailySelectedIds.push(id);render();} function editSelectedDaily(){if(dailySelectedIds.length!==1)return;const id=dailySelectedIds[0];dailySelectedIds=[];editDailyBazarLog(id);} function deleteSelectedDaily(){if(!dailySelectedIds.length)return;appConfirmDelete(dailySelectedIds.length+'টি দৈনিক বাজার হিসাব ডিলিট করবেন?',()=>{const dates=state.dailyBazarLogs.filter(b=>dailySelectedIds.includes(b.id)).map(b=>b.date);state.dailyBazarLogs=state.dailyBazarLogs.filter(b=>!dates.includes(b.date));dailySelectedIds=[];saveData();render();});} function selectAllGas(){const ids=state.gasPurchases.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);gasSelectedIds=ids.every(id=>gasSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllDaily(){const ids=state.dailyBazarLogs.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);dailySelectedIds=ids.every(id=>dailySelectedIds.includes(id))&&ids.length?[]:ids;render();} function editSelectedGas(){if(gasSelectedIds.length!==1)return;const id=gasSelectedIds[0];gasSelectedIds=[];editGasPurchase(id);} function toggleGasSelect(id){if(!gasSelectedIds.length)return;const i=gasSelectedIds.indexOf(id);if(i>=0)gasSelectedIds.splice(i,1);else gasSelectedIds.push(id);render();} function deleteSelectedGas(){if(!gasSelectedIds.length)return;appConfirmDelete(gasSelectedIds.length+'টি গ্যাস ক্রয় হিসাব ডিলিট করবেন?',()=>{gasSelectedIds.slice().forEach(id=>doDeleteGasPurchase(id,{quiet:true}));gasSelectedIds=[];saveData();render();});} function toggleOtherExpSelect(id){if(!otherExpSelectedIds.length)return;const i=otherExpSelectedIds.indexOf(id);if(i>=0)otherExpSelectedIds.splice(i,1);else otherExpSelectedIds.push(id);render();} function selectAllOtherExp(){const ids=state.otherExpenses.filter(e=>e.year===state.selectedYear&&e.month===state.selectedMonth).map(e=>e.id);otherExpSelectedIds=ids.every(id=>otherExpSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsOuter(){const ids=[...new Set((state.smsLogs||[]).map(l=>l.userId))];smsOuterSelectedUsers=ids.every(id=>smsOuterSelectedUsers.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsInner(){const ids=(state.smsLogs||[]).filter(l=>l.userId===smsHistoryUserId).map(l=>l.id);smsSelectedIds=ids.every(id=>smsSelectedIds.includes(id))&&ids.length?[]:ids;render();} function deleteSelectedOtherExpenses(){if(!otherExpSelectedIds.length)return;appConfirmDelete(otherExpSelectedIds.length+'টি অন্যান্য খরচ ডিলিট করবেন?',()=>{state.otherExpenses=state.otherExpenses.filter(e=>!otherExpSelectedIds.includes(e.id));otherExpSelectedIds=[];saveData();render();});}
     function toggleSmsSelectIfActive(id){if(smsSelectedIds.length)toggleSmsSelect(id);}
     function toggleSmsSelect(id){const i=smsSelectedIds.indexOf(id);if(i>=0)smsSelectedIds.splice(i,1);else smsSelectedIds.push(id);const row=document.querySelector('[data-sms-row="'+id+'"]');const mark=row?row.querySelector('[data-sms-mark]'):null;if(mark&&smsSelectedIds.length){const on=smsSelectedIds.includes(id);mark.textContent=on?'✓':'';mark.style.background=on?'#DC2626':'#fff';const btn=document.querySelector('[data-sms-delete-btn]');if(btn)btn.textContent='ডিলিট ('+smsSelectedIds.length+')';}else render();}
     function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;appConfirmDelete(smsOuterSelectedUsers.length+' জন মেম্বারের সব SMS হিস্ট্রি ডিলিট করবেন?',()=>{state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));smsOuterSelectedUsers=[];saveData();render();});} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;appConfirmDelete(smsSelectedIds.length+'টি SMS হিস্ট্রি ডিলিট করবেন?',()=>{state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));smsSelectedIds=[];saveData();render();});}
