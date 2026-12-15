@@ -13436,7 +13436,7 @@ width: 2rem;
             if (isSheetEntry()) return;
             if (!state.currentUserId) return;
             if (!isSavedTabAllowed(state.activeTab, getCurrentUser())) return;
-            localStorage.setItem(SAVED_TAB_KEY, JSON.stringify({ panel: getSavedTabPanel(), tab: state.activeTab, sub: state.adminOtherSubTab, kind: state.fineDraft ? state.fineDraft.kind : '' }));
+            localStorage.setItem(SAVED_TAB_KEY, JSON.stringify({ panel: getSavedTabPanel(), tab: state.activeTab, sub: state.adminOtherSubTab, kind: state.fineDraft ? state.fineDraft.kind : '', hist: (typeof histPageOpen!=='undefined'?histPageOpen:null) }));
         } catch (e) {}
     }
     function clearSavedTab() {
@@ -13449,7 +13449,7 @@ width: 2rem;
         try { saved = JSON.parse(localStorage.getItem(SAVED_TAB_KEY) || 'null'); } catch (e) { return; }
         if (!saved || typeof saved.tab !== 'string' || saved.panel !== getSavedTabPanel()) return;
         if (!isSavedTabAllowed(saved.tab, user)) return;
-        state.activeTab = saved.tab; if (['expense','gas','bill','fine'].indexOf(saved.sub) !== -1) state.adminOtherSubTab = saved.sub; if (saved.kind === 'other' || saved.kind === 'fine') state.fineDraft.kind = saved.kind;
+        state.activeTab = saved.tab; if (['expense','gas','bill','fine'].indexOf(saved.sub) !== -1) state.adminOtherSubTab = saved.sub; if (saved.kind === 'other' || saved.kind === 'fine') state.fineDraft.kind = saved.kind; if ((saved.hist==='bill'||saved.hist==='fine') && saved.tab==='bills') { try{ histPageOpen=saved.hist; }catch(e){} }
     }
 
 
@@ -15516,7 +15516,7 @@ width: 2rem;
                             <h3 class="text-base font-extrabold text-slate-900">মেম্বার নির্বাচন করুন</h3>
                             <p class="text-xs text-slate-500 mt-0.5">সিরিয়াল অনুযায়ী সাজানো</p>
                         </div>
-                        <button type="button" data-fn-click="closeModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
+                        <button type="button" data-fn-click="closeModal" class="member-back-btn p-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white">${ICONS.x}</button>
                     </div>
                     ${isDaily ? `
                     <button type="button" id="bazar-picker-select-all" data-fn-click="toggleBazarPickerSelectAll"
@@ -17930,10 +17930,10 @@ width: 2rem;
                                 <p class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
                             </div>
                         </div>
-                        <button data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
+                        <button data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="member-back-btn p-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white">${ICONS.x}</button>
                     </div>
 
-                    <button type="button" data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-xs font-extrabold transition">← ফিরুন</button>
+                    <button type="button" data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="member-back-btn px-4 py-2.5 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold transition">← ফিরুন</button>
 
                     
                     <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl ${modalMonthNet >= 0 ? 'bg-emerald-600' : 'bg-rose-600'} text-white">
@@ -18006,10 +18006,10 @@ width: 2rem;
                                 <p class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
                             </div>
                         </div>
-                        <button data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
+                        <button data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="member-back-btn p-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white">${ICONS.x}</button>
                     </div>
 
-                    <button type="button" data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-xs font-extrabold transition">← ফিরুন</button>
+                    <button type="button" data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="member-back-btn px-4 py-2.5 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold transition">← ফিরুন</button>
 
                     
                     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
@@ -18082,7 +18082,7 @@ width: 2rem;
                         </div>
                         <div class="flex flex-col items-end gap-2 shrink-0">
                             ${getMemberSerial(user) !== null ? renderSerialBadge(user) : ''}
-                            <button data-fn-click="closeModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
+                            <button data-fn-click="closeModal" class="member-back-btn p-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white">${ICONS.x}</button>
                         </div>
                     </div>
 
@@ -21271,7 +21271,7 @@ width: 2rem;
         if (!draft) return renderAdminMealHistory();
         return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:mealhistory" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:mealhistory" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হিস্ট্রিতে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-4">
@@ -22228,8 +22228,8 @@ width: 2rem;
     function editSelectedFineMember(){if(fineMemberSel.length!==1)return;const[rid,uid]=fineMemberSel[0].split('|');const f=state.fines.find(x=>x.id===rid);fineMemberSel=[];if(f){const c=fineChargeTxInfo(f);editMemberCharge(f,uid,c.type,c.desc);}else render();}
 
     let histPageOpen=null;
-    function openHistPage(k){histPageOpen=k;render();window.scrollTo({top:0});}
-    function closeHistPage(){histPageOpen=null;billMemberSel=[];fineMemberSel=[];render();}
+    function openHistPage(k){histPageOpen=k;saveSavedTab();render();window.scrollTo({top:0});}
+    function closeHistPage(){histPageOpen=null;billMemberSel=[];fineMemberSel=[];saveSavedTab();render();}
     function histPageHtml(){
       const isBill=histPageOpen==='bill';const isOther=!isBill&&state.fineDraft.kind==='other';
       const records=isBill?state.otherBills.filter(b=>b.year===state.selectedYear&&b.month===state.selectedMonth):state.fines.filter(f=>f.year===state.selectedYear&&f.month===state.selectedMonth&&(f.kind==='other')===isOther);
@@ -22238,7 +22238,7 @@ width: 2rem;
       const totalMembers=records.reduce((t,r)=>t+(r.memberIds||[]).length,0);
       const btns=sel.length?`<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:nowrap;white-space:nowrap">${sel.length>1?`<button data-fn-click="${isBill?'selectAllBillMembers':'selectAllFineMembers'}" style="display:flex;align-items:center;gap:5px;background:#fff;color:#334155;border:1px solid #CBD5E1;border-radius:9999px;padding:4px 10px;font-size:12px;font-weight:800"><span style="width:16px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;${sel.length>=totalMembers?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${sel.length>=totalMembers?'✓':''}</span>সব সিলেক্ট</button>`:''}${sel.length===1?`<button data-fn-click="${isBill?'editSelectedBillMember':'editSelectedFineMember'}" style="background:#2563EB;color:#fff;border-radius:9999px;padding:5px 12px;font-size:12px;font-weight:800">এডিট</button>`:''}<button data-fn-click="${isBill?'deleteSelectedBillMembers':'deleteSelectedFineMembers'}" style="background:#DC2626;color:#fff;border-radius:9999px;padding:5px 12px;font-size:12px;font-weight:800">ডিলিট (${sel.length})</button></span>`:'';
       const list=records.length===0?`<div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো এন্ট্রি করা হয়নি।</div>`:`<div class="space-y-2.5">${records.map(rec=>`<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2"><div class="flex items-center justify-between gap-3"><div><div class="font-bold text-slate-900 text-sm">${escapeHtml(rec.title)}</div><div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(rec.date,rec)}</div><div class="text-xs text-slate-500 mt-0.5">${(rec.memberIds||[]).length} জন মেম্বার থেকে কাটা হয়েছে</div></div><span class="font-extrabold text-sm" style="color:${color}">৳${recTotalAmt(rec)}</span></div><div class="space-y-1.5">${histMemberRows(rec,isBill?'bill':'fine',sel)}</div></div>`).join('')}</div>`;
-      return `<div class="space-y-5 animate-fade-up"><button data-fn-click="closeHistPage" class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 text-sm font-extrabold text-slate-800 shadow-sm">← ফিরুন</button>${histSummaryBox(isBill?'গ্যাস বিল হিসাব':isOther?'অন্যান্য হিসাব':'জরিমানা হিসাব',color,isBill?ICONS.flame:ICONS.wallet,records)}<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — ${title}</h3>${btns}</div>${list}</div></div>`;
+      return `<div class="space-y-5 animate-fade-up"><button data-fn-click="closeHistPage" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← ফিরুন</button>${histSummaryBox(isBill?'গ্যাস বিল হিসাব':isOther?'অন্যান্য হিসাব':'জরিমানা হিসাব',color,isBill?ICONS.flame:ICONS.wallet,records)}<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — ${title}</h3>${btns}</div>${list}</div></div>`;
     }
     let smsSelectedIds = []; let smsOuterSelectedUsers = []; let otherExpSelectedIds=[]; let gasSelectedIds=[]; let dailySelectedIds=[]; let notifSelectedIds=[]; function toggleBillSelect(id){if(!billMemberSel.length)return;const i=billMemberSel.indexOf(id);if(i>=0)billMemberSel.splice(i,1);else billMemberSel.push(id);render();} function selectAllBill(){const ids=state.otherBills.filter(b=>b.year===state.selectedYear&&b.month===state.selectedMonth).map(b=>b.id);billMemberSel=ids.every(id=>billMemberSel.includes(id))&&ids.length?[]:ids;render();} function editSelectedBill(){if(billMemberSel.length!==1)return;const id=billMemberSel[0];billMemberSel=[];editOtherBill(id);} function deleteSelectedBill(){if(!billMemberSel.length)return;if(!confirm(billMemberSel.length+'টি ডিলিট করবেন? চার্জ সরিয়ে ব্যালেন্স ঠিক হবে।'))return;billMemberSel.slice().forEach(id=>doDeleteOtherBill(id,{quiet:true}));billMemberSel=[];saveData();render();} function toggleFineSelect(id){if(!fineMemberSel.length)return;const i=fineMemberSel.indexOf(id);if(i>=0)fineMemberSel.splice(i,1);else fineMemberSel.push(id);render();} function selectAllFine(){const k=state.fineDraft.kind==='other';const ids=state.fines.filter(f=>f.year===state.selectedYear&&f.month===state.selectedMonth&&(f.kind==='other')===k).map(f=>f.id);fineMemberSel=ids.every(id=>fineMemberSel.includes(id))&&ids.length?[]:ids;render();} function editSelectedFine(){if(fineMemberSel.length!==1)return;const f=state.fines.find(x=>x.id===fineMemberSel[0]);if(!f)return;fineMemberSel=[];const t={};(f.memberIds||[]).forEach(id=>t[id]=true);state.fineDraft={editId:f.id,date:f.date,kind:f.kind==='other'?'other':'fine',amount:f.amount,memberToggles:t};render();window.scrollTo({top:0,behavior:'smooth'});} function deleteSelectedFine(){if(!fineMemberSel.length)return;if(!confirm(fineMemberSel.length+'টি ডিলিট করবেন? চার্জ সরিয়ে ব্যালেন্স ঠিক হবে।'))return;fineMemberSel.slice().forEach(id=>doDeleteFine(id,{quiet:true}));fineMemberSel=[];saveData();render();} function toggleNotifSelect(id){if(!notifSelectedIds.length)return;const i=notifSelectedIds.indexOf(id);if(i>=0)notifSelectedIds.splice(i,1);else notifSelectedIds.push(id);openNotifications();} function selectAllNotif(){const ids=getNotifications().map(n=>n.id);notifSelectedIds=ids.every(id=>notifSelectedIds.includes(id))&&ids.length?[]:ids;openNotifications();} function deleteSelectedNotif(){if(!notifSelectedIds.length)return;if(!confirm(notifSelectedIds.length+'টি নোটিফিকেশন ডিলিট করবেন?'))return;const d=new Set(state.dismissedNotifications||[]);notifSelectedIds.forEach(id=>d.add(id));state.dismissedNotifications=[...d];notifSelectedIds=[];saveData();openNotifications();} function toggleDailySelect(id){if(!dailySelectedIds.length)return;const i=dailySelectedIds.indexOf(id);if(i>=0)dailySelectedIds.splice(i,1);else dailySelectedIds.push(id);render();} function editSelectedDaily(){if(dailySelectedIds.length!==1)return;const id=dailySelectedIds[0];dailySelectedIds=[];editDailyBazarLog(id);} function deleteSelectedDaily(){if(!dailySelectedIds.length)return;if(!confirm(dailySelectedIds.length+'টি দৈনিক বাজার হিসাব ডিলিট করবেন?'))return;const dates=state.dailyBazarLogs.filter(b=>dailySelectedIds.includes(b.id)).map(b=>b.date);state.dailyBazarLogs=state.dailyBazarLogs.filter(b=>!dates.includes(b.date));dailySelectedIds=[];saveData();render();} function selectAllGas(){const ids=state.gasPurchases.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);gasSelectedIds=ids.every(id=>gasSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllDaily(){const ids=state.dailyBazarLogs.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);dailySelectedIds=ids.every(id=>dailySelectedIds.includes(id))&&ids.length?[]:ids;render();} function editSelectedGas(){if(gasSelectedIds.length!==1)return;const id=gasSelectedIds[0];gasSelectedIds=[];editGasPurchase(id);} function toggleGasSelect(id){if(!gasSelectedIds.length)return;const i=gasSelectedIds.indexOf(id);if(i>=0)gasSelectedIds.splice(i,1);else gasSelectedIds.push(id);render();} function deleteSelectedGas(){if(!gasSelectedIds.length)return;if(!confirm(gasSelectedIds.length+'টি গ্যাস ক্রয় হিসাব ডিলিট করবেন?'))return;gasSelectedIds.slice().forEach(id=>doDeleteGasPurchase(id,{quiet:true}));gasSelectedIds=[];saveData();render();} function toggleOtherExpSelect(id){if(!otherExpSelectedIds.length)return;const i=otherExpSelectedIds.indexOf(id);if(i>=0)otherExpSelectedIds.splice(i,1);else otherExpSelectedIds.push(id);render();} function deleteSelectedOtherExpenses(){if(!otherExpSelectedIds.length)return;if(!confirm(otherExpSelectedIds.length+'টি অন্যান্য খরচ ডিলিট করবেন?'))return;state.otherExpenses=state.otherExpenses.filter(e=>!otherExpSelectedIds.includes(e.id));otherExpSelectedIds=[];saveData();render();}
     function toggleSmsSelectIfActive(id){if(smsSelectedIds.length)toggleSmsSelect(id);}
