@@ -5797,8 +5797,11 @@ width: 2rem;
     }
 
     
+    function docVersionOf(json) { try { const p = json ? JSON.parse(json) : null; return (p && Number(p._v)) || 0; } catch (e) { return 0; } }
+    function stampDocVersion(json, v) { try { const p = JSON.parse(json); p._v = v; p.updatedAt = Date.now(); return JSON.stringify(p); } catch (e) { return json; } }
     function stripUpdateTime(json) {
         if (!json) return json;
+        if (json.indexOf('"_v"') !== -1) { try { const p = JSON.parse(json); delete p.updateTime; delete p._v; delete p.updatedAt; return JSON.stringify(p); } catch (e) { return json; } }
         
         
         
@@ -6562,6 +6565,7 @@ width: 2rem;
     function monthDocRef(year, month) { return cloudDocRef(monthKey(year, month)); }
 
     function cloudDocDataFor(docId, json) {
+        if (docVersionOf(json) === 0) json = stampDocVersion(json, docVersionOf(lastCloudJsonByDoc[docId]) + 1);
         const doc = {
             data: json,
             updatedBy: CLOUD_CLIENT_ID,
@@ -6703,7 +6707,25 @@ width: 2rem;
         forcePushByDoc[docId] = false;
         if (!forcePush && stripUpdateTime(json) === stripUpdateTime(lastCloudJsonByDoc[docId])) { localDirtyByDoc[docId] = false; return; }
         const ref = docId === 'main' ? sharedDocRef() : monthDocRef(parseMonthKey(docId)[0], parseMonthKey(docId)[1]);
-        ref.set(cloudDocDataFor(docId, json)).then(() => {
+        const _baseJson = lastCloudJsonByDoc[docId] || null;
+        const _baseV = docVersionOf(_baseJson);
+        let _writtenJson = null;
+        let _mergedFromCloud = false;
+        cloudDb.runTransaction(async (tx) => {
+            const snap = await tx.get(ref);
+            const raw = snap && snap.exists ? snap.data() : null;
+            const cloudJson = raw && typeof raw.data === 'string' ? raw.data : null;
+            const cloudV = docVersionOf(cloudJson);
+            let outJson = json;
+            if (cloudJson && cloudV > _baseV && stripUpdateTime(cloudJson) !== stripUpdateTime(json)) {
+                const merged = docId === 'main' ? mergeSharedLocalChanges(cloudJson, json, _baseJson) : mergeMonthLocalChanges(cloudJson, json, _baseJson);
+                outJson = merged || cloudJson;
+                _mergedFromCloud = true;
+            }
+            _writtenJson = stampDocVersion(outJson, Math.max(cloudV, _baseV) + 1);
+            tx.set(ref, cloudDocDataFor(docId, _writtenJson));
+        }).then(() => {
+            json = _writtenJson || json;
             
             
             
@@ -6714,6 +6736,14 @@ width: 2rem;
             if (deleteHistoryRunning) { localDirtyByDoc[docId] = true; pendingLocalPushByDoc[docId] = true; return; }
             storeCloudJsonFor(docId, json);
             localDirtyByDoc[docId] = false;
+            if (_mergedFromCloud) {
+                try {
+                    if (docId === 'main') applySharedPayload(json, { notify: true });
+                    else { const _pm = parseMonthKey(docId); applyMonthPayload(_pm[0], _pm[1], json, { notify: true }); }
+                    const _rebuilt = docId === 'main' ? JSON.stringify(buildSharedPayload()) : (() => { const _pm = parseMonthKey(docId); const _pl = buildMonthPayload(_pm[0], _pm[1]); return _pl ? JSON.stringify(_pl) : null; })();
+                    if (_rebuilt && stripUpdateTime(_rebuilt) !== stripUpdateTime(json)) { pendingCloudJsonByDoc[docId] = _rebuilt; localDirtyByDoc[docId] = true; scheduleCloudPush([docId]); }
+                } catch (e) {}
+            }
             cloudPushErrorShown = false;
             if (cloudPushRetryTimerByDoc[docId]) { clearTimeout(cloudPushRetryTimerByDoc[docId]); cloudPushRetryTimerByDoc[docId] = null; }
             setCloudStatus('online');
@@ -7310,7 +7340,8 @@ width: 2rem;
             
             
             if (raw.schemaVersion !== 2) return;
-            if (raw.updatedBy === CLOUD_CLIENT_ID) { storeCloudJsonFor('main', raw.data); cleanupV3NoteGen('main', raw.cleanupGen); return; } 
+            if (raw.updatedBy === CLOUD_CLIENT_ID) { storeCloudJsonFor('main', raw.data); cleanupV3NoteGen('main', raw.cleanupGen); return; }
+            if (docVersionOf(raw.data) > 0 && docVersionOf(raw.data) < docVersionOf(lastCloudJsonByDoc['main'])) return;
             if (stripUpdateTime(raw.data) === stripUpdateTime(lastCloudJsonByDoc['main'])) return;
             
             
@@ -7343,6 +7374,7 @@ width: 2rem;
             const raw = snap.data();
             if (!raw || typeof raw.data !== 'string') return;
             if (raw.updatedBy === CLOUD_CLIENT_ID) { storeCloudJsonFor(key, raw.data); cleanupV3NoteGen(key, raw.cleanupGen); return; }
+            if (docVersionOf(raw.data) > 0 && docVersionOf(raw.data) < docVersionOf(lastCloudJsonByDoc[key])) return;
             if (stripUpdateTime(raw.data) === stripUpdateTime(lastCloudJsonByDoc[key])) return;
             
             if (Number(raw.cleanupGen || 0) < (lastKnownCleanupGenByDoc[key] || 0)) return;
