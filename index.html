@@ -23277,16 +23277,11 @@ width: 2rem;
         const monthTotal = monthExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
         return `
                 <div class="space-y-4 animate-fade-up">
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট অন্যান্য খরচ</div>
-                            <div class="text-xl font-extrabold text-rose-600 mt-1">৳${monthTotal}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">${monthExpenses.length}টি খরচের এন্ট্রি</div>
-                        </div>
-                        <div class="bg-teal-50 p-4 rounded-2xl border border-teal-200">
-                            <div class="text-xs text-teal-800 font-semibold">আপনার ব্যালেন্স থেকে কাটা হয়েছে</div>
-                            <div class="text-xl font-extrabold text-teal-700 mt-1">৳0</div>
-                            <div class="text-[11px] text-teal-700 mt-0.5">অন্যান্য খরচ শুধুমাত্র দেখার হিসাব</div>
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                        <h3 class="font-bold text-slate-900 text-base">অন্যান্য খরচের হিসাব</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="rounded-2xl p-4 text-center" style="border:2px solid #059669"><div class="text-xs text-slate-500">কতবার</div><div class="text-xl font-extrabold mt-1" style="color:#059669">${monthExpenses.length} বার</div></div>
+                            <div class="rounded-2xl p-4 text-center" style="border:2px solid #2563EB"><div class="text-xs text-slate-500">সর্বমোট</div><div class="text-xl font-extrabold mt-1" style="color:#2563EB">৳${monthTotal}</div></div>
                         </div>
                     </div>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
