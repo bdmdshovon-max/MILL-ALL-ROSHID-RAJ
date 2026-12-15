@@ -15661,7 +15661,7 @@ width: 2rem;
             selection = (selection.length === 1 && selection[0] === 'joint') ? [] : ['joint'];
         } else if (state.bazarPickerFor === 'schedule') {
             
-            selection = selection.includes(userId) ? [] : [userId];
+            selection = selection.includes(userId) ? selection.filter(id=>id!==userId) : selection.concat([userId]);
         } else {
             selection = selection.filter(id => id !== 'joint');
             selection = selection.includes(userId) ? selection.filter(id => id !== userId) : selection.concat([userId]);
@@ -15802,52 +15802,15 @@ width: 2rem;
         const month = m - 1;
         const day = Number(date.split('-')[2]);
         const pickedId = ids[0];
-        const picked = getUserById(pickedId);
-        const item = editId ? state.bazarSchedule.find(b => b.id === editId) : null;
-        
-        
-        const movingToNewDate = !item || bazarEntryDay(item) !== day || item.year !== year || item.month !== month;
-        
-        
-        
-        if (movingToNewDate) {
-            const dayEntries = getBazarEntriesForDateStr(date).filter(b => b.id !== editId);
-            if (dayEntries.length > 0) {
-                const other = getUserById(dayEntries[0].userId);
-                showToast(`এই তারিখে ইতিমধ্যে ${other ? other.name : 'অন্য একজন'} বাজারকারী আছেন।`, 'error');
-                return;
-            }
-        }
-        
-        
-        const existingForMember = state.bazarSchedule.find(b => b.userId === pickedId && b.year === year && b.month === month && b.id !== editId);
-        if (existingForMember) {
-            showToast(`${picked ? picked.name : 'এই মেম্বার'} এই মাসে ইতিমধ্যে ${formatDateBN(bazarEntryDateStr(existingForMember))} তারিখের বাজার ডেট নিয়েছেন।`, 'error');
-            return;
-        }
         if (editId) {
-            if (item) {
-                item.date = date;
-                item.year = year;
-                item.month = month;
-                item.userId = pickedId;
-                item.byAdmin = true;
-                
-            }
+            const item = state.bazarSchedule.find(b => b.id === editId);
+            if (item) { item.date=date; item.year=year; item.month=month; item.userId=pickedId; item.byAdmin=true; }
+            ids.slice(1).forEach((uid,i)=>{ if(!state.bazarSchedule.some(b=>b.userId===uid&&b.year===year&&b.month===month)) state.bazarSchedule.push({id:'bz-'+date+'-'+Date.now()+'-'+i,year,month,date,userId:uid,note:'',byAdmin:true}); });
             showToast('বাজারের ডেট সফলভাবে আপডেট হয়েছে।', 'success');
         } else {
-            state.bazarSchedule.push({
-                id: 'bz-' + date + '-' + Date.now(),
-                year,
-                month,
-                date,
-                userId: pickedId,
-                note: '',
-                byAdmin: true
-            });
+            ids.forEach((uid,i)=>{ if(!state.bazarSchedule.some(b=>b.userId===uid&&b.year===year&&b.month===month)) state.bazarSchedule.push({id:'bz-'+date+'-'+Date.now()+'-'+i,year,month,date,userId:uid,note:'',byAdmin:true}); });
             showToast('নতুন বাজারের ডেট যুক্ত করা হয়েছে।', 'success');
         }
-
         state.bazarDraft = {
             editId: null,
             date: getDefaultDateForMonth(year, month),
