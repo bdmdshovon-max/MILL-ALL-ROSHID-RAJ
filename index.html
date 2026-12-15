@@ -21033,7 +21033,6 @@ width: 2rem;
                     return `
                         <div data-ledger-row="${rowKey}" data-fn-click="toggleLedgerRow" data-args-click="s:${rowKey}" class="cv flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200/80 select-none${selectionMode ? ' cursor-pointer' : ''}" style="-webkit-touch-callout:none;${isRowSelected ? 'background:#FEF2F2;border-color:#DC2626;' : ''}">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                ${selectionMode ? `<span class="w-5 h-5 shrink-0 rounded-md flex items-center justify-center text-xs leading-none" style="border:2px solid #DC2626;background:${isRowSelected ? '#DC2626' : '#FFFFFF'};color:#FFFFFF">${isRowSelected ? '✓' : ''}</span>` : ''}
                                 ${ledgerRowIconHtml(row.kind)}
                                 <div class="min-w-0">
                                     <div class="font-bold text-slate-900 text-sm">${escapeHtml(row.title)}</div>
@@ -21043,6 +21042,7 @@ width: 2rem;
                             <span class="shrink-0 font-extrabold text-sm ${row.amount >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
                                 ${row.amount >= 0 ? `+৳${row.amount}` : `-৳${Math.abs(row.amount)}`}
                             </span>
+                            ${selectionMode ? `<span class="w-5 h-5 shrink-0 rounded-md flex items-center justify-center text-xs leading-none" style="border:2px solid #DC2626;background:${isRowSelected ? '#DC2626' : '#FFFFFF'};color:#FFFFFF">${isRowSelected ? '✓' : ''}</span>` : ''}
                         </div>
                     `;}).join('')}
                 </div>
