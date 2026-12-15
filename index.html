@@ -4955,7 +4955,7 @@ width: 2rem;
         reader.onload = function (ev) {
             const img = new Image();
             img.onload = function () {
-                const size = 256;
+                const size = 200;
                 const canvas = document.createElement('canvas');
                 canvas.width = size;
                 canvas.height = size;
@@ -5044,7 +5044,7 @@ width: 2rem;
         const me = getCurrentUser();
         if (!isMainAdmin(me)) return;
         const jobs = [];
-        (state.users || []).forEach(u => { if (u && typeof u.avatar === 'string' && u.avatar.length > 24000) jobs.push({ u, src: u.avatar, max: 256, logo: false }); });
+        (state.users || []).forEach(u => { if (u && typeof u.avatar === 'string' && u.avatar.length > 14000) jobs.push({ u, src: u.avatar, max: 200, logo: false }); });
         if (typeof state.messLogo === 'string' && state.messLogo.length > 30000) jobs.push({ u: null, src: state.messLogo, max: 512, logo: true });
         if (!jobs.length) return;
         photoCompressScheduled = true;
