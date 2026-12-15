@@ -15907,7 +15907,7 @@ width: 2rem;
             'হ্যাঁ, মুছুন',
             'bg-rose-600 hover:bg-rose-700',
             () => {
-                state.bazarSchedule = state.bazarSchedule.filter(b => b.id !== id);
+                markDeletedIds([id]); state.bazarSchedule = state.bazarSchedule.filter(b => b.id !== id);
                 saveData();
                 showToast('বাজারের ডেট মুছে ফেলা হয়েছে।', 'info');
                 render();
