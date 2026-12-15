@@ -20600,7 +20600,7 @@ width: 2rem;
                         <p class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} মাসের সর্বমোট জমা, খরচ ও বাকি/জমা — বাকি বা জমা থাকলে পরিশোধ করুন।</p>
                         ${members.length > 0 ? `
                             <div class="space-y-2">
-                                ${members.map(u => buildMemberAccountRowHtml(u)).join('')}
+                                ${withSerialGaps(members).map(u => u.__gap?gapBox(u.__gap):buildMemberAccountRowHtml(u)).join('')}
                             </div>
                         ` : `
                             <p class="text-xs text-slate-500">এখনো কোনো মেম্বার নেই।</p>
