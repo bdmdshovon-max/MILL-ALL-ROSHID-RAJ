@@ -15660,7 +15660,7 @@ width: 2rem;
             selection = (selection.length === 1 && selection[0] === 'joint') ? [] : ['joint'];
         } else if (state.bazarPickerFor === 'schedule') {
             
-            selection = selection.includes(userId) ? [] : [userId];
+            selection = selection.includes(userId) ? selection.filter(id=>id!==userId) : selection.concat([userId]);
         } else {
             selection = selection.filter(id => id !== 'joint');
             selection = selection.includes(userId) ? selection.filter(id => id !== userId) : selection.concat([userId]);
@@ -15800,52 +15800,15 @@ width: 2rem;
         const month = m - 1;
         const day = Number(date.split('-')[2]);
         const pickedId = ids[0];
-        const picked = getUserById(pickedId);
-        const item = editId ? state.bazarSchedule.find(b => b.id === editId) : null;
-        
-        
-        const movingToNewDate = !item || bazarEntryDay(item) !== day || item.year !== year || item.month !== month;
-        
-        
-        
-        if (movingToNewDate) {
-            const dayEntries = getBazarEntriesForDateStr(date).filter(b => b.id !== editId);
-            if (dayEntries.length > 0) {
-                const other = getUserById(dayEntries[0].userId);
-                showToast(`এই তারিখে ইতিমধ্যে ${other ? other.name : 'অন্য একজন'} বাজারকারী আছেন।`, 'error');
-                return;
-            }
-        }
-        
-        
-        const existingForMember = state.bazarSchedule.find(b => b.userId === pickedId && b.year === year && b.month === month && b.id !== editId);
-        if (existingForMember) {
-            showToast(`${picked ? picked.name : 'এই মেম্বার'} এই মাসে ইতিমধ্যে ${formatDateBN(bazarEntryDateStr(existingForMember))} তারিখের বাজার ডেট নিয়েছেন।`, 'error');
-            return;
-        }
         if (editId) {
-            if (item) {
-                item.date = date;
-                item.year = year;
-                item.month = month;
-                item.userId = pickedId;
-                item.byAdmin = true;
-                
-            }
+            const item2 = state.bazarSchedule.find(b => b.id === editId);
+            if (item2) { item2.date=date; item2.year=year; item2.month=month; item2.userId=pickedId; item2.byAdmin=true; }
+            ids.slice(1).forEach((uid,i)=>{ if(!state.bazarSchedule.some(b=>b.userId===uid&&b.year===year&&b.month===month)) state.bazarSchedule.push({id:'bz-'+date+'-'+Date.now()+'-'+i,year,month,date,userId:uid,note:'',byAdmin:true}); });
             showToast('বাজারের ডেট সফলভাবে আপডেট হয়েছে।', 'success');
         } else {
-            state.bazarSchedule.push({
-                id: 'bz-' + date + '-' + Date.now(),
-                year,
-                month,
-                date,
-                userId: pickedId,
-                note: '',
-                byAdmin: true
-            });
+            ids.forEach((uid,i)=>{ if(!state.bazarSchedule.some(b=>b.userId===uid&&b.year===year&&b.month===month)) state.bazarSchedule.push({id:'bz-'+date+'-'+Date.now()+'-'+i,year,month,date,userId:uid,note:'',byAdmin:true}); });
             showToast('নতুন বাজারের ডেট যুক্ত করা হয়েছে।', 'success');
         }
-
         state.bazarDraft = {
             editId: null,
             date: getDefaultDateForMonth(year, month),
@@ -15905,6 +15868,7 @@ width: 2rem;
         render();
     }
 
+    function toggleBazarMealOff(id){const e=(state.bazarSchedule||[]).find(x=>x.id===id);if(!e)return;e.mealOff=!e.mealOff;saveData();render();}
     function toggleBazarDone(id) {
         const item = state.bazarSchedule.find(b => b.id === id);
         if (!item) return;
@@ -19256,7 +19220,7 @@ width: 2rem;
     }
 
     
-    function bazarStatusHtml(entry) {
+    function bazarStatusHtml(entry) { if(entry && entry.mealOff) return '<span style="display:inline-block;padding:4px 14px;border-radius:10px;background:#FEF2F2;border:1.5px solid #DC2626;color:#DC2626;font-size:13px;font-weight:800">মিল OFF</span>';
         const done = !!(entry && entry.done);
         return done
             ? '<div class="mt-0.5" style="display:inline-block;padding:3px 8px;border-radius:8px;background:#ECFDF5;border:1px solid #047857;color:#047857;font-size:10.5px;font-weight:700;white-space:nowrap">বাজার সম্পন্ন হয়েছে</div>'
@@ -21361,8 +21325,8 @@ width: 2rem;
                                 const wdTop = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'][new Date(dateStr+'T00:00:00').getDay()];
                                 if (!entries.length) {
                                     return `
-                                            <div class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden">
-                                                <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB">
+                                            <div class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden" style="${bi>0?'margin-top:-9px;border-top:none;border-top-left-radius:0;border-top-right-radius:0':''}${bi<entries.length-1?'border-bottom-left-radius:0;border-bottom-right-radius:0':''}">
+                                                <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB;${bi>0?'display:none':''}">
                                                     <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#DC2626;align-self:center">${ICONS.calendar.replace('w-5 h-5','w-3 h-3')}</span>
                                                     <span class="font-bold text-sm" style="color:#DC2626">${formatDateBN(dateStr)}</span>
                                                     <span style="width:4px;height:4px;border-radius:9999px;background:#6B7280;flex-shrink:0"></span>
@@ -21375,7 +21339,7 @@ width: 2rem;
                                             </div>
                                         `;
                                 }
-                                return entries.map(b => {
+                                return entries.map((b,bi) => {
                                     const member = getUserById(b.userId);
                                     return `
                                             <div class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden">
@@ -21395,8 +21359,8 @@ width: 2rem;
                                                         <div class="text-[11px]" style="color:#6B7280;line-height:1.15;margin-top:-2px">${escapeHtml(member && member.room ? (String(member.room).startsWith('রুম') ? member.room : 'রুম ' + member.room) : '')}</div>
                                                     </div>
                                                     <div class="shrink-0" style="position:relative;display:flex;align-items:center">
-                                                        <span style="position:absolute;right:0;width:88px;text-align:center;bottom:calc(100% + 0px);white-space:nowrap;font-size:9px;line-height:1.15;font-weight:700;color:${b.done ? '#047857' : '#DC2626'}">${b.done ? 'বাজার সম্পন্ন হয়েছে' : 'বাজার সম্পন্ন হয়নি'}</span>
-                                                        <button data-fn-click="toggleBazarDone" data-args-click="s:${b.id}" style="width:88px;height:24px;transform:translateY(3px);border-radius:9999px;border:1px solid ${b.done ? '#DC2626' : '#047857'};background:${b.done ? '#DC2626' : '#047857'};color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">${b.done ? 'বাতিল করুন' : 'সম্পন্ন করুন'}</button>
+                                                        <span style="position:absolute;right:0;width:88px;text-align:center;bottom:calc(100% + 0px);white-space:nowrap;font-size:9px;line-height:1.15;font-weight:700;color:${b.done ? '#047857' : '#DC2626'}">${b.mealOff ? 'মিল OFF' : (b.done ? 'বাজার সম্পন্ন হয়েছে' : 'বাজার সম্পন্ন হয়নি')}</span>
+                                                        <button data-fn-click="toggleBazarMealOff" data-args-click="s:${b.id}" style="width:64px;height:24px;transform:translateY(3px);margin-right:6px;border-radius:9999px;border:1px solid #DC2626;background:${b.mealOff ? '#DC2626' : '#FFFFFF'};color:${b.mealOff ? '#FFFFFF' : '#DC2626'};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল OFF</button><button data-fn-click="toggleBazarDone" data-args-click="s:${b.id}" style="width:88px;height:24px;transform:translateY(3px);border-radius:9999px;border:1px solid ${b.done ? '#DC2626' : '#047857'};background:${b.done ? '#DC2626' : '#047857'};color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">${b.done ? 'বাতিল করুন' : 'সম্পন্ন করুন'}</button>
                                                     </div>
                                                 </div>
                                             </div>
@@ -23244,12 +23208,12 @@ width: 2rem;
                                         </div>
                                     `;
                             }
-                            return entries.map(b => {
+                            return entries.map((b,bi) => {
                                 const member = getUserById(b.userId);
                                 const isMe = b.userId === user.id;
                                 return `
-                                        <div class="cv rounded-2xl bg-white border ${isMe ? 'border-emerald-300' : 'border-slate-200/80'} overflow-hidden">
-                                            <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB;position:relative">
+                                        <div class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden" style="${bi>0?'margin-top:-9px;border-top:none;border-top-left-radius:0;border-top-right-radius:0':''}${bi<entries.length-1?'border-bottom-left-radius:0;border-bottom-right-radius:0':''}">
+                                            <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB;position:relative;${bi>0?'display:none':''}">
                                                 <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#047857;align-self:center">${ICONS.calendar.replace('w-5 h-5','w-3 h-3')}</span>
                                                 <span class="font-bold text-sm" style="color:#047857">${formatDateBN(dateStr)}</span>
                                                 <span style="width:4px;height:4px;border-radius:9999px;background:#6B7280;flex-shrink:0"></span>
@@ -24874,7 +24838,7 @@ ${drawerShowMain ? `
         saveMemberDetailField: saveMemberDetailField,
         stopContactPropagation: stopContactPropagation,
         editBazarEntry: editBazarEntry,
-        toggleBazarDone: toggleBazarDone,
+        toggleBazarDone: toggleBazarDone, toggleBazarMealOff: toggleBazarMealOff,
         editDailyBazarLog: editDailyBazarLog,
         editGasPurchase: editGasPurchase,
         editOtherBill: editOtherBill,
