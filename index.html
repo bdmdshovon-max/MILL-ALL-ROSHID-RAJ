@@ -22931,12 +22931,12 @@ width: 2rem;
         const head = (color, icon, title) => `<div class="flex items-center justify-between gap-2"><span class="flex items-center gap-2"><span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${color}">${icon}</span><span class="text-lg font-extrabold text-slate-900">${title}</span></span><span class="member-tab-title-month">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span></div>`;
         const tab = state.memberMealTab === 'collect' ? 'collect' : 'onoff';
         return `
-                <div class="animate-fade-up space-y-4">
+                <div class="animate-fade-up" style="display:flex;flex-direction:column;gap:20px">
                     <div class="grid grid-cols-2 gap-3">
-                        <button type="button" data-fn-click="setMemberMealTab" data-args-click="s:onoff" class="px-4 py-3 rounded-2xl text-sm font-extrabold transition" style="${tab==='onoff'?'background:#059669;color:#fff;border:2px solid #059669':'background:#fff;color:#475569;border:2px solid #E2E8F0'}">মিল ON/OFF</button>
-                        <button type="button" data-fn-click="setMemberMealTab" data-args-click="s:collect" class="px-4 py-3 rounded-2xl text-sm font-extrabold transition" style="${tab==='collect'?'background:#F59E0B;color:#fff;border:2px solid #F59E0B':'background:#fff;color:#475569;border:2px solid #E2E8F0'}">মিল সংগ্রহ</button>
+                        <button type="button" data-fn-click="setMemberMealTab" data-args-click="s:onoff" class="px-4 py-2 rounded-2xl text-sm font-extrabold transition" style="${tab==='onoff'?'background:#059669;color:#fff;border:2px solid #059669':'background:#fff;color:#475569;border:2px solid #E2E8F0'}">মিল ON/OFF</button>
+                        <button type="button" data-fn-click="setMemberMealTab" data-args-click="s:collect" class="px-4 py-2 rounded-2xl text-sm font-extrabold transition" style="${tab==='collect'?'background:#F59E0B;color:#fff;border:2px solid #F59E0B':'background:#fff;color:#475569;border:2px solid #E2E8F0'}">মিল সংগ্রহ</button>
                     </div>
-                    ${tab==='onoff' ? `<div class="space-y-2">${head('#DC2626', ICONS.utensils, 'মিল ON/OFF')}${buildMemberMealEditorHtml()}</div>` : `<div class="space-y-2">${head('#F59E0B', ICONS.basket, 'মিল সংগ্রহ')}${renderMemberCollectBox(user)}</div>`}
+                    ${tab==='onoff' ? `<div style="display:flex;flex-direction:column;gap:14px">${head('#DC2626', ICONS.utensils, 'মিল ON/OFF')}${buildMemberMealEditorHtml()}</div>` : `<div style="display:flex;flex-direction:column;gap:14px">${head('#F59E0B', ICONS.basket, 'মিল সংগ্রহ')}${renderMemberCollectBox(user)}</div>`}
                 </div>`;
     }
     // বিল সমূহ পেজ — তিন ট্যাব, শুধু নির্বাচিত সেকশনই দেখায়
