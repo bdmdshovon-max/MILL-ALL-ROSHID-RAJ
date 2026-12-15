@@ -21540,7 +21540,8 @@ width: 2rem;
                                 <div class="p-6 text-center rounded-2xl bg-slate-50 text-sm text-slate-500">কোনো অনুমোদিত মেম্বার নেই।</div>
                             ` : `
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    ${approved.map(u => {
+                                    ${withSerialGaps(approved).map(u => {
+                                    if(u.__gap) return gapBox(u.__gap);
                                     const isOn = Boolean(billToggles[u.id]);
                                     return `
                                             <div role="button" tabindex="0" data-fn-click="toggleBillDraftMember" data-args-click="s:${u.id}"
