@@ -6829,7 +6829,7 @@ width: 2rem;
             if (me && isMainAdmin(me) && !isMemberEntry()) {
                 getPendingMembers().forEach(u => {
                     if (!prevPendingIds[u.id]) {
-                        showToast(`নতুন রেজিস্ট্রেশন আবেদন এসেছে: ${u.name} (${u.mobile}) — অ্যাপ্রুভের জন্য অপেক্ষা করছে।`, 'info');
+                        appSound('pending'); showToast(`নতুন রেজিস্ট্রেশন আবেদন এসেছে: ${u.name} (${u.mobile}) — অ্যাপ্রুভের জন্য অপেক্ষা করছে।`, 'info');
                     }
                 });
             }
@@ -11428,7 +11428,9 @@ width: 2rem;
         state.messBrandingDraft = null;
     }
 
+    function appSound(kind){try{ntfInitAudio();if(!ntfCtx)return;if(ntfCtx.state==='suspended')ntfCtx.resume();const notes=kind==='delete'?[520,330]:kind==='pending'?[880,880,1318.5]:[660,990];notes.forEach((f,i)=>{const o=ntfCtx.createOscillator(),g=ntfCtx.createGain(),t=ntfCtx.currentTime+i*.12;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g);g.connect(ntfCtx.destination);o.start(t);o.stop(t+.4);});if(navigator.vibrate)navigator.vibrate(kind==='delete'?[40,30,40]:30);}catch(e){}}
     function openConfirmModal(title, description, confirmLabel, confirmClass, onConfirmCallback) {
+        appSound((confirmLabel||'').indexOf('ডিলিট')!==-1?'delete':'confirm');
         window.__pendingConfirmAction = () => {
             closeModal();
             onConfirmCallback();
@@ -11590,7 +11592,7 @@ width: 2rem;
         if (hasAdminAccess(user) && !isMemberEntry() && !blockedNow) {
             const pendingCountNow = getPendingMembers().length;
             if (pendingCountNow > 0) {
-                setTimeout(() => showToast(`নোটিফিকেশন: ${pendingCountNow} জন নতুন মেম্বারের রেজিস্ট্রেশন আবেদন অ্যাপ্রুভের অপেক্ষায় আছে — হোম পেজে ও মেম্বার ট্যাবে অ্যাপ্রুভ/বাতিল করতে পারবেন।`, 'info'), 700);
+                setTimeout(() => { appSound('pending'); showToast(`নোটিফিকেশন: ${pendingCountNow} জন নতুন মেম্বারের রেজিস্ট্রেশন আবেদন অ্যাপ্রুভের অপেক্ষায় আছে — হোম পেজে ও মেম্বার ট্যাবে অ্যাপ্রুভ/বাতিল করতে পারবেন।`, 'info'); }, 700);
             }
         }
         // মেম্বার লিংকে সাব-অ্যাডমিন প্রথমে নিজের মেম্বার ভিউতেই ঢুকবেন —
@@ -19070,8 +19072,8 @@ width: 2rem;
     }
     let ntfKnown = null, ntfUser = '', ntfCtx = null, ntfLast = 0;
     function ntfInitAudio() { try { if (!ntfCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ntfCtx = new AC(); } if (ntfCtx && ntfCtx.state === 'suspended') ntfCtx.resume(); } catch (e) {} }
-    ['pointerdown', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, ntfInitAudio, { once: true, passive: true }));
-    function ntfChime() { try { const now = Date.now(); if (!ntfCtx || now - ntfLast < 1500) return; ntfLast = now; if (ntfCtx.state === 'suspended') ntfCtx.resume(); [880, 1318.5].forEach((f, i) => { const o = ntfCtx.createOscillator(), g = ntfCtx.createGain(), t = ntfCtx.currentTime + i * .14; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .45); o.connect(g); g.connect(ntfCtx.destination); o.start(t); o.stop(t + .5); }); } catch (e) {} }
+    ['pointerdown', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, ntfInitAudio, { passive: true }));
+    function ntfChime() { try { const now = Date.now(); if (!ntfCtx || now - ntfLast < 1500) return; ntfLast = now; if (ntfCtx.state === 'suspended') ntfCtx.resume(); [880, 1318.5].forEach((f, i) => { const o = ntfCtx.createOscillator(), g = ntfCtx.createGain(), t = ntfCtx.currentTime + i * .14; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.4, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .45); o.connect(g); g.connect(ntfCtx.destination); o.start(t); o.stop(t + .5); }); } catch (e) {} }
     function getUnreadNotifCount() {
         const seen = getSeenNotifIds();
         const items = getNotifications();
@@ -25096,6 +25098,7 @@ ${drawerShowMain ? `
     function runPendingConfirm() {
         // অডিট ঠিক (2026-12-10, M1): কলব্যাক চালানোর আগেই মুছে ফেলা হয় —
         // দুবার ডাকলে দ্বিতীয়বার আর চলবে না, ফেরত দুবার যাবে না
+        appSound('confirm');
         const action = window.__pendingConfirmAction;
         window.__pendingConfirmAction = null;
         if (typeof action === 'function') action();
