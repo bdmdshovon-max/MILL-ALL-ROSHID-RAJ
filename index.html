@@ -17014,17 +17014,17 @@ width: 2rem;
         const stats = getMonthlyGasStats(state.selectedYear, state.selectedMonth);
         return `
                 <div class="grid grid-cols-3 gap-2">
-                    <div class="bg-white rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #A7F3D0">
+                    <div class="bg-white rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #A7F3D0 !important">
                         <div class="text-[11px] font-bold whitespace-nowrap py-1.5" style="background:#A7F3D0;color:#065F46">গ্যাসের মোট মূল্য</div>
                         <div class="gas-price-value text-2xl font-extrabold mt-2">৳${stats.totalGasPrice}</div>
                         <div class="gas-price-note text-[11px] mt-0.5 pb-2">${stats.logs.length} বার গ্যাস কেনা হয়েছে</div>
                     </div>
-                    <div class="bg-white rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #BFDBFE">
+                    <div class="bg-white rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #BFDBFE !important">
                         <div class="text-[11px] font-bold whitespace-nowrap py-1.5" style="background:#BFDBFE;color:#2563EB">মোট যাতায়াত খরচ</div>
                         <div class="gas-transport-value text-2xl font-extrabold mt-2">৳${stats.totalTransport}</div>
                         <div class="gas-transport-note text-[11px] font-semibold mt-0.5 pb-2">যাতায়াত বাবদ</div>
                     </div>
-                    <div class="rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #FED7AA;background:#FFF7ED">
+                    <div class="rounded-3xl shadow-sm overflow-hidden text-center" style="border:2px solid #FED7AA !important;background:#FFF7ED">
                         <div class="text-[11px] font-bold whitespace-nowrap py-1.5" style="background:#FED7AA;color:#EA580C">সর্বমোট গ্যাস খরচ</div>
                         <div class="gas-total-value text-2xl font-extrabold mt-2">৳${stats.grandTotal}</div>
                         <div class="gas-total-note text-[11px] font-semibold mt-0.5 pb-2">মূল্য + যাতায়াত</div>
