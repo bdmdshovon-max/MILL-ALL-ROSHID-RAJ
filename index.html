@@ -19073,6 +19073,9 @@ width: 2rem;
     let ntfKnown = null, ntfUser = '', ntfCtx = null, ntfLast = 0;
     function ntfInitAudio() { try { if (!ntfCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ntfCtx = new AC(); } if (ntfCtx && ntfCtx.state === 'suspended') ntfCtx.resume(); } catch (e) {} }
     ['pointerdown', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, ntfInitAudio, { passive: true }));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) ntfInitAudio(); });
+    window.addEventListener('focus', ntfInitAudio); window.addEventListener('pageshow', ntfInitAudio);
+    setInterval(() => { if (ntfCtx && ntfCtx.state === 'suspended' && !document.hidden) ntfCtx.resume().catch(()=>{}); }, 5000);
     function ntfChime() { try { const now = Date.now(); if (!ntfCtx || now - ntfLast < 1500) return; ntfLast = now; if (ntfCtx.state === 'suspended') ntfCtx.resume(); [880, 1318.5].forEach((f, i) => { const o = ntfCtx.createOscillator(), g = ntfCtx.createGain(), t = ntfCtx.currentTime + i * .14; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.4, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .45); o.connect(g); g.connect(ntfCtx.destination); o.start(t); o.stop(t + .5); }); } catch (e) {} }
     function getUnreadNotifCount() {
         const seen = getSeenNotifIds();
