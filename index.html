@@ -15607,7 +15607,7 @@ width: 2rem;
                             </div>
                             ${checkHtml(selection.includes('joint'))}
                         </button>` : ''}
-                        <button type="button" data-fn-click="toggleBazarPickerMember" data-args-click="s:mealoff" class="w-full flex items-center gap-3 p-3 rounded-2xl border ${selection.includes('mealoff') ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left"><span class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0 font-extrabold text-xs">OFF</span><div class="min-w-0 flex-1"><div class="font-bold text-slate-900 text-sm">Meal OFF</div></div>${checkHtml(selection.includes('mealoff'))}</button>
+                        <button type="button" data-fn-click="toggleBazarPickerMember" data-args-click="s:mealoff" class="w-full flex items-center gap-3 p-3 rounded-2xl border ${selection.includes('mealoff') ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left"><span class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0 font-extrabold text-xs">OFF</span><div class="min-w-0 flex-1"><div class="font-bold text-slate-900 text-sm">মিল OFF</div></div>${checkHtml(selection.includes('mealoff'))}</button>
                         ${members.map(memberRow).join('')}
                     </div>
                 </div>
@@ -15746,7 +15746,7 @@ width: 2rem;
             return avatar + '<span class="min-w-0 flex-1 truncate">' + ids.length + ' জন নির্বাচিত</span>';
         }
         if (ids.length === 1) {
-            if (ids[0]==='mealoff') return '<span class="min-w-0 flex-1 truncate">Meal OFF</span>';
+            if (ids[0]==='mealoff') return '<span class="min-w-0 flex-1 truncate">মিল OFF</span>';
             const u = getUserById(ids[0]);
             if (u) {
                 if (showAvatar === false) return '<span class="min-w-0 flex-1 truncate">' + escapeHtml(u.name) + ' (' + escapeHtml(u.room) + ')</span>';
@@ -19221,7 +19221,7 @@ width: 2rem;
     }
 
     
-    function bazarStatusHtml(entry) {
+    function bazarStatusHtml(entry) { if(entry && entry.userId==='mealoff') return '<span style="display:inline-block;padding:4px 14px;border-radius:10px;background:#FEF2F2;border:1.5px solid #DC2626;color:#DC2626;font-size:13px;font-weight:800">মিল OFF</span>';
         const done = !!(entry && entry.done);
         return done
             ? '<div class="mt-0.5" style="display:inline-block;padding:3px 8px;border-radius:8px;background:#ECFDF5;border:1px solid #047857;color:#047857;font-size:10.5px;font-weight:700;white-space:nowrap">বাজার সম্পন্ন হয়েছে</div>'
@@ -21356,7 +21356,7 @@ width: 2rem;
                                                 <div class="flex items-center gap-3 px-3 py-2">
                                                     <span style="border-radius:9999px;overflow:visible;display:inline-flex;position:relative">${renderAvatar(member, 'w-9 h-9', 'text-sm').replace('rounded-2xl','rounded-full').replace('border:1px solid #059669','border:none').replace(/<span style="position:absolute;right:-4px;bottom:-4px;[^<]*<svg[\s\S]*?<\/svg><\/span>/,'<span style="position:absolute;right:1px;bottom:1px;width:8px;height:8px;border-radius:9999px;background:#7C3AED;border:1.5px solid #FFFFFF;z-index:2"></span>')}</span>
                                                     <div class="min-w-0 flex-1">
-                                                        <div class="font-bold text-sm" style="color:#2563EB;line-height:1.35">${escapeHtml(member ? member.name : (b.userId==='mealoff'?'Meal OFF':'অজানা মেম্বার'))}</div>
+                                                        <div class="font-bold text-sm" style="color:#2563EB;line-height:1.35">${escapeHtml(member ? member.name : (b.userId==='mealoff'?'':'অজানা মেম্বার'))}</div>
                                                         <div class="text-[11px]" style="color:#6B7280;line-height:1.15;margin-top:-2px">${escapeHtml(member && member.room ? (String(member.room).startsWith('রুম') ? member.room : 'রুম ' + member.room) : '')}</div>
                                                     </div>
                                                     <div class="shrink-0" style="position:relative;display:flex;align-items:center">
@@ -23223,7 +23223,7 @@ width: 2rem;
                                             </div>
                                             <div class="flex items-center justify-between gap-3 px-3 py-2">
                                                 <div class="flex items-center gap-3 min-w-0">${member ? renderAvatar(member,'w-10 h-10') : ''}<div class="min-w-0">
-                                                    <div class="font-bold text-sm" style="color:#2563EB;line-height:1.35">${escapeHtml(member ? member.name : (b.userId==='mealoff'?'Meal OFF':'মেম্বার'))}</div>
+                                                    <div class="font-bold text-sm" style="color:#2563EB;line-height:1.35">${escapeHtml(member ? member.name : (b.userId==='mealoff'?'':'মেম্বার'))}</div>
                                                     <div class="text-[11px]" style="color:#6B7280;line-height:1.15;margin-top:-2px">${escapeHtml(member && member.room ? (String(member.room).startsWith('রুম') ? member.room : 'রুম ' + member.room) : '')}</div>
                                                 </div></div>
                                                 <div class="text-right shrink-0" style="white-space:nowrap">
