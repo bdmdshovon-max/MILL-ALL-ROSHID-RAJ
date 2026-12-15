@@ -4686,7 +4686,7 @@ width: 2rem;
         return pad2(h) + ':' + pad2(d.getMinutes()) + ' ' + (h24 < 12 ? 'A.M.' : 'P.M.');
     }
     function dateTimeLabel(dateStr, rec) {
-        const t = recTs(rec);
+        let t = recTs(rec); if(!t&&rec&&rec.id&&typeof state!=='undefined'&&state.transactions){const tx=state.transactions.find(x=>x.recId===rec.id);if(tx)t=recTs(tx);}
         return formatDateBN(dateStr) + (t ? ' \u2022 ' + timeBN(t) : '');
     }
 
