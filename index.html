@@ -21424,8 +21424,8 @@ width: 2rem;
                                                         <div class="text-[11px]" style="color:#6B7280;line-height:1.15;margin-top:-2px">${escapeHtml(member && member.room ? (String(member.room).startsWith('রুম') ? member.room : 'রুম ' + member.room) : '')}</div>
                                                     </div>
                                                     <div class="shrink-0" style="position:relative;display:flex;align-items:center">
-                                                        <span style="position:absolute;right:0;bottom:calc(100% + 3px);white-space:nowrap;font-size:10px;font-weight:700;color:${b.done ? '#047857' : '#DC2626'}">${b.done ? 'বাজার সম্পন্ন হয়েছে' : 'বাজার সম্পন্ন হয়নি'}</span>
-                                                        <button data-fn-click="toggleBazarDone" data-args-click="s:${b.id}" style="width:88px;height:24px;border-radius:9999px;border:1px solid ${b.done ? '#DC2626' : '#EAB308'};background:${b.done ? '#DC2626' : '#FACC15'};color:${b.done ? '#FFFFFF' : '#3B2F00'};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">${b.done ? 'বাতিল করুন' : 'সম্পন্ন করুন'}</button>
+                                                        <span style="position:absolute;right:0;bottom:calc(100% + 0px);white-space:nowrap;font-size:9px;line-height:1.15;font-weight:700;color:${b.done ? '#047857' : '#DC2626'}">${b.done ? 'বাজার সম্পন্ন হয়েছে' : 'বাজার সম্পন্ন হয়নি'}</span>
+                                                        <button data-fn-click="toggleBazarDone" data-args-click="s:${b.id}" style="width:88px;height:24px;border-radius:9999px;border:1px solid ${b.done ? '#DC2626' : '#047857'};background:${b.done ? '#DC2626' : '#047857'};color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">${b.done ? 'বাতিল করুন' : 'সম্পন্ন করুন'}</button>
                                                     </div>
                                                 </div>
                                             </div>
