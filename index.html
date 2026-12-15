@@ -21742,9 +21742,15 @@ width: 2rem;
 
                     
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                        <h3 class="font-bold text-slate-900 text-base">অন্যান্য খরচের হিসাব</h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="rounded-2xl p-4 text-center" style="border:2px solid #059669"><div class="text-xs text-slate-500">কতবার</div><div class="text-xl font-extrabold mt-1" style="color:#059669">${monthExpenses.length} বার</div></div>
+                            <div class="rounded-2xl p-4 text-center" style="border:2px solid #2563EB"><div class="text-xs text-slate-500">সর্বমোট</div><div class="text-xl font-extrabold mt-1" style="color:#2563EB">৳${monthExpenseTotal}</div></div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — অন্যান্য খরচের তালিকা</h3>
-                            <span class="px-2.5 py-1 rounded-xl bg-teal-50 text-teal-700 text-xs font-bold">মোট: ৳${monthExpenseTotal}</span>${otherExpSelectedIds.length?`<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:nowrap;white-space:nowrap;align-items:center">${otherExpSelectedIds.length>1?`<button data-fn-click="selectAllOtherExp" style="display:flex;align-items:center;gap:5px;background:#fff;color:#334155;border:1px solid #CBD5E1;border-radius:9999px;padding:4px 10px;font-size:12px;font-weight:800"><span style="width:16px;height:16px;border-radius:5px;border:2px solid #DC2626;display:flex;align-items:center;justify-content:center;color:#DC2626;font-size:12px">✓</span>সব সিলেক্ট</button>`:``}<button data-fn-click="deleteSelectedOtherExpenses" style="background:#DC2626;color:#fff;border-radius:9999px;padding:6px 16px;font-size:13px;font-weight:800">ডিলিট (${otherExpSelectedIds.length})</button></span>`:``}
+                            <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — অন্যান্য খরচের তালিকা</h3>${otherExpSelectedIds.length?`<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:nowrap;white-space:nowrap;align-items:center">${otherExpSelectedIds.length>1?`<button data-fn-click="selectAllOtherExp" style="display:flex;align-items:center;gap:5px;background:#fff;color:#334155;border:1px solid #CBD5E1;border-radius:9999px;padding:4px 10px;font-size:12px;font-weight:800"><span style="width:16px;height:16px;border-radius:5px;border:2px solid #DC2626;display:flex;align-items:center;justify-content:center;color:#DC2626;font-size:12px">✓</span>সব সিলেক্ট</button>`:``}<button data-fn-click="deleteSelectedOtherExpenses" style="background:#DC2626;color:#fff;border-radius:9999px;padding:6px 16px;font-size:13px;font-weight:800">ডিলিট (${otherExpSelectedIds.length})</button></span>`:``}
                         </div>
                         ${monthExpenses.length === 0 ? `
                             <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো অন্যান্য খরচ এন্ট্রি করা হয়নি।</div>
