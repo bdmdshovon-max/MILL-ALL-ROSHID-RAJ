@@ -16811,7 +16811,7 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
         oldIds.filter(id=>!newIds.includes(id)).forEach(uid=>{const u=getUserById(uid);const tx=findTx(uid);if(tx){if(u)u.balance+=Math.abs(Number(tx.amount)||0);state.transactions=state.transactions.filter(t=>t.id!==tx.id);}});
         rec.date=date;rec.year=year;rec.month=month;rec.title=fixedLabel;rec.kind=kind;rec.amount=numAmt;rec.memberIds=newIds.slice();
         if(rec.memberAmounts){Object.keys(rec.memberAmounts).forEach(id=>{if(!newIds.includes(id)||numAmt!==oldAmt)delete rec.memberAmounts[id];});if(!Object.keys(rec.memberAmounts).length)delete rec.memberAmounts;}
-        state.fineDraft={editId:null,date:getTodayStr(),kind:'fine',amount:'',memberToggles:{}};
+        state.fineDraft={editId:null,date:getTodayStr(),kind:kind,amount:'',memberToggles:{}};
         saveData();showToast(fixedLabel+' আপডেট হয়েছে।','success');render();
     }
     function applyFineCharge(date, numAmt, kind, fixedLabel, selectedMembers, year, month, intentional) {
@@ -16844,7 +16844,6 @@ ntfInitAudio();if(!ntfCtx)return;const _play=()=>{const notes=kind==='pending'?[
             state.transactions.unshift(tx);
         });
 
-        state.fineDraft.kind = 'fine';
         state.fineDraft.amount = '';
         state.fineDraft.memberToggles = {};
         saveData();
