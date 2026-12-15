@@ -17105,7 +17105,7 @@ width: 2rem;
                         <div>
                             <h3 class="font-extrabold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — গ্যাস ক্রয় হিসাব</h3>
                         </div>
-                        <span class="px-2.5 py-1 rounded-xl bg-orange-50 text-orange-700 text-xs font-bold">${stats.logs.length}টি এন্ট্রি</span>
+                        <span class="px-2.5 py-1 rounded-xl bg-orange-50 text-orange-700 text-xs font-bold">${stats.logs.length}টি এন্ট্রি</span>${gasSelectedIds.length?`<button data-fn-click="deleteSelectedGas" style="margin-left:auto;background:#DC2626;color:#fff;border-radius:9999px;padding:6px 16px;font-size:13px;font-weight:800">ডিলিট (${gasSelectedIds.length})</button>`:``}
                     </div>
                     ${stats.logs.length === 0 ? `
                         <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে এখনো কোনো গ্যাস ক্রয় হিসাব যোগ করা হয়নি।</div>
@@ -17116,7 +17116,7 @@ width: 2rem;
                             const transport = Number(item.transportCost) || 0;
                             const total = Number(item.total) || (gasPrice + transport);
                             return `
-                                    <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-3">
+                                    <div data-gas-item="${item.id}" data-fn-click="toggleGasSelect" data-args-click="s:${item.id}" class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-3">
                                         <div class="flex items-start justify-between gap-3">
                                             <div class="flex items-center gap-2.5 min-w-0">
                                                 <div class="gas-flame-icon rounded-xl bg-orange-600 text-white flex items-center justify-center shrink-0" style="width:28px;height:28px">${ICONS.flame.replace('class="w-5 h-5"','style="width:16px;height:16px"')}</div>
@@ -17128,7 +17128,7 @@ width: 2rem;
                                             <div class="flex items-center gap-1.5 shrink-0">
                                                 ${isAdmin ? `
                                                     <button data-fn-click="editGasPurchase" data-args-click="s:${item.id}" title="এডিট" class="rounded-lg flex items-center justify-center transition" style="width:22px;height:22px;background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE">${ICONS.edit.replace('class="w-4 h-4"','style="width:12px;height:12px"')}</button>
-                                                    <button data-fn-click="askDeleteGasPurchase" data-args-click="s:${item.id}" title="ডিলিট" class="rounded-lg flex items-center justify-center transition" style="width:22px;height:22px;background:#FEF2F2;color:#DC2626;border:1px solid #FECACA">${ICONS.trash.replace('class="w-4 h-4"','style="width:12px;height:12px"')}</button>
+                                                    ${gasSelectedIds.length?`<span style="width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${gasSelectedIds.includes(item.id)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${gasSelectedIds.includes(item.id)?'✓':''}</span>`:``}
                                                 ` : ''}
                                             </div>
                                         </div>
@@ -21066,7 +21066,7 @@ width: 2rem;
         return null;
     }
     function ledgerLongPressStart(ev) {
-        const oeEl=ev.target.closest?ev.target.closest('[data-other-exp]'):null; if(oeEl){ledgerLongPressCancel();const oid=oeEl.getAttribute('data-other-exp');ledgerLongPressTimer=setTimeout(function(){ledgerLongPressTimer=null;ledgerLongPressSuppressClick=true;if(!otherExpSelectedIds.includes(oid))otherExpSelectedIds.push(oid);render();},500);return;} const smsUserEl = ev.target.closest ? ev.target.closest('[data-sms-user]') : null; if(smsUserEl){ledgerLongPressCancel();const uid=smsUserEl.getAttribute('data-sms-user');ledgerLongPressTimer=setTimeout(function(){ledgerLongPressTimer=null;ledgerLongPressSuppressClick=true;if(!smsOuterSelectedUsers.includes(uid))smsOuterSelectedUsers.push(uid);render();},500);return;} const smsEl = ev.target.closest ? ev.target.closest('[data-sms-row]') : null;
+        const gasEl=ev.target.closest?ev.target.closest('[data-gas-item]'):null; if(gasEl){ledgerLongPressCancel();const gid=gasEl.getAttribute('data-gas-item');ledgerLongPressTimer=setTimeout(function(){ledgerLongPressTimer=null;ledgerLongPressSuppressClick=true;if(!gasSelectedIds.includes(gid))gasSelectedIds.push(gid);render();},500);return;} const oeEl=ev.target.closest?ev.target.closest('[data-other-exp]'):null; if(oeEl){ledgerLongPressCancel();const oid=oeEl.getAttribute('data-other-exp');ledgerLongPressTimer=setTimeout(function(){ledgerLongPressTimer=null;ledgerLongPressSuppressClick=true;if(!otherExpSelectedIds.includes(oid))otherExpSelectedIds.push(oid);render();},500);return;} const smsUserEl = ev.target.closest ? ev.target.closest('[data-sms-user]') : null; if(smsUserEl){ledgerLongPressCancel();const uid=smsUserEl.getAttribute('data-sms-user');ledgerLongPressTimer=setTimeout(function(){ledgerLongPressTimer=null;ledgerLongPressSuppressClick=true;if(!smsOuterSelectedUsers.includes(uid))smsOuterSelectedUsers.push(uid);render();},500);return;} const smsEl = ev.target.closest ? ev.target.closest('[data-sms-row]') : null;
         if (smsEl) { ledgerLongPressCancel(); const sid = smsEl.getAttribute('data-sms-row'); ledgerLongPressStartX = ev.clientX||0; ledgerLongPressStartY = ev.clientY||0; ledgerLongPressTimer = setTimeout(function(){ ledgerLongPressTimer=null; ledgerLongPressSuppressClick=true; if(!smsSelectedIds.includes(sid)) smsSelectedIds.push(sid); render(); },500); return; }
         const rowEl = ledgerRowFromEventTarget(ev.target);
         if (!rowEl) return;
@@ -21114,7 +21114,7 @@ width: 2rem;
     function ledgerRowClickAfterLongPress(ev) {
         if (!ledgerLongPressSuppressClick) return false;
         ledgerLongPressSuppressClick = false;
-        return Boolean(ledgerRowFromEventTarget(ev.target) || (ev.target.closest && (ev.target.closest('[data-sms-row]')||ev.target.closest('[data-sms-user]')||ev.target.closest('[data-other-exp]'))));
+        return Boolean(ledgerRowFromEventTarget(ev.target) || (ev.target.closest && (ev.target.closest('[data-sms-row]')||ev.target.closest('[data-sms-user]')||ev.target.closest('[data-other-exp]')||ev.target.closest('[data-gas-item]'))));
     }
     function setAdminDrawerFilter(filter) {
         if (!isMainAdmin(getCurrentUser())) return;
@@ -22258,7 +22258,7 @@ width: 2rem;
     // শুধু পড়ে দেখায়, কখনো লেখে/মোছে না (MONTH_FIELDS মার্জে id ধরে
     // সার্ভারের লগ অক্ষত থাকে)।
     let smsHistoryUserId = null;
-    let smsSelectedIds = []; let smsOuterSelectedUsers = []; let otherExpSelectedIds=[]; function toggleOtherExpSelect(id){if(!otherExpSelectedIds.length)return;const i=otherExpSelectedIds.indexOf(id);if(i>=0)otherExpSelectedIds.splice(i,1);else otherExpSelectedIds.push(id);render();} function deleteSelectedOtherExpenses(){if(!otherExpSelectedIds.length)return;if(!confirm(otherExpSelectedIds.length+'টি অন্যান্য খরচ ডিলিট করবেন?'))return;state.otherExpenses=state.otherExpenses.filter(e=>!otherExpSelectedIds.includes(e.id));otherExpSelectedIds=[];saveData();render();}
+    let smsSelectedIds = []; let smsOuterSelectedUsers = []; let otherExpSelectedIds=[]; let gasSelectedIds=[]; function toggleGasSelect(id){if(!gasSelectedIds.length)return;const i=gasSelectedIds.indexOf(id);if(i>=0)gasSelectedIds.splice(i,1);else gasSelectedIds.push(id);render();} function deleteSelectedGas(){if(!gasSelectedIds.length)return;if(!confirm(gasSelectedIds.length+'টি গ্যাস ক্রয় হিসাব ডিলিট করবেন?'))return;gasSelectedIds.slice().forEach(id=>doDeleteGasPurchase(id,{quiet:true}));gasSelectedIds=[];saveData();render();} function toggleOtherExpSelect(id){if(!otherExpSelectedIds.length)return;const i=otherExpSelectedIds.indexOf(id);if(i>=0)otherExpSelectedIds.splice(i,1);else otherExpSelectedIds.push(id);render();} function deleteSelectedOtherExpenses(){if(!otherExpSelectedIds.length)return;if(!confirm(otherExpSelectedIds.length+'টি অন্যান্য খরচ ডিলিট করবেন?'))return;state.otherExpenses=state.otherExpenses.filter(e=>!otherExpSelectedIds.includes(e.id));otherExpSelectedIds=[];saveData();render();}
     function toggleSmsSelectIfActive(id){if(smsSelectedIds.length)toggleSmsSelect(id);}
     function toggleSmsSelect(id){const i=smsSelectedIds.indexOf(id);if(i>=0)smsSelectedIds.splice(i,1);else smsSelectedIds.push(id);const row=document.querySelector('[data-sms-row="'+id+'"]');const mark=row?row.querySelector('[data-sms-mark]'):null;if(mark&&smsSelectedIds.length){const on=smsSelectedIds.includes(id);mark.textContent=on?'✓':'';mark.style.background=on?'#DC2626':'#fff';const btn=document.querySelector('[data-sms-delete-btn]');if(btn)btn.textContent='ডিলিট ('+smsSelectedIds.length+')';}else render();}
     function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;if(!confirm(smsOuterSelectedUsers.length+' জন মেম্বারের সব SMS হিস্ট্রি ডিলিট করবেন?'))return;state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));smsOuterSelectedUsers=[];saveData();render();} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;if(!confirm(smsSelectedIds.length+'টি SMS হিস্ট্রি ডিলিট করবেন?'))return;state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));smsSelectedIds=[];saveData();render();}
@@ -24881,7 +24881,7 @@ ${drawerShowMain ? `
     const HANDLER_MAP = {
         toggleSmsSelectIfActive: toggleSmsSelectIfActive,
         deleteSelectedSmsLogs: deleteSelectedSmsLogs,
-        deleteOuterSmsUsers: deleteOuterSmsUsers, toggleOtherExpSelect: toggleOtherExpSelect, deleteSelectedOtherExpenses: deleteSelectedOtherExpenses,
+        deleteOuterSmsUsers: deleteOuterSmsUsers, toggleOtherExpSelect: toggleOtherExpSelect, toggleGasSelect: toggleGasSelect, deleteSelectedGas: deleteSelectedGas, deleteSelectedOtherExpenses: deleteSelectedOtherExpenses,
         dismissAppUpdateBanner: dismissAppUpdateBanner,
         openAppUpdateDownload: openAppUpdateDownload,
         approveMember: approveMember,
