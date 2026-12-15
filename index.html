@@ -13258,7 +13258,8 @@ width: 2rem;
         
         
         const billTx = (tx) => (tx.type === 'other_bill' && desc(tx) !== 'অন্যান্য বিল')
-            || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা অন্যান্য বিল ফেরত') && desc(tx) !== 'মুছে ফেলা অন্যান্য বিল ফেরত: অন্যান্য বিল');
+            || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা অন্যান্য বিল ফেরত') && desc(tx) !== 'মুছে ফেলা অন্যান্য বিল ফেরত: অন্যান্য বিল')
+            || (tx.type === 'refund' && desc(tx).includes('গ্যাস বিল'));
         const fineTx = (tx) => tx.type === 'fine'
             || (tx.type === 'other_bill' && desc(tx) === 'অন্যান্য বিল')
             || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা জরিমানা ফেরত'))
