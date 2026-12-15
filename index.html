@@ -1528,9 +1528,9 @@ box-shadow: 0 14px 30px -12px rgba(5, 150, 105, 0.55), 0 0 26px -8px rgba(16, 18
 #app .gas-price-value { color: #065F46 !important; }
 #app .gas-price-note { color: #059669 !important; }
 #app .gas-transport-value { color: #2563EB !important; }
-#app .gas-transport-note { color: #B45309 !important; }
+#app .gas-transport-note { color: #2563EB !important; }
 #app .gas-total-value { color: #EA580C !important; }
-#app .gas-total-note { color: #2563EB !important; }
+#app .gas-total-note { color: #EA580C !important; }
 #app .gas-flame-icon { background-color: #EA580C !important; background-image: none !important; }
 #app .gas-card-box--price { border-color: #059669 !important; }
 #app .gas-card-box--price .gas-card-amount { color: #059669 !important; }
@@ -17013,19 +17013,19 @@ width: 2rem;
     function renderGasSummaryAndList(isAdmin = false) {
         const stats = getMonthlyGasStats(state.selectedYear, state.selectedMonth);
         return `
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
-                        <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} গ্যাসের মোট প্রকৃত মূল্য</div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-white p-3 rounded-3xl shadow-sm" style="border:2px solid #A7F3D0">
+                        <div class="text-[11px] text-slate-500 font-medium whitespace-nowrap">গ্যাসের মোট মূল্য</div>
                         <div class="gas-price-value text-2xl font-extrabold text-slate-900 mt-1">৳${stats.totalGasPrice}</div>
                         <div class="gas-price-note text-[11px] text-slate-500 mt-0.5">${stats.logs.length} বার গ্যাস কেনা হয়েছে</div>
                     </div>
-                    <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
-                        <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মোট যাতায়াত খরচ</div>
+                    <div class="bg-white p-3 rounded-3xl shadow-sm" style="border:2px solid #BFDBFE">
+                        <div class="text-[11px] text-slate-500 font-medium whitespace-nowrap">মোট যাতায়াত খরচ</div>
                         <div class="gas-transport-value text-2xl font-extrabold text-amber-700 mt-1">৳${stats.totalTransport}</div>
                         <div class="gas-transport-note text-[11px] text-amber-600 font-semibold mt-0.5">গ্যাস আনতে যাতায়াত বাবদ</div>
                     </div>
-                    <div class="bg-white p-4 rounded-3xl border border-orange-200 bg-orange-50/40 shadow-sm">
-                        <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} সর্বমোট গ্যাস খরচ</div>
+                    <div class="bg-white p-3 rounded-3xl shadow-sm" style="border:2px solid #FED7AA">
+                        <div class="text-[11px] text-slate-500 font-medium whitespace-nowrap">সর্বমোট গ্যাস খরচ</div>
                         <div class="gas-total-value text-2xl font-extrabold text-blue-700 mt-1">৳${stats.grandTotal}</div>
                         <div class="gas-total-note text-[11px] text-blue-700 font-semibold mt-0.5">গ্যাসের মূল্য + যাতায়াত মিলিয়ে</div>
                     </div>
