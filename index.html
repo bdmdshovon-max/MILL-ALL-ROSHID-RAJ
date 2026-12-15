@@ -22216,16 +22216,19 @@ width: 2rem;
             const mine = logs.filter(l => l.userId === smsHistoryUserId);
             const u = mine.length ? smsLogUser(mine[0]) : (state.users.find(x => x.id === smsHistoryUserId) || { name: '', room: '' });
             const rows = mine.length ? mine.map(l => `
-                        <div data-sms-row="${escapeHtml(l.id)}" data-fn-click="toggleSmsSelectIfActive" data-args-click="s:${escapeHtml(l.id)}" class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm" style="position:relative">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="flex items-center gap-2.5 min-w-0">
-                                    <span class="shrink-0 flex items-center justify-center" style="width:16px;height:16px;border-radius:9999px;background:#059669;color:#FFFFFF;align-self:center;margin-top:-3px">${ICONS.calendar.replace('class="w-5 h-5"','style="width:11px;height:11px"')}</span>
-                                    <span class="font-extrabold text-base" style="color:#111827">${digitsToBn(String(new Date(l.ts).getDate()))} ${MONTHS_BN[new Date(l.ts).getMonth()]}</span>
-                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color:#9CA3AF"><span style="width:5px;height:5px;border-radius:9999px;background:#9CA3AF;display:inline-block"></span>${['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'][new Date(l.ts).getDay()]}</span>
+                        <div data-sms-row="${escapeHtml(l.id)}" data-fn-click="toggleSmsSelectIfActive" data-args-click="s:${escapeHtml(l.id)}" class="bg-white shadow-sm" style="position:relative;border:1.5px solid #E2E8F0;border-radius:18px;overflow:hidden">
+                            <div class="flex items-center justify-between gap-2" style="background:#F1F5F9;padding:7px 12px">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="shrink-0 flex items-center justify-center" style="width:16px;height:16px;border-radius:9999px;background:#059669;color:#FFFFFF">${ICONS.calendar.replace('class="w-5 h-5"','style="width:11px;height:11px"')}</span>
+                                    <span class="font-extrabold text-base" style="color:#059669">${digitsToBn(String(new Date(l.ts).getDate()))} ${MONTHS_BN[new Date(l.ts).getMonth()]}</span>
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color:#475569"><span style="width:5px;height:5px;border-radius:9999px;background:#475569;display:inline-block"></span>${['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'][new Date(l.ts).getDay()]}</span>
                                 </div>
-                                ${smsLogBadge(l.status)}
-                            </div>${smsSelectedIds.length?`<span data-sms-mark="1" style="position:absolute;top:40px;right:16px;width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${smsSelectedIds.includes(l.id)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${smsSelectedIds.includes(l.id)?'✓':''}</span>`:``}
-                            <div class="mt-2 text-sm font-bold" style="color:#374151">${smsLogKindLabel(l.kind)} <span style="color:#9CA3AF">•</span> <span style="color:#6B7280">${timeBN(l.ts)}</span></div>
+                                <span class="text-xs font-extrabold shrink-0" style="color:#111827">${timeBN(l.ts)}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2" style="padding:10px 12px;min-height:44px">
+                                <span class="text-sm font-extrabold" style="color:#111827">${smsLogKindLabel(l.kind)}</span>
+                                <span style="margin-right:${smsSelectedIds.length?'28px':'0'}">${smsLogBadge(l.status)}</span>
+                            </div>${smsSelectedIds.length?`<span data-sms-mark="1" style="position:absolute;bottom:12px;right:12px;width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${smsSelectedIds.includes(l.id)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${smsSelectedIds.includes(l.id)?'✓':''}</span>`:``}
                         </div>`).join('')
                 : `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">এই মাসে এই মেম্বারকে কোনো SMS পাঠানো হয়নি।</div>`;
             return `
