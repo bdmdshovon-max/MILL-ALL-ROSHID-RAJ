@@ -22994,6 +22994,7 @@ width: 2rem;
                 || (qd && serial !== null && (String(serial) === qd || pad2(serial) === qd));
         });
         if (!members.length) return `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">${q ? 'কাউকে পাওয়া যায়নি।' : 'এখনো কোনো মেম্বার নেই।'}</div>`;
+        if (!q && isAllDayMealOff(dateStr)) return `<div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:16px;padding:16px;text-align:center"><div style="color:#E11D48;font-size:16px;font-weight:800">সব মিল OFF</div><div style="font-size:11px;color:#64748B;margin-top:3px">এই তারিখে সারাদিনের মিল অফ ছিল</div></div>`;
         const winState = collectWindowState(dateStr, slot);
         return `<div class="space-y-2.5">${members.map(u => {
             const status = mealCollectStatus(dateStr, slot, u.id);
