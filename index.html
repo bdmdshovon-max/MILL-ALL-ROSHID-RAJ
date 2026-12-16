@@ -15546,6 +15546,7 @@ width: 2rem;
         openModal(buildBazarMemberPickerHtml());
     }
 
+    function filterBazarPicker(q){q=String(q||'').toLowerCase();document.querySelectorAll('[data-search]').forEach(el=>{el.style.display=el.getAttribute('data-search').includes(q)?'':'none';});}
     function buildBazarMemberPickerHtml() {
         const isDaily = state.bazarPickerFor === 'daily';
         const selection = state.bazarPickerSelection || [];
@@ -15559,7 +15560,7 @@ width: 2rem;
             const selected = selection.includes(u.id);
             return `
                     <button type="button" data-fn-click="toggleBazarPickerMember" data-args-click="s:${u.id}"
-                        class="cv w-full flex items-center gap-3 p-3 rounded-2xl border ${selected ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left" style="position:relative;overflow:hidden;touch-action:pan-y">
+                        data-search="${escapeHtml((u.name+' '+(u.room||'')+' '+(u.mobile||'')+' '+(u.serial||'')).toLowerCase())}" class="cv w-full flex items-center gap-3 p-3 rounded-2xl border ${selected ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left" style="position:relative;overflow:hidden;touch-action:pan-y">
                         ${renderAvatar(u, 'w-10 h-10', 'text-base')}
                         <div class="min-w-0 flex-1">
                             <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
@@ -15577,7 +15578,7 @@ width: 2rem;
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <h3 class="text-base font-extrabold text-slate-900">মেম্বার নির্বাচন করুন</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">সিরিয়াল অনুযায়ী সাজানো</p>
+                            <p class="text-xs text-slate-500 mt-0.5">সিরিয়াল অনুযায়ী সাজানো</p></div></div><input type="text" placeholder="🔍 নাম, রুম, মোবাইল বা সিরিয়াল দিয়ে খুঁজুন" data-fn-input="filterBazarPicker" data-args-input="tv" class="w-full border border-slate-200 rounded-[10px] px-2.5 py-1.5 text-xs outline-none"><div class="hidden">
                         </div>
                         <button type="button" data-fn-click="closeModal" class="member-back-btn p-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white">${ICONS.x}</button>
                     </div>
