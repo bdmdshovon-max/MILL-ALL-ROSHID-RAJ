@@ -15549,7 +15549,7 @@ width: 2rem;
 
     function memberSearchText(u){if(!u)return '';const ser=getMemberSerial(u);return ((u.name||'')+' '+(u.room||'')+' '+(u.serialNo||'')+' '+(ser===null?'':ser+' '+pad2(ser))).toLowerCase();}
     function memberSearchAttr(u,scope){return 'data-search-scope="'+scope+'" data-search="'+escapeHtml(memberSearchText(u))+'"';}
-    function memberSearchBar(scope){return '<input type="text" placeholder="\u{1F50D} \u09A8\u09BE\u09AE, \u09B0\u09C1\u09AE \u09AC\u09BE \u09B8\u09BF\u09B0\u09BF\u09AF\u09BC\u09BE\u09B2 \u09A6\u09BF\u09AF\u09BC\u09C7 \u0996\u09C1\u0981\u099C\u09C1\u09A8" data-fn-input="filterMemberSearch" data-args-input="s:'+scope+'|tv" class="w-full border border-slate-200 rounded-[10px] px-2.5 py-1.5 text-xs outline-none">';}
+    function memberSearchBar(scope){return '<input type="text" placeholder="\u{1F50D} \u09A8\u09BE\u09AE, \u09B0\u09C1\u09AE \u09AC\u09BE \u09B8\u09BF\u09B0\u09BF\u09AF\u09BC\u09BE\u09B2 \u09A6\u09BF\u09AF\u09BC\u09C7 \u0996\u09C1\u0981\u099C\u09C1\u09A8" data-fn-input="filterMemberSearch" data-args-input="s:'+scope+'|tv" class="w-full border border-slate-200 rounded-full px-3.5 py-2 text-xs outline-none bg-white">';}
     function filterMemberSearch(scope,q){q=String(q||'').toLowerCase().replace(/[\u09E6-\u09EF]/g,function(d){return '0123456789'['\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF'.indexOf(d)];});document.querySelectorAll('[data-search-scope="'+scope+'"]').forEach(function(el){el.style.display=(!q||(el.getAttribute('data-search')||'').indexOf(q)!==-1)?'':'none';});}
     function filterBazarPicker(q){q=String(q||'').toLowerCase();document.querySelectorAll('[data-search]').forEach(el=>{el.style.display=el.getAttribute('data-search').includes(q)?'':'none';});}
     function buildBazarMemberPickerHtml() {
@@ -15587,7 +15587,7 @@ width: 2rem;
                         </div>
                         <button type="button" data-fn-click="closeModal" class="member-back-btn p-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white">${ICONS.x}</button>
                     </div>
-                    <input type="text" placeholder="🔍 নাম, রুম বা সিরিয়াল দিয়ে খুঁজুন" data-fn-input="filterBazarPicker" data-args-input="tv" class="w-full border border-slate-200 rounded-[10px] px-2.5 py-1.5 text-xs outline-none">
+                    <input type="text" placeholder="🔍 নাম, রুম বা সিরিয়াল দিয়ে খুঁজুন" data-fn-input="filterBazarPicker" data-args-input="tv" class="w-full border border-slate-200 rounded-full px-3.5 py-2 text-xs outline-none bg-white">
                     ${isDaily ? `
                     <button type="button" id="bazar-picker-select-all" data-fn-click="toggleBazarPickerSelectAll"
                         class="w-full px-4 py-2.5 rounded-2xl border border-emerald-500 bg-emerald-50 text-emerald-700 text-sm font-extrabold">
@@ -21833,7 +21833,7 @@ width: 2rem;
                             </div>
                             <input id="admin-user-search" type="text" value="${escapeHtml(state.userSearch)}"
                                 data-fn-input="onUserSearchInput" data-args-input="tv" placeholder="নাম, রুম বা সিরিয়াল খুঁজুন..."
-                                class="w-full sm:w-64 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm">
+                                class="w-full border border-slate-200 rounded-full px-3.5 py-2 text-xs outline-none bg-white">
                         </div>
 
                         ${approved.length === 0 ? `
@@ -22748,7 +22748,7 @@ width: 2rem;
     function weekdayBox(d, c) { const p = String(d).split('-').map(Number); const w = DAYS_BN[new Date(p[0], p[1] - 1, p[2]).getDay()] || ''; return `<span class="weekday-box flex items-center justify-center rounded-2xl text-sm font-extrabold shrink-0" style="width:128px;background:#FFFFFF;border:1px solid #D1D5DB;color:#1F2937">${w}</span>`; }
     function refreshWeekdayBoxes(d){const p=String(d).split('-').map(Number);const w=DAYS_BN[new Date(p[0],p[1]-1,p[2]).getDay()]||'';document.querySelectorAll('.weekday-box').forEach(el=>{el.textContent=w;});}
     function renderCollectSearch() {
-        return `<input id="collect-search" type="text" value="${escapeHtml(state.collectSearch || '')}" data-fn-input="onCollectSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" class="w-full px-4 py-2 rounded-full border outline-none text-sm" style="border-color:#D1D5DB">`;
+        return `<input id="collect-search" type="text" value="${escapeHtml(state.collectSearch || '')}" data-fn-input="onCollectSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" class="w-full border border-slate-200 rounded-full px-3.5 py-2 text-xs outline-none bg-white">`;
     }
     // মেম্বারের নিজের সংগ্রহ — একবার সংগৃহীত হলে মেম্বার ফেরাতে পারবে না
     function memberCollectMeal(slot) {
