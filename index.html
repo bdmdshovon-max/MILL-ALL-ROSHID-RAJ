@@ -22878,7 +22878,7 @@ width: 2rem;
                                 ? `<button type="button" ${off ? 'disabled' : ''} data-fn-click="memberCollectMeal" data-args-click="s:${sk}" class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap${off ? ' opacity-50' : ''}" style="background:#059669;min-width:128px">সংগ্রহ করুন</button>`
                                 : `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap" style="background:#9CA3AF;min-width:128px">মিল OFF</button>`;
                             return `<div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white" style="border:1px solid #FDE68A">
-                                <div class="font-extrabold text-slate-900 text-sm">${MEAL_SLOTS[sk].label}</div>
+                                <div class="font-extrabold text-slate-900 text-sm">${sk==='lunch'?'🍚':sk==='dinner'?'🍽️':'🍳'} ${MEAL_SLOTS[sk].label}</div>
                                 ${btn}
                             </div>`;
                         }).join('')}
