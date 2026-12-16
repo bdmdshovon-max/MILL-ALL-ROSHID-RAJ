@@ -16130,6 +16130,13 @@ width: 2rem;
         state.dailyBazarPopup = true;
         openModal(buildDailyBazarPopupHtml());
     }
+    function openDailyBazarEditPopup(id) {
+        const item = state.dailyBazarLogs.find(b => b.id === id);
+        if (!item) return;
+        state.dailyBazarDraft = { editId: item.id, date: item.date, userId: item.userId || '', userIds: item.userId ? [item.userId] : [], budget: item.budget, spent: item.spent };
+        state.dailyBazarPopup = true;
+        openModal(buildDailyBazarPopupHtml());
+    }
     function closeDailyBazarPopup() {
         state.dailyBazarPopup = false;
         closeModal();
@@ -16137,8 +16144,9 @@ width: 2rem;
     }
     function saveDailyBazarPopup(event) {
         const before = state.dailyBazarLogs.length;
+        const wasEdit = !!state.dailyBazarDraft.editId;
         saveDailyBazarLog(event);
-        if (state.dailyBazarLogs.length > before) {
+        if (wasEdit ? !state.dailyBazarDraft.editId : state.dailyBazarLogs.length > before) {
             state.dailyBazarPopup = false;
             closeModal();
             render();
@@ -16222,6 +16230,7 @@ width: 2rem;
                                         <div class="flex items-center justify-between gap-2" style="background:#F1F5F9;padding:3px 10px">
                                             <div class="bazar-log-date font-extrabold text-sm flex items-center gap-1.5 min-w-0" style="color:#047857;flex:1" style="color:#047857"><span class="flex items-center justify-center shrink-0" style="color:#059669"><svg style="width:16px;height:16px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span>${formatDateBN(item.date)}</span><span class="text-xs font-bold" style="color:#6B7280;margin-left:auto">${getWeekdayBN(item.date)}</span></div>
                                             <div class="flex items-center gap-1.5 shrink-0">
+                                                ${isAdmin?`<button type="button" data-fn-click="openDailyBazarEditPopup" data-args-click="s:${item.id}" style="color:#2563EB;background:none;border:none;font-size:12px;font-weight:800;white-space:nowrap;padding:2px;cursor:pointer">✎ এডিট</button>`:''}
                                                 ${isAdmin&&dailySelectedIds.length?`<span style="width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${dailySelectedIds.includes(item.id)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${dailySelectedIds.includes(item.id)?'✓':''}</span>`:''}
                                             </div>
                                         </div>
@@ -21306,61 +21315,6 @@ width: 2rem;
                     </div>
 
                     ${isDaily ? `
-                        <form data-fn-submit="saveDailyBazarLog" data-args-submit="e" class="daily-bazar-form bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-4">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <h2 class="font-extrabold text-slate-900 text-base">
-                                        ${dDraft.editId ? 'দৈনিক বাজার হিসাব এডিট করুন' : 'প্রতিদিনের বাজার হিসাব যোগ করুন'}
-                                    </h2>
-                                    <p class="text-xs text-slate-500">কত টাকার বাজেট ছিল এবং কত টাকার বাজার হয়েছে তা লিখুন — সব মেম্বার এটি দেখতে পারবেন</p>
-                                </div>
-                                ${dDraft.editId ? `<button type="button" data-fn-click="cancelDailyBazarEdit" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">বাতিল</button>` : ''}
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">বাজারের তারিখ *</label>
-                                    <div class="flex gap-2"><input type="date" required value="${dDraft.date}" data-fn-change="setDailyBazarDraftField" data-args-change="s:date|tv" class="flex-1 min-w-0 px-4 py-1.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(dDraft.date,'g')}</div>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">কে বাজার করেছেন</label>
-                                    <button type="button" id="daily-bazar-who-btn" data-fn-click="openBazarMemberPicker" data-args-click="s:daily"
-                                        class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold bg-white flex items-center gap-2.5 text-left">
-                                        ${bazarPickerButtonLabel(dDraft, 'ছাত্রাবাস যৌথ বাজার', false)}
-                                        <span class="text-slate-400 text-xs shrink-0">▼</span>
-                                    </button>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">বাজার বাজেট (কত করার কথা ছিল) *</label>
-                                    <div class="relative">
-                                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-500">৳</span>
-                                        <input type="number" required min="0" value="${dDraft.budget}" data-fn-input="setDailyBazarDraftField" data-args-input="s:budget|tv"
-                                            placeholder="যেমন: ১২০০"
-                                            class="w-full pl-8 pr-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-extrabold">
-                                    </div>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">প্রকৃত খরচ (কত টাকার বাজার হয়েছে) *</label>
-                                    <div class="relative">
-                                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-500">৳</span>
-                                        <input type="number" required min="0" value="${dDraft.spent}" data-fn-input="setDailyBazarDraftField" data-args-input="s:spent|tv"
-                                            placeholder="যেমন: ১১৫০"
-                                            class="w-full pl-8 pr-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-extrabold">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="daily-bazar-summary p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                <div id="daily-bazar-live-preview" class="text-xs sm:text-sm font-bold">
-                                    বাজেট: ৳${dBudget} • প্রকৃত বাজার: ৳${dSpent} • ${dPreviewStatus}
-                                </div>
-                                <button type="submit"
-                                    class="font-extrabold text-sm shadow transition shrink-0" style="background:#059669 !important;background-image:linear-gradient(135deg,#10B981,#059669) !important;color:#fff !important;border-radius:999px;padding:12px 24px;margin:14px auto 2px;display:block;width:calc(100% - 36px);box-shadow:0 6px 18px rgba(0,0,0,.45) !important">
-                                    ${dDraft.editId ? 'হিসাব আপডেট করুন' : 'বাজার হিসাব সেভ করুন'}
-                                </button>
-                            </div>
-                        </form>
-
                         ${renderDailyBazarSummaryAndList(true)}
                     ` : `
                         
@@ -22228,7 +22182,7 @@ width: 2rem;
       const list=records.length===0?`<div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো এন্ট্রি করা হয়নি।</div>`:`<div class="space-y-2.5">${records.map(rec=>`<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2"><div class="font-bold text-slate-900 text-sm">${escapeHtml(rec.title)}</div><div class="space-y-1.5">${histMemberRows(rec,isBill?'bill':'fine',sel)}</div></div>`).join('')}</div>`;
       return `<div class="space-y-5 animate-fade-up"><button data-fn-click="closeHistPage" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← ফিরুন</button>${histSummaryBox(isBill?'গ্যাস বিল হিসাব':isOther?'অন্যান্য বিল হিসাব':'জরিমানা হিসাব',color,isBill?ICONS.flame:ICONS.wallet,records)}<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — ${title}</h3>${btns}</div>${list}</div></div>`;
     }
-    let bazarSelectedIds=[]; function toggleBazarSelect(id,ev){if(ev&&ev.target&&ev.target.closest&&ev.target.closest('button'))return;if(!bazarSelectedIds.length)return;const i=bazarSelectedIds.indexOf(id);if(i>=0)bazarSelectedIds.splice(i,1);else bazarSelectedIds.push(id);render();} function selectAllBazar(){const ids=(state.bazarSchedule||[]).filter(b=>b.year===state.selectedYear&&b.month===state.selectedMonth).map(b=>b.id);bazarSelectedIds=ids.every(id=>bazarSelectedIds.includes(id))&&ids.length?[]:ids;render();} function deleteSelectedBazar(){if(!bazarSelectedIds.length)return;appConfirmDelete(bazarSelectedIds.length+'টি বাজার ডেট ডিলিট করবেন?',()=>{markDeletedIds(bazarSelectedIds.slice());state.bazarSchedule=(state.bazarSchedule||[]).filter(b=>!bazarSelectedIds.includes(b.id));bazarSelectedIds=[];saveData();render();});} let smsSelectedIds = []; let smsOuterSelectedUsers = []; let otherExpSelectedIds=[]; let gasSelectedIds=[]; let dailySelectedIds=[]; let notifSelectedIds=[];         function toggleNotifSelect(id){if(!notifSelectedIds.length)return;const i=notifSelectedIds.indexOf(id);if(i>=0)notifSelectedIds.splice(i,1);else notifSelectedIds.push(id);openNotifications();} function selectAllNotif(){const ids=getNotifications().map(n=>n.id);notifSelectedIds=ids.every(id=>notifSelectedIds.includes(id))&&ids.length?[]:ids;openNotifications();} function deleteSelectedNotif(){if(!notifSelectedIds.length)return;appConfirmDelete(notifSelectedIds.length+'টি নোটিফিকেশন ডিলিট করবেন?',()=>{const d=new Set(state.dismissedNotifications||[]);const _me=getCurrentUser();notifSelectedIds.forEach(id=>d.add((_me?_me.id:'')+'|'+id));state.dismissedNotifications=[...d];notifSelectedIds=[];saveData();openNotifications();});} function toggleDailySelect(id){if(!dailySelectedIds.length)return;const i=dailySelectedIds.indexOf(id);if(i>=0)dailySelectedIds.splice(i,1);else dailySelectedIds.push(id);render();} function editSelectedDaily(){if(dailySelectedIds.length!==1)return;const id=dailySelectedIds[0];dailySelectedIds=[];editDailyBazarLog(id);} function deleteSelectedDaily(){if(!dailySelectedIds.length)return;appConfirmDelete(dailySelectedIds.length+'টি দৈনিক বাজার হিসাব ডিলিট করবেন?',()=>{const dates=state.dailyBazarLogs.filter(b=>dailySelectedIds.includes(b.id)).map(b=>b.date);markDeletedIds(state.dailyBazarLogs.filter(b=>dates.includes(b.date)).map(b=>b.id));state.dailyBazarLogs=state.dailyBazarLogs.filter(b=>!dates.includes(b.date));dailySelectedIds=[];saveData();render();});} function selectAllGas(){const ids=state.gasPurchases.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);gasSelectedIds=ids.every(id=>gasSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllDaily(){const ids=state.dailyBazarLogs.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);dailySelectedIds=ids.every(id=>dailySelectedIds.includes(id))&&ids.length?[]:ids;render();} function editSelectedGas(){if(gasSelectedIds.length!==1)return;const id=gasSelectedIds[0];gasSelectedIds=[];editGasPurchase(id);} function toggleGasSelect(id){if(!gasSelectedIds.length)return;const i=gasSelectedIds.indexOf(id);if(i>=0)gasSelectedIds.splice(i,1);else gasSelectedIds.push(id);render();} function deleteSelectedGas(){if(!gasSelectedIds.length)return;appConfirmDelete(gasSelectedIds.length+'টি গ্যাস ক্রয় হিসাব ডিলিট করবেন?',()=>{gasSelectedIds.slice().forEach(id=>doDeleteGasPurchase(id,{quiet:true}));gasSelectedIds=[];saveData();render();});} function toggleOtherExpSelect(id){if(!otherExpSelectedIds.length)return;const i=otherExpSelectedIds.indexOf(id);if(i>=0)otherExpSelectedIds.splice(i,1);else otherExpSelectedIds.push(id);render();} function selectAllOtherExp(){const ids=state.otherExpenses.filter(e=>e.year===state.selectedYear&&e.month===state.selectedMonth).map(e=>e.id);otherExpSelectedIds=ids.every(id=>otherExpSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsOuter(){const ids=[...new Set((state.smsLogs||[]).map(l=>l.userId))];smsOuterSelectedUsers=ids.every(id=>smsOuterSelectedUsers.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsInner(){const ids=(state.smsLogs||[]).filter(l=>l.userId===smsHistoryUserId).map(l=>l.id);smsSelectedIds=ids.every(id=>smsSelectedIds.includes(id))&&ids.length?[]:ids;render();} function deleteSelectedOtherExpenses(){if(!otherExpSelectedIds.length)return;appConfirmDelete(otherExpSelectedIds.length+'টি অন্যান্য খরচ ডিলিট করবেন?',()=>{markDeletedIds(otherExpSelectedIds.slice());state.otherExpenses=state.otherExpenses.filter(e=>!otherExpSelectedIds.includes(e.id));otherExpSelectedIds=[];saveData();render();});}
+    let bazarSelectedIds=[]; function toggleBazarSelect(id,ev){if(ev&&ev.target&&ev.target.closest&&ev.target.closest('button'))return;if(!bazarSelectedIds.length)return;const i=bazarSelectedIds.indexOf(id);if(i>=0)bazarSelectedIds.splice(i,1);else bazarSelectedIds.push(id);render();} function selectAllBazar(){const ids=(state.bazarSchedule||[]).filter(b=>b.year===state.selectedYear&&b.month===state.selectedMonth).map(b=>b.id);bazarSelectedIds=ids.every(id=>bazarSelectedIds.includes(id))&&ids.length?[]:ids;render();} function deleteSelectedBazar(){if(!bazarSelectedIds.length)return;appConfirmDelete(bazarSelectedIds.length+'টি বাজার ডেট ডিলিট করবেন?',()=>{markDeletedIds(bazarSelectedIds.slice());state.bazarSchedule=(state.bazarSchedule||[]).filter(b=>!bazarSelectedIds.includes(b.id));bazarSelectedIds=[];saveData();render();});} let smsSelectedIds = []; let smsOuterSelectedUsers = []; let otherExpSelectedIds=[]; let gasSelectedIds=[]; let dailySelectedIds=[]; let notifSelectedIds=[];         function toggleNotifSelect(id){if(!notifSelectedIds.length)return;const i=notifSelectedIds.indexOf(id);if(i>=0)notifSelectedIds.splice(i,1);else notifSelectedIds.push(id);openNotifications();} function selectAllNotif(){const ids=getNotifications().map(n=>n.id);notifSelectedIds=ids.every(id=>notifSelectedIds.includes(id))&&ids.length?[]:ids;openNotifications();} function deleteSelectedNotif(){if(!notifSelectedIds.length)return;appConfirmDelete(notifSelectedIds.length+'টি নোটিফিকেশন ডিলিট করবেন?',()=>{const d=new Set(state.dismissedNotifications||[]);const _me=getCurrentUser();notifSelectedIds.forEach(id=>d.add((_me?_me.id:'')+'|'+id));state.dismissedNotifications=[...d];notifSelectedIds=[];saveData();openNotifications();});} function toggleDailySelect(id){if(!dailySelectedIds.length)return;const i=dailySelectedIds.indexOf(id);if(i>=0)dailySelectedIds.splice(i,1);else dailySelectedIds.push(id);render();} function editSelectedDaily(){if(dailySelectedIds.length!==1)return;const id=dailySelectedIds[0];dailySelectedIds=[];openDailyBazarEditPopup(id);} function deleteSelectedDaily(){if(!dailySelectedIds.length)return;appConfirmDelete(dailySelectedIds.length+'টি দৈনিক বাজার হিসাব ডিলিট করবেন?',()=>{const dates=state.dailyBazarLogs.filter(b=>dailySelectedIds.includes(b.id)).map(b=>b.date);markDeletedIds(state.dailyBazarLogs.filter(b=>dates.includes(b.date)).map(b=>b.id));state.dailyBazarLogs=state.dailyBazarLogs.filter(b=>!dates.includes(b.date));dailySelectedIds=[];saveData();render();});} function selectAllGas(){const ids=state.gasPurchases.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);gasSelectedIds=ids.every(id=>gasSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllDaily(){const ids=state.dailyBazarLogs.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);dailySelectedIds=ids.every(id=>dailySelectedIds.includes(id))&&ids.length?[]:ids;render();} function editSelectedGas(){if(gasSelectedIds.length!==1)return;const id=gasSelectedIds[0];gasSelectedIds=[];editGasPurchase(id);} function toggleGasSelect(id){if(!gasSelectedIds.length)return;const i=gasSelectedIds.indexOf(id);if(i>=0)gasSelectedIds.splice(i,1);else gasSelectedIds.push(id);render();} function deleteSelectedGas(){if(!gasSelectedIds.length)return;appConfirmDelete(gasSelectedIds.length+'টি গ্যাস ক্রয় হিসাব ডিলিট করবেন?',()=>{gasSelectedIds.slice().forEach(id=>doDeleteGasPurchase(id,{quiet:true}));gasSelectedIds=[];saveData();render();});} function toggleOtherExpSelect(id){if(!otherExpSelectedIds.length)return;const i=otherExpSelectedIds.indexOf(id);if(i>=0)otherExpSelectedIds.splice(i,1);else otherExpSelectedIds.push(id);render();} function selectAllOtherExp(){const ids=state.otherExpenses.filter(e=>e.year===state.selectedYear&&e.month===state.selectedMonth).map(e=>e.id);otherExpSelectedIds=ids.every(id=>otherExpSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsOuter(){const ids=[...new Set((state.smsLogs||[]).map(l=>l.userId))];smsOuterSelectedUsers=ids.every(id=>smsOuterSelectedUsers.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsInner(){const ids=(state.smsLogs||[]).filter(l=>l.userId===smsHistoryUserId).map(l=>l.id);smsSelectedIds=ids.every(id=>smsSelectedIds.includes(id))&&ids.length?[]:ids;render();} function deleteSelectedOtherExpenses(){if(!otherExpSelectedIds.length)return;appConfirmDelete(otherExpSelectedIds.length+'টি অন্যান্য খরচ ডিলিট করবেন?',()=>{markDeletedIds(otherExpSelectedIds.slice());state.otherExpenses=state.otherExpenses.filter(e=>!otherExpSelectedIds.includes(e.id));otherExpSelectedIds=[];saveData();render();});}
     function toggleSmsSelectIfActive(id){if(smsSelectedIds.length)toggleSmsSelect(id);}
     function toggleSmsSelect(id){const i=smsSelectedIds.indexOf(id);if(i>=0)smsSelectedIds.splice(i,1);else smsSelectedIds.push(id);const row=document.querySelector('[data-sms-row="'+id+'"]');const mark=row?row.querySelector('[data-sms-mark]'):null;if(mark&&smsSelectedIds.length){const on=smsSelectedIds.includes(id);mark.textContent=on?'✓':'';mark.style.background=on?'#DC2626':'#fff';const btn=document.querySelector('[data-sms-delete-btn]');if(btn)btn.textContent='ডিলিট ('+smsSelectedIds.length+')';}else render();}
     function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;appConfirmDelete(smsOuterSelectedUsers.length+' জন মেম্বারের সব SMS হিস্ট্রি ডিলিট করবেন?',()=>{markDeletedIds((state.smsLogs||[]).filter(l=>smsOuterSelectedUsers.includes(l.userId)).map(l=>l.id));state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));smsOuterSelectedUsers=[];saveData();render();});} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;appConfirmDelete(smsSelectedIds.length+'টি SMS হিস্ট্রি ডিলিট করবেন?',()=>{markDeletedIds(smsSelectedIds.slice());state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));smsSelectedIds=[];saveData();render();});}
@@ -24926,7 +24880,7 @@ ${drawerShowMain ? `
         stopContactPropagation: stopContactPropagation,
         editBazarEntry: editBazarEntry, assignBazarDate: assignBazarDate, toggleBazarSelect: toggleBazarSelect, selectAllBazar: selectAllBazar, deleteSelectedBazar: deleteSelectedBazar,
         toggleBazarDone: toggleBazarDone, toggleBazarMealOff: toggleBazarMealOff, toggleBazarStatusMenu: toggleBazarStatusMenu, setBazarDone: setBazarDone, setBazarMealOff: setBazarMealOff, setBazarNotDone: setBazarNotDone,
-        editDailyBazarLog: editDailyBazarLog, openDailyBazarPopup: openDailyBazarPopup, closeDailyBazarPopup: closeDailyBazarPopup, saveDailyBazarPopup: saveDailyBazarPopup,
+        editDailyBazarLog: editDailyBazarLog, openDailyBazarPopup: openDailyBazarPopup, openDailyBazarEditPopup: openDailyBazarEditPopup, closeDailyBazarPopup: closeDailyBazarPopup, saveDailyBazarPopup: saveDailyBazarPopup,
         editGasPurchase: editGasPurchase,
         editOtherBill: editOtherBill,
         handleBalanceAdjust: handleBalanceAdjust,
