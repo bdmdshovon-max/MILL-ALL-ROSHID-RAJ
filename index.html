@@ -22858,13 +22858,42 @@ width: 2rem;
     function renderCollectSearch() {
         return `<input id="collect-search" type="text" value="${escapeHtml(state.collectSearch || '')}" data-fn-input="onCollectSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" class="w-full border border-slate-200 rounded-full px-3.5 py-2 text-xs outline-none bg-white">`;
     }
+    // সংগ্রহের সময়: দুপুর ওই দিন ১২টা-সন্ধ্যা ৭টা, রাত সন্ধ্যা ৭টা-রাত ১২টা, সকাল পরের দিন সকাল ৭টা-দুপুর ১১টা
+    function collectWindowState(dateStr, slot) {
+        const parts = String(dateStr || '').split('-').map(Number);
+        if (parts.length !== 3) return 'after';
+        const base = new Date(parts[0], parts[1] - 1, parts[2]);
+        let start, end;
+        if (slot === 'lunch') { start = new Date(base); start.setHours(12, 0, 0, 0); end = new Date(base); end.setHours(19, 0, 0, 0); }
+        else if (slot === 'dinner') { start = new Date(base); start.setHours(19, 0, 0, 0); end = new Date(base); end.setDate(end.getDate() + 1); end.setHours(0, 0, 0, 0); }
+        else { start = new Date(base); start.setDate(start.getDate() + 1); start.setHours(7, 0, 0, 0); end = new Date(base); end.setDate(end.getDate() + 1); end.setHours(11, 0, 0, 0); }
+        const now = new Date();
+        if (now < start) return 'before';
+        if (now >= end) return 'after';
+        return 'open';
+    }
+    // লিংক থেকে সংগ্রহ — মেম্বারের মতোই সময়ের ভিতরে
+    function askLinkCollect(userId) {
+        const dateStr = state.adminCollectDate || getTodayStr();
+        const slot = COLLECT_SLOTS.includes(state.adminCollectSlot) ? state.adminCollectSlot : 'lunch';
+        if (collectWindowState(dateStr, slot) !== 'open') return;
+        if (mealCollectStatus(dateStr, slot, userId) !== 'pending') return;
+        const member = getUserById(userId);
+        if (!member) return;
+        openConfirmModal('সংগৃহীত করবেন?', `${member.name} — ${formatDateBN(dateStr)}, ${MEAL_SLOTS[slot].label}ের মিল সংগৃহীত করা হবে।`, 'সংগৃহীত করুন', 'bg-emerald-600 hover:bg-emerald-700', function () {
+            setMealCollected(userId, dateStr, slot, true, function (ok) {
+                if (ok) showToast('সংগৃহীত করা হয়েছে।', 'success');
+                render();
+            });
+        });
+    }
     // মেম্বারের নিজের সংগ্রহ — একবার সংগৃহীত হলে মেম্বার ফেরাতে পারবে না
     function memberCollectMeal(slot) {
         const user = getCurrentUser();
         if (!user) return;
         if (!state.mealCollectAccess) { showToast('এই ফিচারটি এখন বন্ধ আছে।', 'error'); return; }
         const dateStr = state.memberCollectDate || getTodayStr();
-        if (dateStr < getTodayStr()) return;
+        if (collectWindowState(dateStr, slot) !== 'open') return;
         if (mealCollectStatus(dateStr, slot, user.id) !== 'pending') return;
         setMealCollected(user.id, dateStr, slot, true, function (ok) {
             if (ok) showToast('মিল সংগ্রহ হয়েছে।', 'success');
@@ -22895,7 +22924,6 @@ width: 2rem;
             return;
         }
         const dateStr = state.adminCollectDate || getTodayStr();
-        if (dateStr < getTodayStr() && !isMainAdmin(viewer)) return;
         const slot = COLLECT_SLOTS.includes(state.adminCollectSlot) ? state.adminCollectSlot : 'lunch';
         const parts = dateStr.split('-').map(Number);
         if (isSubAdminActive(viewer) && !isMonthAllocatedForUser(viewer, parts[0], parts[1] - 1)) {
@@ -22951,7 +22979,7 @@ width: 2rem;
                 || (qd && serial !== null && (String(serial) === qd || pad2(serial) === qd));
         });
         if (!members.length) return `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">${q ? 'কাউকে পাওয়া যায়নি।' : 'এখনো কোনো মেম্বার নেই।'}</div>`;
-        const pastLocked = dateStr < getTodayStr() && editable !== 'main';
+        const winState = collectWindowState(dateStr, slot);
         return `<div class="space-y-2.5">${members.map(u => {
             const status = mealCollectStatus(dateStr, slot, u.id);
             return `<div class="cv flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
@@ -22962,7 +22990,7 @@ width: 2rem;
                         </div>
                         <div class="flex flex-col items-end gap-1 shrink-0" style="margin-top:-4px">
                             ${collectStatusPillHtml(status)}
-                            ${pastLocked ? `<button type="button" disabled class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280">ডেট পার হয়ে গেছে</button>` : editable && status !== 'off' ? `<button type="button" data-fn-click="askAdminCollectEdit" data-args-click="s:${u.id}" class="px-3 py-1.5 rounded-full text-xs font-extrabold text-white whitespace-nowrap" style="background:${status === 'collected' ? '#F59E0B' : '#2563EB'}">${status === 'collected' ? 'ফিরিয়ে আনুন' : 'সংগৃহীত করুন'}</button>` : ''}
+                            ${editable === 'link' ? (status === 'pending' ? (winState === 'open' ? `<button type="button" data-fn-click="askLinkCollect" data-args-click="s:${u.id}" class="px-3 py-1.5 rounded-full text-xs font-extrabold text-white whitespace-nowrap" style="background:#2563EB">সংগৃহীত করুন</button>` : `<button type="button" disabled class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280">${winState === 'before' ? 'এখনো সময় হয়নি' : 'সময় শেষ'}</button>`) : '') : editable && status !== 'off' ? `<button type="button" data-fn-click="askAdminCollectEdit" data-args-click="s:${u.id}" class="px-3 py-1.5 rounded-full text-xs font-extrabold text-white whitespace-nowrap" style="background:${status === 'collected' ? '#F59E0B' : '#2563EB'}">${status === 'collected' ? 'ফিরিয়ে আনুন' : 'সংগৃহীত করুন'}</button>` : ''}
                         </div>
                     </div>`;
         }).join('')}</div>`;
@@ -22984,8 +23012,9 @@ width: 2rem;
                     <div class="space-y-2">
                         ${COLLECT_SLOTS.map(sk => {
                             const status = mealCollectStatus(dateStr, sk, user.id);
-                            const btn = past && status !== 'collected'
-                                ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280;min-width:128px">ডেট পার হয়ে গেছে</button>`
+                            const winState = collectWindowState(dateStr, sk);
+                            const btn = status === 'pending' && winState !== 'open'
+                                ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280;min-width:128px">${winState === 'before' ? 'এখনো সময় হয়নি' : 'সময় শেষ'}</button>`
                                 : status === 'collected'
                                 ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#FACC15;color:#713F12;min-width:128px">সংগৃহীত ✓</button>`
                                 : status === 'pending'
@@ -23101,7 +23130,7 @@ width: 2rem;
                             ${renderCollectSlotTabs(slot, '#F59E0B')}
                         </div>
                         ${renderCollectSearch()}
-                        ${renderCollectRows(dateStr, slot, false)}
+                        ${renderCollectRows(dateStr, slot, 'link')}
                     </div>
                     ${renderPoweredByFooter()}
                 </div>`;
@@ -24980,6 +25009,7 @@ ${drawerShowMain ? `
         setAdminCollectDate: setAdminCollectDate,
         setAdminCollectSlot: setAdminCollectSlot, onCollectSearchInput: onCollectSearchInput,
         memberCollectMeal: memberCollectMeal,
+        askLinkCollect: askLinkCollect,
         askAdminCollectEdit: askAdminCollectEdit,
         menuGoAdminMealCollect: menuGoAdminMealCollect,
         toggleMealCarryForward: toggleMealCarryForward,
