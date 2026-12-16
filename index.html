@@ -15560,7 +15560,7 @@ width: 2rem;
             const selected = selection.includes(u.id);
             return `
                     <button type="button" data-fn-click="toggleBazarPickerMember" data-args-click="s:${u.id}"
-                        data-search="${escapeHtml((u.name+' '+(u.room||'')+' '+(u.mobile||'')+' '+(u.serialNo||'')+' '+String(getMemberSerial(u)||'').padStart(2,'0')).toLowerCase())}" class="cv w-full flex items-center gap-3 p-3 rounded-2xl border ${selected ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left" style="position:relative;overflow:hidden;touch-action:pan-y">
+                        data-search="${escapeHtml((u.name+' '+(u.room||'')+' '+(u.serialNo||'')+' '+String(getMemberSerial(u)||'').padStart(2,'0')).toLowerCase())}" class="cv w-full flex items-center gap-3 p-3 rounded-2xl border ${selected ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left" style="position:relative;overflow:hidden;touch-action:pan-y">
                         ${renderAvatar(u, 'w-10 h-10', 'text-base')}
                         <div class="min-w-0 flex-1">
                             <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
@@ -15582,7 +15582,7 @@ width: 2rem;
                         </div>
                         <button type="button" data-fn-click="closeModal" class="member-back-btn p-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white">${ICONS.x}</button>
                     </div>
-                    <input type="text" placeholder="🔍 নাম, রুম, মোবাইল বা সিরিয়াল দিয়ে খুঁজুন" data-fn-input="filterBazarPicker" data-args-input="tv" class="w-full border border-slate-200 rounded-[10px] px-2.5 py-1.5 text-xs outline-none">
+                    <input type="text" placeholder="🔍 নাম, রুম বা সিরিয়াল দিয়ে খুঁজুন" data-fn-input="filterBazarPicker" data-args-input="tv" class="w-full border border-slate-200 rounded-[10px] px-2.5 py-1.5 text-xs outline-none">
                     ${isDaily ? `
                     <button type="button" id="bazar-picker-select-all" data-fn-click="toggleBazarPickerSelectAll"
                         class="w-full px-4 py-2.5 rounded-2xl border border-emerald-500 bg-emerald-50 text-emerald-700 text-sm font-extrabold">
@@ -24794,7 +24794,7 @@ ${drawerShowMain ? `
         askDeleteMonthHistory: askDeleteMonthHistory,
         askDeleteMonthCategory: askDeleteMonthCategory,
         openBazarMemberPicker: openBazarMemberPicker,
-        toggleBazarPickerMember: toggleBazarPickerMember,
+        toggleBazarPickerMember: toggleBazarPickerMember, filterBazarPicker: filterBazarPicker,
         toggleBazarPickerSelectAll: toggleBazarPickerSelectAll,
         confirmBazarPickerSelection: confirmBazarPickerSelection,
         cancelBazarEdit: cancelBazarEdit,
