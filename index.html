@@ -20916,19 +20916,11 @@ width: 2rem;
                     ${rows.map(row => {
                     const rowKey = ledgerRowKey(row);
                     const isRowSelected = selectedKeys.indexOf(rowKey) !== -1;
+                    const _refund=/ফেরত/.test(row.title||'');const _c=_refund?'#2563EB':(row.amount>=0?'#059669':'#DC2626');const _lbl=_refund?'ফেরত':(row.amount>=0?'জমা':'খরচ');
                     return `
-                        <div data-ledger-row="${rowKey}" data-fn-click="toggleLedgerRow" data-args-click="s:${rowKey}" class="cv flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200/80 select-none${selectionMode ? ' cursor-pointer' : ''}" style="-webkit-touch-callout:none;${isRowSelected ? 'background:#FEF2F2;border-color:#DC2626;' : ''}">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                ${ledgerRowIconHtml(row.kind)}
-                                <div class="min-w-0">
-                                    <div class="font-bold text-slate-900 text-sm">${escapeHtml(row.title)}</div>
-                                    <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(row.date, row.ts)}</div>
-                                </div>
-                            </div>
-                            <span class="shrink-0 font-extrabold text-sm ${row.amount >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
-                                ${row.amount >= 0 ? `+৳${row.amount}` : `-৳${Math.abs(row.amount)}`}
-                            </span>
-                            ${selectionMode ? `<span class="w-5 h-5 shrink-0 rounded-md flex items-center justify-center text-xs leading-none" style="border:2px solid #DC2626;background:${isRowSelected ? '#DC2626' : '#FFFFFF'};color:#FFFFFF">${isRowSelected ? '✓' : ''}</span>` : ''}
+                        <div data-ledger-row="${rowKey}" data-fn-click="toggleLedgerRow" data-args-click="s:${rowKey}" class="cv rounded-2xl select-none${selectionMode ? ' cursor-pointer' : ''}" style="border:2px solid ${_c};overflow:hidden;-webkit-touch-callout:none">
+                            <div style="background:#E5E7EB;padding:6px 12px;display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:4px"><span style="font-size:12px">📅</span><b style="color:#000;font-size:12px">${formatDateBN(row.date)}</b><span style="color:#94A3B8;font-size:10px">${row.ts?'• '+timeBN(row.ts):''}</span></span><span style="background:${_c};color:#fff;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700">${_lbl}</span></div>
+                            <div style="padding:12px;display:flex;justify-content:space-between;align-items:center"><b class="text-sm text-slate-900">${escapeHtml(row.title)}</b><span class="shrink-0 font-extrabold text-sm" style="color:${_c}">${row.amount>=0?'+৳'+row.amount:'-৳'+Math.abs(row.amount)}</span>${selectionMode?`<span class="w-5 h-5 shrink-0 rounded-md flex items-center justify-center text-xs" style="border:2px solid #DC2626;background:${isRowSelected?'#DC2626':'#FFFFFF'};color:#FFFFFF">${isRowSelected?'✓':''}</span>`:''}</div>
                         </div>
                     `;}).join('')}
                 </div>
