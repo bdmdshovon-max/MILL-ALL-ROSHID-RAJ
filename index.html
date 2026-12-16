@@ -14450,6 +14450,7 @@ width: 2rem;
 
         flushCorrectionNoticeBatch(cnPrevBatch);
         consumeMemberMealChoices(date);
+        if (totalOn === 0 && totalGuests === 0) state.mealDraft.extras = { lunch: 0, dinner: 0, morning: 0 };
         saveExtraMealsForDate(date);
         saveData();
         
@@ -20541,23 +20542,25 @@ width: 2rem;
             for (let d = 1; d <= daysInMonth; d++) {
                 const dateStr = `${state.selectedYear}-${String(state.selectedMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                 const extra = getExtraMealRecord(dateStr);
-                const totals = {}; let money = 0; let hasEntry = false;
+                const totals = {}; let money = 0; let hasEntry = false; let onGuests = 0;
                 const guestByUser = {};
                 ['lunch', 'dinner', 'morning'].forEach(sk => {
                     const rec = state.meals.find(m => m.date === dateStr && m.slot === sk);
                     let on = 0, guests = 0;
-                    if (rec) { hasEntry = true; Object.keys(rec.records || {}).forEach(uid => { if (rec.records[uid]) on += 1; }); Object.keys(rec.guestRecords || {}).forEach(uid => { const g = sanitizeGuestCount(rec.guestRecords[uid]); guests += g; if (!guestByUser[uid]) guestByUser[uid] = {}; guestByUser[uid][sk] = g; }); money += (on + guests) * (Number(rec.rate) || 0); }
+                    if (rec) { hasEntry = true; Object.keys(rec.records || {}).forEach(uid => { if (rec.records[uid]) on += 1; }); Object.keys(rec.guestRecords || {}).forEach(uid => { const g = sanitizeGuestCount(rec.guestRecords[uid]); guests += g; if (!guestByUser[uid]) guestByUser[uid] = {}; guestByUser[uid][sk] = g; }); money += (on + guests) * (Number(rec.rate) || 0); onGuests += on + guests; }
                     totals[sk] = on + guests + (hasEntry || extra ? sanitizeExtraMealCount(extra ? extra[sk] : 0) : 0);
                 });
                 Object.keys(guestByUser).forEach(uid => { money += Math.max(guestByUser[uid].lunch || 0, guestByUser[uid].dinner || 0) * GUEST_MEAL_EXTRA_FEE; });
                 if (!hasEntry) { totals.lunch = 0; totals.dinner = 0; totals.morning = 0; money = 0; }
+                const dayAllOff = hasEntry && onGuests === 0;
+                if (dayAllOff) { totals.lunch = 0; totals.dinner = 0; totals.morning = 0; money = 0; }
                 const weekday = DAYS_BN[new Date(state.selectedYear, state.selectedMonth, d).getDay()] || '';
                 const th = 'border:1px solid #E5E7EB;padding:2px 6px;background:#F8FAFC;font-weight:400';
                 const td = 'border:1px solid #E5E7EB;padding:2px 6px;font-size:11px';
                 const futureLocked = dateStr > todayStr && !hasEntry;
                 const btn = futureLocked ? `<span style="width:118px;height:26px;flex:none;padding:0;border-radius:9999px;border:1px solid #E5E7EB;background:#E5E7EB;color:#64748B;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">এখনো ডেট আসেনি</span>` : !hasEntry
                     ? `<button data-fn-click="openMealEntryDate" data-args-click="s:${dateStr}" style="width:118px;height:26px;flex:none;padding:0;border-radius:9999px;border:1px solid #F59E0B;background:#F59E0B;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল এন্ট্রি দিন</button>`
-                    : (state.mealEntryMenuDate === dateStr
+                    : dayAllOff ? (state.mealEntryMenuDate === dateStr ? `<span style="width:120px;flex:none;box-sizing:border-box;background:#FFFFFF;border:1.5px solid #DC2626;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px"><button data-fn-click="toggleMealEntryMenu" data-args-click="s:${dateStr}" style="background:none;border:none;padding:0;color:#DC2626;font-size:11px;font-weight:700;text-align:center;white-space:nowrap;cursor:pointer">মিল OFF ▾</button><button data-fn-click="openMealEntryDate" data-args-click="s:${dateStr}" style="width:100%;height:28px;flex:none;padding:0;border-radius:9999px;border:1px solid #2563EB;background:#2563EB;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">এডিট করুন</button></span>` : `<button data-fn-click="toggleMealEntryMenu" data-args-click="s:${dateStr}" style="width:118px;height:26px;flex:none;padding:0;border-radius:9999px;border:1px solid #DC2626;background:#DC2626;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল OFF ▾</button>`) : (state.mealEntryMenuDate === dateStr
                         ? `<span style="width:120px;flex:none;box-sizing:border-box;background:#FFFFFF;border:1.5px solid #059669;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px"><button data-fn-click="toggleMealEntryMenu" data-args-click="s:${dateStr}" style="background:none;border:none;padding:0;color:#059669;font-size:11px;font-weight:700;text-align:center;white-space:nowrap;cursor:pointer">মিল এন্ট্রি হয়েছে ▾</button><button data-fn-click="openMealEntryDate" data-args-click="s:${dateStr}" style="width:100%;height:28px;flex:none;padding:0;border-radius:9999px;border:1px solid #2563EB;background:#2563EB;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">এডিট করুন</button></span>`
                         : `<button data-fn-click="toggleMealEntryMenu" data-args-click="s:${dateStr}" style="width:118px;height:26px;flex:none;padding:0;border-radius:9999px;border:1px solid #059669;background:#059669;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল এন্ট্রি হয়েছে</button>`);
                 cards += `<div style="border:2px solid #E5E7EB;border-radius:16px;overflow:hidden;background:#FFFFFF"><div style="background:#F1F5F9;padding:5px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center"><span style="color:${futureLocked ? '#000000' : '#DC2626'};font-weight:700">📅 ${formatDateBN(dateStr)}</span><span style="color:${futureLocked ? '#94A3B8' : '#64748B'}">${weekday}</span></div><div style="padding:8px 12px;background:#FFFFFF;display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;display:inline-block;${futureLocked ? 'color:#94A3B8' : '' }"><table style="border-collapse:collapse;font-size:9px;text-align:center;line-height:1.1;font-weight:400"><tr><th style="${th}">দুপুর</th><th style="${th}">রাত</th><th style="${th}">সকাল</th><th style="border:1px solid #E5E7EB;padding:2px 6px;background:${futureLocked ? '#F1F5F9' : '#FEE2E2'};font-weight:400">সর্বমোট টাকা</th></tr><tr><td style="${td}">${bn(totals.lunch)}</td><td style="${td}">${bn(totals.dinner)}</td><td style="${td}">${bn(totals.morning)}</td><td style="${td}"><b style="color:${futureLocked ? '#94A3B8' : '#DC2626'}">৳${money}</b></td></tr></table></span>${btn}</div></div>`;
@@ -23157,6 +23160,7 @@ width: 2rem;
                                 ${dates.map(dateKey => {
                                 const slots = byDate[dateKey] || {};
                                 const dayFeeCount = getUserGuestFeeCount(dateKey, user.id);
+                                const dayAllOff = ['lunch', 'dinner', 'morning'].every(sk => { const m = slots[sk]; if (!m) return false; const on = Object.values(m.records || {}).filter(Boolean).length; const g = Object.values(m.guestRecords || {}).reduce((s2, v) => s2 + sanitizeGuestCount(v), 0); return on === 0 && g === 0 && !getMemberMealChoice(dateKey, sk, user.id); });
                                 return `
                                         <div class="cv cvm p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 space-y-2.5">
                                             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -23171,6 +23175,7 @@ width: 2rem;
                                                 ${['lunch', 'dinner', 'morning'].map(sk => {
                                                 const m = slots[sk];
                                                 const pendingChoice = getMemberMealChoice(dateKey, sk, user.id);
+                                                if (dayAllOff) return sk === 'lunch' ? `<div style="grid-column:1/-1;background:#FFF1F2;border:1px solid #FECDD3;border-radius:12px;padding:10px;text-align:center"><div style="color:#E11D48;font-size:14px;font-weight:800">মিল OFF</div><div style="font-size:11px;color:#64748B;margin-top:3px">এই তারিখে সারাদিনের মিল অফ ছিল</div></div>` : '';
                                                 if (!m) {
                                                     return `
                                                             <div class="p-2 rounded-xl border text-center" style="position:relative;overflow:hidden;${pendingChoice ? 'background:#FFFBEB;border-color:#FEF3C7' : 'background:#FFFFFF;border-color:rgba(226,232,240,.6)'}">
