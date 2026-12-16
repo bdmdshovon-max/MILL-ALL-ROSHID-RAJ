@@ -15577,6 +15577,8 @@ width: 2rem;
                     </button>
                 `;
         };
+        const pickerDate = isDaily ? (state.dailyBazarDraft && state.dailyBazarDraft.date) : (state.bazarDraft && state.bazarDraft.date);
+        const datePill = pickerDate ? `<span style="background:#047857;color:#fff;padding:6px 10px;border-radius:999px;font-size:11px;white-space:nowrap;font-weight:700">📅 ${formatDateBN(pickerDate)}</span>` : '';
         const confirmLabel = selection.includes('joint') ? 'নির্বাচন করুন (যৌথ বাজার)'
             : (selection.length ? `নির্বাচন করুন (${selection.length} জন)` : 'নির্বাচন করুন');
         return `
@@ -15586,7 +15588,7 @@ width: 2rem;
                             <h3 class="text-base font-extrabold text-slate-900">মেম্বার নির্বাচন করুন</h3>
                             <p class="text-xs text-slate-500 mt-0.5">সিরিয়াল অনুযায়ী সাজানো</p>
                         </div>
-                        <button type="button" data-fn-click="closeModal" class="member-back-btn p-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white">${ICONS.x}</button>
+                        <div class="flex items-center gap-1.5 shrink-0">${datePill}<button type="button" data-fn-click="closeModal" class="member-back-btn p-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white">${ICONS.x}</button></div>
                     </div>
                     <input type="text" placeholder="🔍 নাম, রুম বা সিরিয়াল দিয়ে খুঁজুন" data-fn-input="filterBazarPicker" data-args-input="tv" class="w-full border border-slate-200 rounded-full px-3.5 py-2 text-xs outline-none bg-white">
                     ${isDaily ? `
