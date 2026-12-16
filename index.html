@@ -14530,6 +14530,7 @@ width: 2rem;
     
 
  
+    function setHistoryView(view) { if (!state.historyEditDraft) return; state.historyEditDraft.view = view; render(); try { window.scrollTo(0, 0); } catch (e) {} }
     function openMealHistoryDetail(dateStr, activeSlot = 'lunch', isEditing = false) {
         const approved = getApprovedMembers();
         const existing = state.meals.find(m => m.date === dateStr && m.slot === activeSlot);
@@ -14934,6 +14935,7 @@ width: 2rem;
                         </div>
                     ` : hasAnySlot ? `
                         <div class="space-y-4">
+                            ${draft.view === 'members' ? '' : `
                             <div class="p-4 rounded-2xl text-white space-y-2" style="background:#065F46">
                                 <div class="flex items-center justify-between gap-3">
                                     <div>
@@ -14965,6 +14967,8 @@ width: 2rem;
                                 </div>
                             </div>
 
+                            `}
+                            ${draft.view === 'members' ? `${memberSearchBar('histdetail')}
                             <div>
                                 <div class="text-xs font-bold text-slate-600 mb-2">কার কার মিল ও গেস্ট মিল চালু ছিল:</div>
                                 <div class="space-y-2">
@@ -14972,7 +14976,7 @@ width: 2rem;
                                     const day = getMemberDayMeal(draft.date, u.id);
                                     const feeCount = getUserGuestFeeCount(draft.date, u.id);
                                     return `
-                                            <div role="button" tabindex="0" data-fn-click="openHistoryMemberPopup" data-args-click="s:${u.id}"
+                                            <div role="button" tabindex="0" ${memberSearchAttr(u,'histdetail')} data-fn-click="openHistoryMemberPopup" data-args-click="s:${u.id}"
                                                 class="cursor-pointer flex items-center justify-between gap-2 p-3 rounded-2xl border ${
                                                 day.anyOn ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/40 border-rose-200/70'
                                             }">
@@ -14997,10 +15001,15 @@ width: 2rem;
                                 </div>
                             </div>
 
+                            ` : `
                             <div class="flex items-center gap-2.5 pt-1">
-                                <button data-fn-click="openMealHistoryDetail" data-args-click="s:${draft.date}|s:${draft.slot}|b:true"
+                                <button data-fn-click="setHistoryView" data-args-click="s:members"
                                     class="flex-1 py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition">
-                                    ${ICONS.edit} মিল রেট এডিট
+                                    ${ICONS.edit} মিল এডিট করুন
+                                </button>
+                                <button data-fn-click="openMealHistoryDetail" data-args-click="s:${draft.date}|s:${draft.slot}|b:true"
+                                    class="flex-1 py-3 px-4 rounded-2xl text-white font-bold text-sm flex items-center justify-center gap-2 shadow transition" style="background:#2563EB">
+                                    ${ICONS.edit} রেট এডিট করুন
                                 </button>
                                 ${isMainAdmin(getCurrentUser()) ? `
                                 <button data-fn-click="askDeleteMealSlot" data-args-click="s:${draft.date}|s:${draft.slot}"
@@ -15009,6 +15018,7 @@ width: 2rem;
                                     ${ICONS.trash}
                                 </button>` : ''}
                             </div>
+                            `}
                         </div>
                     ` : `
                         <div class="text-center py-8 px-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
@@ -25001,6 +25011,7 @@ ${drawerShowMain ? `
         onUserSearchInput: onUserSearchInput,
         openEditMessNameModal: openEditMessNameModal,
         openMealHistoryDetail: openMealHistoryDetail,
+        setHistoryView: setHistoryView,
         openMealPdfSheet: openMealPdfSheet,
         printMealPdfSheet: printMealPdfSheet,
         setMealPdfDate: setMealPdfDate,
