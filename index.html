@@ -16193,7 +16193,7 @@ width: 2rem;
 
         if (state.otherExpenses.some(e => e.date === date && (e.title||'').trim() === cleanTitle && Number(e.amount) === numAmt)) { showToast('একই খরচ আগেই আছে — ডাবল যোগ করা যাবে না।', 'error'); return; }
         state.otherExpenses.unshift({
-            id: 'oth-' + date + '-' + cleanTitle + '-' + numAmt,
+            id: 'oth-' + date + '-' + Date.now() + '-' + numAmt,
             year,
             month,
             date,
