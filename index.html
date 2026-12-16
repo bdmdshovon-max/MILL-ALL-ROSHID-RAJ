@@ -23502,7 +23502,7 @@ width: 2rem;
         // জমা-খরচ পেজে সরানো হলো) — renderMemberMeals-এর statLine-এর
         // হুবহু একই মার্কআপ, যাতে বক্সটা দেখতে একই থাকে।
         const statLine = (icon, label, labelW, valueHtml) => `
-                <div class="stat-line bg-white rounded-lg border border-slate-200/70 px-1.5 py-1 flex items-center gap-1 whitespace-nowrap">
+                <div class="stat-line rounded-lg px-1.5 py-1 flex items-center gap-1 whitespace-nowrap" style="${label.includes('সর্বমোট')?'background:#FEF2F2;border:1px solid #FECACA':'background:#fff;border:1px solid rgba(226,232,240,.7)'}">
                     <span class="member-stat-row-icon shrink-0">${icon}</span>
                     <span class="shrink-0" style="width:76px">${label}</span><span class="shrink-0">:</span>
                     <span class="font-extrabold">${valueHtml}</span>
@@ -23540,7 +23540,7 @@ width: 2rem;
                             ${statLine(ICONS.fine, 'জরিমানা', 'w-16', `৳${summary.fineCost}`)}
                             ${statLine(ICONS.expense, 'অন্যান্য বিল', 'w-16', `৳${summary.otherFineCost}`)}
                             ${summary.settleCost > 0 ? statLine(ICONS.users, 'হিসাব বন্ধ', 'w-16', `৳${summary.settleCost}`) : ''}
-                            ${statLine(ICONS.wallet, '<span style="color:#DC2626">সর্বমোট খরচ</span>', 'w-16', `৳${summary.totalCost}`)}
+                            ${statLine(ICONS.wallet, '<span style="color:#DC2626">সর্বমোট খরচ</span>', 'w-16', `<span style="color:#DC2626">৳${summary.totalCost}</span>`)}
                         </div>
                     </div>
 
