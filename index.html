@@ -6137,7 +6137,7 @@ width: 2rem;
                 if (idx.indexOf(key) === -1) idx.push(key);
             } else {
                 const ix = idx.indexOf(key);
-                if (ix !== -1) idx.splice(ix, 1);
+                if (ix === -1) idx.push(key);
             }
             
             if (!_unchanged) {
@@ -7064,16 +7064,7 @@ width: 2rem;
         o.dailyBazarLogs = uniq(o.dailyBazarLogs, b => b.id ? 'id:' + b.id : null);
         o.otherExpenses = uniq(o.otherExpenses, b => b.id ? 'id:' + b.id : null);
         o.gasPurchases = uniq(o.gasPurchases, b => b.id ? 'id:' + b.id : null);
-        if (Array.isArray(o.otherBills)) {
-            const seenGas = {};
-            o.otherBills = o.otherBills.filter(b => {
-                const isGas = b && (b.kind === 'gas' || (b.title||'').indexOf('গ্যাস') !== -1);
-                if (!isGas) return true;
-                const k = b.year + '-' + b.month;
-                if (seenGas[k]) return false;
-                seenGas[k] = 1; return true;
-            });
-        }
+        o.otherBills = uniq(o.otherBills, b => b.id ? 'id:' + b.id : null);
         o.meals = uniq(o.meals, b => b.date + '|' + b.slot, true);
         o.transactions = uniq(o.transactions, b => b.id ? 'id:' + b.id : ((b.settle===true||b.description==='বকেয়া পরিশোধ') ? ['settle',b.userId,b.year,b.month,b.type,b.amount].join('|') : null));
         o.mealCollections = uniq(o.mealCollections, b => [b.date,b.userId,b.slot].join('|'));
