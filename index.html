@@ -22872,6 +22872,20 @@ width: 2rem;
         if (now >= end) return 'after';
         return 'open';
     }
+    function mealSlotHasEntry(dateStr, slot) {
+        const all = collectAllMonthRecordsCached();
+        return (all.meals || []).some(r => r && r.date === dateStr && r.slot === slot);
+    }
+    function isAllDayMealOff(dateStr) {
+        const all = collectAllMonthRecordsCached();
+        return COLLECT_SLOTS.every(sk => {
+            const m = (all.meals || []).find(r => r && r.date === dateStr && r.slot === sk);
+            if (!m) return false;
+            const on = Object.values(m.records || {}).filter(Boolean).length;
+            const g = Object.values(m.guestRecords || {}).reduce((s2, v) => s2 + sanitizeGuestCount(v), 0);
+            return on === 0 && g === 0;
+        });
+    }
     // লিংক থেকে সংগ্রহ — মেম্বারের মতোই সময়ের ভিতরে
     function askLinkCollect(userId) {
         const dateStr = state.adminCollectDate || getTodayStr();
@@ -22960,9 +22974,10 @@ width: 2rem;
         const serial = getMemberSerial(user);
         return `<span class="relative shrink-0 inline-flex">${renderAvatar(user, 'w-11 h-11')}${serial !== null ? `<span class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full text-white text-[11px] font-extrabold flex items-center justify-center" style="background:#059669;border:1.5px solid #FFFFFF">${pad2(serial)}</span>` : ''}</span>`;
     }
-    function collectStatusPillHtml(status) {
+    function collectStatusPillHtml(status, dateStr, slot) {
+        const noEntry = status === 'off' && dateStr && slot && !mealSlotHasEntry(dateStr, slot);
         const c = status === 'collected' ? '#059669' : status === 'pending' ? '#DC2626' : '#9CA3AF';
-        const t = status === 'collected' ? 'সংগৃহীত ✓' : status === 'pending' ? 'সংগ্রহ বাকি' : 'মিল অফ';
+        const t = status === 'collected' ? 'সংগৃহীত ✓' : status === 'pending' ? 'সংগ্রহ বাকি' : noEntry ? 'মিল এন্ট্রি হয়নি' : 'মিল অফ';
         return `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap" style="background:#FFFFFF;border:1.5px solid ${c};color:${c}">${t}</span>`;
     }
     // সিরিয়াল ক্রমে মেম্বার সারি — editable হলে এডিট বোতামও (মিল অফে নয়)
@@ -22989,7 +23004,7 @@ width: 2rem;
                             <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || '')}</div>
                         </div>
                         <div class="flex flex-col items-end gap-1 shrink-0" style="margin-top:-4px">
-                            ${collectStatusPillHtml(status)}
+                            ${collectStatusPillHtml(status, dateStr, slot)}
                             ${editable === 'link' ? (status === 'pending' ? (winState === 'open' ? `<button type="button" data-fn-click="askLinkCollect" data-args-click="s:${u.id}" class="px-3 py-1.5 rounded-full text-xs font-extrabold text-white whitespace-nowrap" style="background:#2563EB">সংগৃহীত করুন</button>` : `<button type="button" disabled class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280">${winState === 'before' ? 'এখনো সময় হয়নি' : 'সময় শেষ'}</button>`) : '') : editable && status !== 'off' ? `<button type="button" data-fn-click="askAdminCollectEdit" data-args-click="s:${u.id}" class="px-3 py-1.5 rounded-full text-xs font-extrabold text-white whitespace-nowrap" style="background:${status === 'collected' ? '#F59E0B' : '#2563EB'}">${status === 'collected' ? 'ফিরিয়ে আনুন' : 'সংগৃহীত করুন'}</button>` : ''}
                         </div>
                     </div>`;
@@ -23009,7 +23024,7 @@ width: 2rem;
                         <div class="flex gap-2"><input type="date" value="${dateStr}" data-fn-change="setMemberCollectDate" data-args-change="tv" ${off ? 'disabled' : ''}
                             class="flex-1 min-w-0 px-4 py-1.5 rounded-2xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-bold text-slate-800${off ? ' opacity-50' : ''}">${weekdayBox(dateStr,'y')}</div>
                     </div>
-                    <div class="space-y-2">
+                    ${isAllDayMealOff(dateStr) ? `<div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:14px;padding:14px;text-align:center"><div style="color:#E11D48;font-size:15px;font-weight:800">মিল OFF</div><div style="font-size:11px;color:#64748B;margin-top:3px">এই তারিখে সারাদিনের মিল অফ ছিল</div></div>` : `<div class="space-y-2">
                         ${COLLECT_SLOTS.map(sk => {
                             const status = mealCollectStatus(dateStr, sk, user.id);
                             const winState = collectWindowState(dateStr, sk);
@@ -23019,13 +23034,14 @@ width: 2rem;
                                 ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#FACC15;color:#713F12;min-width:128px">সংগৃহীত ✓</button>`
                                 : status === 'pending'
                                 ? `<button type="button" ${off ? 'disabled' : ''} data-fn-click="memberCollectMeal" data-args-click="s:${sk}" class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap${off ? ' opacity-50' : ''}" style="background:#059669;min-width:128px">সংগ্রহ করুন</button>`
+                                : !mealSlotHasEntry(dateStr, sk) ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280;min-width:128px">${winState === 'before' ? 'এখনো সময় হয়নি' : 'মিল এন্ট্রি হয়নি'}</button>`
                                 : `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap" style="background:#9CA3AF;min-width:128px">মিল OFF</button>`;
                             return `<div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white" style="border:1px solid #FDE68A">
                                 <div class="font-extrabold text-slate-900 text-sm">${sk==='lunch'?'🍚':sk==='dinner'?'🍽️':'🍳'} ${MEAL_SLOTS[sk].label}</div>
                                 ${btn}
                             </div>`;
                         }).join('')}
-                    </div>
+                    </div>`}
                 </div>`;
     }
     // মিল ON/OFF / মিল সংগ্রহ পেজ — ON/OFF বক্স অপরিবর্তিত, নিচে সংগ্রহ বক্স
