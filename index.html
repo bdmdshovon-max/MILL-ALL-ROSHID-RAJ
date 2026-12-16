@@ -14890,7 +14890,7 @@ width: 2rem;
                 <div class="space-y-4">
                     <div>
                         <span class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold mb-1">মিল হিস্ট্রি ও এডিট</span>
-                        <h3 class="text-lg font-bold text-slate-900">${formatDateBN(draft.date)}</h3>
+                        <div class="flex gap-2" style="margin-top:8px"><span class="flex-1 min-w-0 flex items-center px-4 rounded-2xl border border-slate-300 text-sm font-bold" style="color:${hasAnySlot && dayTotals.totalOn === 0 && dayTotals.totalGuests === 0 ? '#DC2626' : '#059669'};padding-top:9px;padding-bottom:9px">📅 ${formatDateBN(draft.date)}</span><span class="flex items-center justify-center px-4 rounded-2xl border border-slate-300 text-sm font-bold text-slate-900" style="padding-top:9px;padding-bottom:9px">${getWeekdayBN(draft.date)}</span></div>
                     </div>
 
                     ${draft.isEditing ? `
@@ -14934,7 +14934,7 @@ width: 2rem;
                         </div>
                     ` : hasAnySlot ? `
                         <div class="space-y-4">
-                            <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-2">
+                            <div class="p-4 rounded-2xl text-white space-y-2" style="background:#065F46">
                                 <div class="flex items-center justify-between gap-3">
                                     <div>
                                         <div class="text-xs text-slate-400">সারাদিনের মিলের হিসাব</div>
@@ -14950,13 +14950,17 @@ width: 2rem;
                                         </div>
                                     </div>
                                 </div>
-                                <div class="pt-2 border-t border-slate-700 space-y-1.5">${(() => {
+                                <div style="border-radius:14px;overflow:hidden;margin-top:10px">${(() => {
                                     const ex = getExtraMealRecord(draft.date) || {};
-                                    const c = (l, v, col, red) => `<div class="flex-1 flex items-center justify-between" style="min-width:0;gap:2px;padding:7px 4px;border-radius:10px;background:${red ? '#F87171' : '#FFFFFF'}"><span class="truncate" style="font-size:10.5px;color:${red ? '#FFFFFF' : '#111827'}">${l}</span><span class="shrink-0 text-center font-extrabold" style="min-width:18px;padding:1px 3px;border:1px solid #E2E8F0;border-radius:6px;background:#FFFFFF;color:${col};font-size:10px;line-height:1.3">${v}</span></div>`;
-                                    return ['lunch', 'dinner', 'morning'].map(sk => {
-                                        const s = dayTotals.slots[sk] || { rate: 0, on: 0, guests: 0, bill: 0 };
-                                        return `<div class="flex" style="gap:5px;min-width:0"><div class="shrink-0 flex items-center justify-center" style="width:28px;border-radius:10px;background:#FFFFFF;color:#047857;overflow:hidden"><span class="whitespace-nowrap font-extrabold" style="font-size:11px;transform:rotate(-90deg)">${MEAL_SLOTS[sk].label}</span></div>${c('রেট', '৳' + s.rate, '#059669')}${c('ON', s.on, '#059669')}${c('গেস্ট', s.guests, '#D97706')}${c('অতিরিক্ত', sanitizeExtraMealCount(ex[sk]), '#2563EB')}${c('বিল', '৳' + s.bill, '#DC2626', true)}</div>`;
+                                    const th = 'border:1px solid #E5E7EB;padding:5px 2px;text-align:center';
+                                    const td = th;
+                                    let rows = `<tr><th style="${th};background:#F1F5F9;color:#475569">বেলা</th><th style="${th};background:#F8FAFC;color:#000000">রেট</th><th style="${th};background:#F8FAFC;color:#000000">ON</th><th style="${th};background:#F8FAFC;color:#000000">গেস্ট</th><th style="${th};background:#F8FAFC;color:#000000">অতি</th><th style="${th};background:#ECFDF5;color:#059669">সর্বমোট</th><th style="${th};background:#FEE2E2;color:#000000">বিল</th></tr>`;
+                                    rows += ['lunch', 'dinner', 'morning'].map(sk => {
+                                        const sl = dayTotals.slots[sk] || { rate: 0, on: 0, guests: 0, bill: 0 };
+                                        const extra = sanitizeExtraMealCount(ex[sk]);
+                                        return `<tr><td style="${td};background:#F1F5F9;color:#065F46;font-weight:800">${MEAL_SLOTS[sk].label}</td><td style="${td};color:#059669;font-weight:800">৳${sl.rate}</td><td style="${td};color:#000000;font-weight:800">${sl.on}</td><td style="${td};color:#D97706;font-weight:800">${sl.guests}</td><td style="${td};color:#2563EB;font-weight:800">${extra}</td><td style="${td};background:#ECFDF5;color:#059669;font-weight:800">${sl.on + sl.guests + extra}</td><td style="${td};color:#DC2626;font-weight:800">৳${sl.bill}</td></tr>`;
                                     }).join('');
+                                    return `<table style="width:100%;border-collapse:collapse;background:#FFFFFF;color:#000000;font-size:11px;text-align:center;table-layout:fixed"><colgroup><col style="width:13%"><col style="width:11%"><col style="width:10%"><col style="width:11%"><col style="width:10%"><col style="width:15%"><col style="width:30%"></colgroup>${rows}</table>`;
                                 })()}
                                 </div>
                             </div>
