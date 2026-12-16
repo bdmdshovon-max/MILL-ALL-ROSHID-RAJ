@@ -15871,7 +15871,7 @@ width: 2rem;
     function toggleBazarDone(id) {
         const item = state.bazarSchedule.find(b => b.id === id);
         if (!item) return;
-        item.done = !item.done;
+        item.done = !item.done; if(item.done)item.mealOff=false; state.bazarStatusMenu=null;
         saveData();
         render();
     }
@@ -21333,7 +21333,7 @@ width: 2rem;
                                     const member = getUserById(b.userId);
                                     return `
                                             <div ${memberSearchAttr(member,'abazar')} class="cv rounded-2xl bg-white border border-slate-200/80" style="overflow:visible">
-                                                <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB;border-radius:16px 16px 0 0">
+                                                <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB;border-radius:15px 15px 0 0">
                                                     <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#047857;align-self:center">📅</span>
                                                     <span class="font-bold text-sm" style="color:#047857">${formatDateBN(dateStr)}</span>
                                                     <span style="width:4px;height:4px;border-radius:9999px;background:#6B7280;flex-shrink:0"></span>
@@ -21348,10 +21348,9 @@ width: 2rem;
                                                         <div class="font-bold text-sm" style="color:#2563EB;line-height:1.35">${escapeHtml(member ? member.name : 'অজানা মেম্বার')}</div>
                                                         <div class="text-[11px]" style="color:#6B7280;line-height:1.15;margin-top:-2px">${escapeHtml(member && member.room ? (String(member.room).startsWith('রুম') ? member.room : 'রুম ' + member.room) : '')}</div>
                                                     </div>
-                                                    </div>
                                                     <div class="shrink-0" style="position:relative;display:flex;align-items:center">
 
-                                                        ${b.mealOff?`<button data-fn-click="toggleBazarMealOff" data-args-click="s:${b.id}" style="width:88px;height:24px;flex:none;padding:0;border-radius:9999px;border:1px solid #DC2626;background:#DC2626;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল OFF</button>`:b.done?`<button data-fn-click="toggleBazarDone" data-args-click="s:${b.id}" style="width:88px;height:24px;flex:none;padding:0;border-radius:9999px;border:1px solid #059669;background:#059669;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">সম্পন্ন হয়েছে</button>`:`<button data-fn-click="toggleBazarStatusMenu" data-args-click="s:${b.id}" style="width:88px;height:24px;flex:none;padding:0;border-radius:9999px;border:1px solid #F59E0B;background:#F59E0B;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">সম্পন্ন হয়নি ▾</button>${state.bazarStatusMenu===b.id?`<span style="position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;gap:6px"><button data-fn-click="setBazarDone" data-args-click="s:${b.id}" style="width:88px;height:24px;flex:none;padding:0;border-radius:9999px;border:1px solid #059669;background:#059669;color:#FFFFFF;font-size:11px;font-weight:700">সম্পন্ন হয়েছে</button><button data-fn-click="toggleBazarMealOff" data-args-click="s:${b.id}" style="width:88px;height:24px;flex:none;padding:0;border-radius:9999px;border:1px solid #DC2626;background:#DC2626;color:#FFFFFF;font-size:11px;font-weight:700">মিল OFF</button></span>`:''}`}
+                                                        ${b.mealOff?`<button data-fn-click="toggleBazarMealOff" data-args-click="s:${b.id}" style="width:88px;height:24px;flex:none;padding:0;border-radius:9999px;border:1px solid #DC2626;background:#DC2626;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল OFF</button>`:b.done?`<button data-fn-click="toggleBazarDone" data-args-click="s:${b.id}" style="width:88px;height:24px;flex:none;padding:0;border-radius:9999px;border:1px solid #059669;background:#059669;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">সম্পন্ন হয়েছে</button>`:`<button data-fn-click="toggleBazarStatusMenu" data-args-click="s:${b.id}" style="width:88px;height:24px;flex:none;padding:0;border-radius:9999px;border:1px solid #F59E0B;background:#F59E0B;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">সম্পন্ন হয়নি ▾</button>${state.bazarStatusMenu===b.id?`<span style="position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;gap:6px"><button data-fn-click="setBazarDone" data-args-click="s:${b.id}" style="width:88px;height:24px;flex:none;padding:0;border-radius:9999px;border:1px solid #059669;background:#059669;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">সম্পন্ন হয়েছে</button><button data-fn-click="toggleBazarMealOff" data-args-click="s:${b.id}" style="width:88px;height:24px;flex:none;padding:0;border-radius:9999px;border:1px solid #DC2626;background:#DC2626;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল OFF</button></span>`:``}`}
                                                     </div>
                                                 </div>
                                             </div>
