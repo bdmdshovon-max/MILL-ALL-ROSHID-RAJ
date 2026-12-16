@@ -14020,7 +14020,7 @@ width: 2rem;
         const bn = (n) => digitsToBn(String(n));
         const th = 'border:1px solid #E5E7EB;padding:3px;background:#F8FAFC;font-weight:400';
         const td = 'border:1px solid #E5E7EB;padding:3px';
-        const row = (label, vals, bold) => `<tr><td style="${td};text-align:left">${label}</td>${vals.map(v => `<td style="${td}">${bold ? `<b>${bn(v)}টি</b>` : `${bn(v)}টি`}</td>`).join('')}</tr>`;
+        const row = (label, vals, bold) => bold ? `<tr style="background:#FEE2E2"><td style="border:1px solid #FECACA;padding:3px;text-align:left;color:#000000">${label}</td>${vals.map(v => `<td style="border:1px solid #FECACA;padding:3px;color:#DC2626"><b>${bn(v)}টি</b></td>`).join('')}</tr>` : `<tr><td style="${td};text-align:left">${label}</td>${vals.map(v => `<td style="${td}">${bn(v)}টি</td>`).join('')}</tr>`;
         const slots = ['lunch', 'dinner', 'morning'];
         return `<span style="background:#FFFFFF;border-radius:14px;overflow:hidden;display:block"><table style="width:100%;border-collapse:collapse;font-size:11px;text-align:center;color:#000000;line-height:1.15"><tr><th style="${th}"></th>${slots.map(sk => `<th style="${th}">${MEAL_SLOTS[sk].label}</th>`).join('')}</tr>${row('মিল', slots.map(sk => s.slotStats[sk].on))}${row('অতিরিক্ত', slots.map(sk => s.slotStats[sk].extras))}${row('সর্বমোট', slots.map(sk => s.slotStats[sk].total), true)}</table></span><div style="display:flex;gap:8px;margin-top:5px"><span style="flex:1;background:#FFFFFF;border-radius:999px;padding:4px 8px;text-align:center;font-size:11px;color:#000000;white-space:nowrap">গেস্ট: <b>${bn(s.guestCount)} জন</b></span><span style="flex:1;background:#FFFFFF;border-radius:999px;padding:4px 8px;text-align:center;font-size:11px;color:#000000;white-space:nowrap">সর্বমোট টাকা: <b style="color:#DC2626">৳${(s.mealBill || 0) + (s.guestFeeTotal || 0)}</b></span></div>`;
     }
@@ -20535,6 +20535,7 @@ width: 2rem;
     function renderAdminMeal() {
         if (!state.mealEntryOpen) {
             const daysInMonth = new Date(state.selectedYear, state.selectedMonth + 1, 0).getDate();
+            const _now = new Date(); const todayStr = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`;
             const bn = (n) => digitsToBn(String(n));
             let cards = '';
             for (let d = 1; d <= daysInMonth; d++) {
@@ -20553,12 +20554,13 @@ width: 2rem;
                 const weekday = DAYS_BN[new Date(state.selectedYear, state.selectedMonth, d).getDay()] || '';
                 const th = 'border:1px solid #E5E7EB;padding:2px 6px;background:#F8FAFC;font-weight:400';
                 const td = 'border:1px solid #E5E7EB;padding:2px 6px;font-size:11px';
-                const btn = !hasEntry
+                const futureLocked = dateStr > todayStr && !hasEntry;
+                const btn = futureLocked ? `<span style="width:118px;height:26px;flex:none;padding:0;border-radius:9999px;border:1px solid #E5E7EB;background:#E5E7EB;color:#64748B;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">এখনো ডেট আসেনি</span>` : !hasEntry
                     ? `<button data-fn-click="openMealEntryDate" data-args-click="s:${dateStr}" style="width:118px;height:26px;flex:none;padding:0;border-radius:9999px;border:1px solid #F59E0B;background:#F59E0B;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল এন্ট্রি দিন</button>`
                     : (state.mealEntryMenuDate === dateStr
                         ? `<span style="width:120px;flex:none;box-sizing:border-box;background:#FFFFFF;border:1.5px solid #059669;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px"><button data-fn-click="toggleMealEntryMenu" data-args-click="s:${dateStr}" style="background:none;border:none;padding:0;color:#059669;font-size:11px;font-weight:700;text-align:center;white-space:nowrap;cursor:pointer">মিল এন্ট্রি হয়েছে ▾</button><button data-fn-click="openMealEntryDate" data-args-click="s:${dateStr}" style="width:100%;height:28px;flex:none;padding:0;border-radius:9999px;border:1px solid #2563EB;background:#2563EB;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">এডিট করুন</button></span>`
                         : `<button data-fn-click="toggleMealEntryMenu" data-args-click="s:${dateStr}" style="width:118px;height:26px;flex:none;padding:0;border-radius:9999px;border:1px solid #059669;background:#059669;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল এন্ট্রি হয়েছে</button>`);
-                cards += `<div style="border:2px solid #E5E7EB;border-radius:16px;overflow:hidden;background:#FFFFFF"><div style="background:#F1F5F9;padding:5px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center"><span style="color:#DC2626;font-weight:700">📅 ${formatDateBN(dateStr)}</span><span style="color:#64748B">${weekday}</span></div><div style="padding:8px 12px;background:#FFFFFF;display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;display:inline-block"><table style="border-collapse:collapse;font-size:9px;text-align:center;line-height:1.1;font-weight:400"><tr><th style="${th}">দুপুর</th><th style="${th}">রাত</th><th style="${th}">সকাল</th><th style="border:1px solid #E5E7EB;padding:2px 6px;background:#FEE2E2;font-weight:400">সর্বমোট টাকা</th></tr><tr><td style="${td}">${bn(totals.lunch)}</td><td style="${td}">${bn(totals.dinner)}</td><td style="${td}">${bn(totals.morning)}</td><td style="${td}"><b style="color:#DC2626">৳${money}</b></td></tr></table></span>${btn}</div></div>`;
+                cards += `<div style="border:2px solid #E5E7EB;border-radius:16px;overflow:hidden;background:#FFFFFF"><div style="background:#F1F5F9;padding:5px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center"><span style="color:${futureLocked ? '#000000' : '#DC2626'};font-weight:700">📅 ${formatDateBN(dateStr)}</span><span style="color:${futureLocked ? '#94A3B8' : '#64748B'}">${weekday}</span></div><div style="padding:8px 12px;background:#FFFFFF;display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;display:inline-block;${futureLocked ? 'color:#94A3B8' : '' }"><table style="border-collapse:collapse;font-size:9px;text-align:center;line-height:1.1;font-weight:400"><tr><th style="${th}">দুপুর</th><th style="${th}">রাত</th><th style="${th}">সকাল</th><th style="border:1px solid #E5E7EB;padding:2px 6px;background:${futureLocked ? '#F1F5F9' : '#FEE2E2'};font-weight:400">সর্বমোট টাকা</th></tr><tr><td style="${td}">${bn(totals.lunch)}</td><td style="${td}">${bn(totals.dinner)}</td><td style="${td}">${bn(totals.morning)}</td><td style="${td}"><b style="color:${futureLocked ? '#94A3B8' : '#DC2626'}">৳${money}</b></td></tr></table></span>${btn}</div></div>`;
             }
             return `<div class="space-y-5 animate-fade-up"><div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5"><h2 class="font-extrabold text-slate-900 text-base">মিল ও গেস্ট মিল এন্ট্রি</h2><p class="text-xs text-slate-500">তারিখ অনুযায়ী মিল এন্ট্রি দিন বা এডিট করুন</p></div><div style="display:flex;flex-direction:column;gap:12px">${cards}</div></div>`;
         }
@@ -20573,14 +20575,14 @@ width: 2rem;
                 <div class="space-y-5 animate-fade-up">
                     
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div style="flex:1;min-width:0">
                                 <h2 class="font-extrabold text-slate-900 text-base">মিল ও গেস্ট মিল এন্ট্রি</h2>
-                                <p class="text-xs text-slate-500">প্রতি বেলার রেট দিন, মেম্বারের বক্সে চাপ দিয়ে সেই বেলার মিল অন করুন, গেস্ট থাকলে সংখ্যা লিখুন</p>
+                                <p class="text-slate-500" style="font-size:11px;white-space:nowrap">প্রতি বেলার রেট দিন, মেম্বারের বক্সে চাপ দিয়ে মিল অন করুন</p>
                             </div>
-                            ${anyExisting ? `<span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold">এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)</span>` : ''}
                             <button data-fn-click="closeMealEntry" aria-label="বন্ধ করুন" style="background:#1F2937;color:#FFFFFF;width:32px;height:32px;flex:none;border:none;border-radius:10px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center">✕</button>
                         </div>
+                        ${anyExisting ? `<span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold" style="display:inline-block">এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)</span>` : ''}
 
                         
                         <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/90 text-xs text-amber-900 flex items-start gap-2">
