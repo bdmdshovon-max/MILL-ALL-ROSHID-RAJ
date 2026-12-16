@@ -16130,7 +16130,7 @@ width: 2rem;
                                         </div>
                                         <div style="padding:10px 12px" class="space-y-2">
                                             <div class="bazar-log-by text-xs text-slate-500 truncate">বাজারকারী: <strong class="text-slate-700">${escapeHtml(member ? `${member.name} (${member.room})` : 'ছাত্রাবাস যৌথ বাজার')}</strong></div>
-                                        <div class="grid grid-cols-3 gap-2">
+                                        ${budget===0&&spent===0?`<div style="border:1px solid #FECACA;background:#FEF2F2;border-radius:12px;padding:10px;text-align:center;color:#DC2626"><b>মিল OFF</b><div style="font-size:11px;color:#991B1B">এই দিন বাজার হয়নি</div></div>`:`<div class="grid grid-cols-3 gap-2">
                                             <div class="p-2 rounded-xl border" style="background:#FFFFFF;border-color:#FED7AA">
                                                 <div class="text-[10px] text-slate-500">বাজেট</div>
                                                 <div class="text-sm font-extrabold mt-0.5" style="color:#EA580C">৳${budget}</div>
@@ -16143,7 +16143,7 @@ width: 2rem;
                                                 <div class="text-[10px] text-slate-500">${diff < 0 ? 'বাড়তি' : 'অবশিষ্ট'}</div>
                                                 <div class="text-sm font-extrabold mt-0.5" style="color:${diff < 0 ? '#B91C1C' : '#047857'}">৳${Math.abs(diff)}</div>
                                             </div>
-                                        </div>
+                                        </div>`}
 
                                         ${item.note ? `<div class="text-xs text-slate-600 pt-0.5">বিবরণ: ${escapeHtml(item.note)}</div>` : ''}
                                         </div>
