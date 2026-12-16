@@ -5210,7 +5210,7 @@ width: 2rem;
         adminOtherSubTab: 'expense',
         memberBillsTab: 'gas', memberMealTab: 'onoff', 
         memberCollectDate: null, 
-        adminCollectDate: null, 
+        adminCollectDate: null, adminCollectOpen: false,
         adminCollectSlot: 'lunch', collectSearch: '', 
 
         gasDraft: {
@@ -22837,6 +22837,8 @@ width: 2rem;
         ensureCollectMonthLoaded(dateStr);
         render();
     }
+    function openAdminCollectDate(dateStr) { state.adminCollectDate = dateStr; state.adminCollectOpen = true; state.collectSearch = ''; render(); }
+    function closeAdminCollectDate() { state.adminCollectOpen = false; state.collectSearch = ''; render(); }
     function setAdminCollectSlot(slot) {
         if (!COLLECT_SLOTS.includes(slot)) return;
         state.adminCollectSlot = slot;
@@ -23085,10 +23087,40 @@ width: 2rem;
         const slot = COLLECT_SLOTS.includes(state.adminCollectSlot) ? state.adminCollectSlot : 'lunch';
         const parts = dateStr.split('-').map(Number);
         const subBlocked = isSubAdminActive(viewer) && !isMonthAllocatedForUser(viewer, parts[0], parts[1] - 1);
+        if (!state.adminCollectOpen) {
+            const y = state.selectedYear, mo = state.selectedMonth;
+            const days = new Date(y, mo + 1, 0).getDate();
+            const all = collectAllMonthRecordsCached();
+            let cards = '';
+            for (let d = 1; d <= days; d++) {
+                const ds = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+                const wd = DAYS_BN[new Date(y, mo, d).getDay()] || '';
+                const stats = COLLECT_SLOTS.map(sk => {
+                    const m = (all.meals || []).find(r => r && r.date === ds && r.slot === sk);
+                    const on = m ? Object.values(m.records || {}).filter(Boolean).length : 0;
+                    const col = (all.mealCollections || []).filter(c => c && c.date === ds && c.slot === sk).length;
+                    return { on, col, pend: Math.max(0, on - col), has: !!m };
+                });
+                const allOff = isAllDayMealOff(ds);
+                const noEntry = stats.every(x => !x.has);
+                const future = ds > getTodayStr();
+                const allCol = stats.some(x => x.on > 0) && stats.every(x => x.pend === 0);
+                const ash = noEntry || (future && noEntry);
+                const dateColor = allOff ? '#DC2626' : allCol ? '#D97706' : ash ? '#94A3B8' : stats.some(x => x.has) ? '#059669' : '#000000';
+                const btn = allOff ? `<button type="button" data-fn-click="openAdminCollectDate" data-args-click="s:${ds}" style="background:#DC2626;color:#FFFFFF;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;white-space:nowrap">সব মিল OFF</button>`
+                    : noEntry ? `<button type="button" disabled style="background:#E5E7EB;color:#6B7280;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;white-space:nowrap">${future ? 'এখনো সময় হয়নি' : 'মিল এন্ট্রি হয়নি'}</button>`
+                    : allCol ? `<button type="button" data-fn-click="openAdminCollectDate" data-args-click="s:${ds}" style="background:#FACC15;color:#713F12;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;white-space:nowrap">সংগৃহীত হয়েছে ✓</button>`
+                    : `<button type="button" data-fn-click="openAdminCollectDate" data-args-click="s:${ds}" style="background:#059669;color:#FFFFFF;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;white-space:nowrap">সংগ্রহ দেখুন</button>`;
+                const cell = (v, color) => `<span style="padding:1px;border-right:1px solid #E2E8F0;${color ? 'color:' + color + ';' : ''}"><b>${bn(v)}</b></span>`;
+                const row = (label, vals, color) => `<div style="display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;border-top:1px solid #E2E8F0"><span style="padding:1px;border-right:1px solid #E2E8F0">${label}</span>${vals.map(v => cell(v, ash ? '#94A3B8' : color)).join('')}</div>`;
+                cards += `<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;margin-bottom:12px"><div style="background:#F1F5F9;padding:5px 12px;font-size:12px;display:flex;justify-content:space-between"><span style="color:${dateColor};font-weight:700">📅 ${formatDateBN(ds)}</span><span style="color:${ash ? '#94A3B8' : '#64748B'}">${wd}</span></div><div style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="border:1px solid #E2E8F0;border-radius:5px;overflow:hidden;font-size:7px;text-align:center;width:120px;line-height:1.35;${ash ? 'color:#94A3B8' : ''}"><div style="display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;background:#F1F5F9;font-weight:800"><span style="padding:1px;border-right:1px solid #E2E8F0">বেলা</span><span style="padding:1px;border-right:1px solid #E2E8F0">দুপুর</span><span style="padding:1px;border-right:1px solid #E2E8F0">রাত</span><span style="padding:1px">সকাল</span></div>${row('মিল ON', stats.map(x => x.on), '')}${row('সংগৃহীত', stats.map(x => x.col), '#D97706')}${row('সংগ্রহ হয়নি', stats.map(x => x.pend), '#DC2626')}</div>${btn}</div></div>`;
+            }
+            return `<div class="space-y-4 animate-fade-up"><button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← হোমে ফিরুন</button><div class="member-tab-title">${ICONS.basket}<span>মিল সংগ্রহ</span></div>${subBlocked ? `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-600">এই মাসে আপনার অ্যাক্সেস নেই</div>` : cards}</div>`;
+        }
         return `
                 <div class="space-y-4 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
-                        ← হোমে ফিরুন
+                    <button data-fn-click="closeAdminCollectDate" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
+                        ← তারিখে ফিরুন
                     </button>
                     <div class="member-tab-title">
                         ${ICONS.basket}
@@ -25027,6 +25059,8 @@ ${drawerShowMain ? `
         setAdminCollectSlot: setAdminCollectSlot, onCollectSearchInput: onCollectSearchInput,
         memberCollectMeal: memberCollectMeal,
         askLinkCollect: askLinkCollect,
+        openAdminCollectDate: openAdminCollectDate,
+        closeAdminCollectDate: closeAdminCollectDate,
         askAdminCollectEdit: askAdminCollectEdit,
         menuGoAdminMealCollect: menuGoAdminMealCollect,
         toggleMealCarryForward: toggleMealCarryForward,
