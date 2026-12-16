@@ -23532,15 +23532,15 @@ width: 2rem;
                     </div>
 
                     <div class="member-stat-card member-stat-card--cost bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center overflow-hidden">
-                        <div class="box-head-strip" style="background-color:#4F46E5">খরচের হিসাব</div>
-                        <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-white">
+                        <div class="box-head-strip" style="background-color:#4F46E5">সর্বমোট খরচের হিসাব</div>
+                        <div class="mt-1.5 grid grid-cols-2 gap-1.5 text-[11px] font-bold text-left text-white">
                             ${statLine(ICONS.utensils, 'মিল বাবদ', 'w-16', `৳${summary.mealBaseCost}`)}
                             ${statLine(ICONS.guest, 'গেস্ট অতিরিক্ত', 'w-16', `৳${summary.guestExtraTotal}`)}
                             ${statLine(ICONS.flame, 'গ্যাস বিল', 'w-16', `৳${summary.billCost}`)}
                             ${statLine(ICONS.fine, 'জরিমানা', 'w-16', `৳${summary.fineCost}`)}
                             ${statLine(ICONS.expense, 'অন্যান্য বিল', 'w-16', `৳${summary.otherFineCost}`)}
                             ${summary.settleCost > 0 ? statLine(ICONS.users, 'হিসাব বন্ধ', 'w-16', `৳${summary.settleCost}`) : ''}
-                            ${statLine(ICONS.wallet, 'সর্বমোট', 'w-16', `৳${summary.totalCost}`)}
+                            ${statLine(ICONS.wallet, '<span style="color:#DC2626">সর্বমোট খরচ</span>', 'w-16', `৳${summary.totalCost}`)}
                         </div>
                     </div>
 
