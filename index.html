@@ -16512,7 +16512,7 @@ width: 2rem;
                 state.transactions.splice(rIdx, 1);
             }
         });
-        state.otherBills = state.otherBills.filter(b => b.id !== billId);
+        markDeletedIds([billId],bill.year,bill.month);state.otherBills = state.otherBills.filter(b => b.id !== billId);
         if (state.billDraft.editId === billId) cancelBillEdit();
         if (!opts.quiet) {
             saveData();
