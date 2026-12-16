@@ -10941,7 +10941,7 @@ width: 2rem;
         
         
         
-        const _ledHidden = (parsed && parsed.ledgerHiddenAll === true) || (state.ledgerHiddenAllByMonth && state.ledgerHiddenAllByMonth[key] === true);
+        const _ledHidden = false;
         if (_ledHidden && !(parsed && parsed.ledgerHiddenAll === true)) assignMonthExtrasMerged = true;
         monthCache[key] = { ...finalArrs, hiddenLedgerTxIdsByUser: _hidMap, ledgerHiddenAll: _ledHidden, deletedIds: Array.from(_delSetA) }; if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={}; state.deletedIdsByMonth[key]=Array.from(_delSetA);
         updateMonthStatsCache(year, month, finalArrs);
