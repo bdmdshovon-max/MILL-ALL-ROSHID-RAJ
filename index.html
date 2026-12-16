@@ -16560,7 +16560,7 @@ width: 2rem;
                 state.transactions.splice(rIdx, 1);
             }
         });
-        state.fines = state.fines.filter(f => f.id !== fineId);
+        markDeletedIds([fineId],fine.year,fine.month);state.fines = state.fines.filter(f => f.id !== fineId);
         if (!opts.quiet) {
             saveData();
             showToast(`${fDelTitle} মুছে ফেলা হয়েছে — চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হয়েছে।`, 'info');
