@@ -9896,7 +9896,7 @@ width: 2rem;
             if (!dataCleanupV3bRetryScheduled && dataCleanupV3bRetryCount < 20) {
                 dataCleanupV3bRetryScheduled = true;
                 dataCleanupV3bRetryCount++;
-                setTimeout(() => { dataCleanupV3bRetryScheduled = false; /*disabled*/ }, 3000);
+                setTimeout(() => { dataCleanupV3bRetryScheduled = false; maybeRunDataCleanupV3b(); }, 3000);
             }
             return;
         }
@@ -10255,7 +10255,7 @@ width: 2rem;
             if (!dataCleanupV3cRetryScheduled && dataCleanupV3cRetryCount < 20) {
                 dataCleanupV3cRetryScheduled = true;
                 dataCleanupV3cRetryCount++;
-                setTimeout(() => { dataCleanupV3cRetryScheduled = false; /*disabled*/ }, 3000);
+                setTimeout(() => { dataCleanupV3cRetryScheduled = false; maybeRunDataCleanupV3c(); }, 3000);
             }
             return;
         }
@@ -10620,7 +10620,7 @@ width: 2rem;
             if (!dataCleanupV3dRetryScheduled && dataCleanupV3dRetryCount < 20) {
                 dataCleanupV3dRetryScheduled = true;
                 dataCleanupV3dRetryCount++;
-                setTimeout(() => { dataCleanupV3dRetryScheduled = false; /*disabled*/ }, 3000);
+                setTimeout(() => { dataCleanupV3dRetryScheduled = false; maybeRunDataCleanupV3d(); }, 3000);
             }
             return;
         }
@@ -10641,12 +10641,12 @@ width: 2rem;
     function afterHandshakeReady() {
         try { localStorage.removeItem(STORAGE_KEY + '_legacy_v1'); } catch (e) {   }
         if (isAdminEntry() && !state.currentUserId) { tryAdminLinkAutoEnter(); render(); }
-        /*disabled*/ 
-        /*disabled*/ 
+        maybeRunDataCleanup(); 
+        maybeRunDataCleanupV2(); 
         /*maybeRunDataCleanupV3 disabled*/ 
-        /*disabled*/ 
-        /*disabled*/ 
-        /*disabled*/ 
+        maybeRunDataCleanupV3b(); 
+        maybeRunDataCleanupV3c(); 
+        maybeRunDataCleanupV3d(); 
         
         
         
@@ -10751,9 +10751,9 @@ width: 2rem;
             }
             loadMonthDoc(state.selectedYear, state.selectedMonth);
             if (state.dataCleanupV3 && state.dataCleanupV3.done) /*disabled*/ 
-            /*disabled*/ 
-            /*disabled*/ 
-            /*disabled*/ 
+            maybeRunDataCleanupV3b(); 
+            maybeRunDataCleanupV3c(); 
+            maybeRunDataCleanupV3d(); 
         }
     });
 
@@ -10770,9 +10770,9 @@ width: 2rem;
             if (Object.keys(localDirtyByDoc).some(k => localDirtyByDoc[k])) scheduleCloudPush();
             loadMonthDoc(state.selectedYear, state.selectedMonth);
             if (state.dataCleanupV3 && state.dataCleanupV3.done) /*disabled*/ 
-            /*disabled*/ 
-            /*disabled*/ 
-            /*disabled*/ 
+            maybeRunDataCleanupV3b(); 
+            maybeRunDataCleanupV3c(); 
+            maybeRunDataCleanupV3d(); 
         }
     });
 
@@ -11655,8 +11655,8 @@ width: 2rem;
             showToast(`স্বাগতম, ${user.name}!`, 'success');
         }
         if (!opts.skipRender) render();
-        /*disabled*/ 
-        /*disabled*/ 
+        maybeRunDataCleanup(); 
+        maybeRunDataCleanupV2(); 
         maybeRunDataCleanupV3(); 
     }
 
