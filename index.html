@@ -21332,8 +21332,8 @@ width: 2rem;
                                 return entries.map((b,bi) => {
                                     const member = getUserById(b.userId);
                                     return `
-                                            <div ${memberSearchAttr(member,'abazar')} class="cv rounded-2xl bg-white border border-slate-200/80" style="overflow:visible">
-                                                <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB;border-radius:15px 15px 0 0">
+                                            <div ${memberSearchAttr(member,'abazar')} class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden">
+                                                <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB">
                                                     <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#047857;align-self:center">📅</span>
                                                     <span class="font-bold text-sm" style="color:#047857">${formatDateBN(dateStr)}</span>
                                                     <span style="width:4px;height:4px;border-radius:9999px;background:#6B7280;flex-shrink:0"></span>
