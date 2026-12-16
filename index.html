@@ -11201,7 +11201,7 @@ width: 2rem;
 
         state.otherBills = [
             {
-                id: 'gasbill-' + year + '-' + month, year: y, month: m, date: day1,
+                id: 'gasbill-' + year + '-' + month + '-' + Date.now(), year: y, month: m, date: day1,
                 title: 'বুয়া ও Wi-Fi বিল', amount: 250,
                 memberIds: ['u_1', 'u_2', 'u_3', 'u_4']
             }
@@ -16434,7 +16434,7 @@ width: 2rem;
         }
 
         state.otherBills.unshift({
-            id: 'gasbill-' + year + '-' + month,
+            id: 'gasbill-' + year + '-' + month + '-' + Date.now(),
             year,
             month,
             date,
@@ -16446,9 +16446,9 @@ width: 2rem;
 
         selectedMembers.forEach(u => {
             u.balance -= numAmt;
-            if (state.transactions.some(tx => tx.id === 'tx-gas-' + year + '-' + month + '-' + u.id)) return;
+            if (state.transactions.some(tx => tx.id === 'tx-gas-' + Date.now() + '-' + u.id)) return;
             state.transactions.unshift({
-                id: 'tx-gas-' + year + '-' + month + '-' + u.id, recId: 'gasbill-' + year + '-' + month,
+                id: 'tx-gas-' + Date.now() + '-' + u.id, recId: state.otherBills[0].id,
                 userId: u.id,
                 year,
                 month,
