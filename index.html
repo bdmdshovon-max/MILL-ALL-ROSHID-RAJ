@@ -16191,7 +16191,7 @@ width: 2rem;
         const year = y;
         const month = m - 1;
 
-        if (state.otherExpenses.some(e => e.date === date && (e.title||'').trim() === cleanTitle && Number(e.amount) === numAmt)) { showToast('একই খরচ আগেই আছে — ডাবল যোগ করা যাবে না।', 'error'); return; }
+        
         state.otherExpenses.unshift({
             id: 'oth-' + date + '-' + Date.now() + '-' + numAmt,
             year,
