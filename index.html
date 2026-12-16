@@ -21233,7 +21233,11 @@ width: 2rem;
             if (!historyByDate[m.date]) historyByDate[m.date] = {};
             historyByDate[m.date][m.slot] = m;
         });
-        const historyDates = Object.keys(historyByDate).sort((a, b) => a.localeCompare(b));
+        const _dim = new Date(state.selectedYear, state.selectedMonth + 1, 0).getDate();
+        const historyDates = [];
+        for (let d = 1; d <= _dim; d++) historyDates.push(`${state.selectedYear}-${String(state.selectedMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+        const _now = new Date();
+        const todayKey = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`;
 
         
         
@@ -21264,7 +21268,9 @@ width: 2rem;
                         ` : `
                             <div class="space-y-3">
                                 ${historyDates.map(dateKey => {
-                                const slots = historyByDate[dateKey];
+                                const slots = historyByDate[dateKey] || {};
+                                const hasEntry = Object.keys(slots).length > 0;
+                                const isFuture = dateKey > todayKey;
                                 const firstSlot = slots.lunch ? 'lunch' : (slots.dinner ? 'dinner' : 'morning');
                                 const dayTotalFeeCount = approved.reduce((s, u) => s + ((guestFeeByDate[dateKey] || {})[u.id] || 0), 0);
                                 // সেদিন সব মিল অফ থাকলে (তিন বেলাতেই অন: 0, গেস্ট: 0) তিনটা বক্সই হালকা লাল।
@@ -21276,17 +21282,18 @@ width: 2rem;
                                     return on === 0 && g === 0;
                                 });
 
+                                const dateColor = isFuture && !hasEntry ? '#94A3B8' : !hasEntry ? '#000000' : dayAllOff ? '#DC2626' : '#059669';
                                 return `
-                                        <div role="button" tabindex="0" data-fn-click="openMealHistoryDetail" data-args-click="s:${dateKey}|s:${firstSlot}|b:false"
-                                            class="cv cvm cursor-pointer group p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/30 transition space-y-3">
+                                        <div ${hasEntry ? `role="button" tabindex="0" data-fn-click="openMealHistoryDetail" data-args-click="s:${dateKey}|s:${firstSlot}|b:false"` : ''}
+                                            class="cv cvm ${hasEntry ? 'cursor-pointer' : ''} group p-4 rounded-2xl border border-slate-200 ${hasEntry ? 'hover:border-emerald-500 hover:bg-emerald-50/30' : ''} transition space-y-3">
                                             <div class="flex items-center justify-between gap-2">
-                                                <span class="font-extrabold text-slate-900 text-sm group-hover:text-emerald-700 shrink-0 flex items-center gap-2"><span class="w-5 h-5 rounded-full text-white flex items-center justify-center shrink-0" style="background:#059669"><svg style="width:9px;height:9px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span style="line-height:1;font-size:12px">${formatDateBN(dateKey)}<span style="display:block;font-size:10px;font-weight:700;color:#9CA3AF">${getWeekdayBN(dateKey)}</span></span></span>
+                                                <span class="font-extrabold text-sm shrink-0 flex items-center gap-2" style="color:${dateColor}"><span class="w-5 h-5 rounded-full text-white flex items-center justify-center shrink-0" style="background:${dateColor}"><svg style="width:9px;height:9px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span style="line-height:1;font-size:12px">${formatDateBN(dateKey)}<span style="display:block;font-size:10px;font-weight:700;color:#9CA3AF">${getWeekdayBN(dateKey)}</span></span></span>
                                                 ${dayTotalFeeCount > 0 ? `
                                                     <span class="px-1.5 py-0.5 rounded-lg text-[10px] font-bold whitespace-nowrap" style="background:#FACC15;color:#713F12;margin-left:8px">গেস্ট: ${dayTotalFeeCount} জন</span>
                                                 ` : ''}
-                                                <span class="text-xs font-bold flex items-center gap-1 shrink-0" style="margin-left:auto;color:#2563EB">${ICONS.edit} দেখুন / এডিট</span>
+                                                ${hasEntry ? `<span class="text-xs font-bold flex items-center gap-1 shrink-0" style="margin-left:auto;color:#2563EB">${ICONS.edit} দেখুন / এডিট</span>` : `<span class="text-xs font-bold shrink-0" style="margin-left:auto;color:${isFuture ? '#94A3B8' : '#64748B'}">${isFuture ? 'এখনো ডেট আসেনি' : 'এন্ট্রি হয়নি'}</span>`}
                                             </div>
-                                            <div class="grid grid-cols-3 gap-2">
+                                            ${!hasEntry ? '' : dayAllOff ? `<div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:12px;padding:10px;text-align:center"><div style="color:#E11D48;font-size:14px;font-weight:800">মিল OFF</div><div style="font-size:11px;color:#64748B;margin-top:3px">এই তারিখে সারাদিনের মিল অফ ছিল</div></div>` : `<div class="grid grid-cols-3 gap-2">
                                                 ${['lunch', 'dinner', 'morning'].map(sk => {
                                                 const m = slots[sk];
                                                 if (!m) {
@@ -21308,7 +21315,7 @@ width: 2rem;
                                                         </div>
                                                     `;
                                             }).join('')}
-                                            </div>
+                                            </div>`}
                                         </div>
                                     `;
                             }).join('')}
