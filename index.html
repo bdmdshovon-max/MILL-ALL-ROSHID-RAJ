@@ -21785,7 +21785,7 @@ width: 2rem;
         const pending = getPendingMembers();
         const q = state.userSearch.trim().toLowerCase();
         const allApproved = sortMembersBySerial(getApprovedMembers());
-        const matchesUserSearch = (u) => !q || u.name.toLowerCase().includes(q) || u.mobile.includes(q) || u.room.toLowerCase().includes(q) || memberSerialMatchesSearch(u, q);
+        const matchesUserSearch = (u) => !q || u.name.toLowerCase().includes(q) || u.room.toLowerCase().includes(q) || memberSerialMatchesSearch(u, q);
         const approved = allApproved.filter(matchesUserSearch);
         const blockedMembers = sortMembersBySerial(getBlockedMembers()).filter(matchesUserSearch);
 
@@ -21827,7 +21827,7 @@ width: 2rem;
                                 <p class="text-xs text-slate-500">যেকোনো মেম্বারে ক্লিক করে ব্যালেন্স অ্যাড/মাইনাস এবং মাসভিত্তিক হিস্ট্রি দেখুন${viewerIsMain ? ' • কোনো মেম্বারকে ব্লক করতে সেখান থেকেই ব্লক ও ডিলিট অপশন পাবেন' : ''}</p>
                             </div>
                             <input id="admin-user-search" type="text" value="${escapeHtml(state.userSearch)}"
-                                data-fn-input="onUserSearchInput" data-args-input="tv" placeholder="নাম, মোবাইল, রুম বা সিরিয়াল খুঁজুন..."
+                                data-fn-input="onUserSearchInput" data-args-input="tv" placeholder="নাম, রুম বা সিরিয়াল খুঁজুন..."
                                 class="w-full sm:w-64 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm">
                         </div>
 
@@ -22743,7 +22743,7 @@ width: 2rem;
     function weekdayBox(d, c) { const p = String(d).split('-').map(Number); const w = DAYS_BN[new Date(p[0], p[1] - 1, p[2]).getDay()] || ''; return `<span class="weekday-box flex items-center justify-center rounded-2xl text-sm font-extrabold shrink-0" style="width:128px;background:#FFFFFF;border:1px solid #D1D5DB;color:#1F2937">${w}</span>`; }
     function refreshWeekdayBoxes(d){const p=String(d).split('-').map(Number);const w=DAYS_BN[new Date(p[0],p[1]-1,p[2]).getDay()]||'';document.querySelectorAll('.weekday-box').forEach(el=>{el.textContent=w;});}
     function renderCollectSearch() {
-        return `<input id="collect-search" type="text" value="${escapeHtml(state.collectSearch || '')}" data-fn-input="onCollectSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল / মোবাইল দিয়ে খুঁজুন" class="w-full px-4 py-2 rounded-full border outline-none text-sm" style="border-color:#D1D5DB">`;
+        return `<input id="collect-search" type="text" value="${escapeHtml(state.collectSearch || '')}" data-fn-input="onCollectSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" class="w-full px-4 py-2 rounded-full border outline-none text-sm" style="border-color:#D1D5DB">`;
     }
     // মেম্বারের নিজের সংগ্রহ — একবার সংগৃহীত হলে মেম্বার ফেরাতে পারবে না
     function memberCollectMeal(slot) {
@@ -22835,8 +22835,7 @@ width: 2rem;
             return (u.name || '').toLowerCase().includes(q)
                 || (qd && roomD && (roomD === qd || roomD.startsWith(qd)))
                 || (!qd && (u.room || '').toLowerCase().startsWith(q))
-                || (qd && serial !== null && (String(serial) === qd || pad2(serial) === qd))
-                || (qd.length >= 3 && digitsToEn(u.mobile || '').replace(/\D/g, '').includes(qd));
+                || (qd && serial !== null && (String(serial) === qd || pad2(serial) === qd));
         });
         if (!members.length) return `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">${q ? 'কাউকে পাওয়া যায়নি।' : 'এখনো কোনো মেম্বার নেই।'}</div>`;
         const pastLocked = dateStr < getTodayStr() && editable !== 'main';
