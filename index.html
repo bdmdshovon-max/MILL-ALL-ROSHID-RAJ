@@ -15865,7 +15865,9 @@ width: 2rem;
         render();
     }
 
-    function toggleBazarMealOff(id){const e=(state.bazarSchedule||[]).find(x=>x.id===id);if(!e)return;e.mealOff=!e.mealOff;saveData();render();}
+    function toggleBazarMealOff(id){const e=(state.bazarSchedule||[]).find(x=>x.id===id);if(!e)return;e.mealOff=!e.mealOff;if(e.mealOff)e.done=false;state.bazarStatusMenu=null;saveData();render();}
+    function toggleBazarStatusMenu(id){state.bazarStatusMenu=state.bazarStatusMenu===id?null:id;render();}
+    function setBazarDone(id){const e=(state.bazarSchedule||[]).find(x=>x.id===id);if(!e)return;e.done=true;e.mealOff=false;state.bazarStatusMenu=null;saveData();render();}
     function toggleBazarDone(id) {
         const item = state.bazarSchedule.find(b => b.id === id);
         if (!item) return;
@@ -21346,9 +21348,9 @@ width: 2rem;
                                                         <div class="font-bold text-sm" style="color:#2563EB;line-height:1.35">${escapeHtml(member ? member.name : 'অজানা মেম্বার')}</div>
                                                         <div class="text-[11px]" style="color:#6B7280;line-height:1.15;margin-top:-2px">${escapeHtml(member && member.room ? (String(member.room).startsWith('রুম') ? member.room : 'রুম ' + member.room) : '')}</div>
                                                     </div>
-                                                    <div class="shrink-0" style="position:relative;display:flex;align-items:center">
+
                                                         <span style="position:absolute;right:0;width:88px;text-align:center;bottom:calc(100% + 0px);white-space:nowrap;font-size:9px;line-height:1.15;font-weight:700;color:${b.done ? '#047857' : '#DC2626'}">${b.mealOff ? 'মিল OFF' : (b.done ? 'বাজার সম্পন্ন হয়েছে' : 'বাজার সম্পন্ন হয়নি')}</span>
-                                                        <button data-fn-click="toggleBazarMealOff" data-args-click="s:${b.id}" style="width:64px;height:24px;transform:translateY(3px);margin-right:6px;border-radius:9999px;border:1px solid #DC2626;background:${b.mealOff ? '#DC2626' : '#FFFFFF'};color:${b.mealOff ? '#FFFFFF' : '#DC2626'};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল OFF</button><button data-fn-click="toggleBazarDone" data-args-click="s:${b.id}" style="width:88px;height:24px;transform:translateY(3px);border-radius:9999px;border:1px solid ${b.done ? '#DC2626' : '#047857'};background:${b.done ? '#DC2626' : '#047857'};color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">${b.done ? 'বাতিল করুন' : 'সম্পন্ন করুন'}</button>
+                                                        ${b.mealOff?`<button data-fn-click="toggleBazarMealOff" data-args-click="s:${b.id}" style="width:88px;height:24px;border-radius:9999px;border:1px solid #DC2626;background:#DC2626;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল OFF</button>`:b.done?`<button data-fn-click="toggleBazarDone" data-args-click="s:${b.id}" style="width:88px;height:24px;border-radius:9999px;border:1px solid #059669;background:#059669;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">সম্পন্ন হয়েছে</button>`:`<button data-fn-click="toggleBazarStatusMenu" data-args-click="s:${b.id}" style="width:88px;height:24px;border-radius:9999px;border:1px solid #F59E0B;background:#F59E0B;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">সম্পন্ন হয়নি ▾</button>${state.bazarStatusMenu===b.id?`<span style="position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;gap:6px"><button data-fn-click="setBazarDone" data-args-click="s:${b.id}" style="width:88px;height:24px;border-radius:9999px;border:1px solid #059669;background:#059669;color:#FFFFFF;font-size:11px;font-weight:700">সম্পন্ন হয়েছে</button><button data-fn-click="toggleBazarMealOff" data-args-click="s:${b.id}" style="width:88px;height:24px;border-radius:9999px;border:1px solid #DC2626;background:#DC2626;color:#FFFFFF;font-size:11px;font-weight:700">মিল OFF</button></span>`:''}`}
                                                     </div>
                                                 </div>
                                             </div>
@@ -24826,7 +24828,7 @@ ${drawerShowMain ? `
         saveMemberDetailField: saveMemberDetailField,
         stopContactPropagation: stopContactPropagation,
         editBazarEntry: editBazarEntry,
-        toggleBazarDone: toggleBazarDone, toggleBazarMealOff: toggleBazarMealOff,
+        toggleBazarDone: toggleBazarDone, toggleBazarMealOff: toggleBazarMealOff, toggleBazarStatusMenu: toggleBazarStatusMenu, setBazarDone: setBazarDone,
         editDailyBazarLog: editDailyBazarLog,
         editGasPurchase: editGasPurchase,
         editOtherBill: editOtherBill,
