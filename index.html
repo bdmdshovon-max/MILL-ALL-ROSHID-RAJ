@@ -20919,8 +20919,8 @@ width: 2rem;
                     const _refund=/ফেরত/.test(row.title||'');const _c=_refund?'#2563EB':(row.amount>=0?'#059669':'#DC2626');const _bc=_refund?'#BFDBFE':(row.amount>=0?'#A7F3D0':'#FECACA');const _lbl=_refund?'ফেরত':(row.amount>=0?'জমা':'খরচ');
                     return `
                         <div data-ledger-row="${rowKey}" data-fn-click="toggleLedgerRow" data-args-click="s:${rowKey}" class="cv rounded-2xl select-none${selectionMode ? ' cursor-pointer' : ''}" style="border:1px solid ${_bc};overflow:hidden;-webkit-touch-callout:none">
-                            <div style="background:#F1F5F9;padding:3px 10px;display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:4px"><span style="font-size:12px">📅</span><b style="color:#000;font-size:12px">${formatDateBN(row.date)}</b><span style="color:#94A3B8;font-size:10px">${row.ts?'• '+timeBN(row.ts):''}</span></span><span style="background:${_c};color:#fff;padding:0 5px;border-radius:999px;font-size:8px;font-weight:700">${_lbl}</span></div>
-                            <div style="padding:7px 10px;display:flex;justify-content:space-between;align-items:center"><b class="text-sm text-slate-900">${escapeHtml(row.title)}</b><span class="shrink-0 font-extrabold text-sm" style="color:${_c}">${row.amount>=0?'+৳'+row.amount:'-৳'+Math.abs(row.amount)}</span>${selectionMode?`<span class="w-5 h-5 shrink-0 rounded-md flex items-center justify-center text-xs" style="border:2px solid #DC2626;background:${isRowSelected?'#DC2626':'#FFFFFF'};color:#FFFFFF">${isRowSelected?'✓':''}</span>`:''}</div>
+                            <div style="background:#F1F5F9;padding:3px 10px;display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:4px"><span style="font-size:12px">📅</span><b style="color:#000;font-size:11px">${formatDateBN(row.date)}</b><span style="color:#64748B;font-size:9px">• ${getWeekdayBN(row.date)}</span><span style="color:#94A3B8;font-size:10px">${row.ts?'• '+timeBN(row.ts):''}</span></span><span style="background:${_c};color:#fff;padding:0 5px;border-radius:999px;font-size:8px;font-weight:700">${_lbl}</span></div>
+                            <div style="padding:7px 10px;display:flex;justify-content:space-between;align-items:center"><b class="text-sm text-slate-900">${row.title}</b><span class="shrink-0 font-extrabold text-sm" style="color:${_c}">${row.amount>=0?'+৳'+row.amount:'-৳'+Math.abs(row.amount)}</span>${selectionMode?`<span class="w-5 h-5 shrink-0 rounded-md flex items-center justify-center text-xs" style="border:2px solid #DC2626;background:${isRowSelected?'#DC2626':'#FFFFFF'};color:#FFFFFF">${isRowSelected?'✓':''}</span>`:''}</div>
                         </div>
                     `;}).join('')}
                 </div>
@@ -23455,10 +23455,10 @@ width: 2rem;
             const mealSum = mealTxs.reduce((sum, tx) => sum + tx.amount, 0);
             // অডিট ঠিক (2026-12-10, F8): শূন্য যোগফলের দিনের সারিও
             // দেখাবে — শুধু খালি দিন বাদ, যোগফল শূন্য হলেও সারি থাকবে
-            if (mealTxs.length > 0) rows.push({ title: 'মিল', date, ts: Math.max(0, ...mealTxs.map(recTs)), amount: mealSum, kind: 'meal', txIds: mealTxs.map(tx => tx.id) });
+            if (mealTxs.length > 0) rows.push({ title: 'মিল বাবদ <span style="color:#94A3B8;font-size:8px">(' + ['দুপুর','রাত','সকাল'].map(sl=>{const a=mealTxs.filter(tx=>(tx.description||'').startsWith(sl)).reduce((x,tx)=>x+Math.abs(tx.amount),0);return a>0?sl+' ৳'+a:null;}).filter(Boolean).join(', ') + ')</span>', date, ts: Math.max(0, ...mealTxs.map(recTs)), amount: mealSum, kind: 'meal', txIds: mealTxs.map(tx => tx.id) });
             const feeTxs = dayTxs.filter(tx => tx.type === 'guest_fee');
             const feeSum = feeTxs.reduce((sum, tx) => sum + tx.amount, 0);
-            if (feeTxs.length > 0) rows.push({ title: 'গেস্ট মিল অতিরিক্ত চার্জ', date, ts: Math.max(0, ...feeTxs.map(recTs)), amount: feeSum, kind: 'guest_fee', txIds: feeTxs.map(tx => tx.id) });
+            if (feeTxs.length > 0) rows.push({ title: 'গেস্ট অতিরিক্ত চার্জ <span style="color:#94A3B8;font-size:8px">(' + digitsToBn(Math.max(1,Math.round(Math.abs(feeSum)/10))) + ' জন)</span>', date, ts: Math.max(0, ...feeTxs.map(recTs)), amount: feeSum, kind: 'guest_fee', txIds: feeTxs.map(tx => tx.id) });
             const depTxs = dayTxs.filter(tx => tx.type === 'deposit' && !settleIds.has(tx.id));
             const depSum = depTxs.reduce((sum, tx) => sum + tx.amount, 0);
             if (depTxs.length > 0) rows.push({ title: 'জমা', date, ts: Math.max(0, ...depTxs.map(recTs)), amount: depSum, kind: 'deposit', txIds: depTxs.map(tx => tx.id) });
