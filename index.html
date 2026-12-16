@@ -6008,9 +6008,8 @@ width: 2rem;
         else if (base && base.ledgerHiddenAll === true) _ledHidden = true;
         if (_ledHidden) out.ledgerHiddenAll = true;
         const _delSet=deletedIdSet(base&&base.deletedIds,state.deletedIdsByMonth&&state.deletedIdsByMonth[key],monthCache[key]&&monthCache[key].deletedIds);
-        if((isSelected||monthCache[key])&&lastCloudJsonByDoc[key]){try{if(!cloudReady)throw 0;const _cloud=JSON.parse(lastCloudJsonByDoc[key]);( _cloud.deletedIds||[]).forEach(id=>_delSet.add(String(id)));MONTH_FIELDS.forEach(k=>{const cur=new Set((out[k]||[]).map(it=>it&&it.id).filter(Boolean));(_cloud[k]||[]).forEach(it=>{if(it&&it.id&&!cur.has(it.id))_delSet.add(String(it.id));});});['fines','otherBills'].forEach(k=>{(_cloud[k]||[]).forEach(cr=>{const lr=(out[k]||[]).find(r=>r&&r.id===cr.id);if(lr)(cr.memberIds||[]).forEach(uid=>{if(!(lr.memberIds||[]).includes(uid))_delSet.add(cr.id+'|'+uid);});});});}catch(e){}}
+        if((isSelected||monthCache[key])&&lastCloudJsonByDoc[key]){try{const _cloud=JSON.parse(lastCloudJsonByDoc[key]);( _cloud.deletedIds||[]).forEach(id=>_delSet.add(String(id)));MONTH_FIELDS.forEach(k=>{const cur=new Set((out[k]||[]).map(it=>it&&it.id).filter(Boolean));(_cloud[k]||[]).forEach(it=>{if(it&&it.id&&!cur.has(it.id))_delSet.add(String(it.id));});});['fines','otherBills'].forEach(k=>{(_cloud[k]||[]).forEach(cr=>{const lr=(out[k]||[]).find(r=>r&&r.id===cr.id);if(lr)(cr.memberIds||[]).forEach(uid=>{if(!(lr.memberIds||[]).includes(uid))_delSet.add(cr.id+'|'+uid);});});});}catch(e){}}
         try{(out.otherBills||[]).filter(b=>b&&(b.kind==='gas'||(b.title||'').indexOf('গ্যাস')!==-1)).forEach(b=>{(out.transactions||[]).forEach(tx=>{if(tx&&tx.type==='other_bill'&&tx.date===b.date&&(tx.description||'').indexOf('গ্যাস')!==-1&&!(b.memberIds||[]).includes(tx.userId)&&!_delSet.has(b.id+'|'+tx.userId)&&!_delSet.has(tx.id)){b.memberIds=b.memberIds||[];b.memberIds.push(tx.userId);if(Math.abs(Number(tx.amount)||0)!==Number(b.amount)){b.memberAmounts=b.memberAmounts||{};b.memberAmounts[tx.userId]=Math.abs(Number(tx.amount)||0);}}});});}catch(e){}
-        try{const _seen=new Set();out.transactions=(out.transactions||[]).filter(tx=>{if(!tx)return false;const k=tx.recId?[tx.recId,tx.userId,tx.amount].join('|'):(/\d{4}|ডিসেম্বর|জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর/.test(tx.description||'')?[tx.userId,tx.type,tx.description,tx.amount].join('|'):[tx.userId,tx.date,tx.type,tx.description,tx.amount].join('|'));if(_seen.has(k)){if(tx.id)_delSet.add(String(tx.id));return false;}_seen.add(k);return true;});}catch(e){}
         stripDeletedFromMonth(out,_delSet);
         if(_delSet.size){out.deletedIds=Array.from(_delSet);if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={};state.deletedIdsByMonth[key]=out.deletedIds.slice();}
         return out;
@@ -16191,9 +16190,8 @@ width: 2rem;
         const year = y;
         const month = m - 1;
 
-        if (state.otherExpenses.some(e => e.date === date && (e.title||'').trim() === cleanTitle && Number(e.amount) === numAmt)) { showToast('একই খরচ আগেই আছে — ডাবল যোগ করা যাবে না।', 'error'); return; }
         state.otherExpenses.unshift({
-            id: 'oth-' + date + '-' + cleanTitle + '-' + numAmt,
+            id: 'oth-' + date + '-' + Date.now() + '-' + numAmt,
             year,
             month,
             date,
