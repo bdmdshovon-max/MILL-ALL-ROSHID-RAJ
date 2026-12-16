@@ -22874,6 +22874,11 @@ width: 2rem;
         if (now >= end) return 'after';
         return 'open';
     }
+    function guestCountFor(dateStr, slot, userId) {
+        const all = collectAllMonthRecordsCached();
+        const m = (all.meals || []).find(r => r && r.date === dateStr && r.slot === slot);
+        return m ? sanitizeGuestCount((m.guestRecords || {})[userId]) : 0;
+    }
     function mealSlotHasEntry(dateStr, slot) {
         const all = collectAllMonthRecordsCached();
         return (all.meals || []).some(r => r && r.date === dateStr && r.slot === slot);
@@ -23003,12 +23008,12 @@ width: 2rem;
             return `<div class="cv flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                         ${renderCollectAvatar(u)}
                         <div class="min-w-0 flex-1">
-                            <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
+                            <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}${guestCountFor(dateStr, slot, u.id) > 0 ? ` <span style="background:#FEF3C7;color:#92400E;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:800">গেস্ট ${digitsToBn(String(guestCountFor(dateStr, slot, u.id)))}</span>` : ''}</div>
                             <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || '')}</div>
                         </div>
                         <div class="flex flex-col items-end gap-1 shrink-0" style="margin-top:-4px">
                             ${collectStatusPillHtml(status, dateStr, slot)}
-                            ${editable === 'link' ? (status === 'pending' ? (winState === 'open' ? `<button type="button" data-fn-click="askLinkCollect" data-args-click="s:${u.id}" class="px-3 py-1.5 rounded-full text-xs font-extrabold text-white whitespace-nowrap" style="background:#2563EB">সংগৃহীত করুন</button>` : `<button type="button" disabled class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280">${winState === 'before' ? 'এখনো সময় হয়নি' : 'সময় শেষ'}</button>`) : '') : editable && status !== 'off' ? `<button type="button" data-fn-click="askAdminCollectEdit" data-args-click="s:${u.id}" class="px-3 py-1.5 rounded-full text-xs font-extrabold text-white whitespace-nowrap" style="background:${status === 'collected' ? '#F59E0B' : '#2563EB'}">${status === 'collected' ? 'ফিরিয়ে আনুন' : 'সংগৃহীত করুন'}</button>` : ''}
+                            ${editable === 'link' ? (status === 'pending' ? (winState === 'open' ? `<button type="button" data-fn-click="askLinkCollect" data-args-click="s:${u.id}" class="px-3 py-1.5 rounded-full text-xs font-extrabold text-white whitespace-nowrap" style="background:#2563EB">সংগৃহীত করুন${guestCountFor(dateStr, slot, u.id) > 0 ? ' (' + digitsToBn(String(1 + guestCountFor(dateStr, slot, u.id))) + 'টি)' : ''}</button>` : `<button type="button" disabled class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280">${winState === 'before' ? 'এখনো সময় হয়নি' : 'সময় শেষ'}</button>`) : '') : editable && status !== 'off' ? `<button type="button" data-fn-click="askAdminCollectEdit" data-args-click="s:${u.id}" class="px-3 py-1.5 rounded-full text-xs font-extrabold text-white whitespace-nowrap" style="background:${status === 'collected' ? '#F59E0B' : '#2563EB'}">${status === 'collected' ? 'ফিরিয়ে আনুন' : 'সংগৃহীত করুন' + (guestCountFor(dateStr, slot, u.id) > 0 ? ' (' + digitsToBn(String(1 + guestCountFor(dateStr, slot, u.id))) + 'টি)' : '')}</button>` : ''}
                         </div>
                     </div>`;
         }).join('')}</div>`;
@@ -23036,11 +23041,11 @@ width: 2rem;
                                 : status === 'collected'
                                 ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#FACC15;color:#713F12;min-width:128px">সংগৃহীত ✓</button>`
                                 : status === 'pending'
-                                ? `<button type="button" ${off ? 'disabled' : ''} data-fn-click="memberCollectMeal" data-args-click="s:${sk}" class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap${off ? ' opacity-50' : ''}" style="background:#059669;min-width:128px">সংগ্রহ করুন</button>`
+                                ? `<button type="button" ${off ? 'disabled' : ''} data-fn-click="memberCollectMeal" data-args-click="s:${sk}" class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap${off ? ' opacity-50' : ''}" style="background:#059669;min-width:128px">সংগ্রহ করুন${guestCountFor(dateStr, sk, user.id) > 0 ? ' (' + digitsToBn(String(1 + guestCountFor(dateStr, sk, user.id))) + 'টি)' : ''}</button>`
                                 : !mealSlotHasEntry(dateStr, sk) ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280;min-width:128px">${winState === 'before' ? 'এখনো সময় হয়নি' : 'মিল এন্ট্রি হয়নি'}</button>`
                                 : `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap" style="background:#9CA3AF;min-width:128px">মিল OFF</button>`;
                             return `<div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white" style="border:1px solid #FDE68A">
-                                <div class="font-extrabold text-slate-900 text-sm">${sk==='lunch'?'🍚':sk==='dinner'?'🍽️':'🍳'} ${MEAL_SLOTS[sk].label}</div>
+                                <div class="font-extrabold text-slate-900 text-sm">${sk==='lunch'?'🍚':sk==='dinner'?'🍽️':'🍳'} ${MEAL_SLOTS[sk].label}${guestCountFor(dateStr, sk, user.id) > 0 ? ` <span style="background:#FEF3C7;color:#92400E;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:800">গেস্ট ${digitsToBn(String(guestCountFor(dateStr, sk, user.id)))}</span>` : ''}</div>
                                 ${btn}
                             </div>`;
                         }).join('')}
@@ -23098,22 +23103,23 @@ width: 2rem;
                 const stats = COLLECT_SLOTS.map(sk => {
                     const m = (all.meals || []).find(r => r && r.date === ds && r.slot === sk);
                     const on = m ? Object.values(m.records || {}).filter(Boolean).length : 0;
-                    const col = (all.mealCollections || []).filter(c => c && c.date === ds && c.slot === sk).length;
-                    return { on, col, pend: Math.max(0, on - col), has: !!m };
+                    const guest = m ? Object.values(m.guestRecords || {}).reduce((s2, v) => s2 + sanitizeGuestCount(v), 0) : 0;
+                    const col = (all.mealCollections || []).filter(c => c && c.date === ds && c.slot === sk).reduce((s2, c) => s2 + 1 + guestCountFor(ds, sk, c.userId), 0);
+                    return { on, guest, total: on + guest, col, pend: Math.max(0, on + guest - col), has: !!m };
                 });
                 const allOff = isAllDayMealOff(ds);
                 const noEntry = stats.every(x => !x.has);
                 const future = ds > getTodayStr();
-                const allCol = stats.some(x => x.on > 0) && stats.every(x => x.pend === 0);
+                const allCol = stats.some(x => x.total > 0) && stats.every(x => x.pend === 0);
                 const ash = noEntry || (future && noEntry);
                 const dateColor = allOff ? '#DC2626' : allCol ? '#D97706' : ash ? '#94A3B8' : stats.some(x => x.has) ? '#059669' : '#000000';
                 const btn = allOff ? `<button type="button" data-fn-click="openAdminCollectDate" data-args-click="s:${ds}" style="background:#DC2626;color:#FFFFFF;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;white-space:nowrap">সব মিল OFF</button>`
                     : noEntry ? `<button type="button" disabled style="background:#E5E7EB;color:#6B7280;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;white-space:nowrap">${future ? 'এখনো সময় হয়নি' : 'মিল এন্ট্রি হয়নি'}</button>`
                     : allCol ? `<button type="button" data-fn-click="openAdminCollectDate" data-args-click="s:${ds}" style="background:#FACC15;color:#713F12;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;white-space:nowrap">সংগৃহীত হয়েছে ✓</button>`
                     : `<button type="button" data-fn-click="openAdminCollectDate" data-args-click="s:${ds}" style="background:#059669;color:#FFFFFF;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;white-space:nowrap">সংগ্রহ দেখুন</button>`;
-                const cell = (v, color) => `<span style="padding:1px;border-right:1px solid #E2E8F0;${color ? 'color:' + color + ';' : ''}"><b>${digitsToBn(String(v))}</b></span>`;
+                const cell = (v, color) => `<span style="padding:2px;border-right:1px solid #E2E8F0;${color ? 'color:' + color + ';' : ''}"><b>${typeof v === 'string' ? v : digitsToBn(String(v))}</b></span>`;
                 const row = (label, vals, color) => `<div style="display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;border-top:1px solid #E2E8F0"><span style="padding:1px;border-right:1px solid #E2E8F0">${label}</span>${vals.map(v => cell(v, ash ? '#94A3B8' : color)).join('')}</div>`;
-                cards += `<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;margin-bottom:12px"><div style="background:#F1F5F9;padding:5px 12px;font-size:12px;display:flex;justify-content:space-between"><span style="color:${dateColor};font-weight:700">📅 ${formatDateBN(ds)}</span><span style="color:${ash ? '#94A3B8' : '#64748B'}">${wd}</span></div><div style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="border:1px solid #E2E8F0;border-radius:5px;overflow:hidden;font-size:7px;text-align:center;width:120px;line-height:1.35;${ash ? 'color:#94A3B8' : ''}"><div style="display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;background:#F1F5F9;font-weight:800"><span style="padding:1px;border-right:1px solid #E2E8F0">বেলা</span><span style="padding:1px;border-right:1px solid #E2E8F0">দুপুর</span><span style="padding:1px;border-right:1px solid #E2E8F0">রাত</span><span style="padding:1px">সকাল</span></div>${row('মিল ON', stats.map(x => x.on), '')}${row('সংগৃহীত', stats.map(x => x.col), '#D97706')}${row('সংগ্রহ হয়নি', stats.map(x => x.pend), '#DC2626')}</div>${btn}</div></div>`;
+                cards += `<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;margin-bottom:12px"><div style="background:#F1F5F9;padding:5px 12px;font-size:12px;display:flex;justify-content:space-between"><span style="color:${dateColor};font-weight:700">📅 ${formatDateBN(ds)}</span><span style="color:${ash ? '#94A3B8' : '#64748B'}">${wd}</span></div><div style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="border:1px solid #E2E8F0;border-radius:5px;overflow:hidden;font-size:9px;text-align:center;width:210px;line-height:1.5;${ash ? 'color:#94A3B8' : ''}"><div style="display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;background:#F1F5F9;font-weight:800"><span style="padding:1px;border-right:1px solid #E2E8F0">বেলা</span><span style="padding:1px;border-right:1px solid #E2E8F0">দুপুর</span><span style="padding:1px;border-right:1px solid #E2E8F0">রাত</span><span style="padding:1px">সকাল</span></div>${row('মিল ON', stats.map(x => x.guest > 0 ? digitsToBn(String(x.on)) + '+' + digitsToBn(String(x.guest)) : x.on), '')}${row('সংগৃহীত', stats.map(x => x.col), '#D97706')}${row('সংগ্রহ হয়নি', stats.map(x => x.pend), '#DC2626')}</div>${btn}</div></div>`;
             }
             return `<div class="space-y-4 animate-fade-up"><button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← হোমে ফিরুন</button><div class="member-tab-title">${ICONS.basket}<span>মিল সংগ্রহ</span></div>${subBlocked ? `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-600">এই মাসে আপনার অ্যাক্সেস নেই</div>` : cards}</div>`;
         }
