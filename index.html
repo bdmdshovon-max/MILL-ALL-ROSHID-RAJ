@@ -12426,9 +12426,10 @@ width: 2rem;
                     ${members.length === 0 ? `
                         <div class="text-center py-6 bg-slate-50 rounded-2xl text-sm text-slate-500">কোনো অনুমোদিত মেম্বার নেই।</div>
                     ` : `
+                    ${memberSearchBar('subpick')}
                     <div class="space-y-2 max-h-[60vh] overflow-y-auto pr-0.5">
                         ${members.map(u => `
-                            <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                            <div ${memberSearchAttr(u,'subpick')} class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
                                 <div class="flex items-center gap-2.5 min-w-0">
                                     ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                     <div class="min-w-0">
@@ -12447,7 +12448,7 @@ width: 2rem;
     function openMasterAdminPicker() {
         if (!isOriginalMainAdmin(getCurrentUser())) { showToast('দুঃখিত, মাস্টার অ্যাডমিন করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
         const members = sortMembersBySerial(getApprovedMembers());
-        openModal(`<div class="p-6 space-y-4"><div class="flex items-start justify-between gap-3"><div><h3 class="text-lg font-bold text-slate-900">মাস্টার অ্যাডমিন করুন</h3><p class="text-xs text-slate-500 mt-0.5">কোনো মেয়াদ নেই — আপনি না সরালে থেকে যাবে।</p></div><button type="button" data-fn-click="closeModal" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button></div><div class="space-y-2 max-h-[60vh] overflow-y-auto pr-0.5">${members.map(u => `<div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200"><div class="flex items-center gap-2.5 min-w-0">${renderAvatar(u, 'w-10 h-10', 'text-sm')}<div class="min-w-0"><div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div><div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}</div></div></div><button type="button" data-fn-click="askToggleMasterAdmin" data-args-click="s:${u.id}" class="px-3 py-2 rounded-xl text-white text-xs font-bold shrink-0 transition" style="background:${isMasterAdmin(u) ? '#DC2626' : '#B45309'}">${isMasterAdmin(u) ? 'সরান' : 'মাস্টার করুন'}</button></div>`).join('')}</div></div>`);
+        openModal(`<div class="p-6 space-y-4"><div class="flex items-start justify-between gap-3"><div><h3 class="text-lg font-bold text-slate-900">মাস্টার অ্যাডমিন করুন</h3><p class="text-xs text-slate-500 mt-0.5">কোনো মেয়াদ নেই — আপনি না সরালে থেকে যাবে।</p></div><button type="button" data-fn-click="closeModal" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button></div>${memberSearchBar('masterpick')}<div class="space-y-2 max-h-[60vh] overflow-y-auto pr-0.5">${members.map(u => `<div ${memberSearchAttr(u,'masterpick')} class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200"><div class="flex items-center gap-2.5 min-w-0">${renderAvatar(u, 'w-10 h-10', 'text-sm')}<div class="min-w-0"><div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div><div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}</div></div></div><button type="button" data-fn-click="askToggleMasterAdmin" data-args-click="s:${u.id}" class="px-3 py-2 rounded-xl text-white text-xs font-bold shrink-0 transition" style="background:${isMasterAdmin(u) ? '#DC2626' : '#B45309'}">${isMasterAdmin(u) ? 'সরান' : 'মাস্টার করুন'}</button></div>`).join('')}</div></div>`);
     }
     function askToggleMasterAdmin(userId) {
         if (!isOriginalMainAdmin(getCurrentUser())) { showToast('দুঃখিত, মাস্টার অ্যাডমিন করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
@@ -15546,6 +15547,10 @@ width: 2rem;
         openModal(buildBazarMemberPickerHtml());
     }
 
+    function memberSearchText(u){if(!u)return '';const ser=getMemberSerial(u);return ((u.name||'')+' '+(u.room||'')+' '+(u.serialNo||'')+' '+(ser===null?'':ser+' '+pad2(ser))).toLowerCase();}
+    function memberSearchAttr(u,scope){return 'data-search-scope="'+scope+'" data-search="'+escapeHtml(memberSearchText(u))+'"';}
+    function memberSearchBar(scope){return '<input type="text" placeholder="\u{1F50D} \u09A8\u09BE\u09AE, \u09B0\u09C1\u09AE \u09AC\u09BE \u09B8\u09BF\u09B0\u09BF\u09AF\u09BC\u09BE\u09B2 \u09A6\u09BF\u09AF\u09BC\u09C7 \u0996\u09C1\u0981\u099C\u09C1\u09A8" data-fn-input="filterMemberSearch" data-args-input="s:'+scope+'|tv" class="w-full border border-slate-200 rounded-[10px] px-2.5 py-1.5 text-xs outline-none">';}
+    function filterMemberSearch(scope,q){q=String(q||'').toLowerCase().replace(/[\u09E6-\u09EF]/g,function(d){return '0123456789'['\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF'.indexOf(d)];});document.querySelectorAll('[data-search-scope="'+scope+'"]').forEach(function(el){el.style.display=(!q||(el.getAttribute('data-search')||'').indexOf(q)!==-1)?'':'none';});}
     function filterBazarPicker(q){q=String(q||'').toLowerCase();document.querySelectorAll('[data-search]').forEach(el=>{el.style.display=el.getAttribute('data-search').includes(q)?'':'none';});}
     function buildBazarMemberPickerHtml() {
         const isDaily = state.bazarPickerFor === 'daily';
@@ -18315,7 +18320,7 @@ width: 2rem;
     function buildDueMemberRowHtml(u) {
         const tel = escapeHtml(getTelHref(u.mobile || ''));
         return `
-                                    <div role="button" tabindex="0" data-fn-click="openMemberDetailModal" data-args-click="s:${u.id}"
+                                    <div role="button" tabindex="0" ${memberSearchAttr(u,'due')} data-fn-click="openMemberDetailModal" data-args-click="s:${u.id}"
                                         class="cv cursor-pointer flex items-stretch justify-between rounded-2xl bg-rose-50/70 hover:bg-rose-50 border border-rose-200/80 transition" style="overflow:hidden">
                                         <div class="flex items-center gap-2.5 min-w-0" style="padding:8px 0 8px 8px">
                                             ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
@@ -18636,8 +18641,8 @@ width: 2rem;
                             <p class="text-xs text-slate-500">এখনো কাউকে সাব-অ্যাডমিন অ্যাক্সেস দেওয়া হয়নি। 'সাব-অ্যাডমিন করুন' বোতাম থেকে যেকোনো মেম্বারকে মাস বেছে সাব-অ্যাডমিন করতে পারবেন, আর যেকোনো সময় রিমুভও করতে পারবেন।</p>
                         ` : ''}
                     </div>
-                    ${activeSubAdmins.map(u => `
-                    <div class="bg-white rounded-3xl border border-violet-200 shadow-sm p-5 space-y-2">
+                    ${memberSearchBar('sublist')}${activeSubAdmins.map(u => `
+                    <div ${memberSearchAttr(u,'sublist')} class="bg-white rounded-3xl border border-violet-200 shadow-sm p-5 space-y-2">
                                         <div class="flex items-center gap-2.5 min-w-0">
                                             ${renderAvatar(u, 'w-9 h-9', 'text-xs')}
                                             <div class="min-w-0">
@@ -18677,11 +18682,11 @@ width: 2rem;
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.users}</span> মেম্বার সিরিয়াল</h3>
+                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.users}</span> মেম্বার সিরিয়াল</h3>${memberSearchBar('serial')}
                         ${members.length > 0 ? `
                             <div class="space-y-2">
                                 ${members.map(u => `
-                                    <div class="cv cvm p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+                                    <div ${memberSearchAttr(u,'serial')} class="cv cvm p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                                         <div class="flex items-center gap-3 min-w-0">
                                             ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                             <div class="min-w-0">
@@ -20321,7 +20326,7 @@ width: 2rem;
                                     }
 
                                     return `
-                                            <div data-meal-card="${u.id}" class="cv cvt px-3 pb-3 pt-2 rounded-2xl border-2 transition space-y-2.5 ${
+                                            <div data-meal-card="${u.id}" ${memberSearchAttr(u,'meal')} class="cv cvt px-3 pb-3 pt-2 rounded-2xl border-2 transition space-y-2.5 ${
                                             anyOn
                                             ? 'border-emerald-500 bg-emerald-50/40'
                                             : (totalG > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50/60')
@@ -20461,8 +20466,8 @@ width: 2rem;
                             ${approved.length === 0 ? `
                                 <div class="p-6 text-center rounded-2xl bg-slate-50 text-sm text-slate-500">কোনো অনুমোদিত মেম্বার নেই।</div>
                             ` : `
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    ${withSerialGaps(approved).map(u => u.__gap?gapBox(u.__gap):renderMealDraftCard(u)).join('')}
+                                ${memberSearchBar('meal')}
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${withSerialGaps(approved).map(u => u.__gap?gapBox(u.__gap):renderMealDraftCard(u)).join('')}
                                 </div>
                             `}
                         </div>
@@ -20514,7 +20519,7 @@ width: 2rem;
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3"><div style="display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;border-radius:9999px;background:#DC2626;color:#fff;display:flex;align-items:center;justify-content:center">${ICONS.wallet.replace('class="w-5 h-5"','style="width:11px;height:11px"')}</span><h3 class="font-bold text-slate-900 text-base">বকেয়া হিসাব</h3></div><div style="display:flex;gap:8px"><div style="flex:1;border:1.5px solid #DC2626;border-radius:14px;padding:8px 10px;background:#fff"><div style="font-size:11px;font-weight:700;color:#64748B">মোট কতজনের বাকি</div><div style="font-size:15px;font-weight:800;color:#DC2626">${dueMembers.length} জন</div></div><div style="flex:1;background:#DC2626;border-radius:14px;padding:8px 10px"><div style="font-size:11px;font-weight:700;color:#fff">সর্বমোট বাকি</div><div style="font-size:15px;font-weight:800;color:#fff">৳${dueMembers.reduce((t,u)=>t+Math.abs(getDerivedBalance(u.id)),0)}</div></div></div></div>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-bold text-slate-900 text-sm">বকেয়া থাকা মেম্বারগণ</h3>
+                        <h3 class="font-bold text-slate-900 text-sm">বকেয়া থাকা মেম্বারগণ</h3>${memberSearchBar('due')}
                         ${dueMembers.length > 0 ? `
                             <div class="space-y-2">
                                 ${withSerialGaps(dueMembers).map(u => u.__gap?gapBox(u.__gap):buildDueMemberRowHtml(u)).join('')}
@@ -21298,7 +21303,7 @@ width: 2rem;
                             <div class="flex items-center justify-between">
                                 <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — বাজার সিডিউল</h3>
                                 <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">${bazarDaysInMonth} দিন</span>
-                            </div>
+                            </div>${memberSearchBar('abazar')}
 
                             <div class="space-y-2.5">
                                 ${bazarMonthDays.map(day => {
@@ -21308,7 +21313,7 @@ width: 2rem;
                                 const wdTop = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'][new Date(dateStr+'T00:00:00').getDay()];
                                 if (!entries.length) {
                                     return `
-                                            <div class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden" style="">
+                                            <div data-search-scope="abazar" data-search="" class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden" style="">
                                                 <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB;">
                                                     <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#DC2626;align-self:center">📅</span>
                                                     <span class="font-bold text-sm" style="color:#DC2626">${formatDateBN(dateStr)}</span>
@@ -21325,7 +21330,7 @@ width: 2rem;
                                 return entries.map((b,bi) => {
                                     const member = getUserById(b.userId);
                                     return `
-                                            <div class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden">
+                                            <div ${memberSearchAttr(member,'abazar')} class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden">
                                                 <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB">
                                                     <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#047857;align-self:center">📅</span>
                                                     <span class="font-bold text-sm" style="color:#047857">${formatDateBN(dateStr)}</span>
@@ -21488,12 +21493,12 @@ width: 2rem;
                             ${approved.length === 0 ? `
                                 <div class="p-6 text-center rounded-2xl bg-slate-50 text-sm text-slate-500">কোনো অনুমোদিত মেম্বার নেই।</div>
                             ` : `
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    ${withSerialGaps(approved).map(u => {
+                                ${memberSearchBar('bill')}
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${withSerialGaps(approved).map(u => {
                                     if(u.__gap) return gapBox(u.__gap);
                                     const isOn = Boolean(billToggles[u.id]);
                                     return `
-                                            <div role="button" tabindex="0" data-fn-click="toggleBillDraftMember" data-args-click="s:${u.id}"
+                                            <div role="button" tabindex="0" ${memberSearchAttr(u,'bill')} data-fn-click="toggleBillDraftMember" data-args-click="s:${u.id}"
                                                 class="cursor-pointer select-none rounded-2xl border-2 transition ${
                                                 isOn ? '' : 'border-slate-200 bg-slate-50/60'
                                             }" style="${isOn ? 'border-color:#10B981;background-color:#ECFDF5;' : ''}position:relative;overflow:hidden;padding:8px 10px;min-height:58px">
@@ -21599,12 +21604,12 @@ width: 2rem;
                             ${approved.length === 0 ? `
                                 <div class="p-6 text-center rounded-2xl bg-slate-50 text-sm text-slate-500">কোনো অনুমোদিত মেম্বার নেই।</div>
                             ` : `
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    ${sortMembersBySerial(approved).map(u => {
+                                ${memberSearchBar('fine')}
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${sortMembersBySerial(approved).map(u => {
                                     const isOn = Boolean(fineToggles[u.id]);
                                     const bal = getDerivedBalance(u.id);
                                     return `
-                                            <div role="button" tabindex="0" data-fn-click="toggleFineDraftMember" data-args-click="s:${u.id}"
+                                            <div role="button" tabindex="0" ${memberSearchAttr(u,'fine')} data-fn-click="toggleFineDraftMember" data-args-click="s:${u.id}"
                                                 class="cursor-pointer select-none rounded-2xl border-2 transition ${
                                                 isOn ? '' : 'border-slate-200 bg-slate-50/60'
                                             }" style="${isOn ? fc.card + ';' : ''}position:relative;overflow:hidden;padding:8px 10px;min-height:58px">
@@ -22255,11 +22260,11 @@ width: 2rem;
         if (members.length === 0) {
             body = `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">এখনো কোনো মেম্বার নেই।</div>`;
         } else {
-            body = `<div class="space-y-2.5">${members.map(u => {
+            body = `${memberSearchBar('online')}<div class="space-y-2.5" style="margin-top:10px">${members.map(u => {
                 const st = presenceStatus(map[u.id], now);
                 const color = st.online ? '#059669' : '#DC2626';
                 return `
-                        <div class="rounded-3xl shadow-sm flex items-center gap-2.5" style="background:#F3F4F6;border:1px solid #D1D5DB;padding:8px;overflow:hidden">
+                        <div ${memberSearchAttr(u,'online')} class="rounded-3xl shadow-sm flex items-center gap-2.5" style="background:#F3F4F6;border:1px solid #D1D5DB;padding:8px;overflow:hidden">
                             ${renderPresenceAvatar(u)}
                             <div class="min-w-0 flex-1">
                                 <div class="font-extrabold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
@@ -23164,7 +23169,7 @@ width: 2rem;
                     </div>
 
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-bold text-slate-900 text-base">পুরো ছাত্রাবাসের বাজার সিডিউল (${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</h3>
+                        <h3 class="font-bold text-slate-900 text-base">পুরো ছাত্রাবাসের বাজার সিডিউল (${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</h3>${memberSearchBar('mbazar')}
                         <div class="space-y-2.5">
                             ${memberBazarDays.map(day => {
                             const entries = memberBazarEntriesByDay[day] || [];
@@ -23173,7 +23178,7 @@ width: 2rem;
                             const wdTopM = getWeekdayBN(dateStr);
                             if (!entries.length) {
                                 return `
-                                        <div class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden ${isPast ? 'opacity-70' : ''}">
+                                        <div data-search-scope="mbazar" data-search="" class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden ${isPast ? 'opacity-70' : ''}">
                                             <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB">
                                                 <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#DC2626;align-self:center">📅</span>
                                                 <span class="font-bold text-sm" style="color:#DC2626">${formatDateBN(dateStr)}</span>
@@ -23194,7 +23199,7 @@ width: 2rem;
                                 const member = getUserById(b.userId);
                                 const isMe = b.userId === user.id;
                                 return `
-                                        <div class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden" style="${bi>0?'margin-top:-9px;border-top:none;border-top-left-radius:0;border-top-right-radius:0':''}${bi<entries.length-1?'border-bottom-left-radius:0;border-bottom-right-radius:0':''}">
+                                        <div ${memberSearchAttr(member,'mbazar')} class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden" style="${bi>0?'margin-top:-9px;border-top:none;border-top-left-radius:0;border-top-right-radius:0':''}${bi<entries.length-1?'border-bottom-left-radius:0;border-bottom-right-radius:0':''}">
                                             <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB;position:relative;${bi>0?'display:none':''}">
                                                 <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#047857;align-self:center">📅</span>
                                                 <span class="font-bold text-sm" style="color:#047857">${formatDateBN(dateStr)}</span>
@@ -23576,10 +23581,11 @@ width: 2rem;
         }
         return `
                 <div class="space-y-2">
+                    ${memberSearchBar('info')}
                     ${members.map(u => {
                     const tel = u.mobile ? getTelHref(u.mobile) : '';
                     return `
-                        <div class="cv rounded-2xl shadow-sm flex items-stretch" style="background:#ECFDF5;border:1px solid #D1FAE5;overflow:hidden">
+                        <div ${memberSearchAttr(u,'info')} class="cv rounded-2xl shadow-sm flex items-stretch" style="background:#ECFDF5;border:1px solid #D1FAE5;overflow:hidden">
                             <div class="flex items-center gap-2.5 min-w-0" style="padding:8px 10px">
                                 ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                 <div class="min-w-0">
@@ -24793,7 +24799,7 @@ ${drawerShowMain ? `
         askDeleteMonthHistory: askDeleteMonthHistory,
         askDeleteMonthCategory: askDeleteMonthCategory,
         openBazarMemberPicker: openBazarMemberPicker,
-        toggleBazarPickerMember: toggleBazarPickerMember, filterBazarPicker: filterBazarPicker,
+        toggleBazarPickerMember: toggleBazarPickerMember, filterBazarPicker: filterBazarPicker, filterMemberSearch: filterMemberSearch,
         toggleBazarPickerSelectAll: toggleBazarPickerSelectAll,
         confirmBazarPickerSelection: confirmBazarPickerSelection,
         cancelBazarEdit: cancelBazarEdit,
