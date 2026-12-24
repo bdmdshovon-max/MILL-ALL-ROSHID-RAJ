@@ -3943,7 +3943,7 @@ width: 2rem;
     
     const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards'];
     const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory', 'idcards'];
-    const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome'];
+    const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome', 'myidcard'];
     const GUEST_MEAL_EXTRA_FEE = 10; 
 
     
@@ -5719,7 +5719,7 @@ width: 2rem;
     const SUBADMIN_MONTH_ALLOWED_HANDLERS = new Set([
         'setActiveTab', 'selectMonth', 'selectYear',
         'menuGoAdminPanel', 'menuGoMemberView', 'menuGoHome', 'menuGoMemberInfo',
-        'menuGoClaimBazar', 'menuGoMonthlyIncome', 'menuGoEmergencyContacts',
+        'menuGoClaimBazar', 'menuGoMonthlyIncome', 'menuGoEmergencyContacts', 'menuGoMyIdCard',
         'menuGoAdminLinkBranding', 'menuGoAdminMealHistory', 'menuGoAdminDueMembers',
         'menuGoAdminMemberAccounts', 'menuGoAdminMembers', 'menuGoAdminFoodQuality',
         'menuGoAdminMemberInfo', 'menuGoAdminLedger', 'menuGoAdminSubAdmins', 'menuGoAdminMemberSerial',
@@ -18883,7 +18883,7 @@ width: 2rem;
                     </div>
                 </div>`;
     }
-    // ===== আইডি কার্ড (fix445, শুধু মেইন অ্যাডমিন) =====
+    // ===== আইডি কার্ড (fix446: অ্যাডমিন সবার কার্ড, মেম্বার শুধু নিজের কার্ড) =====
     // কার্ডের মাপ হুবহু ATM/CR80: 85.60mm × 53.98mm (অনুপাত 85.6/53.98),
     // প্রিভিউ/PNG/প্রিন্ট/PDF সব জায়গায় একই অনুপাত, ছোট-বড় নয়।
     // বারকোড: Code 128 (subset B), বাইরের লাইব্রেরি ছাড়া নিজস্ব এনকোডার।
@@ -19060,6 +19060,30 @@ width: 2rem;
                 </div>`;
     }
 
+    // মেম্বার প্যানেল: শুধু নিজের আইডি কার্ড (fix446)।
+    // কার্ড সবসময় লগইন করা মেম্বারের নিজের — অন্য কারো কার্ড এখানে
+    // দেখা/ডাউনলোডের কোনো পথ নেই (পিকার/সার্চ নেই)।
+    function renderMemberIdCard() {
+        const me = getCurrentUser();
+        const mine = me ? getApprovedMembers().find(u => u.id === me.id) : null;
+        if (!mine) {
+            return `
+                <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">আপনার আইডি কার্ড পাওয়া যায়নি। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।</div>`;
+        }
+        return `
+                <div class="space-y-5 animate-fade-up">
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.download}</span> আমার আইডি কার্ড</h3>
+                        ${idCardFrontHtml(mine)}
+                        ${idCardBackHtml(mine)}
+                        <div class="flex gap-2">
+                            <button type="button" data-fn-click="printIdCardPdf" data-args-click="s:${mine.id}" class="flex-1 px-3 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow transition">কার্ড PDF ডাউনলোড</button>
+                            <button type="button" data-fn-click="downloadIdCard" data-args-click="s:${mine.id}" class="flex-1 px-3 py-2.5 rounded-xl bg-white border border-teal-600 text-teal-700 text-xs font-extrabold shadow transition">ছবি ডাউনলোড</button>
+                        </div>
+                    </div>
+                </div>`;
+    }
+
     function idCardRoundRect(ctx, x, y, w, h, r) {
         ctx.beginPath();
         ctx.moveTo(x + r, y);
@@ -19202,8 +19226,9 @@ width: 2rem;
     }
 
     function downloadIdCard(userId) {
-        if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
+        const viewer446 = getCurrentUser();
+        if (!isMainAdmin(viewer446) && (!viewer446 || viewer446.id !== userId)) {
+            showToast('দুঃখিত, শুধুমাত্র নিজের আইডি কার্ড ডাউনলোড করা যাবে।', 'error');
             return;
         }
         const user = getApprovedMembers().find(u => u.id === userId);
@@ -19313,8 +19338,9 @@ width: 2rem;
     }
 
     function printIdCardPdf(userId) {
-        if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
+        const viewer446 = getCurrentUser();
+        if (!isMainAdmin(viewer446) && (!viewer446 || viewer446.id !== userId)) {
+            showToast('দুঃখিত, শুধুমাত্র নিজের আইডি কার্ড ডাউনলোড করা যাবে।', 'error');
             return;
         }
         const user = getApprovedMembers().find(u => u.id === userId);
@@ -24478,7 +24504,7 @@ width: 2rem;
         // সবসময় নিচে খোলা থাকত বলে এটাই বদলানো হলো। মেনুর কোনো বাটনে
         // টিপ দিলে সেই আইটেমের আলাদা পেজ খোলে (মেনু গ্রিড আর থাকে না);
         // ফিরতে পেজের উপরের "← হোমে ফিরুন" বাটন।
-        const isMemberHome = state.activeTab === 'home' || !navItems.some(item => item.id === state.activeTab);
+        const isMemberHome = state.activeTab === 'home' || (state.activeTab !== 'myidcard' && !navItems.some(item => item.id === state.activeTab));
         const activeMemberTab = isMemberHome ? null : state.activeTab;
         const activeNavItem = navItems.find(item => item.id === activeMemberTab) || navItems[0];
 
@@ -24495,6 +24521,7 @@ width: 2rem;
             else if (activeMemberTab === 'foodquality') content = renderMemberFoodQuality(user);
             else if (activeMemberTab === 'emergencycontacts') content = renderEmergencyContactsPage();
             else if (activeMemberTab === 'monthlyincome') content = renderMemberMonthlyIncome();
+            else if (activeMemberTab === 'myidcard') content = renderMemberIdCard();
             else content = renderMemberMeals(user);
         }
 
@@ -24633,6 +24660,7 @@ width: 2rem;
     function menuGoClaimBazar() { sideMenuOpen = false; setActiveTab('bazar'); }
     function menuGoEmergencyContacts() { sideMenuOpen = false; setActiveTab('emergencycontacts'); }
     function menuGoMonthlyIncome() { sideMenuOpen = false; setActiveTab('monthlyincome'); }
+    function menuGoMyIdCard() { sideMenuOpen = false; setActiveTab('myidcard'); }
     function menuGoAdminPanel(kind) { sideMenuOpen = false; togglePanelMode(kind); }
     function menuGoMemberView() { sideMenuOpen = false; togglePanelMode(); }
     function menuGoAdminLinkBranding() { sideMenuOpen = false; setActiveTab('linkbranding'); }
@@ -24936,6 +24964,9 @@ width: 2rem;
                             </button>
                             <button data-fn-click="menuGoMonthlyIncome" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
                                 <span class="drawer-circle-icon" style="background:#D97706">${ICONS.wallet}</span> পুরো মাসের আয় ব্যয়
+                            </button>
+                            <button data-fn-click="menuGoMyIdCard" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
+                                <span class="drawer-circle-icon" style="background:#0D9488">${ICONS.download}</span> আমার আইডি কার্ড
                             </button>
                             <div class="drawer-logout-divider border-t border-blue-100"></div>
                             <button data-fn-click="menuLogout" class="w-full flex items-center justify-center gap-2 mt-2 px-3 py-1.5 rounded-full bg-white border border-rose-300 text-rose-600 text-xs font-bold shadow-sm hover:bg-rose-50 transition">
@@ -25622,6 +25653,7 @@ ${drawerShowMain ? `
         submitFoodQualityVote: submitFoodQualityVote,
         menuGoEmergencyContacts: menuGoEmergencyContacts,
         menuGoMonthlyIncome: menuGoMonthlyIncome,
+        menuGoMyIdCard: menuGoMyIdCard,
         onHistoryRateInput: onHistoryRateInput,
         onMessLogoChange: onMessLogoChange,
         onProfileEditAvatarChange: onProfileEditAvatarChange,
