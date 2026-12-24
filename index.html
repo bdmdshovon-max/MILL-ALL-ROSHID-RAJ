@@ -18883,7 +18883,7 @@ width: 2rem;
                     </div>
                 </div>`;
     }
-    // ===== আইডি কার্ড (fix446: অ্যাডমিন সবার কার্ড, মেম্বার শুধু নিজের কার্ড) =====
+    // ===== আইডি কার্ড (fix447: নতুন গ্রাফিক্স ডিজাইন (নমুনা sample35), অ্যাডমিন সবার, মেম্বার নিজের) =====
     // কার্ডের মাপ হুবহু ATM/CR80: 85.60mm × 53.98mm (অনুপাত 85.6/53.98),
     // প্রিভিউ/PNG/প্রিন্ট/PDF সব জায়গায় একই অনুপাত, ছোট-বড় নয়।
     // বারকোড: Code 128 (subset B), বাইরের লাইব্রেরি ছাড়া নিজস্ব এনকোডার।
@@ -18952,58 +18952,114 @@ width: 2rem;
         return '<svg viewBox="0 0 ' + total + ' ' + height + '" preserveAspectRatio="none" style="display:block;width:100%;height:' + cssHeight + '" aria-hidden="true"><rect width="' + total + '" height="' + height + '" fill="#FFFFFF"/><path d="' + path + '" fill="#111827"/></svg>';
     }
 
+
+    // নতুন ডিজাইনের গ্রাফিক্স: বামে হালকা ঢেউ, ডানে বৃত্ত+ডট, নিচে ঢেউ।
+    function idCardGraphicsSvg() {
+        let dots = '';
+        for (let gx = 78.4; gx < 97; gx += 3.14)
+            for (let gy = 19.6; gy < 31.4; gy += 3.14)
+                dots += '<circle cx="' + gx.toFixed(2) + '" cy="' + gy.toFixed(2) + '" r="0.39" fill="#A7F3D0"/>';
+        return '<svg viewBox="0 0 100 63.06" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' +
+            '<path d="M0 15.9 Q4.5 31 2.2 47 Q1 56 0 63.06 Z" fill="#F0FDFA"/>' +
+            '<path d="M2.6 15.9 Q5.4 31 3.4 47 Q2.2 56 1.4 63.06" fill="none" stroke="#CCFBF1" stroke-width="0.5"/>' +
+            '<circle cx="88.2" cy="29.4" r="14.7" fill="none" stroke="#F0FDFA" stroke-width="1"/>' +
+            '<circle cx="88.2" cy="29.4" r="11.6" fill="none" stroke="#F0FDFA" stroke-width="1"/>' +
+            '<circle cx="88.2" cy="29.4" r="8.4" fill="none" stroke="#F0FDFA" stroke-width="1"/>' + dots +
+            '<path d="M0 59.5 Q25 54.5 50 58.5 Q75 62.5 100 57.5 L100 63.06 L0 63.06 Z" fill="#F0FDFA"/>' +
+            '<path d="M0 61.5 Q25 57 50 60.5 Q75 63.5 100 59.5 L100 63.06 L0 63.06 Z" fill="#CCFBF1"/>' +
+            '</svg>';
+    }
+
+    function idCardHeadlineHtml(title, subtitle) {
+        return '<div style="position:absolute;top:0;left:0;right:0;height:14.7cqw;background:#0D9488;text-align:center">' +
+            '<div style="color:#FFFFFF;font-weight:700;font-size:5.3cqw;line-height:1.25;padding-top:1.9cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + title + '</div>' +
+            '<div style="color:#CCFBF1;font-size:3.05cqw;line-height:1.3">' + subtitle + '</div>' +
+            '</div>' +
+            '<div style="position:absolute;top:14.4cqw;left:0;right:0;height:0.6cqw;background:#045C54"></div>';
+    }
+
+    // খাড়া বারকোড: একই Code128, ৯০° ঘোরানো, quiet zoneসহ।
+    function idCardBarcodeVerticalSvg(code) {
+        const modules = code128Modules(code);
+        const quiet = 10;
+        const total = modules.length + quiet * 2;
+        let path = '';
+        let i = 0;
+        while (i < modules.length) {
+            if (modules[i] === '1') {
+                let j = i;
+                while (j < modules.length && modules[j] === '1') j++;
+                path += 'M0 ' + (i + quiet) + 'h42v' + (j - i) + 'h-42Z';
+                i = j;
+            } else i++;
+        }
+        return '<svg viewBox="0 0 42 ' + total + '" preserveAspectRatio="none" style="display:block;width:100%;height:100%" aria-hidden="true"><rect width="42" height="' + total + '" fill="#FFFFFF"/><path d="' + path + '" fill="#111827"/></svg>';
+    }
+
     function idCardPhotoHtml(user) {
         const src = user && typeof user.avatar === 'string' ? user.avatar.trim() : '';
-        const box = 'width:19.5cqw;height:23.8cqw;border-radius:2.4cqw;border:0.55cqw solid #0D9488;overflow:hidden;flex-shrink:0;background:#CCFBF1;box-sizing:border-box';
+        const box = 'position:absolute;left:6.27cqw;top:22.35cqw;width:21.57cqw;height:25.49cqw;border-radius:2.16cqw;border:0.49cqw solid #0D9488;overflow:hidden;background:#CCFBF1;box-sizing:border-box';
         if (src) {
             return '<div style="' + box + '"><img src="' + src + '" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block"></div>';
         }
         const initial = escapeHtml(String((user && user.name) || '?').trim().charAt(0) || '?');
-        return '<div style="' + box + ';display:flex;align-items:center;justify-content:center;color:#0F766E;font-weight:800;font-size:8.5cqw;line-height:1">' + initial + '</div>';
+        return '<div style="' + box + ';display:flex;align-items:center;justify-content:center;color:#0F766E;font-weight:800;font-size:9cqw;line-height:1">' + initial + '</div>';
     }
 
-    const IDCARD_BOX = 'width:100%;height:100%;aspect-ratio:85.6/53.98;container-type:inline-size;background:#FFFFFF;border:0.65cqw solid #0D9488;border-radius:3.8cqw;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column';
+    const IDCARD_BOX = 'position:relative;width:100%;height:100%;aspect-ratio:85.6/53.98;container-type:inline-size;background:#FFFFFF;border:0.49cqw solid #0D9488;border-radius:3.53cqw;overflow:hidden;box-sizing:border-box;font-family:"PdfBangla","Hind Siliguri",sans-serif';
 
     function idCardFrontHtml(user) {
         const serial = getMemberSerial(user);
         const code = memberIdCardCode(user);
         const roomDigits = digitsToEn(user.room).replace(/\D/g, '') || escapeHtml(user.room || '');
         const idNo = roomDigits + '-' + (serial === null ? '00' : pad2(serial));
+        const mobile = digitsToEn(user.mobile || '').trim() || '—';
+        const rows = [['রুম নম্বর', escapeHtml(digitsToEn(user.room))],
+                      ['সিরিয়াল নম্বর', serial === null ? '—' : digitsToBn(pad2(serial))],
+                      ['আইডি নম্বর', idNo],
+                      ['মোবাইল নম্বর', escapeHtml(mobile)]];
+        const rowsHtml = rows.map((r, i) =>
+            '<div class="idcard-row" style="position:absolute;left:31.37cqw;top:' + (29.8 + i * 5.29).toFixed(2) + 'cqw;width:50.5cqw;height:4.7cqw;background:#F0FDFA;border:0.2cqw solid #CCFBF1;border-radius:0.98cqw;box-sizing:border-box">' +
+            '<span style="position:absolute;left:1.37cqw;top:50%;transform:translateY(-50%);font-size:3.33cqw;color:#4B5563;white-space:nowrap">' + r[0] + '</span>' +
+            '<span class="idcard-colon" style="position:absolute;left:21.76cqw;top:50%;transform:translateY(-50%);font-size:3.53cqw;font-weight:700;color:#0D9488">:</span>' +
+            '<span style="position:absolute;left:24.3cqw;top:50%;transform:translateY(-50%);font-size:3.53cqw;color:#111827;white-space:nowrap">' + r[1] + '</span></div>'
+        ).join('');
         return '<div class="idcard-cr80" style="' + IDCARD_BOX + '">' +
-            '<div style="background:#0D9488;text-align:center;padding:1.7cqw 2cqw 1.4cqw;flex-shrink:0">' +
-                '<div style="color:#FFFFFF;font-weight:800;font-size:4.55cqw;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(state.messName || 'আল-রশিদ ছাত্রাবাস') + '</div>' +
-                '<div style="color:#CCFBF1;font-size:2.95cqw;line-height:1.3">' + escapeHtml(state.messSubtitle || 'মালোপাড়া, রাজশাহী') + '</div>' +
+            idCardGraphicsSvg() +
+            idCardHeadlineHtml(escapeHtml(state.messName || 'আল-রশিদ ছাত্রাবাস'), escapeHtml(state.messSubtitle || 'মালোপাড়া, রাজশাহী')) +
+            idCardPhotoHtml(user) +
+            '<div style="position:absolute;left:32.35cqw;top:19.6cqw;max-width:52cqw;font-weight:700;font-size:5.5cqw;color:#0A1940;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(user.name) + '</div>' +
+            '<div style="position:absolute;left:32.35cqw;top:27.16cqw;width:23.53cqw;height:0.59cqw;background:#0D9488"></div>' +
+            '<div style="position:absolute;left:56.67cqw;top:26.96cqw;width:1.37cqw;height:1.37cqw;border-radius:50%;background:#0D9488"></div>' +
+            rowsHtml +
+            '<div class="idcard-vbarcode" style="position:absolute;left:86.27cqw;top:22.55cqw;width:9.41cqw;height:33.63cqw;background:#FFFFFF;border:0.29cqw solid #0D9488;border-radius:1.57cqw;box-sizing:border-box;padding:1.2cqw 1.1cqw 0">' +
+                '<div style="height:28.6cqw">' + idCardBarcodeVerticalSvg(code) + '</div>' +
+                '<div style="text-align:center;font-weight:700;font-size:2.45cqw;color:#111827;line-height:1.5;white-space:nowrap">' + idNo + '</div>' +
             '</div>' +
-            '<div style="display:flex;gap:3.2cqw;padding:2.8cqw 3.6cqw 0;flex:1;min-height:0">' +
-                idCardPhotoHtml(user) +
-                '<div style="min-width:0;flex:1">' +
-                    '<div style="font-weight:800;font-size:5cqw;color:#111827;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(user.name) + '</div>' +
-                    '<div style="font-size:3.45cqw;color:#6B7280;margin-top:1.2cqw;line-height:1.35">রুম নম্বর : <span style="color:#111827;font-weight:800">' + escapeHtml(digitsToEn(user.room)) + '</span></div>' +
-                    '<div style="font-size:3.45cqw;color:#6B7280;margin-top:0.7cqw;line-height:1.35">সিরিয়াল : <span style="color:#111827;font-weight:800">' + (serial === null ? '—' : digitsToBn(pad2(serial))) + '</span></div>' +
-                    '<div style="font-size:3.45cqw;color:#6B7280;margin-top:0.7cqw;line-height:1.35">আইডি নম্বর : <span style="color:#111827;font-weight:800">' + idNo + '</span></div>' +
-                '</div>' +
-            '</div>' +
-            '<div style="padding:0 4cqw 2.2cqw 31cqw;flex-shrink:0">' + idCardBarcodeSvg(code, '9.5cqw') +
-                '<div style="text-align:center;font-weight:800;font-size:3.1cqw;color:#111827;letter-spacing:0.25cqw;margin-top:0.5cqw;line-height:1.25">' + code + '</div>' +
+            '<div class="idcard-badge" style="position:absolute;left:6.27cqw;top:54.12cqw;width:29.02cqw;height:5.29cqw;background:#0D9488;border-radius:2.65cqw;display:flex;align-items:center;justify-content:center">' +
+                '<span style="color:#FFFFFF;font-weight:700;font-size:3.14cqw;line-height:1.2;white-space:nowrap">মেম্বার আইডি কার্ড</span>' +
             '</div>' +
         '</div>';
     }
 
     function idCardBackHtml(user) {
         const code = memberIdCardCode(user);
+        const lines = ['বারকোড স্ক্যান করে মিল সংগ্রহ করুন।',
+                       'বারকোড স্ক্যান করে মিল ON/OFF করুন।',
+                       'মিল সংগ্রহের সময় এই কার্ডটি সঙ্গে রাখুন।'];
         return '<div class="idcard-cr80" style="' + IDCARD_BOX + '">' +
-            '<div style="background:#0D9488;text-align:center;padding:2cqw;flex-shrink:0">' +
-                '<div style="color:#FFFFFF;font-weight:800;font-size:4.3cqw;line-height:1.3">মেম্বার আইডি কার্ড</div>' +
+            idCardGraphicsSvg() +
+            idCardHeadlineHtml('মেম্বার আইডি কার্ড', escapeHtml(state.messName || 'আল-রশিদ ছাত্রাবাস') + ', ' + escapeHtml(state.messSubtitle || 'মালোপাড়া, রাজশাহী')) +
+            '<div style="position:absolute;top:18.4cqw;left:2cqw;right:2cqw;text-align:center;font-size:2.94cqw;color:#374151;line-height:1.42">' +
+                lines.join('<br>') +
+                '<div style="height:2.2cqw"></div>' +
+                '<div style="white-space:nowrap">কার্ডটি হারালে অফিসে যোগাযোগ করুন, অন্য কারো সঙ্গে শেয়ার করবেন না।</div>' +
             '</div>' +
-            '<div style="text-align:center;font-size:3.45cqw;color:#374151;line-height:1.65;padding:2.4cqw 3cqw 0;flex:1;min-height:0">' +
-                'মিল সংগ্রহের সময় এই কার্ডটি দেখান।<br>কার্ড হারালে অফিসে জানান।<br>এই কার্ড অন্য কাউকে দেওয়া যাবে না।' +
+            '<div style="position:absolute;left:18.63cqw;top:41.18cqw;width:62.75cqw;height:15.69cqw;background:#FFFFFF;border:0.29cqw solid #0D9488;border-radius:1.57cqw;box-sizing:border-box;padding:1.4cqw 3.5cqw 0">' +
+                idCardBarcodeSvg(code, '8.2cqw') +
+                '<div style="text-align:center;font-weight:700;font-size:2.94cqw;color:#111827;line-height:1.45">' + code + '</div>' +
             '</div>' +
-            '<div style="padding:0 19cqw;flex-shrink:0">' + idCardBarcodeSvg(code, '11cqw') +
-                '<div style="text-align:center;font-weight:800;font-size:3.1cqw;color:#111827;letter-spacing:0.25cqw;margin-top:0.5cqw;line-height:1.25">' + code + '</div>' +
-            '</div>' +
-            '<div style="text-align:center;font-size:2.9cqw;color:#6B7280;padding:1cqw 2cqw 2.2cqw;line-height:1.3;flex-shrink:0">' +
-                escapeHtml(state.messName || 'আল-রশিদ ছাত্রাবাস') + ', ' + escapeHtml(state.messSubtitle || 'মালোপাড়া, রাজশাহী') +
-            '</div>' +
+            '<div style="position:absolute;top:57.6cqw;left:0;right:0;text-align:center;font-weight:700;font-size:3.14cqw;color:#0A1940;line-height:1.3">যোগাযোগ: 01743-659595</div>' +
         '</div>';
     }
 
@@ -19116,11 +19172,76 @@ width: 2rem;
     function idCardFitFont(ctx, text, weight, size, maxWidth) {
         let s = size;
         while (s > 20) {
-            ctx.font = weight + ' ' + s + 'px "Hind Siliguri", sans-serif';
+            ctx.font = weight + ' ' + s + 'px "PdfBangla", "Hind Siliguri", sans-serif';
             if (ctx.measureText(text).width <= maxWidth) break;
             s -= 4;
         }
         return s;
+    }
+
+    // ক্যানভাসে নমুনার (1020×643) মাপেই আঁকা হয়, তারপর ATM অনুপাতে স্কেল।
+    function idCardCanvasGraphics(ctx, y0) {
+        ctx.save();
+        ctx.fillStyle = '#F0FDFA';
+        ctx.beginPath();
+        ctx.moveTo(0, y0 + 162);
+        ctx.quadraticCurveTo(46, y0 + 320, 22, y0 + 480);
+        ctx.quadraticCurveTo(10, y0 + 570, 0, y0 + 643);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#CCFBF1'; ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(27, y0 + 162);
+        ctx.quadraticCurveTo(55, y0 + 320, 35, y0 + 480);
+        ctx.quadraticCurveTo(22, y0 + 570, 14, y0 + 643);
+        ctx.stroke();
+        ctx.strokeStyle = '#F0FDFA'; ctx.lineWidth = 10;
+        [150, 118, 86].forEach(r => {
+            ctx.beginPath(); ctx.arc(900, y0 + 300, r, 0, Math.PI * 2); ctx.stroke();
+        });
+        ctx.fillStyle = '#A7F3D0';
+        for (let gx = 800; gx < 990; gx += 32)
+            for (let gy = 200; gy < 320; gy += 32) {
+                ctx.beginPath(); ctx.arc(gx + 4, y0 + gy + 4, 4, 0, Math.PI * 2); ctx.fill();
+            }
+        ctx.fillStyle = '#F0FDFA';
+        ctx.beginPath(); ctx.moveTo(0, y0 + 643);
+        for (let x = 0; x <= 1020; x += 20) ctx.lineTo(x, y0 + 579 + 30 * Math.sin(x / 140));
+        ctx.lineTo(1020, y0 + 643); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#CCFBF1';
+        ctx.beginPath(); ctx.moveTo(0, y0 + 643);
+        for (let x = 0; x <= 1020; x += 20) ctx.lineTo(x, y0 + 603 + 24 * Math.sin(x / 140 + 1));
+        ctx.lineTo(1020, y0 + 643); ctx.closePath(); ctx.fill();
+        ctx.restore();
+    }
+
+    function idCardCanvasHeadline(ctx, y0, title, subtitle) {
+        ctx.fillStyle = '#0D9488'; ctx.fillRect(0, y0, 1020, 150);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#FFFFFF';
+        idCardFitFont(ctx, title, '700', 56, 940);
+        ctx.fillText(title, 510, y0 + 82);
+        ctx.fillStyle = '#CCFBF1';
+        ctx.font = '400 32px "PdfBangla", "Hind Siliguri", sans-serif';
+        ctx.fillText(subtitle, 510, y0 + 126);
+        ctx.fillStyle = '#045C54'; ctx.fillRect(0, y0 + 147, 1020, 6);
+    }
+
+    function idCardDrawBarcodeVertical(ctx, code, x, y, w, h) {
+        const modules = code128Modules(code);
+        const quiet = 10;
+        const total = modules.length + quiet * 2;
+        const mh = h / total;
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#111827';
+        let i = 0;
+        while (i < modules.length) {
+            if (modules[i] === '1') {
+                let j = i;
+                while (j < modules.length && modules[j] === '1') j++;
+                ctx.fillRect(x, y + (i + quiet) * mh, w, (j - i) * mh);
+                i = j;
+            } else i++;
+        }
     }
 
     function drawIdCardCanvas(user, photoImg) {
@@ -19136,92 +19257,115 @@ width: 2rem;
         const code = memberIdCardCode(user);
         const roomDigits = digitsToEn(user.room).replace(/\D/g, '') || digitsToEn(user.room);
         const idNo = roomDigits + '-' + (serial === null ? '00' : pad2(serial));
+        const mobile = digitsToEn(user.mobile || '').trim() || '—';
         const mess = state.messName || 'আল-রশিদ ছাত্রাবাস';
         const sub = state.messSubtitle || 'মালোপাড়া, রাজশাহী';
+        const FONT = '"PdfBangla", "Hind Siliguri", sans-serif';
+
+        const drawSide = (top, drawFn) => {
+            ctx.save();
+            ctx.translate(0, top);
+            ctx.scale(W / 1020, H / 643);
+            idCardRoundRect(ctx, 2, 2, 1016, 639, 36);
+            ctx.fillStyle = '#FFFFFF'; ctx.fill();
+            ctx.save();
+            idCardRoundRect(ctx, 2, 2, 1016, 639, 36); ctx.clip();
+            idCardCanvasGraphics(ctx, 0);
+            drawFn();
+            ctx.restore();
+            idCardRoundRect(ctx, 2, 2, 1016, 639, 36);
+            ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 5; ctx.stroke();
+            ctx.restore();
+        };
 
         // সামনের দিক
-        let y0 = 0;
-        idCardRoundRect(ctx, 2, y0 + 2, W - 4, H - 4, 34);
-        ctx.fillStyle = '#FFFFFF'; ctx.fill();
-        ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 5; ctx.stroke();
-        ctx.save();
-        idCardRoundRect(ctx, 2, y0 + 2, W - 4, H - 4, 34); ctx.clip();
-        ctx.fillStyle = '#0D9488'; ctx.fillRect(0, y0, W, 118);
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#FFFFFF';
-        idCardFitFont(ctx, mess, '800', 46, W - 80);
-        ctx.fillText(mess, W / 2, y0 + 58);
-        ctx.fillStyle = '#CCFBF1';
-        ctx.font = '400 28px "Hind Siliguri", sans-serif';
-        ctx.fillText(sub, W / 2, y0 + 98);
-        // ছবি
-        const px = 36, py = y0 + 150, pw = 200, ph = 240;
-        idCardRoundRect(ctx, px, py, pw, ph, 18);
-        ctx.fillStyle = '#CCFBF1'; ctx.fill();
-        if (photoImg) {
-            ctx.save();
-            idCardRoundRect(ctx, px, py, pw, ph, 18); ctx.clip();
-            const scale = Math.max(pw / photoImg.width, ph / photoImg.height);
-            const dw = photoImg.width * scale, dh = photoImg.height * scale;
-            ctx.drawImage(photoImg, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
-            ctx.restore();
-        } else {
-            ctx.fillStyle = '#0F766E';
-            ctx.font = '800 96px "Hind Siliguri", sans-serif';
-            ctx.fillText(String(user.name || '?').trim().charAt(0) || '?', px + pw / 2, py + ph / 2 + 34);
-        }
-        idCardRoundRect(ctx, px, py, pw, ph, 18);
-        ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 4; ctx.stroke();
-        // তথ্য
-        ctx.textAlign = 'left';
-        const dx = 280;
-        ctx.fillStyle = '#111827';
-        idCardFitFont(ctx, user.name || '', '800', 52, W - dx - 36);
-        ctx.fillText(user.name || '', dx, y0 + 205);
-        const rows = [['রুম নম্বর :', digitsToEn(user.room)],
-                      ['সিরিয়াল :', serial === null ? '—' : digitsToBn(pad2(serial))],
-                      ['আইডি নম্বর :', idNo]];
-        rows.forEach((r, idx) => {
-            const ry = y0 + 268 + idx * 58;
-            ctx.fillStyle = '#6B7280';
-            ctx.font = '400 34px "Hind Siliguri", sans-serif';
-            ctx.fillText(r[0], dx, ry);
+        drawSide(0, () => {
+            idCardCanvasHeadline(ctx, 0, mess, sub);
+            // ছবি (একটাই বর্ডার, লেখার ব্লকের মাঝখানে)
+            const px = 64, py = 228, pw = 220, ph = 260;
+            idCardRoundRect(ctx, px, py, pw, ph, 22);
+            ctx.fillStyle = '#CCFBF1'; ctx.fill();
+            if (photoImg) {
+                ctx.save();
+                idCardRoundRect(ctx, px, py, pw, ph, 22); ctx.clip();
+                const scale = Math.max(pw / photoImg.width, ph / photoImg.height);
+                const dw = photoImg.width * scale, dh = photoImg.height * scale;
+                ctx.drawImage(photoImg, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+                ctx.restore();
+            } else {
+                ctx.fillStyle = '#0F766E'; ctx.textAlign = 'center';
+                ctx.font = '700 92px ' + FONT;
+                ctx.fillText(String(user.name || '?').trim().charAt(0) || '?', px + pw / 2, py + ph / 2 + 32);
+            }
+            idCardRoundRect(ctx, px, py, pw, ph, 22);
+            ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 5; ctx.stroke();
+            // নাম (শুধু নাম বোল্ড)
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#0A1940';
+            idCardFitFont(ctx, user.name || '', '700', 58, 520);
+            ctx.fillText(user.name || '', 330, 262);
+            ctx.fillStyle = '#0D9488';
+            ctx.fillRect(330, 277, 240, 6);
+            ctx.beginPath(); ctx.arc(585, 280, 7, 0, Math.PI * 2); ctx.fill();
+            // তথ্যের বক্স, ফোঁটা এক লাইনে, মান বোল্ড নয়
+            const rows = [['রুম নম্বর', digitsToEn(user.room)],
+                          ['সিরিয়াল নম্বর', serial === null ? '—' : digitsToBn(pad2(serial))],
+                          ['আইডি নম্বর', idNo],
+                          ['মোবাইল নম্বর', mobile]];
+            rows.forEach((r, idx) => {
+                const ry = 304 + idx * 54;
+                idCardRoundRect(ctx, 320, ry - 4, 515, 48, 10);
+                ctx.fillStyle = '#F0FDFA'; ctx.fill();
+                ctx.strokeStyle = '#CCFBF1'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = '#4B5563';
+                ctx.font = '400 34px ' + FONT;
+                ctx.fillText(r[0], 334, ry + 32);
+                ctx.fillStyle = '#0D9488';
+                ctx.font = '700 36px ' + FONT;
+                ctx.fillText(':', 552, ry + 32);
+                ctx.fillStyle = '#111827';
+                ctx.font = '400 36px ' + FONT;
+                ctx.fillText(r[1], 578, ry + 32);
+            });
+            // খাড়া বারকোড ডান পাশে
+            idCardRoundRect(ctx, 880, 230, 96, 343, 16);
+            ctx.fillStyle = '#FFFFFF'; ctx.fill();
+            ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 3; ctx.stroke();
+            idCardDrawBarcodeVertical(ctx, code, 892, 242, 72, 292);
+            ctx.textAlign = 'center';
             ctx.fillStyle = '#111827';
-            ctx.font = '800 36px "Hind Siliguri", sans-serif';
-            ctx.fillText(r[1], dx + 230, ry);
+            ctx.font = '700 28px ' + FONT;
+            ctx.fillText(idNo, 928, 562);
+            // মেম্বার আইডি কার্ড ব্যাজ, লেখা মাঝখানে
+            idCardRoundRect(ctx, 64, 552, 296, 54, 27);
+            ctx.fillStyle = '#0D9488'; ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '700 32px ' + FONT;
+            ctx.fillText('মেম্বার আইডি কার্ড', 212, 591);
         });
-        idCardDrawBarcode(ctx, code, dx, y0 + 412, 500, 70);
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#111827';
-        ctx.font = '800 28px "Hind Siliguri", sans-serif';
-        ctx.fillText(code, dx + 250, y0 + 516);
-        ctx.restore();
 
         // পেছনের দিক
-        y0 = H + GAP;
-        idCardRoundRect(ctx, 2, y0 + 2, W - 4, H - 4, 34);
-        ctx.fillStyle = '#FFFFFF'; ctx.fill();
-        ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 5; ctx.stroke();
-        ctx.save();
-        idCardRoundRect(ctx, 2, y0 + 2, W - 4, H - 4, 34); ctx.clip();
-        ctx.fillStyle = '#0D9488'; ctx.fillRect(0, y0, W, 92);
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 40px "Hind Siliguri", sans-serif';
-        ctx.fillText('মেম্বার আইডি কার্ড', W / 2, y0 + 60);
-        ctx.fillStyle = '#374151';
-        ctx.font = '400 34px "Hind Siliguri", sans-serif';
-        ctx.fillText('মিল সংগ্রহের সময় এই কার্ডটি দেখান।', W / 2, y0 + 168);
-        ctx.fillText('কার্ড হারালে অফিসে জানান।', W / 2, y0 + 224);
-        ctx.fillText('এই কার্ড অন্য কাউকে দেওয়া যাবে না।', W / 2, y0 + 280);
-        idCardDrawBarcode(ctx, code, 168, y0 + 312, 520, 88);
-        ctx.fillStyle = '#111827';
-        ctx.font = '800 30px "Hind Siliguri", sans-serif';
-        ctx.fillText(code, W / 2, y0 + 438);
-        ctx.fillStyle = '#6B7280';
-        ctx.font = '400 28px "Hind Siliguri", sans-serif';
-        ctx.fillText(mess + ', ' + sub, W / 2, y0 + 492);
-        ctx.restore();
+        drawSide(H + GAP, () => {
+            idCardCanvasHeadline(ctx, 0, 'মেম্বার আইডি কার্ড', mess + ', ' + sub);
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#374151';
+            ctx.font = '400 30px ' + FONT;
+            ctx.fillText('বারকোড স্ক্যান করে মিল সংগ্রহ করুন।', 510, 218);
+            ctx.fillText('বারকোড স্ক্যান করে মিল ON/OFF করুন।', 510, 260);
+            ctx.fillText('মিল সংগ্রহের সময় এই কার্ডটি সঙ্গে রাখুন।', 510, 302);
+            idCardFitFont(ctx, 'কার্ডটি হারালে অফিসে যোগাযোগ করুন, অন্য কারো সঙ্গে শেয়ার করবেন না।', '400', 30, 960);
+            ctx.fillText('কার্ডটি হারালে অফিসে যোগাযোগ করুন, অন্য কারো সঙ্গে শেয়ার করবেন না।', 510, 366);
+            idCardRoundRect(ctx, 190, 420, 640, 160, 16);
+            ctx.fillStyle = '#FFFFFF'; ctx.fill();
+            ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 3; ctx.stroke();
+            idCardDrawBarcode(ctx, code, 226, 438, 568, 84);
+            ctx.fillStyle = '#111827';
+            ctx.font = '700 30px ' + FONT;
+            ctx.fillText(code, 510, 562);
+            ctx.fillStyle = '#0A1940';
+            ctx.font = '700 32px ' + FONT;
+            ctx.fillText('যোগাযোগ: 01743-659595', 510, 620);
+        });
         return canvas;
     }
 
