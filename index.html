@@ -3968,6 +3968,7 @@ width: 2rem;
             if (fromQuery === 'superadmin') return 'member'; 
             if (params.get('sheet') === '1') return 'sheet';
             if (params.get('collect') === '1') return 'collect';
+            if (params.get('scancollect') === '1') return 'scancollect';
             const hash = (window.location.hash || '').toLowerCase();
             if (hash.indexOf('superadmin') !== -1) return 'member'; 
             if (hash.indexOf('member') !== -1) return 'member';
@@ -3981,8 +3982,9 @@ width: 2rem;
     function isAdminEntry() { return ENTRY_MODE === 'admin'; }
     
     
-    function isSheetEntry() { return ENTRY_MODE === 'sheet' || ENTRY_MODE === 'collect'; }
+    function isSheetEntry() { return ENTRY_MODE === 'sheet' || ENTRY_MODE === 'collect' || ENTRY_MODE === 'scancollect'; }
     function isCollectEntry() { return ENTRY_MODE === 'collect'; }
+    function isScanCollectEntry() { return ENTRY_MODE === 'scancollect'; }
 
     
     
@@ -3999,6 +4001,10 @@ width: 2rem;
     
     function getCollectLink() {
         return HOSTED_APP_URL + '?collect=1';
+    }
+
+    function getScanCollectLink() {
+        return HOSTED_APP_URL + '?scancollect=1';
     }
 
     
@@ -12227,8 +12233,8 @@ width: 2rem;
             showToast('দুঃখিত, অ্যাডমিন লিংক কপি করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
         }
-        const link = mode === 'sheet' ? getSheetLink() : mode === 'collect' ? getCollectLink() : mode === 'app' ? getAppDownloadLink() : getEntryLink(mode);
-        const done = () => showToast(mode === 'member' ? 'মেম্বার লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : mode === 'sheet' ? 'মিলশীট লিংক কপি হয়েছে।' : mode === 'collect' ? 'মিল সংগ্রহ লিংক কপি হয়েছে।' : mode === 'app' ? 'অ্যাপ ডাউনলোড লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : 'মেইন অ্যাডমিন লিংক কপি হয়েছে।', 'success');
+        const link = mode === 'sheet' ? getSheetLink() : mode === 'collect' ? getCollectLink() : mode === 'scancollect' ? getScanCollectLink() : mode === 'app' ? getAppDownloadLink() : getEntryLink(mode);
+        const done = () => showToast(mode === 'member' ? 'মেম্বার লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : mode === 'sheet' ? 'মিলশীট লিংক কপি হয়েছে।' : mode === 'collect' ? 'মিল সংগ্রহ লিংক কপি হয়েছে।' : mode === 'scancollect' ? 'স্ক্যান মিল সংগ্রহ লিংক কপি হয়েছে।' : mode === 'app' ? 'অ্যাপ ডাউনলোড লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : 'মেইন অ্যাডমিন লিংক কপি হয়েছে।', 'success');
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(link).then(done).catch(() => fallbackCopyText(link, done));
         } else {
@@ -15328,8 +15334,8 @@ width: 2rem;
                             <p class="text-sm text-emerald-100/75">${escapeHtml(state.messSubtitle)}</p>
                         </div>
                         <div class="bg-white rounded-3xl shadow-2xl shadow-black/40 border border-white/60 ring-1 ring-gold-200/50 p-8 space-y-4">
-                            <h2 class="font-extrabold text-slate-900 text-base text-center">${isCollectEntry() ? 'মিল সংগ্রহ' : 'মিলশীট প্রিন্ট'}</h2>
-                            <p class="text-xs text-slate-500 leading-relaxed text-center">${isCollectEntry() ? 'মিল সংগ্রহ দেখতে পাসওয়ার্ড দিন।' : 'মিলশীট দেখতে পাসওয়ার্ড দিন।'}</p>
+                            <h2 class="font-extrabold text-slate-900 text-base text-center">${isScanCollectEntry() ? 'মিল সংগ্রহ — স্ক্যান' : isCollectEntry() ? 'মিল সংগ্রহ' : 'মিলশীট প্রিন্ট'}</h2>
+                            <p class="text-xs text-slate-500 leading-relaxed text-center">${isScanCollectEntry() ? 'স্ক্যান মিল সংগ্রহে ঢুকতে পাসওয়ার্ড দিন।' : isCollectEntry() ? 'মিল সংগ্রহ দেখতে পাসওয়ার্ড দিন।' : 'মিলশীট দেখতে পাসওয়ার্ড দিন।'}</p>
                             <form data-fn-submit="unlockMealSheet" data-args-submit="e" class="space-y-3">
                                 <input id="meal-sheet-password" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড"
                                     class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">
@@ -18667,7 +18673,7 @@ width: 2rem;
 
                     ${viewerIsMain ? `
                     <div class="app-links-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.link}</span> অ্যাপের পাঁচটি লিংক</h3>
+                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.link}</span> অ্যাপের ছয়টি লিংক</h3>
                         <div class="space-y-2">
                             <div class="link-box link-box--member flex items-center gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
                                 <span class="text-emerald-700 shrink-0">${ICONS.users}</span>
@@ -18731,6 +18737,19 @@ width: 2rem;
                                 <div class="flex flex-col gap-1.5 shrink-0">
                                     <button data-fn-click="copyEntryLink" data-args-click="s:collect"
                                         class="link-copy-btn link-copy-btn--collect px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
+                                        ${ICONS.copy} কপি
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="link-box link-box--scancollect flex items-center gap-2.5 p-3 rounded-2xl" style="background:#FFF7ED;border:1px solid #FDBA74">
+                                <span class="shrink-0">${ICONS.basket}</span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-xs font-extrabold" style="color:#9A3412">স্ক্যান মিল সংগ্রহ লিংক</div>
+                                    <div class="text-[11px] truncate" dir="ltr" style="color:#C2410C">${escapeHtml(getScanCollectLink())}</div>
+                                </div>
+                                <div class="flex flex-col gap-1.5 shrink-0">
+                                    <button data-fn-click="copyEntryLink" data-args-click="s:scancollect"
+                                        class="link-copy-btn link-copy-btn--scancollect px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
                                         ${ICONS.copy} কপি
                                     </button>
                                 </div>
@@ -23900,8 +23919,8 @@ width: 2rem;
         if (!member) return;
         openConfirmModal('সংগৃহীত করবেন?', `${member.name} — ${formatDateBN(dateStr)}, ${MEAL_SLOTS[slot].label}ের মিল সংগৃহীত করা হবে।`, 'সংগৃহীত করুন', 'bg-emerald-600 hover:bg-emerald-700', function () {
             setMealCollected(userId, dateStr, slot, true, function (ok) {
-                if (ok) showToast('সংগৃহীত করা হয়েছে।', 'success');
                 render();
+                if (ok) showCollectPopup(member, dateStr, slot, 'মিল সংগ্রহ হয়েছে', true);
             });
         });
     }
@@ -23914,8 +23933,8 @@ width: 2rem;
         if (collectWindowState(dateStr, slot) !== 'open') return;
         if (mealCollectStatus(dateStr, slot, user.id) !== 'pending') return;
         setMealCollected(user.id, dateStr, slot, true, function (ok) {
-            if (ok) showToast('মিল সংগ্রহ হয়েছে।', 'success');
             render();
+            if (ok) showCollectPopup(user, dateStr, slot, 'মিল সংগ্রহ হয়েছে', true);
         });
     }
     // মিল সংগ্রহ এক্সেস সুইচ (শুধু মেইন অ্যাডমিন, মিল এক্সেস পেজে)
@@ -23960,8 +23979,9 @@ width: 2rem;
             'bg-emerald-600 hover:bg-emerald-700',
             function () {
                 setMealCollected(userId, dateStr, slot, toCollected, function (ok) {
-                    if (ok) showToast(toCollected ? 'সংগৃহীত করা হয়েছে।' : 'ফিরিয়ে আনা হয়েছে।', 'success');
                     render();
+                    if (ok && toCollected) showCollectPopup(member, dateStr, slot, 'মিল সংগ্রহ হয়েছে', true);
+                    else if (ok) showToast('ফিরিয়ে আনা হয়েছে।', 'success');
                 });
             }
         );
@@ -24016,19 +24036,24 @@ width: 2rem;
         }).join('')}</div>`;
     }
     // মেম্বারের হলুদ সংগ্রহ বক্স (ON/OFF বক্সের নিচে, আলাদা বক্স)
-    function renderMemberCollectBox(user) {
-        const dateStr = state.memberCollectDate || getTodayStr();
+    function renderMemberCollectBox(user, opts) {
+        const fixedDate = opts && opts.fixedDate ? opts.fixedDate : '';
+        const manualScan = !!(opts && opts.manualScan);
+        const dateStr = fixedDate || state.memberCollectDate || getTodayStr();
         const past = dateStr < getTodayStr();
-        const off = !state.mealCollectAccess;
+        const off = manualScan ? false : !state.mealCollectAccess;
         return `
                 <div class="member-collect-box rounded-3xl shadow-sm p-5 space-y-3 overflow-hidden" style="background:#FFFBEB;border:1.5px solid #F59E0B">
                     <div class="box-head-strip" style="background-color:#F59E0B">মিল সংগ্রহ করুন</div>
                     ${off ? `<div class="flex justify-end"><div class="px-3 py-2 rounded-xl text-xs font-bold" style="background-color:#FEE2E2;color:#B91C1C;border:1px solid #FCA5A5;">এই ফিচারটি এখন বন্ধ আছে।</div></div>` : ''}
-                    <div>
+                    ${fixedDate ? `<div class="flex gap-2">
+                        <span class="flex-1 min-w-0 flex items-center justify-center px-4 py-2 rounded-2xl border border-slate-300 bg-white text-sm font-extrabold text-slate-800">${escapeHtml(collectPopupDateText(dateStr).split(',')[0])}</span>
+                        ${weekdayBox(dateStr,'y')}
+                    </div>` : `<div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
                         <div class="flex gap-2"><input type="date" value="${dateStr}" data-fn-change="setMemberCollectDate" data-args-change="tv" ${off ? 'disabled' : ''}
                             class="flex-1 min-w-0 px-4 py-1.5 rounded-2xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-bold text-slate-800${off ? ' opacity-50' : ''}">${weekdayBox(dateStr,'y')}</div>
-                    </div>
+                    </div>`}
                     ${isAllDayMealOff(dateStr) ? `<div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:14px;padding:14px;text-align:center"><div style="color:#E11D48;font-size:15px;font-weight:800">মিল OFF</div><div style="font-size:11px;color:#64748B;margin-top:3px">এই তারিখে সারাদিনের মিল অফ ছিল</div></div>` : `<div class="space-y-2">
                         ${COLLECT_SLOTS.map(sk => {
                             const status = mealCollectStatus(dateStr, sk, user.id);
@@ -24038,7 +24063,7 @@ width: 2rem;
                                 : status === 'collected'
                                 ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#FACC15;color:#713F12;min-width:128px">সংগৃহীত ✓</button>`
                                 : status === 'pending'
-                                ? `<button type="button" ${off ? 'disabled' : ''} data-fn-click="memberCollectMeal" data-args-click="s:${sk}" class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap${off ? ' opacity-50' : ''}" style="background:#059669;min-width:128px">সংগ্রহ করুন${guestCountFor(dateStr, sk, user.id) > 0 ? ' (' + digitsToBn(String(1 + guestCountFor(dateStr, sk, user.id))) + 'টি)' : ''}</button>`
+                                ? `<button type="button" ${off ? 'disabled' : ''} data-fn-click="${manualScan ? 'scanManualCollect' : 'memberCollectMeal'}" data-args-click="s:${sk}" class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap${off ? ' opacity-50' : ''}" style="background:#059669;min-width:128px">সংগ্রহ করুন${guestCountFor(dateStr, sk, user.id) > 0 ? ' (' + digitsToBn(String(1 + guestCountFor(dateStr, sk, user.id))) + 'টি)' : ''}</button>`
                                 : !mealSlotHasEntry(dateStr, sk) ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280;min-width:128px">${winState === 'before' ? 'এখনো সময় হয়নি' : 'মিল এন্ট্রি হয়নি'}</button>`
                                 : `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap" style="background:#9CA3AF;min-width:128px">মিল OFF</button>`;
                             return `<div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white" style="border:1px solid #FDE68A">
@@ -24183,6 +24208,296 @@ width: 2rem;
                         </div>
                         ${renderCollectSearch()}
                         ${renderCollectRows(dateStr, slot, 'link')}
+                    </div>
+                    ${renderPoweredByFooter()}
+                </div>`;
+    }
+
+    /* =========================================================================
+       স্ক্যান মিল সংগ্রহ লিংক (?scancollect=1) — fix451
+       পাসওয়ার্ড মিলশীটেরটাই, মনে রাখা ডিভাইসে। স্ক্যান (ক্যামেরা/স্ক্যানার
+       ডিভাইস) = অটোমেটিক চলতি বেলা সংগ্রহ + পপ-আপ + স্ক্যান পেজে ফেরত।
+       ম্যানুয়াল সার্চ = মেম্বার প্যানেলের বড় বক্সে হাতে সংগ্রহ।
+       ========================================================================= */
+    let scanCollectMemberId = '';
+    let scanCollectManual = false;
+    let scanCollectSearch = '';
+    let scanCollectBusy = false;
+    let scanCollectCamStream = null;
+    let scanCollectCamTimer = null;
+    let scanCollectLastCode = '';
+    let scanCollectLastAt = 0;
+    let collectPopupTimer = null;
+
+    function collectPopupDateText(dateStr) {
+        const p = String(dateStr || '').split('-').map(Number);
+        if (p.length !== 3 || !p[0]) return '';
+        const w = DAYS_BN[new Date(p[0], p[1] - 1, p[2]).getDay()] || '';
+        return formatDateBN(dateStr) + (w ? ', ' + w : '');
+    }
+    // সব জায়গার সংগ্রহ পপ-আপ — টিক, শিরোনাম, নাম+রুম, বেলা, তারিখ
+    function showCollectPopup(member, dateStr, slot, title, ok, after) {
+        if (collectPopupTimer) { clearTimeout(collectPopupTimer); collectPopupTimer = null; }
+        const color = ok ? '#059669' : '#D97706';
+        const mark = ok ? '✓' : '!';
+        openModal(`
+                <div class="p-7 space-y-3 text-center">
+                    <div class="flex justify-center"><span class="w-20 h-20 rounded-full text-white flex items-center justify-center" style="background:${color};font-size:44px;font-weight:800;line-height:1">${mark}</span></div>
+                    <h3 class="text-xl font-extrabold text-slate-900">${escapeHtml(title)}</h3>
+                    ${member ? `<p class="text-sm font-bold text-slate-700">${escapeHtml(member.name)} — ${escapeHtml(member.room || '')}</p>` : ''}
+                    ${slot && MEAL_SLOTS[slot] ? `<p class="text-sm text-slate-600">${MEAL_SLOTS[slot].label}ের মিল</p>` : ''}
+                    ${dateStr ? `<p class="text-xs text-slate-500">${escapeHtml(collectPopupDateText(dateStr))}</p>` : ''}
+                </div>`);
+        collectPopupTimer = setTimeout(function () {
+            collectPopupTimer = null;
+            closeModal();
+            if (after) after();
+        }, 2500);
+    }
+    function currentCollectSlotInfo() {
+        const now = new Date();
+        const h = now.getHours();
+        const today = getTodayStr();
+        const y = new Date(now); y.setDate(y.getDate() - 1);
+        const yesterday = y.getFullYear() + '-' + pad2(y.getMonth() + 1) + '-' + pad2(y.getDate());
+        if (h >= 12 && h < 19) return { dateStr: today, slot: 'lunch' };
+        if (h >= 19) return { dateStr: today, slot: 'dinner' };
+        if (h >= 7 && h < 11) return { dateStr: yesterday, slot: 'morning' };
+        if (h < 7) return { dateStr: yesterday, slot: 'morning' };
+        return { dateStr: today, slot: 'lunch' }; // 11-12: দুপুর এখনো সময় হয়নি
+    }
+    function stopScanCollectCamera() {
+        if (scanCollectCamTimer) { clearInterval(scanCollectCamTimer); scanCollectCamTimer = null; }
+        if (scanCollectCamStream) {
+            try { scanCollectCamStream.getTracks().forEach(t => t.stop()); } catch (e) {   }
+            scanCollectCamStream = null;
+        }
+    }
+    function startScanCollectCamera() {
+        if (!isScanCollectEntry() || scanCollectMemberId || scanCollectBusy) return;
+        const video = document.getElementById('scan-collect-video');
+        const msg = document.getElementById('scan-collect-cam-msg');
+        if (!video) return;
+        bindScanCollectWedge();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            if (msg) msg.textContent = 'এই ফোনে ক্যামেরা চালু করা যাচ্ছে না — ম্যানুয়ালি করুন বা স্ক্যানার ডিভাইস ব্যবহার করুন।';
+            return;
+        }
+        if (scanCollectCamStream) { video.srcObject = scanCollectCamStream; video.play().catch(() => {}); return; }
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (stream) {
+            scanCollectCamStream = stream;
+            const v = document.getElementById('scan-collect-video');
+            if (!v || scanCollectMemberId) { stopScanCollectCamera(); return; }
+            v.srcObject = stream;
+            v.play().catch(() => {});
+            if (!('BarcodeDetector' in window)) {
+                const m = document.getElementById('scan-collect-cam-msg');
+                if (m) m.textContent = 'এই ব্রাউজারে বারকোড পড়া যাচ্ছে না — ম্যানুয়ালি করুন বা স্ক্যানার ডিভাইস ব্যবহার করুন।';
+                return;
+            }
+            let detector = null;
+            try { detector = new window.BarcodeDetector({ formats: ['code_128'] }); } catch (e) { detector = null; }
+            if (!detector) return;
+            if (scanCollectCamTimer) clearInterval(scanCollectCamTimer);
+            scanCollectCamTimer = setInterval(function () {
+                const vv = document.getElementById('scan-collect-video');
+                if (!vv || vv.readyState < 2 || scanCollectBusy || scanCollectMemberId) return;
+                detector.detect(vv).then(function (codes) {
+                    if (codes && codes.length && codes[0].rawValue) handleScanCollectCode(codes[0].rawValue);
+                }).catch(() => {});
+            }, 350);
+        }).catch(function () {
+            const m = document.getElementById('scan-collect-cam-msg');
+            if (m) m.textContent = 'ক্যামেরার অনুমতি পাওয়া যায়নি — ম্যানুয়ালি করুন বা স্ক্যানার ডিভাইস ব্যবহার করুন।';
+        });
+    }
+    // স্ক্যানার ডিভাইস (কীবোর্ডের মতো লিখে Enter দেয়)
+    function bindScanCollectWedge() {
+        if (window.__scanCollectWedgeBound) return;
+        window.__scanCollectWedgeBound = true;
+        let buf = '', last = 0;
+        document.addEventListener('keydown', function (e) {
+            if (!isScanCollectEntry() || !isMealSheetUnlocked() || scanCollectMemberId || scanCollectBusy) return;
+            const t = e.target;
+            if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+            const now = Date.now();
+            if (now - last > 120) buf = '';
+            last = now;
+            if (e.key === 'Enter') {
+                const code = buf.trim();
+                buf = '';
+                if (code.length >= 8) handleScanCollectCode(code);
+            } else if (e.key && e.key.length === 1) {
+                buf += e.key;
+            }
+        });
+    }
+    function backToScanCollect() {
+        scanCollectMemberId = '';
+        scanCollectManual = false;
+        scanCollectBusy = false;
+        render();
+    }
+    function handleScanCollectCode(rawCode) {
+        const code = String(rawCode || '').trim().toUpperCase();
+        if (!code || scanCollectBusy || scanCollectMemberId) return;
+        const now = Date.now();
+        if (code === scanCollectLastCode && now - scanCollectLastAt < 3000) return;
+        scanCollectLastCode = code;
+        scanCollectLastAt = now;
+        const member = getApprovedMembers().find(u => memberIdCardCode(u) === code) || null;
+        if (!member) {
+            scanCollectBusy = true;
+            stopScanCollectCamera();
+            showCollectPopup(null, '', '', 'কার্ডটি পাওয়া যায়নি', false, function () { scanCollectBusy = false; render(); });
+            return;
+        }
+        // প্রথমে নাম/ছবি দেখায়, তারপর অটোমেটিক সংগ্রহ
+        scanCollectBusy = true;
+        scanCollectManual = false;
+        scanCollectMemberId = member.id;
+        stopScanCollectCamera();
+        render();
+        setTimeout(function () { autoScanCollect(member); }, 800);
+    }
+    function autoScanCollect(member) {
+        const info = currentCollectSlotInfo();
+        const dateStr = info.dateStr, slot = info.slot;
+        ensureCollectMonthLoaded(dateStr);
+        const finish = function (title, ok) {
+            showCollectPopup(member, dateStr, slot, title, ok, function () { backToScanCollect(); });
+        };
+        const win = collectWindowState(dateStr, slot);
+        if (win === 'before') { finish('এখনো সময় হয়নি', false); return; }
+        if (win === 'after') { finish('সময় শেষ', false); return; }
+        const status = mealCollectStatus(dateStr, slot, member.id);
+        if (status === 'collected') { finish('ইতিমধ্যে সংগ্রহ হয়েছে', false); return; }
+        if (status === 'off') { finish(mealSlotHasEntry(dateStr, slot) ? 'মিল বন্ধ আছে' : 'মিল এন্ট্রি হয়নি', false); return; }
+        setMealCollected(member.id, dateStr, slot, true, function (ok) {
+            if (ok) finish('মিল সংগ্রহ হয়েছে', true);
+            else finish('সংগ্রহ করা গেল না', false);
+            render();
+        });
+    }
+    function openScanCollectManual(userId) {
+        const member = getUserById(userId);
+        if (!member) return;
+        scanCollectMemberId = member.id;
+        scanCollectManual = true;
+        stopScanCollectCamera();
+        render();
+    }
+    function scanManualCollect(slot) {
+        const member = getUserById(scanCollectMemberId);
+        if (!member) return;
+        const dateStr = getTodayStr();
+        if (collectWindowState(dateStr, slot) !== 'open') return;
+        if (mealCollectStatus(dateStr, slot, member.id) !== 'pending') return;
+        setMealCollected(member.id, dateStr, slot, true, function (ok) {
+            render();
+            if (ok) showCollectPopup(member, dateStr, slot, 'মিল সংগ্রহ হয়েছে', true, function () { backToScanCollect(); });
+        });
+    }
+    let scanCollectSearchTimer = null;
+    function onScanCollectSearchInput(val) {
+        scanCollectSearch = val;
+        if (scanCollectSearchTimer) clearTimeout(scanCollectSearchTimer);
+        scanCollectSearchTimer = setTimeout(() => {
+            render();
+            const el = document.getElementById('scan-collect-search');
+            if (el) { el.focus(); el.setSelectionRange(val.length, val.length); }
+        }, 250);
+    }
+    function scanCollectSearchResultsHtml() {
+        const q = (scanCollectSearch || '').trim().toLowerCase();
+        if (!q) return '';
+        const qd = digitsToEn(q).replace(/\D/g, '');
+        const members = sortMembersBySerial(getApprovedMembers()).filter(u => {
+            const serial = getMemberSerial(u);
+            const roomD = digitsToEn(u.room || '').replace(/\D/g, '');
+            return (u.name || '').toLowerCase().includes(q)
+                || (qd && roomD && (roomD === qd || roomD.startsWith(qd)))
+                || (!qd && (u.room || '').toLowerCase().startsWith(q))
+                || (qd && serial !== null && (String(serial) === qd || pad2(serial) === qd));
+        });
+        if (!members.length) return `<div class="text-center text-sm text-slate-500 py-3">কাউকে পাওয়া যায়নি।</div>`;
+        return `<div class="space-y-2">${members.map(u => `
+            <button type="button" data-fn-click="openScanCollectManual" data-args-click="s:${u.id}" class="w-full flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200 shadow-sm text-left">
+                ${renderCollectAvatar(u)}
+                <span class="min-w-0 flex-1">
+                    <span class="block font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</span>
+                    <span class="block text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || '')}</span>
+                </span>
+            </button>`).join('')}</div>`;
+    }
+    function renderScanCollectView() {
+        if (!state.mealSheetPasswordHash) {
+            return `
+                <div class="min-h-screen flex flex-col items-center justify-center p-4 auth-premium-bg">
+                    <div class="w-full max-w-md space-y-5 animate-fade-up">
+                        <div class="text-center space-y-2">
+                            <div class="flex justify-center">${renderMessLogo('w-16 h-16', 'rounded-3xl', 'shadow-xl shadow-black/30 ring-1 ring-gold-300/60')}</div>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${escapeHtml(state.messName)}</h1>
+                            <p class="text-sm text-emerald-100/75">${escapeHtml(state.messSubtitle)}</p>
+                        </div>
+                        <div class="bg-white rounded-3xl shadow-2xl shadow-black/40 border border-white/60 ring-1 ring-gold-200/50 p-8 space-y-4 text-center">
+                            <h2 class="font-extrabold text-slate-900 text-base">মিল সংগ্রহ — স্ক্যান</h2>
+                            <p class="text-xs text-slate-500 leading-relaxed">পাসওয়ার্ড এখনো সেট করা হয়নি। মেইন অ্যাডমিনকে বলুন।</p>
+                        </div>
+                    </div>
+                </div>`;
+        }
+        if (!isMealSheetUnlocked()) return renderMealSheetGate();
+        const member = scanCollectMemberId ? getUserById(scanCollectMemberId) : null;
+        if (!member) setTimeout(startScanCollectCamera, 60);
+        const header = `
+                        <div class="rounded-3xl p-5 text-center shadow-sm" style="background:#D97706">
+                            <h1 class="font-extrabold text-white text-xl">মিল সংগ্রহ — স্ক্যান</h1>
+                            <p class="text-xs text-white/85 mt-1">${escapeHtml(state.messName)} — ${escapeHtml(state.messSubtitle)}</p>
+                        </div>`;
+        let body = '';
+        if (member && scanCollectManual) {
+            body = `
+                        <div class="flex items-center gap-3 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm">
+                            ${renderCollectAvatar(member)}
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-slate-900" style="line-height:1.35">${escapeHtml(member.name)}</div>
+                                <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(member.room || '')}${getMemberSerial(member) !== null ? ' • সিরিয়ালঃ ' + digitsToBn(pad2(getMemberSerial(member))) : ''}</div>
+                            </div>
+                        </div>
+                        ${renderMemberCollectBox(member, { fixedDate: getTodayStr(), manualScan: true })}
+                        <button type="button" data-fn-click="backToScanCollect" class="w-full px-4 py-3 rounded-2xl bg-slate-800 text-white text-sm font-extrabold shadow transition">← আবার স্ক্যান করুন</button>`;
+        } else if (member) {
+            body = `
+                        <div class="flex flex-col items-center gap-3 p-8 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-center">
+                            ${renderAvatar(member, 'w-20 h-20', 'text-2xl')}
+                            <div class="font-extrabold text-slate-900 text-lg" style="line-height:1.35">${escapeHtml(member.name)}</div>
+                            <div class="text-xs text-slate-500" style="margin-top:-6px">${escapeHtml(member.room || '')}</div>
+                            <div class="text-sm font-bold" style="color:#D97706">মিল সংগ্রহ হচ্ছে…</div>
+                        </div>`;
+        } else {
+            body = `
+                        <div class="rounded-3xl overflow-hidden shadow-sm" style="background:#111827">
+                            <div class="relative">
+                                <video id="scan-collect-video" playsinline muted class="w-full block" style="height:320px;object-fit:cover;background:#111827"></video>
+                                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                    <div style="width:72%;height:130px;border:3px solid #34D399;border-radius:18px"></div>
+                                </div>
+                            </div>
+                            <p id="scan-collect-cam-msg" class="text-center text-sm font-bold text-white px-4 py-3">কার্ডের বারকোড ক্যামেরার সামনে ধরুন</p>
+                        </div>
+                        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                            <h2 class="font-extrabold text-slate-900 text-base">ম্যানুয়ালি করুন</h2>
+                            <input id="scan-collect-search" type="text" value="${escapeHtml(scanCollectSearch || '')}" data-fn-input="onScanCollectSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" class="w-full border border-slate-200 rounded-full px-3.5 py-2 text-xs outline-none bg-white">
+                            ${scanCollectSearchResultsHtml()}
+                        </div>
+                        <p class="text-center text-xs text-slate-500">স্ক্যানার ডিভাইস থাকলে সরাসরি স্ক্যান করুন</p>`;
+        }
+        return `
+                <div class="min-h-screen bg-stone-100 flex flex-col">
+                    <div class="w-full max-w-3xl mx-auto px-4 py-5 space-y-4 flex-1">
+                        ${header}
+                        ${body}
                     </div>
                     ${renderPoweredByFooter()}
                 </div>`;
@@ -25837,7 +26152,7 @@ ${drawerShowMain ? `
                 perfSetAppHtml(root, renderSheetLoading());
                 return;
             }
-            perfSetAppHtml(root, isCollectEntry() ? renderCollectView() : renderSheetView());
+            perfSetAppHtml(root, isScanCollectEntry() ? renderScanCollectView() : isCollectEntry() ? renderCollectView() : renderSheetView());
             return;
         }
         // অ্যাডমিন লিংকে লগইন/রেজিস্ট্রেশন পেজ কখনোই আসে না — মেইন
@@ -26097,6 +26412,10 @@ ${drawerShowMain ? `
         setAdminCollectSlot: setAdminCollectSlot, onCollectSearchInput: onCollectSearchInput,
         memberCollectMeal: memberCollectMeal,
         askLinkCollect: askLinkCollect,
+        onScanCollectSearchInput: onScanCollectSearchInput,
+        openScanCollectManual: openScanCollectManual,
+        scanManualCollect: scanManualCollect,
+        backToScanCollect: backToScanCollect,
         openAdminCollectDate: openAdminCollectDate,
         closeAdminCollectDate: closeAdminCollectDate,
         askAdminCollectEdit: askAdminCollectEdit,
