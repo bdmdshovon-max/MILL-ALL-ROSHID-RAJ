@@ -19014,7 +19014,7 @@ width: 2rem;
         const roomDigits = digitsToEn(user.room).replace(/\D/g, '') || escapeHtml(user.room || '');
         const idNo = roomDigits + '-' + (serial === null ? '00' : pad2(serial));
         const mobile = digitsToEn(user.mobile || '').trim() || '—';
-        const rows = [['রুম নম্বর', escapeHtml(digitsToEn(user.room))],
+        const rows = [['রুম নম্বর', roomDigits],
                       ['সিরিয়াল নম্বর', serial === null ? '—' : digitsToBn(pad2(serial))],
                       ['আইডি নম্বর', idNo],
                       ['মোবাইল নম্বর', escapeHtml(mobile)]];
@@ -19127,9 +19127,8 @@ width: 2rem;
                 <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">আপনার আইডি কার্ড পাওয়া যায়নি। অ্যাডমিনের সঙ্গে যোগাযোগ করুন।</div>`;
         }
         return `
-                <div class="space-y-5 animate-fade-up">
+                <div class="space-y-5 animate-fade-up" style="padding-bottom:110px">
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.download}</span> আমার আইডি কার্ড</h3>
                         ${idCardFrontHtml(mine)}
                         ${idCardBackHtml(mine)}
                         <div class="flex gap-2">
@@ -19308,7 +19307,7 @@ width: 2rem;
             ctx.fillRect(330, 277, 240, 6);
             ctx.beginPath(); ctx.arc(585, 280, 7, 0, Math.PI * 2); ctx.fill();
             // তথ্যের বক্স, ফোঁটা এক লাইনে, মান বোল্ড নয়
-            const rows = [['রুম নম্বর', digitsToEn(user.room)],
+            const rows = [['রুম নম্বর', roomDigits],
                           ['সিরিয়াল নম্বর', serial === null ? '—' : digitsToBn(pad2(serial))],
                           ['আইডি নম্বর', idNo],
                           ['মোবাইল নম্বর', mobile]];
@@ -24748,7 +24747,7 @@ width: 2rem;
                         ← হোমে ফিরুন
                     </button>`}
 
-                    ${renderMonthBar()}
+                    ${activeMemberTab === 'myidcard' ? '' : renderMonthBar()}
 
                     ${isMemberHome ? renderMyBazarDatesBox() : ''}
                     ${isMemberHome ? renderHomeFoodQualityAvgBox() : ''}
@@ -24770,7 +24769,10 @@ width: 2rem;
                     ${isMemberHome ? '' : `
                     
                     <section id="member-tab-content" class="member-tab-content${activeMemberTab === 'meals' ? ' member-tab-content--meals' : ''}" tabindex="-1">
-                        ${activeMemberTab === 'mealcollect' ? '' : `<div class="member-tab-title">
+                        ${activeMemberTab === 'mealcollect' ? '' : activeMemberTab === 'myidcard' ? `<div class="member-tab-title">
+                            ${ICONS.download}
+                            <span>আমার আইডি কার্ড</span>
+                        </div>` : `<div class="member-tab-title">
                             ${activeNavItem.icon}
                             <span>${activeNavItem.label}</span>
                             <span class="member-tab-title-month">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
