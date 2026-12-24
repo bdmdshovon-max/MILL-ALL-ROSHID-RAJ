@@ -18883,7 +18883,9 @@ width: 2rem;
                     </div>
                 </div>`;
     }
-    // ===== আইডি কার্ড (fix444, শুধু মেইন অ্যাডমিন) =====
+    // ===== আইডি কার্ড (fix445, শুধু মেইন অ্যাডমিন) =====
+    // কার্ডের মাপ হুবহু ATM/CR80: 85.60mm × 53.98mm (অনুপাত 85.6/53.98),
+    // প্রিভিউ/PNG/প্রিন্ট/PDF সব জায়গায় একই অনুপাত, ছোট-বড় নয়।
     // বারকোড: Code 128 (subset B), বাইরের লাইব্রেরি ছাড়া নিজস্ব এনকোডার।
     // কোডের ফরম্যাট: AR-<রুমের সংখ্যা>-<সিরিয়াল ২ অঙ্ক>-<user id হ্যাশ ৪ অক্ষর>
     // যেমন AR-110-05-K7X2। হ্যাশ থাকায় পরে অন্য মেম্বার একই রুম+সিরিয়াল
@@ -18932,7 +18934,8 @@ width: 2rem;
         return 'AR-' + roomDigits + '-' + serialPart + '-' + hashPart;
     }
 
-    function idCardBarcodeSvg(code, height) {
+    function idCardBarcodeSvg(code, cssHeight) {
+        const height = 42;
         const modules = code128Modules(code);
         const quiet = 10;
         const total = modules.length + quiet * 2;
@@ -18946,57 +18949,59 @@ width: 2rem;
                 i = j;
             } else i++;
         }
-        return '<svg viewBox="0 0 ' + total + ' ' + height + '" preserveAspectRatio="none" style="display:block;width:100%;height:' + height + 'px" aria-hidden="true"><rect width="' + total + '" height="' + height + '" fill="#FFFFFF"/><path d="' + path + '" fill="#111827"/></svg>';
+        return '<svg viewBox="0 0 ' + total + ' ' + height + '" preserveAspectRatio="none" style="display:block;width:100%;height:' + cssHeight + '" aria-hidden="true"><rect width="' + total + '" height="' + height + '" fill="#FFFFFF"/><path d="' + path + '" fill="#111827"/></svg>';
     }
 
-    function idCardPhotoHtml(user, w, h) {
+    function idCardPhotoHtml(user) {
         const src = user && typeof user.avatar === 'string' ? user.avatar.trim() : '';
-        const box = 'width:' + w + 'px;height:' + h + 'px;border-radius:10px;border:2px solid #0D9488;overflow:hidden;flex-shrink:0;background:#CCFBF1';
+        const box = 'width:19.5cqw;height:23.8cqw;border-radius:2.4cqw;border:0.55cqw solid #0D9488;overflow:hidden;flex-shrink:0;background:#CCFBF1;box-sizing:border-box';
         if (src) {
             return '<div style="' + box + '"><img src="' + src + '" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block"></div>';
         }
         const initial = escapeHtml(String((user && user.name) || '?').trim().charAt(0) || '?');
-        return '<div style="' + box + ';display:flex;align-items:center;justify-content:center;color:#0F766E;font-weight:800;font-size:' + Math.round(h * 0.34) + 'px">' + initial + '</div>';
+        return '<div style="' + box + ';display:flex;align-items:center;justify-content:center;color:#0F766E;font-weight:800;font-size:8.5cqw;line-height:1">' + initial + '</div>';
     }
+
+    const IDCARD_BOX = 'width:100%;height:100%;aspect-ratio:85.6/53.98;container-type:inline-size;background:#FFFFFF;border:0.65cqw solid #0D9488;border-radius:3.8cqw;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column';
 
     function idCardFrontHtml(user) {
         const serial = getMemberSerial(user);
         const code = memberIdCardCode(user);
         const roomDigits = digitsToEn(user.room).replace(/\D/g, '') || escapeHtml(user.room || '');
         const idNo = roomDigits + '-' + (serial === null ? '00' : pad2(serial));
-        return '<div style="background:#FFFFFF;border:2.5px solid #0D9488;border-radius:16px;overflow:hidden">' +
-            '<div style="background:#0D9488;text-align:center;padding:7px 8px 6px">' +
-                '<div style="color:#FFFFFF;font-weight:800;font-size:17px;line-height:1.25">' + escapeHtml(state.messName || 'আল-রশিদ ছাত্রাবাস') + '</div>' +
-                '<div style="color:#CCFBF1;font-size:11px;line-height:1.3">' + escapeHtml(state.messSubtitle || 'মালোপাড়া, রাজশাহী') + '</div>' +
+        return '<div class="idcard-cr80" style="' + IDCARD_BOX + '">' +
+            '<div style="background:#0D9488;text-align:center;padding:1.7cqw 2cqw 1.4cqw;flex-shrink:0">' +
+                '<div style="color:#FFFFFF;font-weight:800;font-size:4.55cqw;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(state.messName || 'আল-রশিদ ছাত্রাবাস') + '</div>' +
+                '<div style="color:#CCFBF1;font-size:2.95cqw;line-height:1.3">' + escapeHtml(state.messSubtitle || 'মালোপাড়া, রাজশাহী') + '</div>' +
             '</div>' +
-            '<div style="display:flex;gap:12px;padding:12px 14px 4px">' +
-                idCardPhotoHtml(user, 82, 100) +
+            '<div style="display:flex;gap:3.2cqw;padding:2.8cqw 3.6cqw 0;flex:1;min-height:0">' +
+                idCardPhotoHtml(user) +
                 '<div style="min-width:0;flex:1">' +
-                    '<div style="font-weight:800;font-size:19px;color:#111827;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(user.name) + '</div>' +
-                    '<div style="font-size:13px;color:#6B7280;margin-top:5px">রুম নম্বর : <span style="color:#111827;font-weight:800">' + escapeHtml(digitsToEn(user.room)) + '</span></div>' +
-                    '<div style="font-size:13px;color:#6B7280;margin-top:3px">সিরিয়াল : <span style="color:#111827;font-weight:800">' + (serial === null ? '—' : digitsToBn(pad2(serial))) + '</span></div>' +
-                    '<div style="font-size:13px;color:#6B7280;margin-top:3px">আইডি নম্বর : <span style="color:#111827;font-weight:800">' + idNo + '</span></div>' +
+                    '<div style="font-weight:800;font-size:5cqw;color:#111827;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(user.name) + '</div>' +
+                    '<div style="font-size:3.45cqw;color:#6B7280;margin-top:1.2cqw;line-height:1.35">রুম নম্বর : <span style="color:#111827;font-weight:800">' + escapeHtml(digitsToEn(user.room)) + '</span></div>' +
+                    '<div style="font-size:3.45cqw;color:#6B7280;margin-top:0.7cqw;line-height:1.35">সিরিয়াল : <span style="color:#111827;font-weight:800">' + (serial === null ? '—' : digitsToBn(pad2(serial))) + '</span></div>' +
+                    '<div style="font-size:3.45cqw;color:#6B7280;margin-top:0.7cqw;line-height:1.35">আইডি নম্বর : <span style="color:#111827;font-weight:800">' + idNo + '</span></div>' +
                 '</div>' +
             '</div>' +
-            '<div style="padding:6px 8% 10px 32%">' + idCardBarcodeSvg(code, 42) +
-                '<div style="text-align:center;font-weight:800;font-size:12px;color:#111827;letter-spacing:1px;margin-top:2px">' + code + '</div>' +
+            '<div style="padding:0 4cqw 2.2cqw 31cqw;flex-shrink:0">' + idCardBarcodeSvg(code, '9.5cqw') +
+                '<div style="text-align:center;font-weight:800;font-size:3.1cqw;color:#111827;letter-spacing:0.25cqw;margin-top:0.5cqw;line-height:1.25">' + code + '</div>' +
             '</div>' +
         '</div>';
     }
 
     function idCardBackHtml(user) {
         const code = memberIdCardCode(user);
-        return '<div style="background:#FFFFFF;border:2.5px solid #0D9488;border-radius:16px;overflow:hidden">' +
-            '<div style="background:#0D9488;text-align:center;padding:8px">' +
-                '<div style="color:#FFFFFF;font-weight:800;font-size:16px;line-height:1.3">মেম্বার আইডি কার্ড</div>' +
+        return '<div class="idcard-cr80" style="' + IDCARD_BOX + '">' +
+            '<div style="background:#0D9488;text-align:center;padding:2cqw;flex-shrink:0">' +
+                '<div style="color:#FFFFFF;font-weight:800;font-size:4.3cqw;line-height:1.3">মেম্বার আইডি কার্ড</div>' +
             '</div>' +
-            '<div style="text-align:center;font-size:13px;color:#374151;line-height:1.75;padding:10px 12px 2px">' +
+            '<div style="text-align:center;font-size:3.45cqw;color:#374151;line-height:1.65;padding:2.4cqw 3cqw 0;flex:1;min-height:0">' +
                 'মিল সংগ্রহের সময় এই কার্ডটি দেখান।<br>কার্ড হারালে অফিসে জানান।<br>এই কার্ড অন্য কাউকে দেওয়া যাবে না।' +
             '</div>' +
-            '<div style="padding:6px 20% 2px">' + idCardBarcodeSvg(code, 52) +
-                '<div style="text-align:center;font-weight:800;font-size:12px;color:#111827;letter-spacing:1px;margin-top:2px">' + code + '</div>' +
+            '<div style="padding:0 19cqw;flex-shrink:0">' + idCardBarcodeSvg(code, '11cqw') +
+                '<div style="text-align:center;font-weight:800;font-size:3.1cqw;color:#111827;letter-spacing:0.25cqw;margin-top:0.5cqw;line-height:1.25">' + code + '</div>' +
             '</div>' +
-            '<div style="text-align:center;font-size:11px;color:#6B7280;padding:4px 8px 10px">' +
+            '<div style="text-align:center;font-size:2.9cqw;color:#6B7280;padding:1cqw 2cqw 2.2cqw;line-height:1.3;flex-shrink:0">' +
                 escapeHtml(state.messName || 'আল-রশিদ ছাত্রাবাস') + ', ' + escapeHtml(state.messSubtitle || 'মালোপাড়া, রাজশাহী') +
             '</div>' +
         '</div>';
@@ -19019,8 +19024,8 @@ width: 2rem;
                 return `<div class="bg-white rounded-3xl border border-dashed border-slate-300 shadow-sm" style="position:relative">
                     <span style="position:absolute;top:0;right:0;width:36px;height:36px;background:linear-gradient(135deg,#CBD5E1,#94A3B8);clip-path:polygon(0 0,100% 0,100% 100%)"><span class="text-white font-extrabold" style="position:absolute;top:12px;right:12px;transform:translate(50%,-50%);font-size:11px;line-height:1">${pad2(u.__gap)}</span></span>
                     <div style="height:64px"></div>
-                    <div style="margin:0 14px 12px;border:2px dashed #E2E8F0;border-radius:16px;aspect-ratio:880/560"></div>
-                    <div style="margin:0 14px 12px;border:2px dashed #E2E8F0;border-radius:16px;aspect-ratio:880/560"></div>
+                    <div style="margin:0 14px 12px;border:2px dashed #E2E8F0;border-radius:16px;aspect-ratio:85.6/53.98"></div>
+                    <div style="margin:0 14px 12px;border:2px dashed #E2E8F0;border-radius:16px;aspect-ratio:85.6/53.98"></div>
                     <div style="height:54px"></div>
                 </div>`;
             }
@@ -19035,7 +19040,10 @@ width: 2rem;
                 </div>
                 ${idCardFrontHtml(u)}
                 ${idCardBackHtml(u)}
-                <button type="button" data-fn-click="downloadIdCard" data-args-click="s:${u.id}" class="w-full px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow transition">কার্ড ডাউনলোড</button>
+                <div class="flex gap-2">
+                    <button type="button" data-fn-click="printIdCardPdf" data-args-click="s:${u.id}" class="flex-1 px-3 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow transition">কার্ড PDF ডাউনলোড</button>
+                    <button type="button" data-fn-click="downloadIdCard" data-args-click="s:${u.id}" class="flex-1 px-3 py-2.5 rounded-xl bg-white border border-teal-600 text-teal-700 text-xs font-extrabold shadow transition">ছবি ডাউনলোড</button>
+                </div>
             </div>`;
         }).join('');
         return `
@@ -19092,10 +19100,10 @@ width: 2rem;
     }
 
     function drawIdCardCanvas(user, photoImg) {
-        const S = 2, W = 880, H = 540, GAP = 30;
+        const S = 2.5, W = 856, H = 539.8, GAP = 30;
         const canvas = document.createElement('canvas');
         canvas.width = W * S;
-        canvas.height = (H * 2 + GAP) * S;
+        canvas.height = Math.round((H * 2 + GAP) * S);
         const ctx = canvas.getContext('2d');
         ctx.scale(S, S);
         ctx.fillStyle = '#F3F4F6';
@@ -19158,11 +19166,11 @@ width: 2rem;
             ctx.font = '800 36px "Hind Siliguri", sans-serif';
             ctx.fillText(r[1], dx + 230, ry);
         });
-        idCardDrawBarcode(ctx, code, dx, y0 + 420, 520, 72);
+        idCardDrawBarcode(ctx, code, dx, y0 + 412, 500, 70);
         ctx.textAlign = 'center';
         ctx.fillStyle = '#111827';
         ctx.font = '800 28px "Hind Siliguri", sans-serif';
-        ctx.fillText(code, dx + 260, y0 + 524);
+        ctx.fillText(code, dx + 250, y0 + 516);
         ctx.restore();
 
         // পেছনের দিক
@@ -19182,13 +19190,13 @@ width: 2rem;
         ctx.fillText('মিল সংগ্রহের সময় এই কার্ডটি দেখান।', W / 2, y0 + 168);
         ctx.fillText('কার্ড হারালে অফিসে জানান।', W / 2, y0 + 224);
         ctx.fillText('এই কার্ড অন্য কাউকে দেওয়া যাবে না।', W / 2, y0 + 280);
-        idCardDrawBarcode(ctx, code, 180, y0 + 320, 520, 90);
+        idCardDrawBarcode(ctx, code, 168, y0 + 312, 520, 88);
         ctx.fillStyle = '#111827';
         ctx.font = '800 30px "Hind Siliguri", sans-serif';
-        ctx.fillText(code, W / 2, y0 + 448);
+        ctx.fillText(code, W / 2, y0 + 438);
         ctx.fillStyle = '#6B7280';
         ctx.font = '400 28px "Hind Siliguri", sans-serif';
-        ctx.fillText(mess + ', ' + sub, W / 2, y0 + 500);
+        ctx.fillText(mess + ', ' + sub, W / 2, y0 + 492);
         ctx.restore();
         return canvas;
     }
@@ -19237,8 +19245,8 @@ width: 2rem;
         if (!members.length) { showToast('এখনো কোনো মেম্বার নেই।', 'error'); return; }
         closeIdCardPrint();
         const pair = u => '<div style="display:flex;gap:6mm;page-break-inside:avoid;break-inside:avoid;margin-bottom:6mm">' +
-            '<div style="width:85.6mm;flex-shrink:0">' + idCardFrontHtml(u) + '</div>' +
-            '<div style="width:85.6mm;flex-shrink:0">' + idCardBackHtml(u) + '</div></div>';
+            '<div style="width:85.6mm;height:53.98mm;flex-shrink:0;overflow:hidden;box-sizing:border-box">' + idCardFrontHtml(u) + '</div>' +
+            '<div style="width:85.6mm;height:53.98mm;flex-shrink:0;overflow:hidden;box-sizing:border-box">' + idCardBackHtml(u) + '</div></div>';
         const overlay = document.createElement('div');
         overlay.id = 'idcard-print-overlay';
         overlay.style.cssText = 'position:fixed;inset:0;z-index:80;background:#F3F4F6;overflow-y:auto;padding:14px';
@@ -19255,6 +19263,102 @@ width: 2rem;
 
     function doPrintIdCards() {
         if (typeof window !== 'undefined' && window.print) window.print();
+    }
+
+    // আসল PDF বানানো: প্রতিটি পেজের MediaBox হুবহু ATM/CR80
+    // 85.60mm × 53.98mm = 242.65pt × 153.01pt, মার্জিন নেই।
+    // সামনের দিক ১ম পেজ, পেছনের দিক ২য় পেজ, পুরো পেজজুড়ে কার্ডের ছবি।
+    function idCardPdfBytes(jpegs) {
+        const enc = new TextEncoder();
+        const parts = [];
+        let length = 0;
+        const push = (data) => {
+            const bytes = typeof data === 'string' ? enc.encode(data) : data;
+            parts.push(bytes);
+            length += bytes.length;
+        };
+        const offsets = [];
+        const obj = (num, body) => {
+            offsets[num] = length;
+            push(num + ' 0 obj\n');
+            if (typeof body === 'function') body(); else push(body);
+            push('\nendobj\n');
+        };
+        push('%PDF-1.4\n');
+        obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+        obj(2, '<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>');
+        jpegs.forEach((jpeg, i) => {
+            const pageObj = 3 + i * 3, contentObj = 4 + i * 3, imageObj = 5 + i * 3;
+            obj(pageObj, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 242.65 153.01] ' +
+                '/Resources << /XObject << /Im0 ' + imageObj + ' 0 R >> >> /Contents ' + contentObj + ' 0 R >>');
+            const content = 'q 242.65 0 0 153.01 0 0 cm /Im0 Do Q';
+            obj(contentObj, '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
+            obj(imageObj, () => {
+                push('<< /Type /XObject /Subtype /Image /Width ' + jpeg.width + ' /Height ' + jpeg.height +
+                    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.bytes.length + ' >>\nstream\n');
+                push(jpeg.bytes);
+                push('\nendstream');
+            });
+        });
+        const xrefAt = length;
+        push('xref\n0 9\n0000000000 65535 f \n');
+        for (let n = 1; n <= 8; n++) {
+            push(String(offsets[n]).padStart(10, '0') + ' 00000 n \n');
+        }
+        push('trailer\n<< /Size 9 /Root 1 0 R >>\nstartxref\n' + xrefAt + '\n%%EOF');
+        const out = new Uint8Array(length);
+        let at = 0;
+        parts.forEach(b => { out.set(b, at); at += b.length; });
+        return out;
+    }
+
+    function printIdCardPdf(userId) {
+        if (!isMainAdmin(getCurrentUser())) {
+            showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
+            return;
+        }
+        const user = getApprovedMembers().find(u => u.id === userId);
+        if (!user) { showToast('মেম্বার পাওয়া যায়নি।', 'error'); return; }
+        const finish = (photoImg) => {
+            try {
+                const combined = drawIdCardCanvas(user, photoImg);
+                const sideH = Math.round(539.8 * 2.5); // 1350px, চওড়া 2140px
+                const jpegs = [0, Math.round((539.8 + 30) * 2.5)].map(top => {
+                    const c = document.createElement('canvas');
+                    c.width = combined.width;
+                    c.height = sideH;
+                    c.getContext('2d').drawImage(combined, 0, top, combined.width, sideH, 0, 0, combined.width, sideH);
+                    const b64 = c.toDataURL('image/jpeg', 0.92).split(',')[1];
+                    const bin = atob(b64);
+                    const bytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                    return { width: c.width, height: c.height, bytes };
+                });
+                const pdf = idCardPdfBytes(jpegs);
+                const serial = getMemberSerial(user);
+                const roomDigits = digitsToEn(user.room).replace(/\D/g, '') || '0';
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+                a.download = 'id-card-' + roomDigits + '-' + (serial === null ? '00' : pad2(serial)) + '.pdf';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+                showToast('ATM কার্ডের মাপে PDF ডাউনলোড হয়েছে।', 'success');
+            } catch (e) {
+                showToast('PDF ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।', 'error');
+            }
+        };
+        const src = typeof user.avatar === 'string' ? user.avatar.trim() : '';
+        const start = () => {
+            if (!src) { finish(null); return; }
+            const img = new Image();
+            img.onload = () => finish(img);
+            img.onerror = () => finish(null);
+            img.src = src;
+        };
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(start).catch(start);
+        else start();
     }
 
     function closeIdCardPrint() {
@@ -25470,6 +25574,7 @@ ${drawerShowMain ? `
         menuGoAdminMemberSerial: menuGoAdminMemberSerial,
         menuGoAdminIdCards: menuGoAdminIdCards,
         downloadIdCard: downloadIdCard,
+        printIdCardPdf: printIdCardPdf,
         printAllIdCards: printAllIdCards,
         closeIdCardPrint: closeIdCardPrint,
         doPrintIdCards: doPrintIdCards,
