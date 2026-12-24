@@ -24225,6 +24225,7 @@ width: 2rem;
     let scanCollectBusy = false;
     let scanCollectCamStream = null;
     let scanCollectCamTimer = null;
+    let scanCollectCamStarting = false;
     let scanCollectLastCode = '';
     let scanCollectLastAt = 0;
     let collectPopupTimer = null;
@@ -24273,43 +24274,87 @@ width: 2rem;
             scanCollectCamStream = null;
         }
     }
+    function scanCollectCamErrorText(err) {
+        const name = (err && err.name) ? err.name : 'UnknownError';
+        if (name === 'NotAllowedError' || name === 'SecurityError')
+            return 'ক্যামেরার অনুমতি দেওয়া হয়নি (' + name + ') — ব্রাউজারে ক্যামেরার অনুমতি দিয়ে আবার চেষ্টা করুন।';
+        if (name === 'NotFoundError' || name === 'OverconstrainedError')
+            return 'ক্যামেরা পাওয়া যায়নি (' + name + ') — ম্যানুয়ালি করুন বা স্ক্যানার ডিভাইস ব্যবহার করুন।';
+        if (name === 'NotReadableError' || name === 'AbortError')
+            return 'ক্যামেরা চালু হয়নি (' + name + ') — অন্য অ্যাপে ক্যামেরা চললে বন্ধ করে আবার চেষ্টা করুন।';
+        return 'ক্যামেরা চালু হয়নি (' + name + ') — আবার চেষ্টা করুন, না হলে ম্যানুয়ালি করুন।';
+    }
+    function setScanCollectCamUi(running, msgText) {
+        const m = document.getElementById('scan-collect-cam-msg');
+        if (m && msgText) m.textContent = msgText;
+        const b = document.getElementById('scan-collect-cam-btn');
+        if (b) b.style.display = running ? 'none' : '';
+    }
+    function playScanCollectVideo(video) {
+        if (!video) return;
+        const go = function () { const pr = video.play(); if (pr && pr.catch) pr.catch(() => {}); };
+        if (video.readyState >= 1) go();
+        else video.onloadedmetadata = go;
+    }
+    function restartScanCollectCamera() {
+        stopScanCollectCamera();
+        scanCollectCamStarting = false;
+        startScanCollectCamera();
+    }
     function startScanCollectCamera() {
         if (!isScanCollectEntry() || scanCollectMemberId || scanCollectBusy) return;
         const video = document.getElementById('scan-collect-video');
-        const msg = document.getElementById('scan-collect-cam-msg');
         if (!video) return;
         bindScanCollectWedge();
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            if (msg) msg.textContent = 'এই ফোনে ক্যামেরা চালু করা যাচ্ছে না — ম্যানুয়ালি করুন বা স্ক্যানার ডিভাইস ব্যবহার করুন।';
+            setScanCollectCamUi(false, 'এই ফোনে ক্যামেরা চালু করা যাচ্ছে না — ম্যানুয়ালি করুন বা স্ক্যানার ডিভাইস ব্যবহার করুন।');
             return;
         }
-        if (scanCollectCamStream) { video.srcObject = scanCollectCamStream; video.play().catch(() => {}); return; }
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (stream) {
-            scanCollectCamStream = stream;
-            const v = document.getElementById('scan-collect-video');
-            if (!v || scanCollectMemberId) { stopScanCollectCamera(); return; }
-            v.srcObject = stream;
-            v.play().catch(() => {});
-            if (!('BarcodeDetector' in window)) {
-                const m = document.getElementById('scan-collect-cam-msg');
-                if (m) m.textContent = 'এই ব্রাউজারে বারকোড পড়া যাচ্ছে না — ম্যানুয়ালি করুন বা স্ক্যানার ডিভাইস ব্যবহার করুন।';
+        if (scanCollectCamStream) {
+            video.srcObject = scanCollectCamStream;
+            playScanCollectVideo(video);
+            setScanCollectCamUi(true, 'কার্ডের বারকোড ক্যামেরার সামনে ধরুন');
+            return;
+        }
+        if (scanCollectCamStarting) return;
+        scanCollectCamStarting = true;
+        const tries = [
+            { video: { facingMode: { ideal: 'environment' } }, audio: false },
+            { video: { facingMode: 'environment' }, audio: false },
+            { video: true, audio: false }
+        ];
+        const attempt = function (i, lastErr) {
+            if (i >= tries.length) {
+                scanCollectCamStarting = false;
+                setScanCollectCamUi(false, scanCollectCamErrorText(lastErr));
                 return;
             }
-            let detector = null;
-            try { detector = new window.BarcodeDetector({ formats: ['code_128'] }); } catch (e) { detector = null; }
-            if (!detector) return;
-            if (scanCollectCamTimer) clearInterval(scanCollectCamTimer);
-            scanCollectCamTimer = setInterval(function () {
-                const vv = document.getElementById('scan-collect-video');
-                if (!vv || vv.readyState < 2 || scanCollectBusy || scanCollectMemberId) return;
-                detector.detect(vv).then(function (codes) {
-                    if (codes && codes.length && codes[0].rawValue) handleScanCollectCode(codes[0].rawValue);
-                }).catch(() => {});
-            }, 350);
-        }).catch(function () {
-            const m = document.getElementById('scan-collect-cam-msg');
-            if (m) m.textContent = 'ক্যামেরার অনুমতি পাওয়া যায়নি — ম্যানুয়ালি করুন বা স্ক্যানার ডিভাইস ব্যবহার করুন।';
-        });
+            navigator.mediaDevices.getUserMedia(tries[i]).then(function (stream) {
+                scanCollectCamStarting = false;
+                scanCollectCamStream = stream;
+                const v = document.getElementById('scan-collect-video');
+                if (!v || scanCollectMemberId) { stopScanCollectCamera(); return; }
+                v.srcObject = stream;
+                playScanCollectVideo(v);
+                if (!('BarcodeDetector' in window)) {
+                    setScanCollectCamUi(true, 'এই ব্রাউজারে বারকোড পড়া যাচ্ছে না — ম্যানুয়ালি করুন বা স্ক্যানার ডিভাইস ব্যবহার করুন।');
+                    return;
+                }
+                setScanCollectCamUi(true, 'কার্ডের বারকোড ক্যামেরার সামনে ধরুন');
+                let detector = null;
+                try { detector = new window.BarcodeDetector({ formats: ['code_128'] }); } catch (e) { detector = null; }
+                if (!detector) return;
+                if (scanCollectCamTimer) clearInterval(scanCollectCamTimer);
+                scanCollectCamTimer = setInterval(function () {
+                    const vv = document.getElementById('scan-collect-video');
+                    if (!vv || vv.readyState < 2 || scanCollectBusy || scanCollectMemberId) return;
+                    detector.detect(vv).then(function (codes) {
+                        if (codes && codes.length && codes[0].rawValue) handleScanCollectCode(codes[0].rawValue);
+                    }).catch(() => {});
+                }, 350);
+            }).catch(function (err) { attempt(i + 1, err); });
+        };
+        attempt(0, null);
     }
     // স্ক্যানার ডিভাইস (কীবোর্ডের মতো লিখে Enter দেয়)
     function bindScanCollectWedge() {
@@ -24479,12 +24524,13 @@ width: 2rem;
             body = `
                         <div class="rounded-3xl overflow-hidden shadow-sm" style="background:#111827">
                             <div class="relative">
-                                <video id="scan-collect-video" playsinline muted class="w-full block" style="height:320px;object-fit:cover;background:#111827"></video>
+                                <video id="scan-collect-video" playsinline muted autoplay class="w-full block" style="height:320px;object-fit:cover;background:#111827"></video>
                                 <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
                                     <div style="width:72%;height:130px;border:3px solid #34D399;border-radius:18px"></div>
                                 </div>
                             </div>
                             <p id="scan-collect-cam-msg" class="text-center text-sm font-bold text-white px-4 py-3">কার্ডের বারকোড ক্যামেরার সামনে ধরুন</p>
+                            <div class="flex justify-center pb-4"><button type="button" id="scan-collect-cam-btn" data-fn-click="restartScanCollectCamera" class="px-5 py-2.5 rounded-full text-white text-sm font-extrabold shadow transition" style="background:#059669">ক্যামেরা চালু করুন</button></div>
                         </div>
                         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                             <h2 class="font-extrabold text-slate-900 text-base">ম্যানুয়ালি করুন</h2>
@@ -26416,6 +26462,7 @@ ${drawerShowMain ? `
         openScanCollectManual: openScanCollectManual,
         scanManualCollect: scanManualCollect,
         backToScanCollect: backToScanCollect,
+        restartScanCollectCamera: restartScanCollectCamera,
         openAdminCollectDate: openAdminCollectDate,
         closeAdminCollectDate: closeAdminCollectDate,
         askAdminCollectEdit: askAdminCollectEdit,
