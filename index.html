@@ -1680,6 +1680,10 @@ body * { visibility: hidden; }
 .meal-pdf-sheet { position: absolute; left: 0; top: 0; width: 100%; min-width: 0; margin: 0; padding: 0; }
 .meal-pdf-screen-wrap { overflow: visible; }
 .meal-pdf-screen-only { display: none !important; }
+.idcard-print-sheet, .idcard-print-sheet * { visibility: visible; }
+.idcard-print-sheet, .idcard-print-sheet * { print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
+.idcard-print-sheet { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; }
+.idcard-print-toolbar { display: none !important; }
 }
 .cv, #app .member-card, #app .bazar-log-card { content-visibility: auto; contain-intrinsic-size: auto 64px; }
 #app .member-card { contain-intrinsic-size: auto 52px; }
@@ -3937,8 +3941,8 @@ width: 2rem;
     
     
     
-    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail'];
-    const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory'];
+    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards'];
+    const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory', 'idcards'];
     const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome'];
     const GUEST_MEAL_EXTRA_FEE = 10; 
 
@@ -18879,6 +18883,384 @@ width: 2rem;
                     </div>
                 </div>`;
     }
+    // ===== আইডি কার্ড (fix444, শুধু মেইন অ্যাডমিন) =====
+    // বারকোড: Code 128 (subset B), বাইরের লাইব্রেরি ছাড়া নিজস্ব এনকোডার।
+    // কোডের ফরম্যাট: AR-<রুমের সংখ্যা>-<সিরিয়াল ২ অঙ্ক>-<user id হ্যাশ ৪ অক্ষর>
+    // যেমন AR-110-05-K7X2। হ্যাশ থাকায় পরে অন্য মেম্বার একই রুম+সিরিয়াল
+    // পেলেও পুরনো কার্ড তার সঙ্গে মিলবে না। রুম/সিরিয়াল বদলালে নতুন
+    // কার্ড ডাউনলোড করতে হবে (পুরনো কার্ড আর মিলবে না)।
+    const CODE128_PATTERNS = ('212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 ' +
+        '221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 ' +
+        '221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 ' +
+        '212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 ' +
+        '231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 ' +
+        '231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 ' +
+        '314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 ' +
+        '112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 ' +
+        '111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 ' +
+        '214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 ' +
+        '114131 311141 411131 211412 211214 211232 2331112').split(' ');
+
+    function code128Modules(text) {
+        const values = [104]; // Start B
+        for (let i = 0; i < text.length; i++) {
+            const c = text.charCodeAt(i);
+            values.push(c >= 32 && c <= 126 ? c - 32 : 0);
+        }
+        let sum = values[0];
+        for (let i = 1; i < values.length; i++) sum += values[i] * i;
+        values.push(sum % 103);
+        values.push(106); // Stop
+        let modules = '';
+        values.forEach(v => {
+            const pat = CODE128_PATTERNS[v];
+            for (let i = 0; i < pat.length; i++) {
+                modules += (i % 2 === 0 ? '1' : '0').repeat(Number(pat[i]));
+            }
+        });
+        return modules;
+    }
+
+    function memberIdCardCode(user) {
+        const roomDigits = digitsToEn(user && user.room).replace(/\D/g, '') || '0';
+        const serial = getMemberSerial(user);
+        const serialPart = serial === null ? '00' : pad2(serial);
+        const idStr = String((user && user.id) || '');
+        let h = 5381;
+        for (let i = 0; i < idStr.length; i++) h = ((h * 33) ^ idStr.charCodeAt(i)) >>> 0;
+        const hashPart = h.toString(36).toUpperCase().padStart(4, '0').slice(-4);
+        return 'AR-' + roomDigits + '-' + serialPart + '-' + hashPart;
+    }
+
+    function idCardBarcodeSvg(code, height) {
+        const modules = code128Modules(code);
+        const quiet = 10;
+        const total = modules.length + quiet * 2;
+        let path = '';
+        let i = 0;
+        while (i < modules.length) {
+            if (modules[i] === '1') {
+                let j = i;
+                while (j < modules.length && modules[j] === '1') j++;
+                path += 'M' + (i + quiet) + ' 0h' + (j - i) + 'v' + height + 'h-' + (j - i) + 'Z';
+                i = j;
+            } else i++;
+        }
+        return '<svg viewBox="0 0 ' + total + ' ' + height + '" preserveAspectRatio="none" style="display:block;width:100%;height:' + height + 'px" aria-hidden="true"><rect width="' + total + '" height="' + height + '" fill="#FFFFFF"/><path d="' + path + '" fill="#111827"/></svg>';
+    }
+
+    function idCardPhotoHtml(user, w, h) {
+        const src = user && typeof user.avatar === 'string' ? user.avatar.trim() : '';
+        const box = 'width:' + w + 'px;height:' + h + 'px;border-radius:10px;border:2px solid #0D9488;overflow:hidden;flex-shrink:0;background:#CCFBF1';
+        if (src) {
+            return '<div style="' + box + '"><img src="' + src + '" alt="" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block"></div>';
+        }
+        const initial = escapeHtml(String((user && user.name) || '?').trim().charAt(0) || '?');
+        return '<div style="' + box + ';display:flex;align-items:center;justify-content:center;color:#0F766E;font-weight:800;font-size:' + Math.round(h * 0.34) + 'px">' + initial + '</div>';
+    }
+
+    function idCardFrontHtml(user) {
+        const serial = getMemberSerial(user);
+        const code = memberIdCardCode(user);
+        const roomDigits = digitsToEn(user.room).replace(/\D/g, '') || escapeHtml(user.room || '');
+        const idNo = roomDigits + '-' + (serial === null ? '00' : pad2(serial));
+        return '<div style="background:#FFFFFF;border:2.5px solid #0D9488;border-radius:16px;overflow:hidden">' +
+            '<div style="background:#0D9488;text-align:center;padding:7px 8px 6px">' +
+                '<div style="color:#FFFFFF;font-weight:800;font-size:17px;line-height:1.25">' + escapeHtml(state.messName || 'আল-রশিদ ছাত্রাবাস') + '</div>' +
+                '<div style="color:#CCFBF1;font-size:11px;line-height:1.3">' + escapeHtml(state.messSubtitle || 'মালোপাড়া, রাজশাহী') + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:12px;padding:12px 14px 4px">' +
+                idCardPhotoHtml(user, 82, 100) +
+                '<div style="min-width:0;flex:1">' +
+                    '<div style="font-weight:800;font-size:19px;color:#111827;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(user.name) + '</div>' +
+                    '<div style="font-size:13px;color:#6B7280;margin-top:5px">রুম নম্বর : <span style="color:#111827;font-weight:800">' + escapeHtml(digitsToEn(user.room)) + '</span></div>' +
+                    '<div style="font-size:13px;color:#6B7280;margin-top:3px">সিরিয়াল : <span style="color:#111827;font-weight:800">' + (serial === null ? '—' : digitsToBn(pad2(serial))) + '</span></div>' +
+                    '<div style="font-size:13px;color:#6B7280;margin-top:3px">আইডি নম্বর : <span style="color:#111827;font-weight:800">' + idNo + '</span></div>' +
+                '</div>' +
+            '</div>' +
+            '<div style="padding:6px 8% 10px 32%">' + idCardBarcodeSvg(code, 42) +
+                '<div style="text-align:center;font-weight:800;font-size:12px;color:#111827;letter-spacing:1px;margin-top:2px">' + code + '</div>' +
+            '</div>' +
+        '</div>';
+    }
+
+    function idCardBackHtml(user) {
+        const code = memberIdCardCode(user);
+        return '<div style="background:#FFFFFF;border:2.5px solid #0D9488;border-radius:16px;overflow:hidden">' +
+            '<div style="background:#0D9488;text-align:center;padding:8px">' +
+                '<div style="color:#FFFFFF;font-weight:800;font-size:16px;line-height:1.3">মেম্বার আইডি কার্ড</div>' +
+            '</div>' +
+            '<div style="text-align:center;font-size:13px;color:#374151;line-height:1.75;padding:10px 12px 2px">' +
+                'মিল সংগ্রহের সময় এই কার্ডটি দেখান।<br>কার্ড হারালে অফিসে জানান।<br>এই কার্ড অন্য কাউকে দেওয়া যাবে না।' +
+            '</div>' +
+            '<div style="padding:6px 20% 2px">' + idCardBarcodeSvg(code, 52) +
+                '<div style="text-align:center;font-weight:800;font-size:12px;color:#111827;letter-spacing:1px;margin-top:2px">' + code + '</div>' +
+            '</div>' +
+            '<div style="text-align:center;font-size:11px;color:#6B7280;padding:4px 8px 10px">' +
+                escapeHtml(state.messName || 'আল-রশিদ ছাত্রাবাস') + ', ' + escapeHtml(state.messSubtitle || 'মালোপাড়া, রাজশাহী') +
+            '</div>' +
+        '</div>';
+    }
+
+    function renderAdminIdCards() {
+        const viewer = getCurrentUser();
+        if (!isMainAdmin(viewer)) {
+            return `
+                <div class="space-y-5 animate-fade-up">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
+                        ← হোমে ফিরুন
+                    </button>
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
+                </div>`;
+        }
+        const members = sortMembersBySerial(getApprovedMembers());
+        const rows = withSerialGaps(members).map(u => {
+            if (u.__gap) {
+                return `<div class="bg-white rounded-3xl border border-dashed border-slate-300 shadow-sm" style="position:relative">
+                    <span style="position:absolute;top:0;right:0;width:36px;height:36px;background:linear-gradient(135deg,#CBD5E1,#94A3B8);clip-path:polygon(0 0,100% 0,100% 100%)"><span class="text-white font-extrabold" style="position:absolute;top:12px;right:12px;transform:translate(50%,-50%);font-size:11px;line-height:1">${pad2(u.__gap)}</span></span>
+                    <div style="height:64px"></div>
+                    <div style="margin:0 14px 12px;border:2px dashed #E2E8F0;border-radius:16px;aspect-ratio:880/560"></div>
+                    <div style="margin:0 14px 12px;border:2px dashed #E2E8F0;border-radius:16px;aspect-ratio:880/560"></div>
+                    <div style="height:54px"></div>
+                </div>`;
+            }
+            return `<div ${memberSearchAttr(u, 'idcard')} class="cv cvt bg-white rounded-3xl border border-slate-200/80 shadow-sm p-3.5 space-y-3" style="position:relative">
+                ${renderSerialBadge(u)}
+                <div class="flex items-center gap-3 min-w-0">
+                    ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
+                    <div class="min-w-0 flex-1">
+                        <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
+                        <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}</div>
+                    </div>
+                </div>
+                ${idCardFrontHtml(u)}
+                ${idCardBackHtml(u)}
+                <button type="button" data-fn-click="downloadIdCard" data-args-click="s:${u.id}" class="w-full px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow transition">কার্ড ডাউনলোড</button>
+            </div>`;
+        }).join('');
+        return `
+                <div class="space-y-5 animate-fade-up">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
+                        ← হোমে ফিরুন
+                    </button>
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.download}</span> আইডি কার্ড</h3>
+                        ${memberSearchBar('idcard')}
+                        <button type="button" data-fn-click="printAllIdCards" class="w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow transition">সবার কার্ড ডাউনলোড (প্রিন্ট / PDF)</button>
+                        ${members.length > 0 ? `<div class="space-y-3">${rows}</div>` : `<p class="text-xs text-slate-500">এখনো কোনো মেম্বার নেই।</p>`}
+                    </div>
+                </div>`;
+    }
+
+    function idCardRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+    }
+
+    function idCardDrawBarcode(ctx, code, x, y, w, h) {
+        const modules = code128Modules(code);
+        const quiet = 10;
+        const total = modules.length + quiet * 2;
+        const mw = w / total;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#111827';
+        let i = 0;
+        while (i < modules.length) {
+            if (modules[i] === '1') {
+                let j = i;
+                while (j < modules.length && modules[j] === '1') j++;
+                ctx.fillRect(x + (i + quiet) * mw, y, (j - i) * mw, h);
+                i = j;
+            } else i++;
+        }
+    }
+
+    function idCardFitFont(ctx, text, weight, size, maxWidth) {
+        let s = size;
+        while (s > 20) {
+            ctx.font = weight + ' ' + s + 'px "Hind Siliguri", sans-serif';
+            if (ctx.measureText(text).width <= maxWidth) break;
+            s -= 4;
+        }
+        return s;
+    }
+
+    function drawIdCardCanvas(user, photoImg) {
+        const S = 2, W = 880, H = 540, GAP = 30;
+        const canvas = document.createElement('canvas');
+        canvas.width = W * S;
+        canvas.height = (H * 2 + GAP) * S;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(S, S);
+        ctx.fillStyle = '#F3F4F6';
+        ctx.fillRect(0, 0, W, H * 2 + GAP);
+        const serial = getMemberSerial(user);
+        const code = memberIdCardCode(user);
+        const roomDigits = digitsToEn(user.room).replace(/\D/g, '') || digitsToEn(user.room);
+        const idNo = roomDigits + '-' + (serial === null ? '00' : pad2(serial));
+        const mess = state.messName || 'আল-রশিদ ছাত্রাবাস';
+        const sub = state.messSubtitle || 'মালোপাড়া, রাজশাহী';
+
+        // সামনের দিক
+        let y0 = 0;
+        idCardRoundRect(ctx, 2, y0 + 2, W - 4, H - 4, 34);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 5; ctx.stroke();
+        ctx.save();
+        idCardRoundRect(ctx, 2, y0 + 2, W - 4, H - 4, 34); ctx.clip();
+        ctx.fillStyle = '#0D9488'; ctx.fillRect(0, y0, W, 118);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#FFFFFF';
+        idCardFitFont(ctx, mess, '800', 46, W - 80);
+        ctx.fillText(mess, W / 2, y0 + 58);
+        ctx.fillStyle = '#CCFBF1';
+        ctx.font = '400 28px "Hind Siliguri", sans-serif';
+        ctx.fillText(sub, W / 2, y0 + 98);
+        // ছবি
+        const px = 36, py = y0 + 150, pw = 200, ph = 240;
+        idCardRoundRect(ctx, px, py, pw, ph, 18);
+        ctx.fillStyle = '#CCFBF1'; ctx.fill();
+        if (photoImg) {
+            ctx.save();
+            idCardRoundRect(ctx, px, py, pw, ph, 18); ctx.clip();
+            const scale = Math.max(pw / photoImg.width, ph / photoImg.height);
+            const dw = photoImg.width * scale, dh = photoImg.height * scale;
+            ctx.drawImage(photoImg, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+            ctx.restore();
+        } else {
+            ctx.fillStyle = '#0F766E';
+            ctx.font = '800 96px "Hind Siliguri", sans-serif';
+            ctx.fillText(String(user.name || '?').trim().charAt(0) || '?', px + pw / 2, py + ph / 2 + 34);
+        }
+        idCardRoundRect(ctx, px, py, pw, ph, 18);
+        ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 4; ctx.stroke();
+        // তথ্য
+        ctx.textAlign = 'left';
+        const dx = 280;
+        ctx.fillStyle = '#111827';
+        idCardFitFont(ctx, user.name || '', '800', 52, W - dx - 36);
+        ctx.fillText(user.name || '', dx, y0 + 205);
+        const rows = [['রুম নম্বর :', digitsToEn(user.room)],
+                      ['সিরিয়াল :', serial === null ? '—' : digitsToBn(pad2(serial))],
+                      ['আইডি নম্বর :', idNo]];
+        rows.forEach((r, idx) => {
+            const ry = y0 + 268 + idx * 58;
+            ctx.fillStyle = '#6B7280';
+            ctx.font = '400 34px "Hind Siliguri", sans-serif';
+            ctx.fillText(r[0], dx, ry);
+            ctx.fillStyle = '#111827';
+            ctx.font = '800 36px "Hind Siliguri", sans-serif';
+            ctx.fillText(r[1], dx + 230, ry);
+        });
+        idCardDrawBarcode(ctx, code, dx, y0 + 420, 520, 72);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#111827';
+        ctx.font = '800 28px "Hind Siliguri", sans-serif';
+        ctx.fillText(code, dx + 260, y0 + 524);
+        ctx.restore();
+
+        // পেছনের দিক
+        y0 = H + GAP;
+        idCardRoundRect(ctx, 2, y0 + 2, W - 4, H - 4, 34);
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 5; ctx.stroke();
+        ctx.save();
+        idCardRoundRect(ctx, 2, y0 + 2, W - 4, H - 4, 34); ctx.clip();
+        ctx.fillStyle = '#0D9488'; ctx.fillRect(0, y0, W, 92);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 40px "Hind Siliguri", sans-serif';
+        ctx.fillText('মেম্বার আইডি কার্ড', W / 2, y0 + 60);
+        ctx.fillStyle = '#374151';
+        ctx.font = '400 34px "Hind Siliguri", sans-serif';
+        ctx.fillText('মিল সংগ্রহের সময় এই কার্ডটি দেখান।', W / 2, y0 + 168);
+        ctx.fillText('কার্ড হারালে অফিসে জানান।', W / 2, y0 + 224);
+        ctx.fillText('এই কার্ড অন্য কাউকে দেওয়া যাবে না।', W / 2, y0 + 280);
+        idCardDrawBarcode(ctx, code, 180, y0 + 320, 520, 90);
+        ctx.fillStyle = '#111827';
+        ctx.font = '800 30px "Hind Siliguri", sans-serif';
+        ctx.fillText(code, W / 2, y0 + 448);
+        ctx.fillStyle = '#6B7280';
+        ctx.font = '400 28px "Hind Siliguri", sans-serif';
+        ctx.fillText(mess + ', ' + sub, W / 2, y0 + 500);
+        ctx.restore();
+        return canvas;
+    }
+
+    function downloadIdCard(userId) {
+        if (!isMainAdmin(getCurrentUser())) {
+            showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
+            return;
+        }
+        const user = getApprovedMembers().find(u => u.id === userId);
+        if (!user) { showToast('মেম্বার পাওয়া যায়নি।', 'error'); return; }
+        const finish = (photoImg) => {
+            try {
+                const canvas = drawIdCardCanvas(user, photoImg);
+                const serial = getMemberSerial(user);
+                const roomDigits = digitsToEn(user.room).replace(/\D/g, '') || '0';
+                const a = document.createElement('a');
+                a.href = canvas.toDataURL('image/png');
+                a.download = 'id-card-' + roomDigits + '-' + (serial === null ? '00' : pad2(serial)) + '.png';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                showToast('আইডি কার্ড ডাউনলোড হয়েছে।', 'success');
+            } catch (e) {
+                showToast('কার্ড ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।', 'error');
+            }
+        };
+        const src = typeof user.avatar === 'string' ? user.avatar.trim() : '';
+        const start = () => {
+            if (!src) { finish(null); return; }
+            const img = new Image();
+            img.onload = () => finish(img);
+            img.onerror = () => finish(null);
+            img.src = src;
+        };
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(start).catch(start);
+        else start();
+    }
+
+    function printAllIdCards() {
+        if (!isMainAdmin(getCurrentUser())) {
+            showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
+            return;
+        }
+        const members = sortMembersBySerial(getApprovedMembers());
+        if (!members.length) { showToast('এখনো কোনো মেম্বার নেই।', 'error'); return; }
+        closeIdCardPrint();
+        const pair = u => '<div style="display:flex;gap:6mm;page-break-inside:avoid;break-inside:avoid;margin-bottom:6mm">' +
+            '<div style="width:85.6mm;flex-shrink:0">' + idCardFrontHtml(u) + '</div>' +
+            '<div style="width:85.6mm;flex-shrink:0">' + idCardBackHtml(u) + '</div></div>';
+        const overlay = document.createElement('div');
+        overlay.id = 'idcard-print-overlay';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:80;background:#F3F4F6;overflow-y:auto;padding:14px';
+        overlay.innerHTML =
+            '<div class="idcard-print-toolbar" style="display:flex;gap:10px;justify-content:center;margin-bottom:14px;flex-wrap:wrap">' +
+                '<button type="button" data-fn-click="doPrintIdCards" style="padding:10px 22px;border-radius:999px;background:#059669;color:#FFFFFF;font-weight:800;font-size:13px;border:none">প্রিন্ট করুন / PDF সেভ করুন</button>' +
+                '<button type="button" data-fn-click="closeIdCardPrint" style="padding:10px 22px;border-radius:999px;background:#1F2937;color:#FFFFFF;font-weight:800;font-size:13px;border:none">বন্ধ করুন</button>' +
+            '</div>' +
+            '<div class="idcard-print-sheet" style="background:#FFFFFF;max-width:190mm;margin:0 auto;padding:8mm">' +
+                members.map(pair).join('') +
+            '</div>';
+        document.body.appendChild(overlay);
+    }
+
+    function doPrintIdCards() {
+        if (typeof window !== 'undefined' && window.print) window.print();
+    }
+
+    function closeIdCardPrint() {
+        const el = document.getElementById('idcard-print-overlay');
+        if (el) el.remove();
+    }
     function renderAdminDeleteHistory() {
         const viewer = getCurrentUser();
         const viewerIsMain = isMainAdmin(viewer);
@@ -22450,6 +22832,7 @@ width: 2rem;
         else if (state.activeTab === 'linkbranding') content = renderAdminLinkBranding();
         else if (state.activeTab === 'subadmins') content = renderAdminSubAdmins();
         else if (state.activeTab === 'memberserial') content = renderAdminMemberSerial();
+        else if (state.activeTab === 'idcards') content = renderAdminIdCards();
         else if (state.activeTab === 'deletehistory') content = renderAdminDeleteHistory();
         else if (state.activeTab === 'announcement') content = renderAdminAnnouncement();
         else if (state.activeTab === 'mealaccess') content = renderAdminMealAccess();
@@ -24158,6 +24541,14 @@ width: 2rem;
     function menuGoAdminLedger() { sideMenuOpen = false; setActiveTab('ledger'); }
     function menuGoAdminSubAdmins() { sideMenuOpen = false; setActiveTab('subadmins'); }
     function menuGoAdminMemberSerial() { sideMenuOpen = false; setActiveTab('memberserial'); }
+    function menuGoAdminIdCards() {
+        if (!isMainAdmin(getCurrentUser())) {
+            showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
+            return;
+        }
+        sideMenuOpen = false;
+        setActiveTab('idcards');
+    }
     function menuGoAdminDeleteHistory() { sideMenuOpen = false; setActiveTab('deletehistory'); }
     function menuGoAdminAnnouncement() { sideMenuOpen = false; setActiveTab('announcement'); }
     function menuGoAdminMealAccess() { sideMenuOpen = false; setActiveTab('mealaccess'); }
@@ -24623,6 +25014,15 @@ ${drawerShowMain ? `
                                 </div>
                             </div>
                         </button>
+                        <button data-fn-click="menuGoAdminIdCards" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--idcards">
+                            <div class="flex items-center gap-2.5">
+                                <span class="shrink-0">${ICONS.download}</span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm">আইডি কার্ড</div>
+                                    <div class="text-[11px] opacity-85 mt-0.5">মেম্বারদের বারকোড আইডি কার্ড ডাউনলোড করুন</div>
+                                </div>
+                            </div>
+                        </button>
                         <button data-fn-click="menuGoAdminMemberOnline" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--memberonline">
                             <div class="flex items-center gap-2.5">
                                 <span class="shrink-0">${ICONS.users}</span>
@@ -25068,6 +25468,11 @@ ${drawerShowMain ? `
         menuGoAdminLedger: menuGoAdminLedger,
         menuGoAdminSubAdmins: menuGoAdminSubAdmins,
         menuGoAdminMemberSerial: menuGoAdminMemberSerial,
+        menuGoAdminIdCards: menuGoAdminIdCards,
+        downloadIdCard: downloadIdCard,
+        printAllIdCards: printAllIdCards,
+        closeIdCardPrint: closeIdCardPrint,
+        doPrintIdCards: doPrintIdCards,
         menuGoAdminDeleteHistory: menuGoAdminDeleteHistory,
         menuGoAdminAnnouncement: menuGoAdminAnnouncement,
         menuGoAdminMealAccess: menuGoAdminMealAccess,
