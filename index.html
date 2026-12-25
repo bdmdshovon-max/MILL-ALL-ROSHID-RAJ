@@ -580,14 +580,14 @@ padding: 28px !important;
 .collect-popup > *:last-child { padding-bottom: 2px; }
 
 /* scan frame: live box unchanged; moving line inside, tick on detect (fix456) */
-#scan-collect-frame, #meal-sheet-scan-frame { position: relative; box-sizing: border-box; background: transparent; }
+#scan-collect-frame, #meal-sheet-scan-frame, #scan-meal-frame { position: relative; box-sizing: border-box; background: transparent; }
 .scan-line { position: absolute; left: 10px; right: 10px; height: 3px; border-radius: 2px; background: #EF4444; box-shadow: 0 0 12px 2px rgba(239,68,68,.75); animation: scanLineMove 1.8s ease-in-out infinite alternate; }
 @keyframes scanLineMove { from { top: 12px; } to { top: calc(100% - 15px); } }
 .scan-tick { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .18s ease; }
 .scan-tick polyline { stroke-dasharray: 60; stroke-dashoffset: 60; }
-#scan-collect-frame.detected .scan-line, #meal-sheet-scan-frame.detected .scan-line { opacity: 0; animation: none; }
-#scan-collect-frame.detected .scan-tick, #meal-sheet-scan-frame.detected .scan-tick { opacity: 1; transform: scale(1); }
-#scan-collect-frame.detected .scan-tick polyline, #meal-sheet-scan-frame.detected .scan-tick polyline { animation: scanTickDraw .45s ease forwards; }
+#scan-collect-frame.detected .scan-line, #meal-sheet-scan-frame.detected .scan-line, #scan-meal-frame.detected .scan-line { opacity: 0; animation: none; }
+#scan-collect-frame.detected .scan-tick, #meal-sheet-scan-frame.detected .scan-tick, #scan-meal-frame.detected .scan-tick { opacity: 1; transform: scale(1); }
+#scan-collect-frame.detected .scan-tick polyline, #meal-sheet-scan-frame.detected .scan-tick polyline, #scan-meal-frame.detected .scan-tick polyline { animation: scanTickDraw .45s ease forwards; }
 @keyframes scanTickDraw { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
 .text-slate-950 { color: #111827 !important; }
 .text-slate-900 { color: #1F2937 !important; }
@@ -4014,6 +4014,7 @@ width: 2rem;
             if (params.get('sheet') === '1') return 'sheet';
             if (params.get('collect') === '1') return 'collect';
             if (params.get('scancollect') === '1') return 'scancollect';
+            if (params.get('scanmeal') === '1') return 'scanmeal';
             const hash = (window.location.hash || '').toLowerCase();
             if (hash.indexOf('superadmin') !== -1) return 'member'; 
             if (hash.indexOf('member') !== -1) return 'member';
@@ -4027,9 +4028,10 @@ width: 2rem;
     function isAdminEntry() { return ENTRY_MODE === 'admin'; }
     
     
-    function isSheetEntry() { return ENTRY_MODE === 'sheet' || ENTRY_MODE === 'collect' || ENTRY_MODE === 'scancollect'; }
+    function isSheetEntry() { return ENTRY_MODE === 'sheet' || ENTRY_MODE === 'collect' || ENTRY_MODE === 'scancollect' || ENTRY_MODE === 'scanmeal'; }
     function isCollectEntry() { return ENTRY_MODE === 'collect'; }
     function isScanCollectEntry() { return ENTRY_MODE === 'scancollect'; }
+    function isScanMealEntry() { return ENTRY_MODE === 'scanmeal'; }
 
     
     
@@ -4050,6 +4052,10 @@ width: 2rem;
 
     function getScanCollectLink() {
         return HOSTED_APP_URL + '?scancollect=1';
+    }
+
+    function getScanMealLink() {
+        return HOSTED_APP_URL + '?scanmeal=1';
     }
 
     
@@ -5333,6 +5339,7 @@ width: 2rem;
         memberMealAccess: false, 
         mealCollectAccess: false, 
         scanMealCollectAccess: true, 
+        scanMealOnOffAccess: true, 
         bazarDateAccess: true, 
         mealCarryForward: false, 
         smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true}, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093', 
@@ -5827,7 +5834,7 @@ width: 2rem;
     
 
     
-    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'bazarDateAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; 
+    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; 
     
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections', 'smsLogs'];
     
@@ -7275,7 +7282,7 @@ width: 2rem;
             const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || [])); 
             if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
             
-            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'bazarDateAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
+            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
                 
                 
                 
@@ -10930,6 +10937,7 @@ width: 2rem;
         state.memberMealAccess = parsed.memberMealAccess === true;
         state.mealCollectAccess = parsed.mealCollectAccess === true;
         state.scanMealCollectAccess = parsed.scanMealCollectAccess !== false;
+        state.scanMealOnOffAccess = parsed.scanMealOnOffAccess !== false;
         state.bazarDateAccess = parsed.bazarDateAccess !== false;
         state.mealCarryForward = parsed.mealCarryForward === true;
         state.smsAccess = parsed.smsAccess === true; state.smsKinds = parsed.smsKinds || {registration:true,due:true,bazar:true,settlement:true}; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
@@ -12295,8 +12303,8 @@ width: 2rem;
             showToast('দুঃখিত, অ্যাডমিন লিংক কপি করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
         }
-        const link = mode === 'sheet' ? getSheetLink() : mode === 'collect' ? getCollectLink() : mode === 'scancollect' ? getScanCollectLink() : mode === 'app' ? getAppDownloadLink() : getEntryLink(mode);
-        const done = () => showToast(mode === 'member' ? 'মেম্বার লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : mode === 'sheet' ? 'মিলশীট লিংক কপি হয়েছে।' : mode === 'collect' ? 'মিল সংগ্রহ লিংক কপি হয়েছে।' : mode === 'scancollect' ? 'স্ক্যান মিল সংগ্রহ লিংক কপি হয়েছে।' : mode === 'app' ? 'অ্যাপ ডাউনলোড লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : 'মেইন অ্যাডমিন লিংক কপি হয়েছে।', 'success');
+        const link = mode === 'sheet' ? getSheetLink() : mode === 'collect' ? getCollectLink() : mode === 'scancollect' ? getScanCollectLink() : mode === 'scanmeal' ? getScanMealLink() : mode === 'app' ? getAppDownloadLink() : getEntryLink(mode);
+        const done = () => showToast(mode === 'member' ? 'মেম্বার লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : mode === 'sheet' ? 'মিলশীট লিংক কপি হয়েছে।' : mode === 'collect' ? 'মিল সংগ্রহ লিংক কপি হয়েছে।' : mode === 'scancollect' ? 'স্ক্যান মিল সংগ্রহ লিংক কপি হয়েছে।' : mode === 'scanmeal' ? 'স্ক্যান মিল ON/OFF লিংক কপি হয়েছে।' : mode === 'app' ? 'অ্যাপ ডাউনলোড লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : 'মেইন অ্যাডমিন লিংক কপি হয়েছে।', 'success');
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(link).then(done).catch(() => fallbackCopyText(link, done));
         } else {
@@ -13985,15 +13993,23 @@ width: 2rem;
     
     
     
-    function saveMemberMealChoices(userId, dateStr, slots, _isRetry) {
+    function saveMemberMealChoices(userId, dateStr, slots, _isRetry, _opts) {
         const me = getCurrentUser();
-        if (!me || !userId || me.id !== userId) {
-            showToast('দুঃখিত, এই কাজটি করার অনুমতি আপনার নেই।', 'error');
-            return false;
-        }
-        if (!state.memberMealAccess) {
-            showToast('এই ফিচারটি এখন বন্ধ আছে।', 'error');
-            return false;
+        const scanSave = !!(_opts && _opts.scan);
+        if (scanSave) {
+            if (!userId || !isScanMealEntry() || !isMealSheetUnlocked() || state.scanMealOnOffAccess === false) {
+                showToast('স্ক্যান মিল ON/OFF বন্ধ আছে।', 'error');
+                return false;
+            }
+        } else {
+            if (!me || !userId || me.id !== userId) {
+                showToast('দুঃখিত, এই কাজটি করার অনুমতি আপনার নেই।', 'error');
+                return false;
+            }
+            if (!state.memberMealAccess) {
+                showToast('এই ফিচারটি এখন বন্ধ আছে।', 'error');
+                return false;
+            }
         }
         if (isMemberMealDateLocked(dateStr)) {
             showToast(getMemberMealDateLockState(dateStr) === 'notyet' ? memberMealNotYetText(dateStr) : 'এই তারিখের মিল বদলানোর সময় শেষ হয়ে গেছে।', 'error');
@@ -14015,8 +14031,9 @@ width: 2rem;
             
             
             loadMonthDoc(year, month).then(function () {
-                if (saveMemberMealChoices(userId, dateStr, slots, true) === true) {
-                    showToast('আপনার মিলের পছন্দ সেভ হয়েছে। অ্যাডমিন কনফার্ম করলে টাকা কাটবে।');
+                if (saveMemberMealChoices(userId, dateStr, slots, true, _opts) === true) {
+                    if (_opts && _opts.onSaved) _opts.onSaved();
+                    else showToast('আপনার মিলের পছন্দ সেভ হয়েছে। অ্যাডমিন কনফার্ম করলে টাকা কাটবে।');
                 }
             });
             return 'pending';
@@ -15377,7 +15394,7 @@ width: 2rem;
                             <div class="flex justify-center">
                                 <span class="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-emerald-600 animate-spin"></span>
                             </div>
-                            <h2 class="font-extrabold text-slate-900 text-base">${isCollectEntry() ? 'মিল সংগ্রহ লোড হচ্ছে…' : 'মিলশীট লোড হচ্ছে…'}</h2>
+                            <h2 class="font-extrabold text-slate-900 text-base">${isScanMealEntry() ? 'মিল ON/OFF — স্ক্যান লোড হচ্ছে…' : isScanCollectEntry() ? 'মিল সংগ্রহ — স্ক্যান লোড হচ্ছে…' : isCollectEntry() ? 'মিল সংগ্রহ লোড হচ্ছে…' : 'মিলশীট লোড হচ্ছে…'}</h2>
                             <p class="text-xs text-slate-500 leading-relaxed">ছাত্রাবাসের তথ্য লোড হচ্ছে — একটু অপেক্ষা করুন।</p>
                             ${cloudStatus === 'offline' ? `<p class="text-[11px] text-rose-500 font-semibold leading-relaxed">ইন্টারনেট সংযোগ নেই — সংযোগ ফিরলেই সিট খুলবে।</p>` : ''}
                         </div>
@@ -15398,8 +15415,8 @@ width: 2rem;
                             <p class="text-sm text-emerald-100/75">${escapeHtml(state.messSubtitle)}</p>
                         </div>
                         <div class="bg-white rounded-3xl shadow-2xl shadow-black/40 border border-white/60 ring-1 ring-gold-200/50 p-8 space-y-4">
-                            <h2 class="font-extrabold text-slate-900 text-base text-center">${isScanCollectEntry() ? 'মিল সংগ্রহ — স্ক্যান' : isCollectEntry() ? 'মিল সংগ্রহ' : 'মিলশীট প্রিন্ট'}</h2>
-                            <p class="text-xs text-slate-500 leading-relaxed text-center">${isScanCollectEntry() ? 'স্ক্যান মিল সংগ্রহে ঢুকতে পাসওয়ার্ড দিন।' : isCollectEntry() ? 'মিল সংগ্রহ দেখতে পাসওয়ার্ড দিন।' : 'মিলশীট দেখতে পাসওয়ার্ড দিন।'}</p>
+                            <h2 class="font-extrabold text-slate-900 text-base text-center">${isScanMealEntry() ? 'মিল ON/OFF — স্ক্যান' : isScanCollectEntry() ? 'মিল সংগ্রহ — স্ক্যান' : isCollectEntry() ? 'মিল সংগ্রহ' : 'মিলশীট প্রিন্ট'}</h2>
+                            <p class="text-xs text-slate-500 leading-relaxed text-center">${isScanMealEntry() ? 'স্ক্যান মিল ON/OFF-এ ঢুকতে পাসওয়ার্ড দিন।' : isScanCollectEntry() ? 'স্ক্যান মিল সংগ্রহে ঢুকতে পাসওয়ার্ড দিন।' : isCollectEntry() ? 'মিল সংগ্রহ দেখতে পাসওয়ার্ড দিন।' : 'মিলশীট দেখতে পাসওয়ার্ড দিন।'}</p>
                             <form data-fn-submit="unlockMealSheet" data-args-submit="e" class="space-y-3">
                                 <input id="meal-sheet-password" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড"
                                     class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">
@@ -18851,7 +18868,7 @@ width: 2rem;
 
                     ${viewerIsMain ? `
                     <div class="app-links-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.link}</span> অ্যাপের ছয়টি লিংক</h3>
+                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.link}</span> অ্যাপের সাতটি লিংক</h3>
                         <div class="space-y-2">
                             <div class="link-box link-box--member flex items-center gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
                                 <span class="text-emerald-700 shrink-0">${ICONS.users}</span>
@@ -18928,6 +18945,19 @@ width: 2rem;
                                 <div class="flex flex-col gap-1.5 shrink-0">
                                     <button data-fn-click="copyEntryLink" data-args-click="s:scancollect"
                                         class="link-copy-btn link-copy-btn--scancollect px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
+                                        ${ICONS.copy} কপি
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="link-box link-box--scanmeal flex items-center gap-2.5 p-3 rounded-2xl" style="background:#ECFDF5;border:1px solid #6EE7B7">
+                                <span class="shrink-0">${ICONS.utensils}</span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-xs font-extrabold" style="color:#065F46">স্ক্যান মিল ON/OFF লিংক</div>
+                                    <div class="text-[11px] truncate" dir="ltr" style="color:#047857">${escapeHtml(getScanMealLink())}</div>
+                                </div>
+                                <div class="flex flex-col gap-1.5 shrink-0">
+                                    <button data-fn-click="copyEntryLink" data-args-click="s:scanmeal"
+                                        class="link-copy-btn link-copy-btn--scanmeal px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
                                         ${ICONS.copy} কপি
                                     </button>
                                 </div>
@@ -20773,7 +20803,7 @@ width: 2rem;
         const _now = new Date();
         const _dismissed = state.dismissedNotifications || [];
         const _key = perfDataVersion + '|' + perfLengthsFingerprint() + '|' + perfBazarFingerprint() + '|' + (_me ? _me.id : '') + '|' + getTodayStr() + '|' +
-            _now.getHours() + ':' + _now.getMinutes() + '|' + (state.memberMealAccess ? 1 : 0) + (state.mealCollectAccess ? 1 : 0) + (state.scanMealCollectAccess !== false ? 1 : 0) + '|' +
+            _now.getHours() + ':' + _now.getMinutes() + '|' + (state.memberMealAccess ? 1 : 0) + (state.mealCollectAccess ? 1 : 0) + (state.scanMealCollectAccess !== false ? 1 : 0) + (state.scanMealOnOffAccess !== false ? 1 : 0) + '|' +
             _dismissed.length + '|' + (_dismissed[_dismissed.length - 1] || '') + '|' +
             (typeof state.urgentAnnouncement === 'string' ? state.urgentAnnouncement : '') + '|' + JSON.stringify(state.meeting || null);
         if (perfNotifCache.key === _key) return perfNotifCache.value;
@@ -21297,6 +21327,7 @@ width: 2rem;
         const on = state.memberMealAccess === true;
         const collectOn = state.mealCollectAccess === true;
         const scanCollectOn = state.scanMealCollectAccess !== false;
+        const scanMealOn = state.scanMealOnOffAccess !== false;
         const bazarOn = state.bazarDateAccess !== false;
         const carryOn = state.mealCarryForward === true;
         const smsOn = state.smsAccess === true;
@@ -21340,6 +21371,17 @@ width: 2rem;
                             </button>
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${scanCollectOn ? 'কার্ড স্ক্যান করে মিল সংগ্রহ করা যাবে।' : 'স্ক্যানার লিংকে মিল সংগ্রহ করা যাবে না।'}</p>
+                    </div>
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #A7F3D0">
+                        <div class="access-head" style="background:#D1FAE5;color:#047857">${ICONS.utensils} স্ক্যান মিল ON/OFF</div>
+                        <p class="text-xs text-slate-500 leading-relaxed">স্ক্যানার লিংকে কার্ড স্ক্যান করে আগামীকালের মিল ON/OFF করা যাবে কিনা। মেম্বারদের মিল ON/OFF এক্সেস বন্ধ থাকলেও এটি চালু থাকলে স্ক্যানার কাজ করবে।</p>
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <span class="text-xs font-bold ${scanMealOn ? 'text-emerald-700' : 'text-rose-600'}">${scanMealOn ? 'চালু আছে' : 'বন্ধ আছে'}</span>
+                            <button type="button" role="switch" aria-checked="${scanMealOn}" aria-label="স্ক্যান মিল ON/OFF চালু বা বন্ধ করুন" data-fn-click="toggleScanMealOnOffAccess" class="w-11 h-6 rounded-full p-0.5 transition-colors ${scanMealOn ? 'bg-emerald-600' : 'bg-rose-500'}">
+                                <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${scanMealOn ? 'translate-x-5' : 'translate-x-0'}"></div>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">${scanMealOn ? 'কার্ড স্ক্যান করে মিল ON/OFF করা যাবে।' : 'স্ক্যানার লিংকে মিল ON/OFF করা যাবে না।'}</p>
                     </div>
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #D1FAE5">
                         <div class="access-head" style="background:#D1FAE5;color:#047857">${ICONS.calendar} বাজার ডেট এক্সেস</div>
@@ -24675,6 +24717,18 @@ width: 2rem;
         render();
     }
     function scanMealCollectBlocked() { return state.scanMealCollectAccess === false; }
+    // স্ক্যান মিল ON/OFF সুইচ (শুধু মেইন অ্যাডমিন) — মেম্বার এক্সেস থেকে আলাদা
+    function toggleScanMealOnOffAccess() {
+        if (!isMainAdmin(getCurrentUser())) {
+            showToast('দুঃখিত, স্ক্যান মিল ON/OFF বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+            return;
+        }
+        state.scanMealOnOffAccess = state.scanMealOnOffAccess === false;
+        saveData();
+        showToast(state.scanMealOnOffAccess ? 'স্ক্যান মিল ON/OFF চালু করা হয়েছে।' : 'স্ক্যান মিল ON/OFF বন্ধ করা হয়েছে।', 'success');
+        render();
+    }
+    function scanMealOnOffBlocked() { return state.scanMealOnOffAccess === false; }
     function menuGoAdminMealCollect() {
         sideMenuOpen = false;
         ensureCollectMonthLoaded(state.adminCollectDate || getTodayStr());
@@ -25444,6 +25498,530 @@ width: 2rem;
                             <h2 class="font-extrabold text-slate-900 text-base">ম্যানুয়ালি করুন</h2>
                             <input id="scan-collect-search" type="text" value="${escapeHtml(scanCollectSearch || '')}" data-fn-input="onScanCollectSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" class="w-full border border-slate-200 rounded-full px-3.5 py-2 text-xs outline-none bg-white">
                             ${scanCollectSearchResultsHtml()}
+                        </div>
+                        <p class="text-center text-xs text-slate-500">স্ক্যানার ডিভাইস থাকলে সরাসরি স্ক্যান করুন</p>`;
+        }
+        return `
+                <div class="min-h-screen bg-stone-100 flex flex-col">
+                    <div class="w-full max-w-3xl mx-auto px-4 py-5 space-y-4 flex-1">
+                        ${header}
+                        ${body}
+                    </div>
+                    ${renderPoweredByFooter()}
+                </div>`;
+    }
+
+
+    /* =========================================================================
+       স্ক্যান মিল ON/OFF লিংক (?scanmeal=1) — fix493
+       পাসওয়ার্ড মিলশীটেরটাই, মনে রাখা ডিভাইসে। স্ক্যান/ম্যানুয়াল =
+       আগামীকালের আসল মেম্বার ON/OFF বক্স (তারিখ বদলানো যায় না),
+       কনফার্ম হাতে — পেন্ডিংয়ে থাকে, অ্যাডমিন কনফার্মে হিসাব।
+       আবার স্ক্যানে অপেক্ষমাণ+এডিট; এডিট না করলে ১০ সেকেন্ডে স্ক্যানে ফেরত।
+       আলাদা সুইচ: মেম্বার এক্সেস বন্ধ থাকলেও এটি চালু থাকলে চলবে।
+       ========================================================================= */
+    let scanMealMemberId = '';
+    let scanMealSearch = '';
+    let scanMealBusy = false;
+    let scanMealDraft = null;
+    let scanMealEditing = false;
+    let scanMealCamStream = null;
+    let scanMealCamTimer = null;
+    let scanMealCamStarting = false;
+    let scanMealLastCode = '';
+    let scanMealLastAt = 0;
+    let scanMealDetectPending = false;
+    let scanMealCountdownTimer = null;
+    let scanMealCountdownLeft = 10;
+    let scanMealPopupTimer = null;
+
+    function scanMealTargetDate() { return memberMealAddDays(getTodayStr(), 1); }
+    function scanMealBilled(dateStr, slot, userId) {
+        const all = collectAllMonthRecordsCached();
+        const m = (all.meals || []).find(r => r && r.date === dateStr && r.slot === slot);
+        return {
+            on: Boolean(m && m.records && m.records[userId]),
+            guests: (m && m.guestRecords) ? sanitizeGuestCount(m.guestRecords[userId]) : 0
+        };
+    }
+    function hasPendingScanMealChoice(dateStr, userId) {
+        if (!dateStr || !userId) return false;
+        return ['lunch', 'dinner', 'morning'].some(sk => {
+            const pending = getMemberMealChoice(dateStr, sk, userId);
+            if (!pending) return false;
+            const billed = scanMealBilled(dateStr, sk, userId);
+            return Boolean(pending.on) !== billed.on || sanitizeGuestCount(pending.guests) !== billed.guests;
+        });
+    }
+    function initScanMealDraft(member) {
+        const dateStr = scanMealTargetDate();
+        const slots = {};
+        ['lunch', 'dinner', 'morning'].forEach(sk => {
+            const pending = getMemberMealChoice(dateStr, sk, member.id);
+            slots[sk] = pending
+                ? { on: Boolean(pending.on), guests: sanitizeGuestCount(pending.guests) }
+                : scanMealBilled(dateStr, sk, member.id);
+        });
+        scanMealDraft = { date: dateStr, userId: member.id, slots: slots };
+        scanMealEditing = !hasPendingScanMealChoice(dateStr, member.id);
+        return scanMealDraft;
+    }
+    function stopScanMealCountdown() {
+        if (scanMealCountdownTimer) { clearInterval(scanMealCountdownTimer); scanMealCountdownTimer = null; }
+    }
+    function startScanMealCountdown() {
+        if (scanMealCountdownTimer || !scanMealMemberId || scanMealEditing) return;
+        scanMealCountdownLeft = 10;
+        scanMealCountdownTimer = setInterval(function () {
+            scanMealCountdownLeft -= 1;
+            const el = document.getElementById('scan-meal-countdown-num');
+            if (el) el.textContent = digitsToBn(String(Math.max(scanMealCountdownLeft, 0)));
+            if (scanMealCountdownLeft <= 0) {
+                stopScanMealCountdown();
+                backToScanMeal();
+            }
+        }, 1000);
+    }
+    function stopScanMealCamera() {
+        if (scanMealCamTimer) { clearInterval(scanMealCamTimer); scanMealCamTimer = null; }
+        if (scanMealCamStream) {
+            try { scanMealCamStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+            scanMealCamStream = null;
+        }
+    }
+    function setScanMealFrame(detected) {
+        const f = document.getElementById('scan-meal-frame');
+        if (!f) return;
+        f.style.borderColor = detected ? '#22C55E' : '#EF4444';
+        f.classList.toggle('detected', !!detected);
+    }
+    function setScanMealCamUi(running, msgText, starting) {
+        const m = document.getElementById('scan-meal-cam-msg');
+        if (m && msgText) m.textContent = msgText;
+        const b = document.getElementById('scan-meal-cam-btn');
+        if (b) {
+            b.style.display = running ? 'none' : '';
+            b.disabled = !!starting;
+            b.textContent = starting ? 'ক্যামেরা চালু হচ্ছে…' : 'ক্যামেরা চালু করুন';
+            b.style.opacity = starting ? '0.65' : '';
+        }
+    }
+    function onScanMealDetected(code) {
+        if (!code || scanMealBusy || scanMealMemberId || scanMealDetectPending) return;
+        scanMealDetectPending = true;
+        setScanMealFrame(true);
+        setTimeout(function () {
+            scanMealDetectPending = false;
+            handleScanMealCode(code);
+            if (!scanMealMemberId && !scanMealBusy) setScanMealFrame(false);
+        }, 600);
+    }
+    function startScanMealDecodeLoop() {
+        if (scanMealCamTimer) clearInterval(scanMealCamTimer);
+        let detector = null;
+        if ('BarcodeDetector' in window) {
+            try { detector = new window.BarcodeDetector({ formats: ['code_128'] }); } catch (e) { detector = null; }
+        }
+        scanMealCamTimer = setInterval(function () {
+            const vv = document.getElementById('scan-meal-video');
+            if (!vv || vv.readyState < 2 || scanMealBusy || scanMealMemberId || scanMealDetectPending) return;
+            const own = decodeBarcodeFromVideo(vv);
+            if (own) { onScanMealDetected(own); return; }
+            if (detector) {
+                detector.detect(vv).then(function (codes) {
+                    if (codes && codes.length && codes[0].rawValue) onScanMealDetected(codes[0].rawValue);
+                }).catch(() => {});
+            }
+        }, 300);
+    }
+    function restartScanMealCamera() {
+        setScanMealCamUi(false, 'ক্যামেরা চালু হচ্ছে…', true);
+        stopScanMealCamera();
+        scanMealCamStarting = false;
+        startScanMealCamera();
+    }
+    function startScanMealCamera() {
+        if (!isScanMealEntry() || scanMealOnOffBlocked() || scanMealMemberId || scanMealBusy) return;
+        const video = document.getElementById('scan-meal-video');
+        if (!video) return;
+        bindScanMealWedge();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            setScanMealCamUi(false, 'এই ফোনে ক্যামেরা চালু করা যাচ্ছে না — ম্যানুয়ালি করুন বা স্ক্যানার ডিভাইস ব্যবহার করুন।');
+            return;
+        }
+        if (scanMealCamStream) {
+            if (video.srcObject !== scanMealCamStream) video.srcObject = scanMealCamStream;
+            playScanCollectVideo(video);
+            setScanMealCamUi(true, 'কার্ডের বারকোড ক্যামেরার সামনে ধরুন');
+            startScanMealDecodeLoop();
+            return;
+        }
+        if (scanMealCamStarting) return;
+        scanMealCamStarting = true;
+        setScanMealCamUi(false, 'ক্যামেরা চালু হচ্ছে…', true);
+        const tries = [
+            { video: { facingMode: { ideal: 'environment' } }, audio: false },
+            { video: { facingMode: 'environment' }, audio: false },
+            { video: true, audio: false }
+        ];
+        const attempt = function (i, lastErr) {
+            if (i >= tries.length) {
+                scanMealCamStarting = false;
+                setScanMealCamUi(false, scanCollectCamErrorText(lastErr));
+                return;
+            }
+            let settled = false;
+            const timeoutId = setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                const e = new Error('timeout'); e.name = 'TimeoutError';
+                attempt(i + 1, e);
+            }, 7000);
+            navigator.mediaDevices.getUserMedia(tries[i]).then(function (stream) {
+                if (settled) { try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} return; }
+                settled = true;
+                clearTimeout(timeoutId);
+                scanMealCamStarting = false;
+                scanMealCamStream = stream;
+                const v = document.getElementById('scan-meal-video');
+                if (!v || scanMealMemberId) { stopScanMealCamera(); return; }
+                v.srcObject = stream;
+                playScanCollectVideo(v);
+                setScanMealCamUi(true, 'কার্ডের বারকোড ক্যামেরার সামনে ধরুন');
+                startScanMealDecodeLoop();
+            }).catch(function (err) {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timeoutId);
+                attempt(i + 1, err);
+            });
+        };
+        attempt(0, null);
+    }
+    function bindScanMealWedge() {
+        if (window.__scanMealWedgeBound) return;
+        window.__scanMealWedgeBound = true;
+        let buf = '', last = 0;
+        document.addEventListener('keydown', function (e) {
+            if (!isScanMealEntry() || scanMealOnOffBlocked() || !isMealSheetUnlocked() || scanMealMemberId || scanMealBusy) return;
+            const t = e.target;
+            if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+            const now = Date.now();
+            if (now - last > 120) buf = '';
+            last = now;
+            if (e.key === 'Enter') {
+                const code = buf.trim();
+                buf = '';
+                if (code.length >= 8) handleScanMealCode(code);
+            } else if (e.key && e.key.length === 1) {
+                buf += e.key;
+            }
+        });
+    }
+    function backToScanMeal() {
+        stopScanMealCountdown();
+        if (scanMealPopupTimer) { clearTimeout(scanMealPopupTimer); scanMealPopupTimer = null; }
+        scanMealMemberId = '';
+        scanMealDraft = null;
+        scanMealEditing = false;
+        scanMealBusy = false;
+        render();
+    }
+    function openScanMealMember(member) {
+        if (!member || scanMealOnOffBlocked()) return;
+        stopScanMealCountdown();
+        stopScanMealCamera();
+        scanMealMemberId = member.id;
+        scanMealBusy = false;
+        const dateStr = scanMealTargetDate();
+        const parts = dateStr.split('-').map(Number);
+        const year = parts[0], month = parts[1] - 1;
+        if (!(year === state.selectedYear && month === state.selectedMonth) && !monthCache[monthKey(year, month)]) {
+            scanMealDraft = null;
+            render();
+            loadMonthDoc(year, month).then(function () {
+                if (scanMealMemberId !== member.id) return;
+                initScanMealDraft(member);
+                render();
+            });
+            return;
+        }
+        initScanMealDraft(member);
+        render();
+    }
+    function handleScanMealCode(rawCode) {
+        if (scanMealOnOffBlocked()) return;
+        const code = String(rawCode || '').trim().toUpperCase();
+        if (!code || scanMealBusy || scanMealMemberId) return;
+        const now = Date.now();
+        if (code === scanMealLastCode && now - scanMealLastAt < 3000) return;
+        scanMealLastCode = code;
+        scanMealLastAt = now;
+        const member = findMemberByCardCode(code);
+        if (!member) {
+            scanMealBusy = true;
+            stopScanMealCamera();
+            showCollectPopup(null, '', '', 'কার্ডটি পাওয়া যায়নি', false, function () { scanMealBusy = false; render(); });
+            return;
+        }
+        openScanMealMember(member);
+    }
+    function openScanMealManual(userId) {
+        const member = getUserById(userId);
+        if (member) openScanMealMember(member);
+    }
+    let scanMealSearchTimer = null;
+    function onScanMealSearchInput(val) {
+        scanMealSearch = val;
+        if (scanMealSearchTimer) clearTimeout(scanMealSearchTimer);
+        scanMealSearchTimer = setTimeout(() => {
+            render();
+            const el = document.getElementById('scan-meal-search');
+            if (el) { el.focus(); el.setSelectionRange(val.length, val.length); }
+        }, 250);
+    }
+    function scanMealSearchResultsHtml() {
+        const q = (scanMealSearch || '').trim().toLowerCase();
+        if (!q) return '';
+        const qd = digitsToEn(q).replace(/\D/g, '');
+        const members = sortMembersBySerial(getApprovedMembers()).filter(u => {
+            const serial = getMemberSerial(u);
+            const roomD = digitsToEn(u.room || '').replace(/\D/g, '');
+            return (u.name || '').toLowerCase().includes(q)
+                || (qd && roomD && (roomD === qd || roomD.startsWith(qd)))
+                || (!qd && (u.room || '').toLowerCase().startsWith(q))
+                || (qd && serial !== null && (String(serial) === qd || pad2(serial) === qd));
+        });
+        if (!members.length) return `<div class="text-center text-sm text-slate-500 py-3">কাউকে পাওয়া যায়নি।</div>`;
+        return `<div class="space-y-2">${members.map(u => `
+            <button type="button" data-fn-click="openScanMealManual" data-args-click="s:${u.id}" class="w-full flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200 shadow-sm text-left">
+                ${renderCollectAvatar(u)}
+                <span class="min-w-0 flex-1">
+                    <span class="block font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</span>
+                    <span class="block text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || '')}</span>
+                </span>
+            </button>`).join('')}</div>`;
+    }
+    function toggleScanMealSlot(slot) {
+        if (!scanMealDraft || !scanMealDraft.slots[slot] || !scanMealEditing) return;
+        if (scanMealOnOffBlocked() || isMemberMealDateLocked(scanMealDraft.date)) return;
+        scanMealDraft.slots[slot].on = !scanMealDraft.slots[slot].on;
+        render();
+    }
+    function setScanMealGuests(slot, delta) {
+        if (!scanMealDraft || !scanMealDraft.slots[slot] || !scanMealEditing) return;
+        if (scanMealOnOffBlocked() || isMemberMealDateLocked(scanMealDraft.date)) return;
+        scanMealDraft.slots[slot].guests = sanitizeGuestCount(scanMealDraft.slots[slot].guests + delta);
+        render();
+    }
+    function editScanMealChoice() {
+        if (!scanMealDraft || scanMealOnOffBlocked() || isMemberMealDateLocked(scanMealDraft.date)) return;
+        stopScanMealCountdown();
+        scanMealEditing = true;
+        render();
+    }
+    function showScanMealPopup(member, draft) {
+        stopScanMealCountdown();
+        if (scanMealPopupTimer) clearTimeout(scanMealPopupTimer);
+        const counts = ['lunch', 'dinner', 'morning'].map(sk => {
+            const d = draft.slots[sk] || {};
+            const val = d.on
+                ? `<span style="color:#059669;font-weight:800">${digitsToBn(String(1 + sanitizeGuestCount(d.guests)))}</span>`
+                : `<span style="color:#DC2626;font-weight:800">OFF</span>`;
+            return `${MEAL_SLOTS[sk].label} ${val}`;
+        }).join(' • ');
+        openModal(`
+                <div class="collect-popup p-7 space-y-3 text-center">
+                    <div class="flex justify-center"><span class="w-20 h-20 rounded-full text-white flex items-center justify-center" style="background:#059669;font-size:44px;font-weight:800;line-height:1">✓</span></div>
+                    <h3 class="text-xl font-extrabold" style="color:#047857">মিল আপডেট হয়েছে</h3>
+                    <p class="text-lg font-extrabold" style="color:#D97706"><span class="inline-flex items-center justify-center gap-1">অপেক্ষমাণ<span class="pending-dot inline-block w-1.5 h-1.5 rounded-full" style="background-color:#D97706"></span><span class="pending-dot inline-block w-1.5 h-1.5 rounded-full" style="background-color:#D97706;animation-delay:0.18s"></span><span class="pending-dot inline-block w-1.5 h-1.5 rounded-full" style="background-color:#D97706;animation-delay:0.36s"></span></span></p>
+                    <p class="text-sm font-bold text-slate-800">অ্যাডমিনের কনফার্মের জন্য অপেক্ষমাণ।</p>
+                    <div class="rounded-2xl px-4 py-3 space-y-1" style="background:#F1F5F9">
+                        <p class="text-sm font-bold text-slate-800">${escapeHtml(member.name)} — ${escapeHtml(member.room || '')}</p>
+                        <p class="text-sm font-bold text-slate-700">${counts}</p>
+                        <p class="text-xs text-slate-500">${escapeHtml(collectPopupDateText(draft.date))}</p>
+                    </div>
+                    <div class="rounded-2xl px-4 py-3" style="background:#FFFBEB;border:1px solid #F59E0B">
+                        <p class="text-sm font-extrabold" style="color:#92400E">অ্যাডমিন কনফার্ম না করা পর্যন্ত হিসাব কাটবে না।</p>
+                    </div>
+                </div>`);
+        scanMealPopupTimer = setTimeout(function () {
+            scanMealPopupTimer = null;
+            closeModal();
+            backToScanMeal();
+        }, 3000);
+    }
+    function confirmScanMealChoice() {
+        const member = scanMealMemberId ? getUserById(scanMealMemberId) : null;
+        if (!member || !scanMealDraft || !scanMealEditing) return;
+        if (scanMealOnOffBlocked()) { showToast('স্ক্যান মিল ON/OFF বন্ধ আছে।', 'error'); return; }
+        if (isMemberMealDateLocked(scanMealDraft.date)) {
+            showToast('এই তারিখের মিল বদলানোর সময় শেষ হয়ে গেছে।', 'error');
+            return;
+        }
+        const draft = JSON.parse(JSON.stringify(scanMealDraft));
+        const res = saveMemberMealChoices(member.id, draft.date, draft.slots, false, {
+            scan: true,
+            onSaved: function () { showScanMealPopup(member, draft); }
+        });
+        if (res === true) showScanMealPopup(member, draft);
+    }
+    function buildScanMealEditorHtml(member) {
+        const draft = scanMealDraft;
+        if (!draft) return `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-8 text-center text-sm font-bold text-slate-600">লোড হচ্ছে…</div>`;
+        const locked = isMemberMealDateLocked(draft.date);
+        const showPending = !scanMealEditing;
+        const dis = (locked || showPending) ? 'disabled' : '';
+        const disCls = (locked || showPending) ? ' opacity-50' : '';
+        const p = draft.date.split('-').map(Number);
+        const weekday = DAYS_BN[new Date(p[0], p[1] - 1, p[2]).getDay()] || '';
+        if (showPending && !locked) setTimeout(startScanMealCountdown, 60);
+        return `
+                <div class="member-meal-inline-editor bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2px solid #059669 !important">
+                    <div class="box-head-strip" style="background-color:#059669">আমার মিল ON/OFF করুন</div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">আগামীকালের তারিখ</label>
+                        <div class="flex gap-2">
+                            <span class="flex-1 min-w-0 px-4 py-1.5 rounded-2xl border border-slate-300 bg-white text-sm font-bold text-slate-800 flex items-center">${escapeHtml(formatDateBN(draft.date))}</span>
+                            <span class="weekday-box flex items-center justify-center rounded-2xl text-sm font-extrabold shrink-0" style="width:128px;background:#FFFFFF;border:1px solid #D1D5DB;color:#1F2937">${weekday}</span>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/90 text-xs text-amber-900 flex items-start gap-2">
+                        <span class="mt-0.5 text-amber-600 shrink-0">${ICONS.guest}</span>
+                        <div><strong>গেস্ট মিলের নিয়ম:</strong> সকালের গেস্ট মিলে কোনো অতিরিক্ত চার্জ নেই; দুপুর/রাতের গেস্টে প্রতি গেস্টে দিনে একবার ৳${GUEST_MEAL_EXTRA_FEE} অতিরিক্ত চার্জ কাটবে (অ্যাডমিন কনফার্ম করলে)।</div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        ${['lunch', 'dinner', 'morning'].map(sk => {
+                        const on = Boolean(draft.slots[sk] && draft.slots[sk].on);
+                        return `
+                                <button type="button" ${dis} data-fn-click="toggleScanMealSlot" data-args-click="s:${sk}"
+                                    class="py-1.5 px-1 rounded-lg border-2 text-center transition${disCls} ${
+                                    on
+                                    ? 'border-emerald-700 bg-emerald-600 text-white shadow-sm shadow-emerald-600/40'
+                                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                }">
+                                    <div class="font-extrabold text-sm leading-tight">${MEAL_SLOTS[sk].label}</div>
+                                </button>
+                            `;
+                    }).join('')}
+                    </div>
+                    <div class="pt-2 border-t border-slate-200/80 space-y-2">
+                        ${['lunch', 'dinner', 'morning'].some(sk => draft.slots[sk] && draft.slots[sk].on) ? `
+                            ${['lunch', 'dinner', 'morning'].filter(sk => draft.slots[sk] && draft.slots[sk].on).map(sk => {
+                            const sg = sanitizeGuestCount(draft.slots[sk].guests);
+                            return `
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-1.5 text-xs font-bold ${sg > 0 ? 'text-amber-800' : 'text-slate-600'} min-w-0">
+                                            ${ICONS.guest}
+                                            <span>${MEAL_SLOTS[sk].label} গেস্ট মিল</span>
+                                            ${sg > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px]">${sg}টি</span>` : ''}
+                                        </div>
+                                        <div class="flex items-center gap-1 shrink-0">
+                                            <button type="button" ${dis} aria-label="গেস্ট কমান" data-fn-click="setScanMealGuests" data-args-click="s:${sk}|n:-1"
+                                                class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-rose-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition${disCls}">−</button>
+                                            <span class="w-11 text-center py-1 rounded-lg border ${sg > 0 ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-slate-300 bg-white text-slate-800'} text-xs font-extrabold">${sg}</span>
+                                            <button type="button" ${dis} aria-label="গেস্ট বাড়ান" data-fn-click="setScanMealGuests" data-args-click="s:${sk}|n:1"
+                                                class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-emerald-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition${disCls}">+</button>
+                                        </div>
+                                    </div>
+                                `;
+                        }).join('')}
+                        ` : `
+                            <div class="text-[11px] font-semibold text-slate-400">কোনো বেলা ON নেই — গেস্ট দিতে একটি বেলা ON করুন</div>
+                        `}
+                    </div>
+                    ${showPending
+                        ? `<p class="text-xs font-semibold text-slate-500">অ্যাডমিনের কনফার্মের জন্য অপেক্ষমাণ।</p>`
+                        : `<p class="text-xs text-slate-500 font-semibold">যেকোনো তারিখের মিল তার আগের দিন রাত ১২টা থেকে রাত ১১টা পর্যন্ত বদলানো যাবে।</p>`}
+                    ${locked ? `<p class="text-xs font-bold text-rose-600">এই তারিখের মিল বদলানোর সময় শেষ হয়ে গেছে।</p>` : ''}
+                    ${showPending ? `
+                    <div class="flex gap-2 w-full">
+                        <button type="button" disabled
+                            class="px-4 py-2.5 rounded-xl text-sm font-bold transition" style="flex:3 1 0%;background-color:#FEF3C7;color:#B45309">
+                            <span class="inline-flex items-center justify-center gap-1">অপেক্ষমাণ<span class="pending-dot inline-block w-1.5 h-1.5 rounded-full" style="background-color:#B45309"></span><span class="pending-dot inline-block w-1.5 h-1.5 rounded-full" style="background-color:#B45309;animation-delay:0.18s"></span><span class="pending-dot inline-block w-1.5 h-1.5 rounded-full" style="background-color:#B45309;animation-delay:0.36s"></span></span>
+                        </button>
+                        <button type="button" ${locked ? 'disabled' : ''} data-fn-click="editScanMealChoice"
+                            class="px-4 py-2.5 rounded-xl text-white text-sm font-bold transition hover:opacity-90${locked ? ' opacity-50' : ''}" style="flex:1 1 0%;background-color:#2563EB;color:#FFFFFF">
+                            এডিট
+                        </button>
+                    </div>
+                    ` : `
+                    <button type="button" ${dis} data-fn-click="confirmScanMealChoice"
+                        class="w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition${disCls}">
+                        কনফার্ম করুন
+                    </button>
+                    `}
+                </div>
+                ${showPending && !locked ? `<div class="flex justify-center"><span class="inline-flex items-center justify-center rounded-full text-[11px] font-extrabold" style="padding:4px 12px;background:#FFF7ED;border:1px solid #F59E0B;color:#9A3412">এডিট না করলে&nbsp;<span id="scan-meal-countdown-num">${digitsToBn(String(scanMealCountdownTimer ? scanMealCountdownLeft : 10))}</span>&nbsp;সেকেন্ডে স্ক্যানে ফিরবে</span></div>` : ''}`;
+    }
+    function renderScanMealView() {
+        const header = `
+                        <div class="rounded-3xl p-5 text-center shadow-sm" style="background:#059669">
+                            <h1 class="font-extrabold text-white text-xl">মিল ON/OFF — স্ক্যান</h1>
+                            <p class="text-xs mt-1" style="color:rgba(255,255,255,.85)">${escapeHtml(state.messName)} — ${escapeHtml(state.messSubtitle)}</p>
+                        </div>`;
+        if (!state.mealSheetPasswordHash) {
+            return `
+                <div class="min-h-screen flex flex-col items-center justify-center p-4 auth-premium-bg">
+                    <div class="w-full max-w-md space-y-5 animate-fade-up">
+                        <div class="text-center space-y-2">
+                            <div class="flex justify-center">${renderMessLogo('w-16 h-16', 'rounded-3xl', 'shadow-xl shadow-black/30 ring-1 ring-gold-300/60')}</div>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${escapeHtml(state.messName)}</h1>
+                            <p class="text-sm text-emerald-100/75">${escapeHtml(state.messSubtitle)}</p>
+                        </div>
+                        <div class="bg-white rounded-3xl shadow-2xl shadow-black/40 border border-white/60 ring-1 ring-gold-200/50 p-8 space-y-4 text-center">
+                            <h2 class="font-extrabold text-slate-900 text-base">মিল ON/OFF — স্ক্যান</h2>
+                            <p class="text-xs text-slate-500 leading-relaxed">পাসওয়ার্ড এখনো সেট করা হয়নি। মেইন অ্যাডমিনকে বলুন।</p>
+                        </div>
+                    </div>
+                </div>`;
+        }
+        if (!isMealSheetUnlocked()) return renderMealSheetGate();
+        if (scanMealOnOffBlocked()) {
+            stopScanMealCamera();
+            stopScanMealCountdown();
+            return `
+                <div class="min-h-screen bg-stone-100 flex flex-col">
+                    <div class="w-full max-w-3xl mx-auto px-4 py-5 space-y-4 flex-1">
+                        ${header}
+                        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-8 text-center space-y-2">
+                            <div class="font-extrabold text-slate-900 text-base">স্ক্যান মিল ON/OFF বন্ধ আছে</div>
+                            <p class="text-xs text-slate-500 leading-relaxed">মেইন অ্যাডমিন চালু করলে আবার স্ক্যান করে মিল ON/OFF করা যাবে।</p>
+                        </div>
+                    </div>
+                    ${renderPoweredByFooter()}
+                </div>`;
+        }
+        const member = scanMealMemberId ? getUserById(scanMealMemberId) : null;
+        if (!member) setTimeout(startScanMealCamera, 60);
+        let body = '';
+        if (member) {
+            body = `
+                        <div class="flex items-center gap-3 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm">
+                            ${renderCollectAvatar(member)}
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-slate-900" style="line-height:1.35">${escapeHtml(member.name)}</div>
+                                <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(member.room || '')}${getMemberSerial(member) !== null ? ' • সিরিয়ালঃ ' + digitsToBn(pad2(getMemberSerial(member))) : ''}</div>
+                            </div>
+                        </div>
+                        ${buildScanMealEditorHtml(member)}
+                        <button type="button" data-fn-click="backToScanMeal" class="w-full px-4 py-3 rounded-2xl bg-slate-800 text-white text-sm font-extrabold shadow transition">← আবার স্ক্যান করুন</button>`;
+        } else {
+            body = `
+                        <div class="rounded-3xl overflow-hidden shadow-sm" style="background:#111827">
+                            <div class="relative">
+                                <video id="scan-meal-video" playsinline muted autoplay class="w-full block" style="height:320px;object-fit:cover;background:#111827"></video>
+                                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                    <div id="scan-meal-frame" style="width:72%;height:130px;border:3px solid #EF4444;border-radius:18px;transition:border-color .15s ease"><div class="scan-line"></div><div class="scan-tick"><svg width="72" height="56" viewBox="0 0 72 56" fill="none"><polyline points="10,30 28,48 62,10" stroke="#22C55E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+                                </div>
+                            </div>
+                            <p id="scan-meal-cam-msg" class="text-center text-sm font-bold text-white px-4 py-3">কার্ডের বারকোড ক্যামেরার সামনে ধরুন</p>
+                            <div class="flex justify-center pb-4"><button type="button" id="scan-meal-cam-btn" data-fn-click="restartScanMealCamera" class="px-5 py-2.5 rounded-full text-white text-sm font-extrabold shadow transition" style="background:#059669">ক্যামেরা চালু করুন</button></div>
+                        </div>
+                        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                            <h2 class="font-extrabold text-slate-900 text-base">ম্যানুয়ালি করুন</h2>
+                            <input id="scan-meal-search" type="text" value="${escapeHtml(scanMealSearch || '')}" data-fn-input="onScanMealSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" class="w-full border border-slate-200 rounded-full px-3.5 py-2 text-xs outline-none bg-white">
+                            ${scanMealSearchResultsHtml()}
                         </div>
                         <p class="text-center text-xs text-slate-500">স্ক্যানার ডিভাইস থাকলে সরাসরি স্ক্যান করুন</p>`;
         }
@@ -27535,7 +28113,7 @@ ${drawerShowMain ? `
                 perfSetAppHtml(root, renderSheetLoading());
                 return;
             }
-            perfSetAppHtml(root, isScanCollectEntry() ? renderScanCollectView() : isCollectEntry() ? renderCollectView() : renderSheetView());
+            perfSetAppHtml(root, isScanMealEntry() ? renderScanMealView() : isScanCollectEntry() ? renderScanCollectView() : isCollectEntry() ? renderCollectView() : renderSheetView());
             return;
         }
         // অ্যাডমিন লিংকে লগইন/রেজিস্ট্রেশন পেজ কখনোই আসে না — মেইন
@@ -27813,6 +28391,15 @@ ${drawerShowMain ? `
         scanManualCollect: scanManualCollect,
         backToScanCollect: backToScanCollect,
         restartScanCollectCamera: restartScanCollectCamera,
+        toggleScanMealOnOffAccess: toggleScanMealOnOffAccess,
+        onScanMealSearchInput: onScanMealSearchInput,
+        openScanMealManual: openScanMealManual,
+        backToScanMeal: backToScanMeal,
+        restartScanMealCamera: restartScanMealCamera,
+        toggleScanMealSlot: toggleScanMealSlot,
+        setScanMealGuests: setScanMealGuests,
+        confirmScanMealChoice: confirmScanMealChoice,
+        editScanMealChoice: editScanMealChoice,
         menuGoMealSheetScan: menuGoMealSheetScan,
         restartMealSheetScanCamera: restartMealSheetScanCamera,
         openMealSheetScanManual: openMealSheetScanManual,
