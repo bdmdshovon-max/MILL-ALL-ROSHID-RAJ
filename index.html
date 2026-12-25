@@ -19068,7 +19068,7 @@ width: 2rem;
         return '<div style="' + box + ';display:flex;align-items:center;justify-content:center;color:#0F766E;font-weight:800;font-size:9cqw;line-height:1">' + initial + '</div>';
     }
 
-    const IDCARD_BOX = 'position:relative;width:100%;height:100%;aspect-ratio:85.6/53.98;container-type:inline-size;background:#FFFFFF;border:0.49cqw solid #0D9488;border-radius:3.53cqw;overflow:hidden;box-sizing:border-box;font-family:"PdfBangla","Hind Siliguri",sans-serif';
+    const IDCARD_BOX = 'position:relative;width:100%;height:100%;aspect-ratio:85.6/53.98;container-type:inline-size;background:#FFFFFF;border:0.49cqw solid #0D9488;border-radius:3.53cqw;overflow:hidden;box-sizing:border-box;font-family:"PdfBangla","AdorshoDigits","Hind Siliguri",sans-serif';
 
     function idCardJoinDate(user) {
         const raw = String((user && (user.joinedAt || user.approvedAt)) || '').trim();
@@ -19091,7 +19091,7 @@ width: 2rem;
             '<div class="idcard-row" style="position:absolute;left:31.37cqw;top:' + (29.8 + i * 5.29).toFixed(2) + 'cqw;width:50.5cqw;height:4.7cqw;background:#F0FDFA;border:0.2cqw solid #CCFBF1;border-radius:0.98cqw;box-sizing:border-box">' +
             '<span style="position:absolute;left:1.37cqw;top:50%;transform:translateY(-50%);font-size:3.33cqw;color:#4B5563;white-space:nowrap">' + r[0] + '</span>' +
             '<span class="idcard-colon" style="position:absolute;left:21.76cqw;top:50%;transform:translateY(-50%);font-size:3.53cqw;font-weight:700;color:#0D9488">:</span>' +
-            '<span style="position:absolute;left:24.3cqw;top:50%;transform:translateY(-50%);font-size:3.53cqw;color:#111827;white-space:nowrap">' + r[1] + '</span></div>'
+            '<span class="idcard-value" style="position:absolute;left:24.3cqw;top:50%;transform:translateY(-50%);font-size:3.53cqw;font-weight:400;color:#111827;white-space:nowrap">' + r[1] + '</span></div>'
         ).join('');
         return '<div class="idcard-cr80" style="' + IDCARD_BOX + '">' +
             idCardGraphicsSvg() +
@@ -19105,9 +19105,9 @@ width: 2rem;
                 '<div style="height:28.6cqw">' + idCardBarcodeVerticalSvg(code) + '</div>' +
                 '<div style="text-align:center;font-weight:700;font-size:2.45cqw;color:#111827;line-height:1.5;white-space:nowrap">' + idNo + '</div>' +
             '</div>' +
-            '<div class="idcard-badge" style="position:absolute;left:6.27cqw;top:54.12cqw;width:28.43cqw;height:4.55cqw;background:#0D9488;border-radius:2.26cqw;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;padding-left:2.06cqw">' +
+            '<div class="idcard-badge" style="position:absolute;left:6.27cqw;top:54.12cqw;width:max-content;height:4.55cqw;background:#0D9488;border-radius:2.26cqw;display:flex;align-items:center;justify-content:flex-start;box-sizing:border-box;padding-left:2.06cqw;padding-right:0.39cqw">' +
                 '<span style="color:#FFFFFF;font-weight:700;font-size:2.75cqw;line-height:1.2;white-space:nowrap">মেম্বার আইডি কার্ড</span>' +
-                '<span class="idcard-badge-serial" style="width:3.53cqw;height:3.53cqw;border-radius:50%;background:#FFFFFF;color:#0D9488;font-weight:700;font-size:2.55cqw;line-height:1;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:0.79cqw;margin-right:0.39cqw">' + (serial === null ? '—' : digitsToBn(serial)) + '</span>' +
+                '<span class="idcard-badge-serial" style="width:3.53cqw;height:3.53cqw;border-radius:50%;background:#FFFFFF;color:#0D9488;font-weight:700;font-size:2.55cqw;line-height:1;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:0.59cqw">' + (serial === null ? '—' : digitsToBn(serial)) + '</span>' +
             '</div>' +
         '</div>';
     }
@@ -19376,7 +19376,7 @@ width: 2rem;
         const mobile = digitsToEn(user.mobile || '').trim() || '—';
         const mess = state.messName || 'আল-রশিদ ছাত্রাবাস';
         const sub = state.messSubtitle || 'মালোপাড়া, রাজশাহী';
-        const FONT = '"PdfBangla", "Hind Siliguri", sans-serif';
+        const FONT = '"PdfBangla", "AdorshoDigits", "Hind Siliguri", sans-serif';
 
         const drawSide = (top, drawFn) => {
             ctx.save();
@@ -19452,19 +19452,21 @@ width: 2rem;
             ctx.fillStyle = '#111827';
             ctx.font = '700 28px ' + FONT;
             ctx.fillText(idNo, 928, 562);
-            // মেম্বার আইডি কার্ড ব্যাজ, শেষে সাদা গোলে সিরিয়াল (fix464)
-            idCardRoundRect(ctx, 64, 552, 287, 46, 23);
+            // মেম্বার আইডি কার্ড ব্যাজ, শেষে সাদা গোলে সিরিয়াল (fix465: লেখা-গোল ফাঁক 6px)
+            ctx.font = '700 30px ' + FONT;
+            const badgeTextW = ctx.measureText('মেম্বার আইডি কার্ড').width;
+            const badgeCircleCx = 85 + badgeTextW + 6 + 18;
+            idCardRoundRect(ctx, 64, 552, badgeCircleCx + 18 + 4 - 64, 46, 23);
             ctx.fillStyle = '#0D9488'; ctx.fill();
             ctx.textAlign = 'left';
             ctx.fillStyle = '#FFFFFF';
-            ctx.font = '700 30px ' + FONT;
             ctx.fillText('মেম্বার আইডি কার্ড', 85, 586);
-            ctx.beginPath(); ctx.arc(329, 575, 18, 0, Math.PI * 2);
+            ctx.beginPath(); ctx.arc(badgeCircleCx, 575, 18, 0, Math.PI * 2);
             ctx.fillStyle = '#FFFFFF'; ctx.fill();
             ctx.textAlign = 'center';
             ctx.fillStyle = '#0D9488';
             ctx.font = '700 26px ' + FONT;
-            ctx.fillText(serial === null ? '—' : digitsToBn(serial), 329, 584);
+            ctx.fillText(serial === null ? '—' : digitsToBn(serial), badgeCircleCx, 584);
         });
 
         // পেছনের দিক
