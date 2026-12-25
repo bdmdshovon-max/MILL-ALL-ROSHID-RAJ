@@ -26144,7 +26144,7 @@ width: 2rem;
                     <div class="home-card-switch" style="position:relative;padding-top:12px">
                         <div aria-hidden="true" style="position:absolute;top:0;left:26px;right:26px;height:20px;border-radius:18px 18px 0 0;background:${homeCardShow ? '#F3B8C6' : '#99E5DB'}"></div>
                         <div aria-hidden="true" style="position:absolute;top:5px;left:14px;right:14px;height:20px;border-radius:18px 18px 0 0;background:${homeCardShow ? '#9F1239' : '#0D9488'}"></div>
-                        <div style="position:relative;z-index:1">${homeCardShow ? idCardFrontHtml(user) : `
+                        <div data-fn-click="setActiveTab" data-args-click="s:${homeCardShow ? 'myidcard' : 'ledger'}" title="${homeCardShow ? 'আমার আইডি কার্ড' : 'জমা-খরচ'}" style="position:relative;z-index:1;cursor:pointer">${homeCardShow ? idCardFrontHtml(user) : `
                     <div class="member-balance-hero${!memberHomeAnimPlayed ? ' member-hero-anim' : ''} ${heroIsSettled || isPositive ? 'member-balance-hero--deposit' : ''} rounded-3xl text-white shadow-xl ${
                     (heroIsSettled || isPositive)
                     ? 'bg-gradient-to-br from-emerald-800 via-emerald-900 to-teal-950 shadow-emerald-900/40 ring-1 ring-gold-300/60'
