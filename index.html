@@ -25011,6 +25011,27 @@ width: 2rem;
     let scanCollectLastAt = 0;
     let scanCollectDetectPending = false;
     let collectPopupTimer = null;
+    let scanCollectCountdownTimer = null;
+    let scanCollectCountdownLeft = 20;
+    function stopScanCollectCountdown() {
+        if (scanCollectCountdownTimer) { clearInterval(scanCollectCountdownTimer); scanCollectCountdownTimer = null; }
+    }
+    function startScanCollectCountdown(reset) {
+        if (!scanCollectMemberId) return;
+        if (reset || !scanCollectCountdownTimer) scanCollectCountdownLeft = 20;
+        const el = document.getElementById('scan-collect-countdown-num');
+        if (el) el.textContent = digitsToBn(String(Math.max(scanCollectCountdownLeft, 0)));
+        if (scanCollectCountdownTimer) return;
+        scanCollectCountdownTimer = setInterval(function () {
+            scanCollectCountdownLeft -= 1;
+            const n = document.getElementById('scan-collect-countdown-num');
+            if (n) n.textContent = digitsToBn(String(Math.max(scanCollectCountdownLeft, 0)));
+            if (scanCollectCountdownLeft <= 0) {
+                stopScanCollectCountdown();
+                backToScanCollect();
+            }
+        }, 1000);
+    }
 
     function collectPopupDateText(dateStr) {
         const p = String(dateStr || '').split('-').map(Number);
@@ -25020,6 +25041,7 @@ width: 2rem;
     }
     // সব জায়গার সংগ্রহ পপ-আপ — টিক, শিরোনাম, নাম+রুম, বেলা, তারিখ
     function showCollectPopup(member, dateStr, slot, title, ok, after) {
+        stopScanCollectCountdown();
         if (collectPopupTimer) { clearTimeout(collectPopupTimer); collectPopupTimer = null; }
         const color = ok ? '#059669' : '#D97706';
         const mark = ok ? '✓' : '!';
@@ -25319,6 +25341,7 @@ width: 2rem;
         });
     }
     function backToScanCollect() {
+        stopScanCollectCountdown();
         scanCollectMemberId = '';
         scanCollectManual = false;
         scanCollectBusy = false;
@@ -25345,6 +25368,7 @@ width: 2rem;
         scanCollectMemberId = member.id;
         stopScanCollectCamera();
         render();
+        startScanCollectCountdown(true);
         setTimeout(function () { autoScanCollect(member); }, 800);
     }
     function autoScanCollect(member) {
@@ -25375,17 +25399,20 @@ width: 2rem;
         scanCollectManual = true;
         stopScanCollectCamera();
         render();
+        startScanCollectCountdown(true);
     }
     function scanManualCollect(slot) {
         if (scanMealCollectBlocked()) { showToast('স্ক্যান মিল সংগ্রহ বন্ধ আছে।', 'error'); return; }
         const member = getUserById(scanCollectMemberId);
         if (!member) return;
         const dateStr = getTodayStr();
-        if (collectWindowState(dateStr, slot) !== 'open') return;
-        if (mealCollectStatus(dateStr, slot, member.id) !== 'pending') return;
+        if (collectWindowState(dateStr, slot) !== 'open') { startScanCollectCountdown(true); return; }
+        if (mealCollectStatus(dateStr, slot, member.id) !== 'pending') { startScanCollectCountdown(true); return; }
+        stopScanCollectCountdown();
         setMealCollected(member.id, dateStr, slot, true, function (ok) {
             render();
             if (ok) showCollectPopup(member, dateStr, slot, 'মিল সংগ্রহ হয়েছে', true, function () { backToScanCollect(); });
+            else startScanCollectCountdown(true);
         });
     }
     let scanCollectSearchTimer = null;
@@ -25439,6 +25466,7 @@ width: 2rem;
         }
         if (!isMealSheetUnlocked()) return renderMealSheetGate();
         if (scanMealCollectBlocked()) {
+            stopScanCollectCountdown();
             stopScanCollectCamera();
             return `
                 <div class="min-h-screen bg-stone-100 flex flex-col">
@@ -25457,6 +25485,7 @@ width: 2rem;
         }
         const member = scanCollectMemberId ? getUserById(scanCollectMemberId) : null;
         if (!member) setTimeout(startScanCollectCamera, 60);
+        if (member && scanCollectManual) setTimeout(function () { startScanCollectCountdown(false); }, 60);
         const header = `
                         <div class="rounded-3xl p-5 text-center shadow-sm" style="background:#D97706">
                             <h1 class="font-extrabold text-white text-xl">মিল সংগ্রহ — স্ক্যান</h1>
@@ -25473,6 +25502,7 @@ width: 2rem;
                             </div>
                         </div>
                         ${renderMemberCollectBox(member, { fixedDate: getTodayStr(), manualScan: true })}
+                        <div class="flex justify-center"><span class="inline-flex items-center justify-center rounded-full text-[11px] font-extrabold" style="padding:4px 12px;background:#FFF7ED;border:1px solid #F59E0B;color:#9A3412">কিছু না করলে&nbsp;<span id="scan-collect-countdown-num">${digitsToBn(String(scanCollectCountdownTimer ? scanCollectCountdownLeft : 20))}</span>&nbsp;সেকেন্ডে স্ক্যানে ফিরবে</span></div>
                         <button type="button" data-fn-click="backToScanCollect" class="w-full px-4 py-3 rounded-2xl bg-slate-800 text-white text-sm font-extrabold shadow transition">← আবার স্ক্যান করুন</button>`;
         } else if (member) {
             body = `
@@ -25517,7 +25547,8 @@ width: 2rem;
        পাসওয়ার্ড মিলশীটেরটাই, মনে রাখা ডিভাইসে। স্ক্যান/ম্যানুয়াল =
        আগামীকালের আসল মেম্বার ON/OFF বক্স (তারিখ বদলানো যায় না),
        কনফার্ম হাতে — পেন্ডিংয়ে থাকে, অ্যাডমিন কনফার্মে হিসাব।
-       আবার স্ক্যানে অপেক্ষমাণ+এডিট; এডিট না করলে ১০ সেকেন্ডে স্ক্যানে ফেরত।
+       আবার স্ক্যানে অপেক্ষমাণ+এডিট। শুধু স্ক্যান করে কিছু না করলেও,
+       অপেক্ষমাণে এডিট না করলেও ২০ সেকেন্ডে স্ক্যানে ফেরত; বাটনে চাপে আবার ২০।
        আলাদা সুইচ: মেম্বার এক্সেস বন্ধ থাকলেও এটি চালু থাকলে চলবে।
        ========================================================================= */
     let scanMealMemberId = '';
@@ -25532,7 +25563,7 @@ width: 2rem;
     let scanMealLastAt = 0;
     let scanMealDetectPending = false;
     let scanMealCountdownTimer = null;
-    let scanMealCountdownLeft = 10;
+    let scanMealCountdownLeft = 20;
     let scanMealPopupTimer = null;
 
     function scanMealTargetDate() { return memberMealAddDays(getTodayStr(), 1); }
@@ -25569,9 +25600,12 @@ width: 2rem;
     function stopScanMealCountdown() {
         if (scanMealCountdownTimer) { clearInterval(scanMealCountdownTimer); scanMealCountdownTimer = null; }
     }
-    function startScanMealCountdown() {
-        if (scanMealCountdownTimer || !scanMealMemberId || scanMealEditing) return;
-        scanMealCountdownLeft = 10;
+    function startScanMealCountdown(reset) {
+        if (!scanMealMemberId) return;
+        if (reset || !scanMealCountdownTimer) scanMealCountdownLeft = 20;
+        const cur = document.getElementById('scan-meal-countdown-num');
+        if (cur) cur.textContent = digitsToBn(String(Math.max(scanMealCountdownLeft, 0)));
+        if (scanMealCountdownTimer) return;
         scanMealCountdownTimer = setInterval(function () {
             scanMealCountdownLeft -= 1;
             const el = document.getElementById('scan-meal-countdown-num');
@@ -25739,15 +25773,18 @@ width: 2rem;
         if (!(year === state.selectedYear && month === state.selectedMonth) && !monthCache[monthKey(year, month)]) {
             scanMealDraft = null;
             render();
+            startScanMealCountdown(true);
             loadMonthDoc(year, month).then(function () {
                 if (scanMealMemberId !== member.id) return;
                 initScanMealDraft(member);
                 render();
+                startScanMealCountdown(false);
             });
             return;
         }
         initScanMealDraft(member);
         render();
+        startScanMealCountdown(true);
     }
     function handleScanMealCode(rawCode) {
         if (scanMealOnOffBlocked()) return;
@@ -25807,18 +25844,20 @@ width: 2rem;
         if (scanMealOnOffBlocked() || isMemberMealDateLocked(scanMealDraft.date)) return;
         scanMealDraft.slots[slot].on = !scanMealDraft.slots[slot].on;
         render();
+        startScanMealCountdown(true);
     }
     function setScanMealGuests(slot, delta) {
         if (!scanMealDraft || !scanMealDraft.slots[slot] || !scanMealEditing) return;
         if (scanMealOnOffBlocked() || isMemberMealDateLocked(scanMealDraft.date)) return;
         scanMealDraft.slots[slot].guests = sanitizeGuestCount(scanMealDraft.slots[slot].guests + delta);
         render();
+        startScanMealCountdown(true);
     }
     function editScanMealChoice() {
         if (!scanMealDraft || scanMealOnOffBlocked() || isMemberMealDateLocked(scanMealDraft.date)) return;
-        stopScanMealCountdown();
         scanMealEditing = true;
         render();
+        startScanMealCountdown(true);
     }
     function showScanMealPopup(member, draft) {
         stopScanMealCountdown();
@@ -25860,11 +25899,13 @@ width: 2rem;
             return;
         }
         const draft = JSON.parse(JSON.stringify(scanMealDraft));
+        stopScanMealCountdown();
         const res = saveMemberMealChoices(member.id, draft.date, draft.slots, false, {
             scan: true,
             onSaved: function () { showScanMealPopup(member, draft); }
         });
         if (res === true) showScanMealPopup(member, draft);
+        else if (res === false) startScanMealCountdown(true);
     }
     function buildScanMealEditorHtml(member) {
         const draft = scanMealDraft;
@@ -25875,7 +25916,6 @@ width: 2rem;
         const disCls = (locked || showPending) ? ' opacity-50' : '';
         const p = draft.date.split('-').map(Number);
         const weekday = DAYS_BN[new Date(p[0], p[1] - 1, p[2]).getDay()] || '';
-        if (showPending && !locked) setTimeout(startScanMealCountdown, 60);
         return `
                 <div class="member-meal-inline-editor bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2px solid #059669 !important">
                     <div class="box-head-strip" style="background-color:#059669">আমার মিল ON/OFF করুন</div>
@@ -25951,8 +25991,7 @@ width: 2rem;
                         কনফার্ম করুন
                     </button>
                     `}
-                </div>
-                ${showPending && !locked ? `<div class="flex justify-center"><span class="inline-flex items-center justify-center rounded-full text-[11px] font-extrabold" style="padding:4px 12px;background:#FFF7ED;border:1px solid #F59E0B;color:#9A3412">এডিট না করলে&nbsp;<span id="scan-meal-countdown-num">${digitsToBn(String(scanMealCountdownTimer ? scanMealCountdownLeft : 10))}</span>&nbsp;সেকেন্ডে স্ক্যানে ফিরবে</span></div>` : ''}`;
+                </div>`;
     }
     function renderScanMealView() {
         const header = `
@@ -25994,6 +26033,8 @@ width: 2rem;
         }
         const member = scanMealMemberId ? getUserById(scanMealMemberId) : null;
         if (!member) setTimeout(startScanMealCamera, 60);
+        if (member) setTimeout(function () { startScanMealCountdown(false); }, 60);
+        const scanMealLocked = !!(scanMealDraft && isMemberMealDateLocked(scanMealDraft.date));
         let body = '';
         if (member) {
             body = `
@@ -26005,6 +26046,7 @@ width: 2rem;
                             </div>
                         </div>
                         ${buildScanMealEditorHtml(member)}
+                        <div class="flex justify-center"><span class="inline-flex items-center justify-center rounded-full text-[11px] font-extrabold" style="padding:4px 12px;background:#FFF7ED;border:1px solid #F59E0B;color:#9A3412">${(scanMealEditing || !scanMealDraft || scanMealLocked) ? 'কিছু না করলে' : 'এডিট না করলে'}&nbsp;<span id="scan-meal-countdown-num">${digitsToBn(String(scanMealCountdownTimer ? scanMealCountdownLeft : 20))}</span>&nbsp;সেকেন্ডে স্ক্যানে ফিরবে</span></div>
                         <button type="button" data-fn-click="backToScanMeal" class="w-full px-4 py-3 rounded-2xl bg-slate-800 text-white text-sm font-extrabold shadow transition">← আবার স্ক্যান করুন</button>`;
         } else {
             body = `
