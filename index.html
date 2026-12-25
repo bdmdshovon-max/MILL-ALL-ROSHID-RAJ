@@ -1526,6 +1526,8 @@ box-shadow: 0 6px 14px -8px rgba(225, 29, 72, 0.30) !important;
 #app button.admin-menu-card--smshistory div.flex > span.shrink-0 { background:#0F766E; }
 #app button.admin-menu-card--mealsheetscan div.font-bold { color:#4F46E5 !important; }
 #app button.admin-menu-card--mealsheetscan div.flex > span.shrink-0 { background:#4F46E5; }
+#app button.admin-menu-card--membercardscan div.font-bold { color:#0D9488 !important; }
+#app button.admin-menu-card--membercardscan div.flex > span.shrink-0 { background:#0D9488; }
 #app button.bg-white.text-rose-600[aria-label="গেস্ট কমান"],
 #app button.bg-white.text-rose-600[aria-label="গেস্ট কমান"]:hover {
 background-color: #FFFFFF !important;
@@ -3982,8 +3984,8 @@ width: 2rem;
     
     
     
-    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan'];
-    const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory', 'idcards'];
+    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan'];
+    const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory', 'idcards', 'membercardscan'];
     const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome', 'myidcard'];
     const GUEST_MEAL_EXTRA_FEE = 10; 
 
@@ -23516,6 +23518,7 @@ width: 2rem;
         else if (state.activeTab === 'memberserial') content = renderAdminMemberSerial();
         else if (state.activeTab === 'idcards') content = renderAdminIdCards();
         else if (state.activeTab === 'mealsheetscan') content = renderMealSheetScan();
+        else if (state.activeTab === 'membercardscan') content = renderMemberCardScan();
         else if (state.activeTab === 'deletehistory') content = renderAdminDeleteHistory();
         else if (state.activeTab === 'announcement') content = renderAdminAnnouncement();
         else if (state.activeTab === 'mealaccess') content = renderAdminMealAccess();
@@ -25077,6 +25080,88 @@ width: 2rem;
                 </div>`;
     }
 
+
+    /* মেম্বার কার্ড স্ক্যান (fix467): শুধু মেইন অ্যাডমিন — কার্ড স্ক্যান
+       করলে ওই মেম্বারের ডিটেইল পেজ খোলে। */
+    let memberCardScanBusy=false, memberCardScanCamStream=null, memberCardScanCamTimer=null;
+    let memberCardScanCamStarting=false, memberCardScanDetectPending=false;
+    let memberCardScanLastCode='', memberCardScanLastAt=0, memberCardScanSearch='';
+    function stopMemberCardScanCamera(){ if(memberCardScanCamTimer){clearInterval(memberCardScanCamTimer);memberCardScanCamTimer=null;} if(memberCardScanCamStream){try{memberCardScanCamStream.getTracks().forEach(t=>t.stop());}catch(e){} memberCardScanCamStream=null;} }
+    function setMemberCardScanFrame(d){ const f=document.getElementById('member-card-scan-frame'); if(!f)return; f.style.borderColor=d?'#22C55E':'#EF4444'; f.classList.toggle('detected',!!d); }
+    function setMemberCardScanCamUi(running,msg,starting){ const m=document.getElementById('member-card-scan-cam-msg'); if(m&&msg)m.textContent=msg; const b=document.getElementById('member-card-scan-cam-btn'); if(b){b.style.display=running?'none':'';b.disabled=!!starting;b.textContent=starting?'ক্যামেরা চালু হচ্ছে…':'ক্যামেরা চালু করুন';b.style.opacity=starting?'0.65':'';} }
+    function onMemberCardScanDetected(code){ if(!code||memberCardScanBusy||memberCardScanDetectPending)return; memberCardScanDetectPending=true; setMemberCardScanFrame(true); setTimeout(function(){memberCardScanDetectPending=false; handleMemberCardScanCode(code); if(!memberCardScanBusy&&state.activeTab==='membercardscan')setMemberCardScanFrame(false);},600); }
+    function startMemberCardScanDecodeLoop(){ if(memberCardScanCamTimer)clearInterval(memberCardScanCamTimer); let detector=null; if('BarcodeDetector' in window){try{detector=new window.BarcodeDetector({formats:['code_128']});}catch(e){detector=null;}} memberCardScanCamTimer=setInterval(function(){ if(state.activeTab!=='membercardscan'){stopMemberCardScanCamera();return;} const vv=document.getElementById('member-card-scan-video'); if(!vv||vv.readyState<2||memberCardScanBusy||memberCardScanDetectPending)return; const own=decodeBarcodeFromVideo(vv); if(own){onMemberCardScanDetected(own);return;} if(detector)detector.detect(vv).then(function(codes){if(codes&&codes.length&&codes[0].rawValue)onMemberCardScanDetected(codes[0].rawValue);}).catch(()=>{}); },300); }
+    function restartMemberCardScanCamera(){ setMemberCardScanCamUi(false,'ক্যামেরা চালু হচ্ছে…',true); stopMemberCardScanCamera(); memberCardScanCamStarting=false; startMemberCardScanCamera(); }
+    function startMemberCardScanCamera(){
+        if(state.activeTab!=='membercardscan'||memberCardScanBusy||!isMainAdmin(getCurrentUser()))return;
+        const video=document.getElementById('member-card-scan-video'); if(!video)return;
+        bindMemberCardScanWedge();
+        if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setMemberCardScanCamUi(false,'এই ফোনে ক্যামেরা চালু করা যাচ্ছে না — ম্যানুয়ালি খুঁজুন বা স্ক্যানার ডিভাইস ব্যবহার করুন।');return;}
+        if(memberCardScanCamStream){ if(video.srcObject!==memberCardScanCamStream)video.srcObject=memberCardScanCamStream; playScanCollectVideo(video); setMemberCardScanCamUi(true,'মেম্বারের কার্ডের বারকোড ক্যামেরার সামনে ধরুন'); startMemberCardScanDecodeLoop(); return; }
+        if(memberCardScanCamStarting)return; memberCardScanCamStarting=true; setMemberCardScanCamUi(false,'ক্যামেরা চালু হচ্ছে…',true);
+        const tries=[{video:{facingMode:{ideal:'environment'}},audio:false},{video:{facingMode:'environment'},audio:false},{video:true,audio:false}];
+        const attempt=function(i,lastErr){ if(i>=tries.length){memberCardScanCamStarting=false;setMemberCardScanCamUi(false,scanCollectCamErrorText(lastErr));return;} let settled=false; const timeoutId=setTimeout(function(){if(settled)return;settled=true;const e=new Error('timeout');e.name='TimeoutError';attempt(i+1,e);},7000);
+            navigator.mediaDevices.getUserMedia(tries[i]).then(function(stream){ if(settled){try{stream.getTracks().forEach(t=>t.stop());}catch(e){}return;} settled=true;clearTimeout(timeoutId);memberCardScanCamStarting=false;memberCardScanCamStream=stream; const v=document.getElementById('member-card-scan-video'); if(!v||state.activeTab!=='membercardscan'){stopMemberCardScanCamera();return;} v.srcObject=stream;playScanCollectVideo(v);setMemberCardScanCamUi(true,'মেম্বারের কার্ডের বারকোড ক্যামেরার সামনে ধরুন');startMemberCardScanDecodeLoop(); }).catch(function(err){ if(settled)return;settled=true;clearTimeout(timeoutId);attempt(i+1,err); }); };
+        attempt(0,null);
+    }
+    function bindMemberCardScanWedge(){ if(window.__memberCardScanWedgeBound)return; window.__memberCardScanWedgeBound=true; let buf='',last=0;
+        document.addEventListener('keydown',function(e){ if(state.activeTab!=='membercardscan'||memberCardScanBusy||!isMainAdmin(getCurrentUser()))return; const t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return; const now=Date.now(); if(now-last>120)buf=''; last=now; if(e.key==='Enter'){const code=buf.trim();buf='';if(code.length>=8)handleMemberCardScanCode(code);} else if(e.key&&e.key.length===1)buf+=e.key; }); }
+    function openMemberCardScanMember(member){ stopMemberCardScanCamera(); memberCardScanBusy=false; openMemberDetailModal(member.id); }
+    function handleMemberCardScanCode(rawCode){
+        if(!isMainAdmin(getCurrentUser())||memberCardScanBusy)return;
+        const code=String(rawCode||'').trim().toUpperCase(); if(!code)return;
+        const now=Date.now(); if(code===memberCardScanLastCode&&now-memberCardScanLastAt<3000)return;
+        memberCardScanLastCode=code; memberCardScanLastAt=now;
+        const member=getApprovedMembers().find(u=>memberIdCardCode(u)===code)||null;
+        if(!member){ memberCardScanBusy=true; stopMemberCardScanCamera(); showCollectPopup(null,'','','কার্ডটি পাওয়া যায়নি',false,function(){memberCardScanBusy=false;render();}); return; }
+        openMemberCardScanMember(member);
+    }
+    function closeMemberCardScan(){ stopMemberCardScanCamera(); memberCardScanBusy=false; memberCardScanDetectPending=false; setActiveTab('home'); }
+    let memberCardScanSearchTimer=null;
+    function onMemberCardScanSearchInput(val){ memberCardScanSearch=val; if(memberCardScanSearchTimer)clearTimeout(memberCardScanSearchTimer); memberCardScanSearchTimer=setTimeout(()=>{render();const el=document.getElementById('member-card-scan-search');if(el){el.focus();el.setSelectionRange(val.length,val.length);}},250); }
+    function openMemberCardScanManual(userId){ if(!isMainAdmin(getCurrentUser()))return; const member=getUserById(userId); if(member)openMemberCardScanMember(member); }
+    function memberCardScanSearchResultsHtml(){
+        const q=(memberCardScanSearch||'').trim().toLowerCase(); if(!q)return '';
+        const qd=digitsToEn(q).replace(/\D/g,'');
+        const members=sortMembersBySerial(getApprovedMembers()).filter(u=>{ const serial=getMemberSerial(u); const roomD=digitsToEn(u.room||'').replace(/\D/g,'');
+            return (u.name||'').toLowerCase().includes(q)||(qd&&roomD&&(roomD===qd||roomD.startsWith(qd)))||(!qd&&(u.room||'').toLowerCase().startsWith(q))||(qd&&serial!==null&&(String(serial)===qd||pad2(serial)===qd)); });
+        if(!members.length)return `<div class="text-center text-sm text-slate-500 py-3">কাউকে পাওয়া যায়নি।</div>`;
+        return `<div class="space-y-2">${members.map(u=>`
+            <button type="button" data-fn-click="openMemberCardScanManual" data-args-click="s:${u.id}" class="w-full flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200 shadow-sm text-left">
+                ${renderCollectAvatar(u)}
+                <span class="min-w-0 flex-1"><span class="block font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</span>
+                <span class="block text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room||'')}</span></span>
+            </button>`).join('')}</div>`;
+    }
+    function renderMemberCardScan(){
+        if(!isMainAdmin(getCurrentUser())) return `<div class="bg-white rounded-3xl border border-slate-200 p-6 text-center space-y-3"><div class="font-extrabold text-slate-900">শুধুমাত্র মেইন অ্যাডমিন</div><p class="text-xs text-slate-500">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</p><button type="button" data-fn-click="closeMemberCardScan" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 text-white text-xs font-extrabold shadow-sm transition">← ফিরুন</button></div>`;
+        setTimeout(startMemberCardScanCamera,60);
+        return `
+                <div class="space-y-4 animate-fade-up">
+                    <button type="button" data-fn-click="closeMemberCardScan" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← ফিরুন</button>
+                    <div class="rounded-3xl p-5 text-center shadow-sm" style="background:#0D9488">
+                        <h1 class="font-extrabold text-white text-xl">মেম্বার কার্ড স্ক্যান</h1>
+                        <p class="text-xs text-white/85 mt-1">${escapeHtml(state.messName)} — ${escapeHtml(state.messSubtitle)}</p>
+                    </div>
+                    <div class="rounded-3xl overflow-hidden shadow-sm" style="background:#111827">
+                        <div class="relative">
+                            <video id="member-card-scan-video" playsinline muted autoplay class="w-full block" style="height:320px;object-fit:cover;background:#111827"></video>
+                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                <div id="member-card-scan-frame" style="width:72%;height:130px;border:3px solid #EF4444;border-radius:18px;transition:border-color .15s ease"><div class="scan-line"></div><div class="scan-tick"><svg width="72" height="56" viewBox="0 0 72 56" fill="none"><polyline points="10,30 28,48 62,10" stroke="#22C55E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+                            </div>
+                        </div>
+                        <p id="member-card-scan-cam-msg" class="text-center text-sm font-bold text-white px-4 py-3">মেম্বারের কার্ডের বারকোড ক্যামেরার সামনে ধরুন</p>
+                        <div class="flex justify-center pb-4"><button type="button" id="member-card-scan-cam-btn" data-fn-click="restartMemberCardScanCamera" class="px-5 py-2.5 rounded-full text-white text-sm font-extrabold shadow transition" style="background:#059669">ক্যামেরা চালু করুন</button></div>
+                    </div>
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                        <h2 class="font-extrabold text-slate-900 text-base">ম্যানুয়ালি করুন</h2>
+                        <input id="member-card-scan-search" type="text" value="${escapeHtml(memberCardScanSearch||'')}" data-fn-input="onMemberCardScanSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" class="w-full border border-slate-200 rounded-full px-3.5 py-2 text-xs outline-none bg-white">
+                        ${memberCardScanSearchResultsHtml()}
+                    </div>
+                    <p class="text-center text-xs text-slate-500">স্ক্যানার ডিভাইস থাকলে সরাসরি স্ক্যান করুন</p>
+                </div>`;
+    }
+
     function renderMemberMeals(user) {
         const monthMeals = state.meals
             .filter(m => m.year === state.selectedYear && m.month === state.selectedMonth)
@@ -26021,6 +26106,10 @@ width: 2rem;
     function menuGoAdminLinkBranding() { sideMenuOpen = false; setActiveTab('linkbranding'); }
     function menuGoAdminMealHistory() { sideMenuOpen = false; setActiveTab('mealhistory'); }
     function menuGoMealSheetScan() { sideMenuOpen = false; setActiveTab('mealsheetscan'); }
+    function menuGoMemberCardScan() {
+        if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
+        sideMenuOpen = false; setActiveTab('membercardscan');
+    }
     function menuGoAdminDueMembers() { sideMenuOpen = false; setActiveTab('duemembers'); }
     function menuGoAdminMemberAccounts() { sideMenuOpen = false; setActiveTab('memberaccounts'); }
     function menuGoAdminMembers() { sideMenuOpen = false; setActiveTab('users'); }
@@ -26534,6 +26623,15 @@ ${drawerShowMain ? `
                                 </div>
                             </div>
                         </button>
+                        <button data-fn-click="menuGoMemberCardScan" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--membercardscan">
+                            <div class="flex items-center gap-2.5">
+                                <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 8v8M11 8v8M15 8v8"/></svg></span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm">মেম্বার কার্ড স্ক্যান</div>
+                                    <div class="text-[11px] opacity-85 mt-0.5">কার্ড স্ক্যান করে মেম্বারের সব তথ্য দেখুন</div>
+                                </div>
+                            </div>
+                        </button>
                         <button data-fn-click="menuGoAdminMemberOnline" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--memberonline">
                             <div class="flex items-center gap-2.5">
                                 <span class="shrink-0">${ICONS.users}</span>
@@ -27016,6 +27114,11 @@ ${drawerShowMain ? `
         restartMealSheetScanCamera: restartMealSheetScanCamera,
         openMealSheetScanManual: openMealSheetScanManual,
         closeMealSheetScan: closeMealSheetScan,
+        menuGoMemberCardScan: menuGoMemberCardScan,
+        restartMemberCardScanCamera: restartMemberCardScanCamera,
+        closeMemberCardScan: closeMemberCardScan,
+        onMemberCardScanSearchInput: onMemberCardScanSearchInput,
+        openMemberCardScanManual: openMemberCardScanManual,
         openAdminCollectDate: openAdminCollectDate,
         closeAdminCollectDate: closeAdminCollectDate,
         askAdminCollectEdit: askAdminCollectEdit,
