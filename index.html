@@ -18180,6 +18180,14 @@ width: 2rem;
         const targetIsSubAdmin = isSubAdminActive(user);
         const summary = getMemberMonthSummary(user.id, modal.year, modal.month);
         const derivedBalance = getDerivedBalance(user.id, modal.year, modal.month);
+        const popupSettled = derivedBalance === 0 && summary.txs.some(tx => isSettleTx(tx));
+        const popupNetBox = derivedBalance < 0
+            ? { label: 'বাকি', text: `৳${Math.abs(derivedBalance)}`, box: 'bg-rose-50 border-rose-200', val: 'text-rose-600' }
+            : derivedBalance > 0
+                ? { label: 'জমা', text: `৳${derivedBalance}`, box: 'bg-emerald-50 border-emerald-200', val: 'text-emerald-700' }
+                : popupSettled
+                    ? { label: 'পরিশোধ', text: 'পরিশোধ', box: 'bg-emerald-50 border-emerald-200', val: 'text-emerald-700' }
+                    : { label: 'জমা', text: '৳0', box: 'bg-slate-50 border-slate-200', val: 'text-slate-600' };
         const years = [];
         for (let y = INITIAL_YEAR - 5; y <= INITIAL_YEAR + 5; y++) years.push(y);
 
@@ -18220,6 +18228,21 @@ width: 2rem;
                             <div class="text-2xl font-extrabold mt-0.5">৳${Math.abs(derivedBalance)}</div>
                         </div>
                         <span class="px-3 py-1 rounded-xl bg-white/20 text-xs font-bold">${targetIsBlocked ? 'ব্লক করা' : (targetIsSubAdmin ? 'সাব-অ্যাডমিন' : 'মেম্বার অ্যাকাউন্ট')}</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-center">
+                        <div class="flex-1 rounded-xl bg-emerald-50 border border-emerald-100 px-2 py-1.5">
+                            <div class="text-[10px] font-bold text-emerald-700">সর্বমোট জমা</div>
+                            <div class="text-sm font-extrabold text-emerald-700">৳${summary.totalAdded}</div>
+                        </div>
+                        <div class="flex-1 rounded-xl bg-blue-50 border border-blue-100 px-2 py-1.5">
+                            <div class="text-[10px] font-bold text-blue-700">সর্বমোট খরচ</div>
+                            <div class="text-sm font-extrabold text-blue-600">৳${summary.totalSpent}</div>
+                        </div>
+                        <div class="flex-1 rounded-xl border ${popupNetBox.box} px-2 py-1.5">
+                            <div class="text-[10px] font-bold ${popupNetBox.val}">${popupNetBox.label}</div>
+                            <div class="text-sm font-extrabold ${popupNetBox.val}">${popupNetBox.text}</div>
+                        </div>
                     </div>
 
                     ${targetIsBlocked ? `
