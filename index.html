@@ -18586,6 +18586,8 @@ width: 2rem;
     
     
     
+    let homeCardShow = false;
+    function toggleHomeCard() { homeCardShow = !homeCardShow; render(); }
     let monthlyIncomeCollapsed = true;
     function toggleMonthlyIncomeBox() { monthlyIncomeCollapsed = !monthlyIncomeCollapsed; render(); }
     function renderMonthlyIncomeExpense(collapsible) {
@@ -26136,7 +26138,10 @@ width: 2rem;
                     ${isMemberHome ? renderAppUpdateBanner() : ''}
                     ${isMemberHome ? renderUrgentAnnouncementBox() : ''}
                     ${isMemberHome ? `
-                    
+                    <div class="home-card-switch" style="position:relative;padding-top:12px">
+                        <div aria-hidden="true" style="position:absolute;top:0;left:26px;right:26px;height:20px;border-radius:18px 18px 0 0;background:${homeCardShow ? '#F3B8C6' : '#99E5DB'}"></div>
+                        <div aria-hidden="true" style="position:absolute;top:5px;left:14px;right:14px;height:20px;border-radius:18px 18px 0 0;background:${homeCardShow ? '#9F1239' : '#0D9488'}"></div>
+                        <div style="position:relative;z-index:1">${homeCardShow ? idCardFrontHtml(user) : `
                     <div class="member-balance-hero${!memberHomeAnimPlayed ? ' member-hero-anim' : ''} ${heroIsSettled || isPositive ? 'member-balance-hero--deposit' : ''} rounded-3xl p-3.5 sm:p-4 text-white shadow-xl ${
                     (heroIsSettled || isPositive)
                     ? 'bg-gradient-to-br from-emerald-800 via-emerald-900 to-teal-950 shadow-emerald-900/40 ring-1 ring-gold-300/60'
@@ -26163,6 +26168,10 @@ width: 2rem;
                             </div>
                         </div>
                         ${heroMonthSummary.deductTotal > 0 ? `<div class="text-[11px] font-bold opacity-90 mt-1.5 text-center">মাইনাস: ৳${heroMonthSummary.deductTotal}</div>` : ''}
+                    </div>`}</div>
+                        <button type="button" data-fn-click="toggleHomeCard" aria-label="আগের কার্ড" style="position:absolute;z-index:2;left:-8px;top:calc(50% + 6px);transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#FFFFFF;border:1px solid #E5E7EB;box-shadow:0 2px 8px rgba(0,0,0,.18);color:#0F766E;font-size:22px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;padding:0 0 3px">‹</button>
+                        <button type="button" data-fn-click="toggleHomeCard" aria-label="পরের কার্ড" style="position:absolute;z-index:2;right:-8px;top:calc(50% + 6px);transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#FFFFFF;border:1px solid #E5E7EB;box-shadow:0 2px 8px rgba(0,0,0,.18);color:#0F766E;font-size:22px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;padding:0 0 3px">›</button>
+                        <div aria-hidden="true" style="display:flex;gap:6px;justify-content:center;margin-top:10px"><span style="width:7px;height:7px;border-radius:50%;background:${homeCardShow ? '#CBD5E1' : '#0F766E'}"></span><span style="width:7px;height:7px;border-radius:50%;background:${homeCardShow ? '#0F766E' : '#CBD5E1'}"></span></div>
                     </div>` : ''}
 
                     ${isMemberHome ? '' : `
@@ -27166,6 +27175,7 @@ ${drawerShowMain ? `
         closeModal: closeModal,
         closeSideMenu: closeSideMenu,
         toggleMonthlyIncomeBox: toggleMonthlyIncomeBox,
+        toggleHomeCard: toggleHomeCard,
         toggleAdminHomeShortcuts: toggleAdminHomeShortcuts,
         confirmGasPurchase: confirmGasPurchase,
         confirmMealSession: confirmMealSession,
