@@ -18654,7 +18654,6 @@ width: 2rem;
             { fn: 'menuGoAdminAnnouncement', label: 'ঘোষণা', icon: ICONS.bell, color: '#EA580C' },
             { fn: 'menuGoAdminMealAccess', label: 'Access', icon: ICONS.shield, color: '#2563EB' },
             { fn: 'menuGoAdminNazardari', label: 'নজরদারি', icon: ICONS.eye, color: '#059669' },
-            { fn: 'menuGoAdminEmergencyContacts', label: 'জরুরি যোগাযোগ', icon: ICONS.phone, color: '#DC2626' },
             { fn: 'menuGoAdminDeleteHistory', label: 'সব হিস্ট্রি ডিলিট', icon: ICONS.trash, color: '#DC2626' }
         ] : [
             { fn: 'menuGoAdminMealCollect', label: 'মিল সংগ্রহ', icon: ICONS.basket, color: '#F59E0B' },
@@ -18669,13 +18668,17 @@ width: 2rem;
         ];
         return `
                     <div class="member-nav-grid admin-home-shortcuts grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
-                        ${items.map(item => `
+                        ${items.map((item, idx) => `
                             <button data-fn-click="${item.fn}" data-home-shortcut="${item.fn}"
-                                class="member-nav-btn admin-home-shortcut-btn py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-start gap-1.5 transition text-slate-600 hover:bg-slate-100">
+                                class="member-nav-btn admin-home-shortcut-btn py-2.5 px-2 rounded-xl text-xs font-bold flex items-center ${idx === 0 ? 'col-span-2 sm:col-span-3 justify-center' : 'justify-start'} gap-1.5 transition text-slate-600 hover:bg-slate-100">
                                 <span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.label}</span>
                             </button>
                         `).join('')}
-                    </div>`;
+                    </div>
+                    <button data-fn-click="menuGoAdminEmergencyContacts" data-home-emergency="1"
+                        class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
+                        <span class="text-rose-600">${ICONS.phone}</span> জরুরি যোগাযোগ
+                    </button>`;
     }
 
     function renderAdminHome() {
