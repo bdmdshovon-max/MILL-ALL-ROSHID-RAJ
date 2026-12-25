@@ -1103,6 +1103,7 @@ filter: none;
 #app .delete-cat-icon svg { width: 14px !important; height: 14px !important; }
 #app .delete-head-icon svg { width: 20px !important; height: 20px !important; }
 #app .member-nav-btn { padding-top: 0.625rem !important; padding-bottom: 0.625rem !important; min-height: 0 !important; }
+#app .bg-white.admin-home-shortcuts { padding: 0.625rem !important; gap: 0.625rem !important; background-color: #FFFFFF !important; background-image: none !important; border-color: #E5E7EB !important; box-shadow: 0 1px 2px rgba(31, 41, 55, 0.05), 0 10px 22px -14px rgba(5, 150, 105, 0.20) !important; }
 #app .member-tab-content { scroll-margin-top: 4.75rem; outline: none; }
 #app .member-tab-title {
 display: flex; align-items: center; gap: 0.5rem;
@@ -18631,6 +18632,46 @@ width: 2rem;
             `;
     }
 
+    function renderAdminHomeShortcuts(viewerIsMain) {
+        const barcodeIcon = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 8v8M11 8v8M15 8v8"/></svg>';
+        const printerIcon = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>';
+        const items = viewerIsMain ? [
+            { fn: 'menuGoAdminMealCollect', label: 'মিল সংগ্রহ', icon: ICONS.basket, color: '#F59E0B' },
+            { fn: 'menuGoMealSheetScan', label: 'মিলশীট স্ক্যান', icon: barcodeIcon, color: '#4F46E5' },
+            { fn: 'menuGoAdminLinkBranding', label: 'লিংক, নাম ও লোগো', icon: ICONS.link, color: '#059669' },
+            { fn: 'menuGoAdminSubAdmins', label: 'সাব-অ্যাডমিন অ্যাক্সেস', icon: ICONS.shield, color: '#7C3AED' },
+            { fn: 'menuGoAdminMemberSerial', label: 'মেম্বার সিরিয়াল', icon: ICONS.users, color: '#0D9488' },
+            { fn: 'menuGoAdminIdCards', label: 'আইডি কার্ড', icon: ICONS.download, color: '#0D9488' },
+            { fn: 'menuGoMemberCardScan', label: 'মেম্বার কার্ড স্ক্যান', icon: barcodeIcon, color: '#0D9488' },
+            { fn: 'menuGoAdminMemberOnline', label: 'মেম্বার অনলাইন অবস্থা', icon: ICONS.users, color: '#DB2777' },
+            { fn: 'menuGoAdminSmsHistory', label: 'SMS হিস্ট্রি', icon: ICONS.sms, color: '#0F766E' },
+            { fn: 'menuGoAdminAnnouncement', label: 'ঘোষণা', icon: ICONS.bell, color: '#EA580C' },
+            { fn: 'menuGoAdminMealAccess', label: 'Access', icon: ICONS.shield, color: '#2563EB' },
+            { fn: 'menuGoAdminNazardari', label: 'নজরদারি', icon: ICONS.eye, color: '#059669' },
+            { fn: 'menuGoAdminEmergencyContacts', label: 'জরুরি যোগাযোগ', icon: ICONS.phone, color: '#DC2626' },
+            { fn: 'menuGoAdminDeleteHistory', label: 'সব হিস্ট্রি ডিলিট', icon: ICONS.trash, color: '#DC2626' }
+        ] : [
+            { fn: 'menuGoAdminMealCollect', label: 'মিল সংগ্রহ', icon: ICONS.basket, color: '#F59E0B' },
+            { fn: 'menuGoAdminMealHistory', label: 'মিল হিস্ট্রি', icon: ICONS.calendar, color: '#2563EB' },
+            { fn: 'openMealPdfSheetToday', label: 'মিলশিট পিডিএফ', icon: printerIcon, color: '#059669' },
+            { fn: 'menuGoMealSheetScan', label: 'মিলশীট স্ক্যান', icon: barcodeIcon, color: '#4F46E5' },
+            { fn: 'menuGoAdminDueMembers', label: 'বকেয়া থাকা মেম্বারগণ', icon: ICONS.fine, color: '#DC2626' },
+            { fn: 'menuGoAdminMemberAccounts', label: 'মেম্বার হিসাব', icon: ICONS.wallet, color: '#0D9488' },
+            { fn: 'menuGoAdminFoodQuality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
+            { fn: 'menuGoAdminLedger', label: 'জমা-খরচ', icon: ICONS.wallet, color: '#059669' },
+            { fn: 'menuGoAdminAnnouncement', label: 'ঘোষণা', icon: ICONS.bell, color: '#EA580C' }
+        ];
+        return `
+                    <div class="member-nav-grid admin-home-shortcuts grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        ${items.map(item => `
+                            <button data-fn-click="${item.fn}" data-home-shortcut="${item.fn}"
+                                class="member-nav-btn admin-home-shortcut-btn py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-start gap-1.5 transition text-slate-600 hover:bg-slate-100">
+                                <span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.label}</span>
+                            </button>
+                        `).join('')}
+                    </div>`;
+    }
+
     function renderAdminHome() {
         const viewer = getCurrentUser();
         const viewerIsMain = isMainAdmin(viewer);
@@ -18674,6 +18715,8 @@ width: 2rem;
                     </div>
 
                     
+                    ${renderAdminHomeShortcuts(viewerIsMain)}
+
                     ${renderMonthlyIncomeExpense()}
 
                     
