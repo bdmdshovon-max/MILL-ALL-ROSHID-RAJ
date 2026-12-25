@@ -18570,7 +18570,7 @@ width: 2rem;
     
     
     
-    let monthlyIncomeCollapsed = false;
+    let monthlyIncomeCollapsed = true;
     function toggleMonthlyIncomeBox() { monthlyIncomeCollapsed = !monthlyIncomeCollapsed; render(); }
     function renderMonthlyIncomeExpense(collapsible) {
         const monthlyCollapsed = Boolean(collapsible) && monthlyIncomeCollapsed;
@@ -18581,10 +18581,10 @@ width: 2rem;
         const membersCreditTotal = monthMemberTotals.totalCredit;
         return `
 
-                    <div class="monthly-balance-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="monthly-balance-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3"${collapsible ? ` style="background:${monthlyCollapsed ? '#DBE5FA' : '#FFFFFF'} !important;border:2px solid #93C5FD !important"` : ''}>
+                        <div class="flex items-center justify-between gap-2"${collapsible ? ` style="background:#DBE5FA;margin:-20px -20px ${monthlyCollapsed ? '-20px' : '0'};padding:14px 20px;border-radius:${monthlyCollapsed ? '22px' : '22px 22px 0 0'}"` : ''}>
                             <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.wallet}</span> মাস ভিত্তিক ছাত্রাবাসের সর্বমোট আয় ব্যয় হিসাব</h3>
-                            ${collapsible ? `<button type="button" data-fn-click="toggleMonthlyIncomeBox" data-monthly-toggle="1" aria-expanded="${monthlyCollapsed ? 'false' : 'true'}" aria-label="${monthlyCollapsed ? 'হিসাব খুলুন' : 'হিসাব ছোট করুন'}" class="shrink-0 w-7 h-7 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${monthlyCollapsed ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'}"/></svg></button>` : ''}
+                            ${collapsible ? `<button type="button" data-fn-click="toggleMonthlyIncomeBox" data-monthly-toggle="1" aria-expanded="${monthlyCollapsed ? 'false' : 'true'}" aria-label="${monthlyCollapsed ? 'হিসাব খুলুন' : 'হিসাব ছোট করুন'}" class="shrink-0 w-9 h-9 rounded-full text-white flex items-center justify-center transition hover:opacity-90" style="background:#2563EB"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${monthlyCollapsed ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'}"/></svg></button>` : ''}
                         </div>
                         <div class="monthly-income-body space-y-3"${monthlyCollapsed ? ' style="display:none"' : ''}>
                         <div class="text-[11px] text-slate-500"><span style="color:#047857;font-weight:700">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span> • নির্বাচিত মাস</div>
