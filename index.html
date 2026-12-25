@@ -5825,6 +5825,13 @@ width: 2rem;
     let bootSeededFresh = false;
     
     
+    let accessPasswordTab = (function(){try{return localStorage.getItem('accessPasswordTab')==='password'?'password':'access'}catch(e){return 'access'}})();
+    function setAccessPasswordTab(tab) {
+        accessPasswordTab = tab === 'password' ? 'password' : 'access';
+        try { localStorage.setItem('accessPasswordTab', accessPasswordTab); } catch (e) {}
+        render();
+    }
+
     let lastSetSheetPassword = '';
     
     let lastSetAdminPassword = '';
@@ -18845,7 +18852,7 @@ width: 2rem;
                     ${viewerIsMain && !state.adminPasswordHash ? `
                     <div class="rounded-3xl border border-amber-200 bg-amber-50 p-4 flex items-center justify-between gap-3">
                         <p class="text-xs font-bold text-amber-800 leading-relaxed">অ্যাডমিন পাসওয়ার্ড এখনো সেট করা হয়নি — সেট করুন।</p>
-                        <button type="button" data-fn-click="menuGoAdminMealAccess" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm transition shrink-0">সেট করুন</button>
+                        <button type="button" data-fn-click="menuGoAdminMealAccess" data-args-click="s:password" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm transition shrink-0">সেট করুন</button>
                     </div>` : ''}
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                         <div role="button" tabindex="0" data-fn-click="menuGoAdminMembers" class="admin-stat-card admin-stat-card--members bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm cursor-pointer text-center transition hover:shadow-md overflow-hidden">
@@ -21390,11 +21397,19 @@ width: 2rem;
         const hasSheetPw = !!state.mealSheetPasswordHash;
         const hasAdminPw = !!state.adminPasswordHash;
         const adminUnlockedHere = isAdminPanelUnlocked();
+        const apTab = accessPasswordTab === 'password' ? 'password' : 'access';
         return `
                 <div class="space-y-5 animate-fade-up">
                     <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
+                    <h2 class="flex items-center gap-2 text-xl font-extrabold text-slate-900"><span style="color:#2563EB;display:inline-flex">${ICONS.shield.replace('class="w-5 h-5"', 'style="width:24px;height:24px"')}</span>Access &amp; Password</h2>
+                    <div class="grid grid-cols-2 gap-2.5 bg-white rounded-2xl p-2" style="border:1.5px solid #DBEAFE">
+                        <button type="button" data-fn-click="setAccessPasswordTab" data-args-click="s:access" data-access-password-tab="access" class="py-3 rounded-xl text-sm font-extrabold transition" style="${apTab === 'access' ? 'background:#2563EB;color:#FFFFFF;border:1.5px solid #2563EB' : 'background:#FFFFFF;color:#64748B;border:1.5px solid #E2E8F0'}">Access</button>
+                        <button type="button" data-fn-click="setAccessPasswordTab" data-args-click="s:password" data-access-password-tab="password" class="py-3 rounded-xl text-sm font-extrabold transition" style="${apTab === 'password' ? 'background:#7C3AED;color:#FFFFFF;border:1.5px solid #7C3AED' : 'background:#FFFFFF;color:#64748B;border:1.5px solid #E2E8F0'}">Password</button>
+                    </div>
+                    <div data-access-password-headline="${apTab}" class="flex items-center justify-center gap-2 bg-white rounded-xl py-3 text-base font-extrabold" style="border:2px solid ${apTab === 'access' ? '#2563EB' : '#7C3AED'};color:${apTab === 'access' ? '#2563EB' : '#7C3AED'}">${apTab === 'access' ? `<span style="display:inline-flex;opacity:.75">${ICONS.shield}</span>সকল Access` : '🔑 সকল Password'}</div>
+                    ${apTab === 'access' ? `
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #D1FAE5">
                         <div class="access-head" style="background:#D1FAE5;color:#047857">${ICONS.utensils} মিল ON/OFF এক্সেস</div>
                         <p class="text-xs text-slate-500 leading-relaxed">মেম্বাররা নিজের মিল ON/OFF করতে পারবে কিনা।</p>
@@ -21472,6 +21487,8 @@ width: 2rem;
                         <p class="text-xs text-slate-500 leading-relaxed">${smsOn ? 'বাকি থাকলে ৫, ১০, ১৫, ২০, ২৫, ৩০ তারিখে ও বাজারের আগের দিন রাত ৮টায় SMS যাবে।' : 'কোনো SMS যাবে না।'}</p>
                         ${smsOn ? [['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','পরিশোধ SMS']].map(([k,label])=>{const kon=!state.smsKinds||state.smsKinds[k]!==false;return `<div class="flex items-center justify-between gap-2 pt-1"><span class="text-xs font-bold ${kon?'text-emerald-700':'text-rose-600'}">${label} — ${kon?'চালু':'বন্ধ'}</span><button type="button" role="switch" aria-checked="${kon}" data-fn-click="toggleSmsKind" data-args-click="s:${k}" class="w-11 h-6 rounded-full p-0.5 transition-colors ${kon?'bg-emerald-600':'bg-rose-500'}"><div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${kon?'translate-x-5':'translate-x-0'}"></div></button></div>`;}).join('') : ''}
                     </div>
+                    ` : ''}
+                    ${apTab === 'password' ? `
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #EDE9FE">
                         <div class="access-head" style="background:#EDE9FE;color:#6D28D9">${ICONS.shield} মিলশীট প্রিন্ট / মিল সংগ্রহের পাসওয়ার্ড</div>
                         <p class="text-xs text-slate-500 leading-relaxed">মিলশীট প্রিন্ট / মিল সংগ্রহের লিংকে এই পাসওয়ার্ডটি লাগবে।</p>
@@ -21557,6 +21574,7 @@ width: 2rem;
                         </div>` : ''}
                         <p class="text-xs font-bold ${hasAdminPw ? 'text-emerald-700' : 'text-rose-600'}">${hasAdminPw ? 'পাসওয়ার্ড সেট করা আছে' : 'পাসওয়ার্ড সেট করা নেই'}</p>
                     </div>
+                    ` : ''}
                 </div>
             `;
     }
@@ -27532,7 +27550,7 @@ width: 2rem;
         state.meetingDraft = saved ? { date: saved.date, time: saved.time, place: saved.place } : { date: getTodayStr(), time: '20:00', place: '' };
         sideMenuOpen = false; setActiveTab('meeting');
     }
-    function menuGoAdminMealAccess() { sideMenuOpen = false; setActiveTab('mealaccess'); }
+    function menuGoAdminMealAccess(tab) { if (tab === 'password' || tab === 'access') { accessPasswordTab = tab; try { localStorage.setItem('accessPasswordTab', tab); } catch (e) {} } sideMenuOpen = false; setActiveTab('mealaccess'); }
     function menuGoAdminNazardari() { sideMenuOpen = false; setActiveTab('nazardari'); }
     function menuGoAdminMemberOnline() {
         if (!isMainAdmin(getCurrentUser())) {
@@ -28505,6 +28523,7 @@ ${drawerShowMain ? `
         setBalanceAddMinusMode: setBalanceAddMinusMode,
         applyBalanceAddMinus: applyBalanceAddMinus,
         menuGoAdminMealAccess: menuGoAdminMealAccess,
+        setAccessPasswordTab: setAccessPasswordTab,
         menuGoAdminNazardari: menuGoAdminNazardari,
         menuGoAdminMemberOnline: menuGoAdminMemberOnline,
         menuGoAdminSmsHistory: menuGoAdminSmsHistory,
