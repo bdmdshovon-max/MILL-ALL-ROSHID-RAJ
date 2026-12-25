@@ -5773,7 +5773,7 @@ width: 2rem;
         'menuGoAdminDeleteHistory', 'menuGoAdminAnnouncement', 'menuGoAdminMealAccess',
         'menuGoAdminNazardari', 'menuGoAdminEmergencyContacts', 'menuGoAdminMealCollect',
         'setAdminCollectDate', 'setAdminCollectSlot', 'onCollectSearchInput',
-        'setAdminDrawerFilter', 'setAdminBazarSubTab', 'setAdminOtherSubTab',
+        'setAdminDrawerFilter', 'setAdminBazarSubTab', 'setAdminOtherSubTab', 'closeMealSheetScan',
         'openSideMenu', 'closeSideMenu', 'openNotifications', 'closeModal',
         'logout', 'menuLogout', 'togglePanelMode',
         'menuOpenProfile',
@@ -25008,6 +25008,12 @@ width: 2rem;
         mealSheetScanBusy = true;
         openMealSheetScanDate(dateStr, true);
     }
+    function closeMealSheetScan() {
+        stopMealSheetScanCamera();
+        mealSheetScanBusy = false;
+        mealSheetScanDetectPending = false;
+        setActiveTab('home');
+    }
     function openMealSheetScanManual() {
         const el = document.getElementById('meal-sheet-scan-date');
         const dateStr = el ? el.value : '';
@@ -25021,6 +25027,7 @@ width: 2rem;
         setTimeout(startMealSheetScanCamera, 60);
         return `
                 <div class="space-y-4 animate-fade-up">
+                    <button type="button" data-fn-click="closeMealSheetScan" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← ফিরুন</button>
                     <div class="rounded-3xl p-5 text-center shadow-sm" style="background:#059669">
                         <h1 class="font-extrabold text-white text-xl">মিলশীট স্ক্যান</h1>
                         <p class="text-xs text-white/85 mt-1">${escapeHtml(state.messName)} — ${escapeHtml(state.messSubtitle)}</p>
@@ -26984,6 +26991,7 @@ ${drawerShowMain ? `
         menuGoMealSheetScan: menuGoMealSheetScan,
         restartMealSheetScanCamera: restartMealSheetScanCamera,
         openMealSheetScanManual: openMealSheetScanManual,
+        closeMealSheetScan: closeMealSheetScan,
         openAdminCollectDate: openAdminCollectDate,
         closeAdminCollectDate: closeAdminCollectDate,
         askAdminCollectEdit: askAdminCollectEdit,
