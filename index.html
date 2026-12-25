@@ -19564,13 +19564,14 @@ width: 2rem;
         };
         push('%PDF-1.4\n');
         obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
-        obj(2, '<< /Type /Pages /Kids [' + jpegs.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + '] /Count ' + jpegs.length + ' >>');
+        obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+        obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] ' +
+            '/Resources << /XObject << /Im0 5 0 R /Im1 6 0 R >> >> /Contents 4 0 R >>');
+        const content458 = 'q 242.65 0 0 153.01 47.91 664.64 cm /Im0 Do Q\n' +
+            'q 242.65 0 0 153.01 304.73 664.64 cm /Im1 Do Q';
+        obj(4, '<< /Length ' + content458.length + ' >>\nstream\n' + content458 + '\nendstream');
         jpegs.forEach((jpeg, i) => {
-            const pageObj = 3 + i * 3, contentObj = 4 + i * 3, imageObj = 5 + i * 3;
-            obj(pageObj, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 270.99 181.35] ' +
-                '/Resources << /XObject << /Im0 ' + imageObj + ' 0 R >> >> /Contents ' + contentObj + ' 0 R >>');
-            const content = 'q 242.65 0 0 153.01 14.17 14.17 cm /Im0 Do Q';
-            obj(contentObj, '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
+            const imageObj = 5 + i;
             obj(imageObj, () => {
                 push('<< /Type /XObject /Subtype /Image /Width ' + jpeg.width + ' /Height ' + jpeg.height +
                     ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.bytes.length + ' >>\nstream\n');
@@ -19579,7 +19580,7 @@ width: 2rem;
             });
         });
         const xrefAt = length;
-        const totalObjs = 2 + jpegs.length * 3;
+        const totalObjs = 4 + jpegs.length;
         push('xref\n0 ' + (totalObjs + 1) + '\n0000000000 65535 f \n');
         for (let n = 1; n <= totalObjs; n++) {
             push(String(offsets[n]).padStart(10, '0') + ' 00000 n \n');
@@ -19624,7 +19625,7 @@ width: 2rem;
                 a.click();
                 a.remove();
                 setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-                showToast('ATM কার্ডের মাপে PDF ডাউনলোড হয়েছে।', 'success');
+                showToast('A4 পেজে PDF ডাউনলোড হয়েছে।', 'success');
             } catch (e) {
                 showToast('PDF ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।', 'error');
             }
@@ -19757,18 +19758,17 @@ width: 2rem;
     // এক ব্যাচের (সর্বোচ্চ ১০ জন) সামনে/পেছনে শিট আইটেম।
     // পেছনের পেজে কলাম আয়না-ক্রমে (বাম↔ডান), যাতে দুই পাশে ছাপালে
     // (লম্বা ধার ধরে উল্টালে) প্রতিটি কার্ডের পেছনে তারই পেছনের দিক পড়ে।
-    function idCardSheetItems(sides, back) {
-        return sides.map((jpeg, i) => {
-            const row = Math.floor(i / 2);
-            let col = i % 2;
-            if (back) col = 1 - col;
-            return {
-                jpeg,
-                x: IDCARD_A4.marginX + col * (IDCARD_A4.cardW + IDCARD_A4.gapX),
-                y: IDCARD_A4.h - IDCARD_A4.marginY - (row + 1) * IDCARD_A4.cardH - row * IDCARD_A4.gapY
-            };
+    function idCardSheetItems(fronts, backs) {
+        const items = [];
+        fronts.forEach((jpeg, row) => {
+            const y = IDCARD_A4.h - IDCARD_A4.marginY - (row + 1) * IDCARD_A4.cardH - row * IDCARD_A4.gapY;
+            items.push({ jpeg, x: IDCARD_A4.marginX, y });
+            if (backs[row]) items.push({ jpeg: backs[row],
+                x: IDCARD_A4.marginX + IDCARD_A4.cardW + IDCARD_A4.gapX, y });
         });
+        return items;
     }
+
 
     async function downloadAllIdCardsPdf() {
         if (!isMainAdmin(getCurrentUser())) {
@@ -19791,9 +19791,8 @@ width: 2rem;
                 backs.push(sides[1]);
             }
             const pages = [];
-            for (let b = 0; b < members.length; b += 10) {
-                pages.push(idCardSheetItems(fronts.slice(b, b + 10), false));
-                pages.push(idCardSheetItems(backs.slice(b, b + 10), true));
+            for (let b = 0; b < members.length; b += 5) {
+                pages.push(idCardSheetItems(fronts.slice(b, b + 5), backs.slice(b, b + 5)));
             }
             const pdf = idCardSheetPdfBytes(pages);
             idCardTriggerDownload(new Blob([pdf], { type: 'application/pdf' }), 'all-id-cards.pdf');
@@ -19877,19 +19876,17 @@ width: 2rem;
             const marginX = (sheetW - cardW * 2 - gapX) / 2;
             const marginY = (sheetH - cardH * 5 - gapY * 4) / 2;
             const sideH = Math.round(539.8 * 2.5);
-            const makeSheet = (batch, back) => {
+            const makeSheet = (batch) => {
                 const c = document.createElement('canvas');
                 c.width = sheetW; c.height = sheetH;
                 const ctx = c.getContext('2d');
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(0, 0, sheetW, sheetH);
-                batch.forEach((combined, i) => {
-                    const row = Math.floor(i / 2);
-                    let col = i % 2;
-                    if (back) col = 1 - col;
-                    const top = back ? Math.round((539.8 + 30) * 2.5) : 0;
-                    ctx.drawImage(combined, 0, top, combined.width, sideH,
-                        marginX + col * (cardW + gapX), marginY + row * (cardH + gapY), cardW, cardH);
+                batch.forEach((combined, row) => {
+                    [0, Math.round((539.8 + 30) * 2.5)].forEach((top, col) => {
+                        ctx.drawImage(combined, 0, top, combined.width, sideH,
+                            marginX + col * (cardW + gapX), marginY + row * (cardH + gapY), cardW, cardH);
+                    });
                 });
                 const b64 = c.toDataURL('image/png').split(',')[1];
                 const bin = atob(b64);
@@ -19897,10 +19894,9 @@ width: 2rem;
                 for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
                 return bytes;
             };
-            for (let b = 0, sheet = 1; b < members.length; b += 10, sheet++) {
-                const batch = canvases.slice(b, b + 10);
-                files.push({ name: 'id-cards-sheet-' + sheet + '-front.png', bytes: makeSheet(batch, false) });
-                files.push({ name: 'id-cards-sheet-' + sheet + '-back.png', bytes: makeSheet(batch, true) });
+            for (let b = 0, sheet = 1; b < members.length; b += 5, sheet++) {
+                const batch = canvases.slice(b, b + 5);
+                files.push({ name: 'id-cards-sheet-' + sheet + '.png', bytes: makeSheet(batch) });
             }
             const zip = idCardZipBytes(files);
             idCardTriggerDownload(new Blob([zip], { type: 'application/zip' }), 'all-id-cards.zip');
