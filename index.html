@@ -19256,8 +19256,7 @@ width: 2rem;
 
     function idCardBackHtml(user) {
         const code = memberIdCardCode(user);
-        const lines = ['বারকোড স্ক্যান করে মিল সংগ্রহ করুন।',
-                       'বারকোড স্ক্যান করে মিল ON/OFF করুন।',
+        const lines = ['বারকোড স্ক্যান করে মিল সংগ্রহ/ON-OFF করতে পারবেন।',
                        'মিল সংগ্রহের সময় এই কার্ডটি সঙ্গে রাখুন।'];
         return '<div class="idcard-cr80" style="' + IDCARD_BOX.replace('background:#FFFFFF', 'background:#0D9488') + '">' +
             idCardGraphicsSvg(0.35) +
@@ -19265,7 +19264,8 @@ width: 2rem;
             '<div style="position:absolute;top:18.4cqw;left:2cqw;right:2cqw;text-align:center;font-size:2.94cqw;color:#FFFFFF;line-height:1.42">' +
                 lines.join('<br>') +
                 '<div style="height:2.2cqw"></div>' +
-                '<div style="white-space:nowrap">কার্ডটি হারালে অফিসে যোগাযোগ করুন, অন্য কারো সঙ্গে শেয়ার করবেন না।</div>' +
+                '<div style="white-space:nowrap">এই কার্ডটি শুধু "' + escapeHtml(user.name) + '"-এর জন্য ব্যবহারযোগ্য।</div>' +
+                '<div style="white-space:nowrap">কার্ডটি হারালে নিচের নাম্বারে যোগাযোগ করুন।</div>' +
             '</div>' +
             '<div style="position:absolute;left:18.63cqw;top:41.18cqw;width:62.75cqw;height:15.69cqw;background:#FFFFFF;border:0.29cqw solid #0D9488;border-radius:1.57cqw;box-sizing:border-box;padding:1.4cqw 3.5cqw 0">' +
                 idCardBarcodeSvg(code, '8.2cqw') +
@@ -19614,11 +19614,12 @@ width: 2rem;
             ctx.textAlign = 'center';
             ctx.fillStyle = '#FFFFFF';
             ctx.font = '400 30px ' + FONT;
-            ctx.fillText('বারকোড স্ক্যান করে মিল সংগ্রহ করুন।', 510, 218);
-            ctx.fillText('বারকোড স্ক্যান করে মিল ON/OFF করুন।', 510, 260);
-            ctx.fillText('মিল সংগ্রহের সময় এই কার্ডটি সঙ্গে রাখুন।', 510, 302);
-            idCardFitFont(ctx, 'কার্ডটি হারালে অফিসে যোগাযোগ করুন, অন্য কারো সঙ্গে শেয়ার করবেন না।', '400', 30, 960);
-            ctx.fillText('কার্ডটি হারালে অফিসে যোগাযোগ করুন, অন্য কারো সঙ্গে শেয়ার করবেন না।', 510, 366);
+            ctx.fillText('বারকোড স্ক্যান করে মিল সংগ্রহ/ON-OFF করতে পারবেন।', 510, 218);
+            ctx.fillText('মিল সংগ্রহের সময় এই কার্ডটি সঙ্গে রাখুন।', 510, 260);
+            idCardFitFont(ctx, 'এই কার্ডটি শুধু "' + user.name + '"-এর জন্য ব্যবহারযোগ্য।', '400', 30, 960);
+            ctx.fillText('এই কার্ডটি শুধু "' + user.name + '"-এর জন্য ব্যবহারযোগ্য।', 510, 324);
+            ctx.font = '400 30px ' + FONT;
+            ctx.fillText('কার্ডটি হারালে নিচের নাম্বারে যোগাযোগ করুন।', 510, 366);
             idCardRoundRect(ctx, 190, 420, 640, 160, 16);
             ctx.fillStyle = '#FFFFFF'; ctx.fill();
             ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 3; ctx.stroke();
