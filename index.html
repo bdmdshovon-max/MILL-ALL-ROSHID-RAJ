@@ -18812,14 +18812,15 @@ width: 2rem;
             { fn: 'menuGoAdminMealCollect', label: 'মিল সংগ্রহ', icon: ICONS.basket, color: '#F59E0B' },
             { fn: 'menuGoAdminMealHistory', label: 'মিল হিস্ট্রি', icon: ICONS.calendar, color: '#2563EB' },
             { fn: 'openMealPdfSheetToday', label: 'মিলশিট পিডিএফ', icon: printerIcon, color: '#059669' },
-            { fn: 'menuGoMealSheetScan', label: 'মিলশীট স্ক্যান', icon: barcodeIcon, color: '#4F46E5' },
             { fn: 'menuGoAdminDueMembers', label: 'বকেয়া থাকা মেম্বারগণ', icon: ICONS.fine, color: '#DC2626' },
             { fn: 'menuGoAdminMemberAccounts', label: 'মেম্বার হিসাব', icon: ICONS.wallet, color: '#0D9488' },
-            { fn: 'menuGoAdminFoodQuality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
+            { fn: 'menuGoAdminBalanceAddMinus', label: 'মেম্বার ব্যালেন্স অ্যাড/মাইনাস', icon: ICONS.wallet, color: '#059669', wide: true },
+            { fn: 'menuGoMealSheetScan', label: 'মিলশীট স্ক্যান', icon: barcodeIcon, color: '#4F46E5' },
+            { fn: 'menuGoAdminMemberInfo', label: 'মেম্বার মোবাইল নাম্বার', icon: ICONS.users, color: '#7C3AED' },
             { fn: 'menuGoAdminLedger', label: 'জমা-খরচ', icon: ICONS.wallet, color: '#059669' },
+            { fn: 'menuGoAdminFoodQuality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
             { fn: 'menuGoAdminAnnouncement', label: 'ঘোষণা', icon: ICONS.bell, color: '#EA580C' },
-            { fn: 'menuGoAdminMeeting', label: 'মিটিং ডেট', icon: ICONS.meetingPeople, color: '#9333EA' },
-            { fn: 'menuGoAdminBalanceAddMinus', label: 'মেম্বার ব্যালেন্স অ্যাড/মাইনাস', icon: ICONS.wallet, color: '#059669' }
+            { fn: 'menuGoAdminMeeting', label: 'মিটিং ডেট', icon: ICONS.meetingPeople, color: '#9333EA' }
         ];
         const starIcon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26 6.6.57-5 4.36 1.5 6.45L12 16.9 5.99 19.64l1.5-6.45-5-4.36 6.6-.57z"/></svg>';
         const shieldIcon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg>';
@@ -22714,7 +22715,7 @@ width: 2rem;
                     </button>
                     <div class="member-tab-title">
                         ${ICONS.users}
-                        <span>মেম্বার ইনফরমেশন</span>
+                        <span>মেম্বার মোবাইল নাম্বার</span>
                         <span class="member-tab-title-month">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
                     </div>
                     ${renderMemberInfo()}
@@ -27374,7 +27375,7 @@ width: 2rem;
             { id: 'gas', label: 'গ্যাস ক্রয় হিসাব', icon: ICONS.flame, color: '#D97706' },
             { id: 'other', label: 'অন্যান্য খরচ', icon: ICONS.expense, color: '#0891B2' },
             { id: 'fine', label: 'আমার অন্যান্য বিল', icon: ICONS.cash, color: '#059669' },
-            { id: 'memberinfo', label: 'মেম্বার ইনফরমেশন', icon: ICONS.users },
+            { id: 'memberinfo', label: 'মেম্বার মোবাইল নাম্বার', icon: ICONS.users },
             { id: 'emergencycontacts', label: 'জরুরি যোগাযোগ', icon: ICONS.phone },
             { id: 'ledger', label: 'আমার জমা-খরচ', icon: ICONS.wallet }
         ];
@@ -27861,7 +27862,7 @@ width: 2rem;
                                 <span class="drawer-circle-icon" style="background:#2563EB">${ICONS.edit}</span> প্রোফাইল
                             </button>
                             <button data-fn-click="menuGoMemberInfo" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
-                                <span class="drawer-circle-icon" style="background:#7C3AED">${ICONS.users}</span> মেম্বার ইনফরমেশন
+                                <span class="drawer-circle-icon" style="background:#7C3AED">${ICONS.users}</span> মেম্বার মোবাইল নাম্বার
                             </button>
                             <button data-fn-click="menuGoClaimBazar" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
                                 <span class="drawer-circle-icon" style="background:#059669">${ICONS.calendar}</span> বাজার ডেট নিন
