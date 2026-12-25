@@ -4866,9 +4866,9 @@ width: 2rem;
         }
         const u = getUserById(userId);
         if (!u) { showToast('মেম্বার পাওয়া যায়নি।', 'error'); return; }
-        const labels = { name: 'নাম', mobile: 'মোবাইল নাম্বার', room: 'রুম নাম্বার', password: 'পাসওয়ার্ড', joinedAt: 'রেজিস্ট্রেশনের তারিখ' };
+        const labels = { name: 'নাম', mobile: 'মোবাইল নাম্বার', room: 'রুম নাম্বার', password: 'পাসওয়ার্ড', joinedAt: 'রেজিস্ট্রেশনের তারিখ', cardId: 'আইডি' };
         const label = labels[field] || 'তথ্য';
-        const text = field === 'joinedAt' ? (u.joinedAt ? formatDateBN(u.joinedAt) : '') : String(u[field] || '');
+        const text = field === 'cardId' ? memberIdCardCode(u) : (field === 'joinedAt' ? (u.joinedAt ? formatDateBN(u.joinedAt) : '') : String(u[field] || ''));
         if (!text) { showToast('এই তথ্যটি পাওয়া যায়নি।', 'error'); return; }
         const done = () => showToast(`${label} কপি হয়েছে: ${text}`, 'success');
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -18146,6 +18146,20 @@ width: 2rem;
                                 <button type="button" data-fn-click="copyMemberDetailField" data-args-click="e|s:${user.id}|s:${field}" title="${label} কপি করুন" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-extrabold transition">${ICONS.copy}<span>কপি</span></button>
                             </div>
                         </div>`;}).join('')}
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold text-slate-500">আইডি</div>
+                                <div class="text-sm font-extrabold text-slate-900 break-all">${memberIdCardCode(user)}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" data-fn-click="copyMemberDetailField" data-args-click="e|s:${user.id}|s:cardId" title="আইডি কপি করুন" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-extrabold transition">${ICONS.copy}<span>কপি</span></button>
+                            </div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                            <div class="text-[10px] font-bold text-slate-500">বারকোড</div>
+                            <div style="max-width:320px;margin:8px auto 0">${idCardBarcodeSvg(memberIdCardCode(user), '64px')}</div>
+                            <div class="text-center text-xs font-extrabold text-slate-900" style="margin-top:4px">${memberIdCardCode(user)}</div>
+                        </div>
                     </div>
                 </div>
             `;
