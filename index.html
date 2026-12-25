@@ -20308,7 +20308,7 @@ width: 2rem;
         const _now = new Date();
         const _dismissed = state.dismissedNotifications || [];
         const _key = perfDataVersion + '|' + perfLengthsFingerprint() + '|' + perfBazarFingerprint() + '|' + (_me ? _me.id : '') + '|' + getTodayStr() + '|' +
-            _now.getHours() + ':' + _now.getMinutes() + '|' + (state.memberMealAccess ? 1 : 0) + '|' +
+            _now.getHours() + ':' + _now.getMinutes() + '|' + (state.memberMealAccess ? 1 : 0) + (state.mealCollectAccess ? 1 : 0) + (state.scanMealCollectAccess !== false ? 1 : 0) + '|' +
             _dismissed.length + '|' + (_dismissed[_dismissed.length - 1] || '') + '|' +
             (typeof state.urgentAnnouncement === 'string' ? state.urgentAnnouncement : '');
         if (perfNotifCache.key === _key) return perfNotifCache.value;
@@ -20391,6 +20391,8 @@ width: 2rem;
             if (!r || r.userId !== userId || r.collected !== true || !r.date || !r.id || !MEAL_SLOTS[r.slot]) return;
             items.push({ id: 'ntf:mealcollect:' + r.id + ':' + (Number(r.collectedAt) || 0), kind: 'mealcollect', date: r.date, ts: recTs(r), title: 'মিল সংগ্রহ', desc: `${namePrefix}আপনার ${MEAL_SLOTS[r.slot].label}ের মিল সংগ্রহ হয়েছে — ${formatDateBN(r.date)}` });
         });
+        const collectWindowItem = collectWindowNotifFor(me, all);
+        if (collectWindowItem) items.push(collectWindowItem);
         const today = getTodayStr();
         
         
@@ -20444,7 +20446,7 @@ width: 2rem;
         }
         const dismissed = new Set(state.dismissedNotifications || []);
         const visible = items.filter(i => !dismissed.has(userId + '|' + i.id));
-        const prio = { urgent: 0, bazarreminder: 1, mealreminder: 1, mealtimeover: 1, votereminder: 1, due: 1, deposit: 2, fine: 2, gasbill: 2, otherbill: 2, refund: 2, mealcollect: 2, meal: 3 };
+        const prio = { urgent: 0, bazarreminder: 1, mealreminder: 1, mealtimeover: 1, votereminder: 1, due: 1, collectstart: 1, collectend: 1, deposit: 2, fine: 2, gasbill: 2, otherbill: 2, refund: 2, mealcollect: 2, meal: 3 };
         visible.sort((a, b) => a.date !== b.date
             ? (a.date < b.date ? 1 : -1)
             : ((prio[a.kind] ?? 2) - (prio[b.kind] ?? 2)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -20475,9 +20477,9 @@ width: 2rem;
         markNotifsSeen();
         render(); 
         const items = getNotifications();
-        const iconFor = { meal: ICONS.utensils, deposit: ICONS.wallet, fine: ICONS.fine, gasbill: ICONS.flame, otherbill: ICONS.wallet, refund: ICONS.wallet, bazarreminder: ICONS.calendar, mealreminder: ICONS.utensils, mealtimeover: ICONS.utensils, votereminder: ICONS.percent, urgent: ICONS.bell, mealcollect: ICONS.utensils, due: ICONS.wallet, settlement: ICONS.wallet };
+        const iconFor = { meal: ICONS.utensils, deposit: ICONS.wallet, fine: ICONS.fine, gasbill: ICONS.flame, otherbill: ICONS.wallet, refund: ICONS.wallet, bazarreminder: ICONS.calendar, mealreminder: ICONS.utensils, mealtimeover: ICONS.utensils, votereminder: ICONS.percent, urgent: ICONS.bell, mealcollect: ICONS.utensils, collectstart: ICONS.utensils, collectend: ICONS.utensils, due: ICONS.wallet, settlement: ICONS.wallet };
         const bgFor = { meal: 'bg-rose-500' };
-        const bgHexFor = { deposit: '#059669', fine: '#7C3AED', gasbill: '#EA580C', otherbill: '#2563EB', refund: '#15803D', bazarreminder: '#2563EB', mealreminder: '#D97706', mealtimeover: '#DC2626', votereminder: '#EA580C', urgent: '#DC2626', mealcollect: '#D97706', due: '#DC2626', settlement: '#059669' };
+        const bgHexFor = { deposit: '#059669', fine: '#7C3AED', gasbill: '#EA580C', otherbill: '#2563EB', refund: '#15803D', bazarreminder: '#2563EB', mealreminder: '#D97706', mealtimeover: '#DC2626', votereminder: '#EA580C', urgent: '#DC2626', mealcollect: '#D97706', collectstart: '#059669', collectend: '#DC2626', due: '#DC2626', settlement: '#059669' };
         openSidePanel(`
                 <div class="flex items-center justify-between gap-3 px-4 py-4 border-b border-slate-200 shrink-0">
                     <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2"><span class="text-amber-500">${ICONS.bell}</span> নোটিফিকেশন</h3>
@@ -24052,13 +24054,74 @@ width: 2rem;
     function renderCollectSearch() {
         return `<input id="collect-search" type="text" value="${escapeHtml(state.collectSearch || '')}" data-fn-input="onCollectSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" class="w-full border border-slate-200 rounded-full px-3.5 py-2 text-xs outline-none bg-white">`;
     }
-    // সংগ্রহের সময়: দুপুর ওই দিন ১২টা-সন্ধ্যা ৭টা, রাত সন্ধ্যা ৭টা-রাত ১২টা, সকাল পরের দিন সকাল ৭টা-দুপুর ১১টা
+    // সংগ্রহের সময়: দুপুর ওই দিন ১২টা-বিকাল ৫টা, রাত সন্ধ্যা ৭টা-রাত ১২টা, সকাল পরের দিন সকাল ৭টা-দুপুর ১১টা
+
+    function collectWindowEventNow() {
+        const now = new Date(); const h = now.getHours(); const today = getTodayStr();
+        const y = new Date(now); y.setDate(y.getDate() - 1);
+        const yesterday = y.getFullYear() + '-' + pad2(y.getMonth() + 1) + '-' + pad2(y.getDate());
+        if (h === 12) return { slot: 'lunch', phase: 'start', dateStr: today };
+        if (h === 17) return { slot: 'lunch', phase: 'end', dateStr: today };
+        if (h === 19) return { slot: 'dinner', phase: 'start', dateStr: today };
+        if (h === 0) return { slot: 'dinner', phase: 'end', dateStr: yesterday };
+        if (h === 7) return { slot: 'morning', phase: 'start', dateStr: yesterday };
+        if (h === 11) return { slot: 'morning', phase: 'end', dateStr: yesterday };
+        return null;
+    }
+    function collectWindowNotifFor(me, all) {
+        if (!me || me.role === 'admin') return null;
+        if (!(state.mealCollectAccess === true || state.scanMealCollectAccess !== false)) return null;
+        const ev = collectWindowEventNow(); if (!ev) return null;
+        const recs = all || collectAllMonthRecordsCached();
+        const entry = (recs.meals || []).find(m => m && m.date === ev.dateStr && m.slot === ev.slot);
+        if (!entry || !entry.records || !entry.records[me.id]) return null;
+        if ((recs.mealCollections || []).some(r => r && r.userId === me.id && r.date === ev.dateStr && r.slot === ev.slot && r.collected === true)) return null;
+        const name = (me.name || '').trim();
+        const label = MEAL_SLOTS[ev.slot].label;
+        const desc = (name ? name + ', ' : '') + (ev.phase === 'start'
+            ? label + 'ের মিল সংগ্রহের সময় হয়েছে, এখন সংগ্রহ করুন।'
+            : label + 'ের মিল সংগ্রহের সময় শেষ হয়েছে।');
+        return { id: 'ntf:collect' + ev.phase + ':' + ev.dateStr + ':' + ev.slot, kind: 'collect' + ev.phase, date: ev.dateStr, title: 'মিল সংগ্রহ', desc };
+    }
+    let collectWindowPopupTimer = null;
+    function checkCollectWindowPopup() {
+        try {
+            if (window.__spl) return;
+            const me = getCurrentUser(); if (!me) return;
+            const ev = collectWindowEventNow(); if (!ev) return;
+            ensureCollectMonthLoaded(ev.dateStr);
+            const n = collectWindowNotifFor(me); if (!n) return;
+            const key = me.id + '|' + n.id;
+            let seen = [];
+            try { seen = JSON.parse(localStorage.getItem('mess_collect_popup_v1') || '[]'); } catch (e) { seen = []; }
+            if (!Array.isArray(seen)) seen = [];
+            if (seen.includes(key)) return;
+            const root = document.getElementById('modal-root');
+            if (root && !root.classList.contains('hidden')) return;
+            seen.push(key);
+            try { localStorage.setItem('mess_collect_popup_v1', JSON.stringify(seen.slice(-60))); } catch (e) {}
+            const start = ev.phase === 'start';
+            openModal('<div id="collect-window-popup" class="collect-popup p-7 space-y-3 text-center">' +
+                '<div class="flex justify-center"><span class="w-20 h-20 rounded-full text-white flex items-center justify-center" style="background:' + (start ? '#059669' : '#DC2626') + ';font-size:44px;font-weight:800;line-height:1">' + (start ? '✓' : '!') + '</span></div>' +
+                '<h3 class="text-xl font-extrabold text-slate-900">মিল সংগ্রহ</h3>' +
+                '<p class="text-sm font-bold text-slate-700">' + escapeHtml(n.desc) + '</p>' +
+                '<p class="text-xs text-slate-500">' + escapeHtml(collectPopupDateText(ev.dateStr)) + '</p></div>');
+            try { ntfChime(); } catch (e) {}
+            if (collectWindowPopupTimer) clearTimeout(collectWindowPopupTimer);
+            collectWindowPopupTimer = setTimeout(function () {
+                collectWindowPopupTimer = null;
+                if (document.getElementById('collect-window-popup')) closeModal();
+            }, 5000);
+        } catch (e) {}
+    }
+    setInterval(checkCollectWindowPopup, 20000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkCollectWindowPopup(); });
     function collectWindowState(dateStr, slot) {
         const parts = String(dateStr || '').split('-').map(Number);
         if (parts.length !== 3) return 'after';
         const base = new Date(parts[0], parts[1] - 1, parts[2]);
         let start, end;
-        if (slot === 'lunch') { start = new Date(base); start.setHours(12, 0, 0, 0); end = new Date(base); end.setHours(19, 0, 0, 0); }
+        if (slot === 'lunch') { start = new Date(base); start.setHours(12, 0, 0, 0); end = new Date(base); end.setHours(17, 0, 0, 0); }
         else if (slot === 'dinner') { start = new Date(base); start.setHours(19, 0, 0, 0); end = new Date(base); end.setDate(end.getDate() + 1); end.setHours(0, 0, 0, 0); }
         else { start = new Date(base); start.setDate(start.getDate() + 1); start.setHours(7, 0, 0, 0); end = new Date(base); end.setDate(end.getDate() + 1); end.setHours(11, 0, 0, 0); }
         const now = new Date();
@@ -24450,8 +24513,8 @@ width: 2rem;
         const today = getTodayStr();
         const y = new Date(now); y.setDate(y.getDate() - 1);
         const yesterday = y.getFullYear() + '-' + pad2(y.getMonth() + 1) + '-' + pad2(y.getDate());
-        if (h >= 12 && h < 19) return { dateStr: today, slot: 'lunch' };
-        if (h >= 19) return { dateStr: today, slot: 'dinner' };
+        if (h >= 12 && h < 17) return { dateStr: today, slot: 'lunch' };
+        if (h >= 17) return { dateStr: today, slot: 'dinner' };
         if (h >= 7 && h < 11) return { dateStr: yesterday, slot: 'morning' };
         if (h < 7) return { dateStr: yesterday, slot: 'morning' };
         return { dateStr: today, slot: 'lunch' }; // 11-12: দুপুর এখনো সময় হয়নি
