@@ -556,6 +556,28 @@ background-image: none !important;
 background: linear-gradient(180deg, #34D399, #059669) !important;
 border: 2px solid #F8FAF7 !important;
 }
+#modal-root > div:has(> .collect-popup) {
+width: 100% !important;
+max-width: min(92vw, 420px) !important;
+max-height: none !important;
+overflow: hidden !important;
+box-sizing: border-box !important;
+margin-left: auto !important;
+margin-right: auto !important;
+}
+.collect-popup {
+box-sizing: border-box !important;
+width: 100% !important;
+max-width: 100% !important;
+overflow: hidden !important;
+overflow-wrap: break-word;
+/* p-7 class is absent from the compiled CSS, so padding was 0 and the
+   date line sat on the box edge; set the intended 28px explicitly */
+padding: 28px !important;
+}
+.collect-popup h3 { line-height: 1.45 !important; }
+.collect-popup p { line-height: 1.6 !important; margin: 0; }
+.collect-popup > *:last-child { padding-bottom: 2px; }
 .text-slate-950 { color: #111827 !important; }
 .text-slate-900 { color: #1F2937 !important; }
 .text-slate-800 { color: #1F2937 !important; }
@@ -24242,7 +24264,7 @@ width: 2rem;
         const color = ok ? '#059669' : '#D97706';
         const mark = ok ? '✓' : '!';
         openModal(`
-                <div class="p-7 space-y-3 text-center">
+                <div class="collect-popup p-7 space-y-3 text-center">
                     <div class="flex justify-center"><span class="w-20 h-20 rounded-full text-white flex items-center justify-center" style="background:${color};font-size:44px;font-weight:800;line-height:1">${mark}</span></div>
                     <h3 class="text-xl font-extrabold text-slate-900">${escapeHtml(title)}</h3>
                     ${member ? `<p class="text-sm font-bold text-slate-700">${escapeHtml(member.name)} — ${escapeHtml(member.room || '')}</p>` : ''}
