@@ -18570,7 +18570,10 @@ width: 2rem;
     
     
     
-    function renderMonthlyIncomeExpense() {
+    let monthlyIncomeCollapsed = false;
+    function toggleMonthlyIncomeBox() { monthlyIncomeCollapsed = !monthlyIncomeCollapsed; render(); }
+    function renderMonthlyIncomeExpense(collapsible) {
+        const monthlyCollapsed = Boolean(collapsible) && monthlyIncomeCollapsed;
         const bazarLogStats = getMonthlyBazarLogStats(state.selectedYear, state.selectedMonth);
         const monthExtraTotals = getMonthExtraTotals(state.selectedYear, state.selectedMonth);
         const monthMemberTotals = getMonthMemberNetTotals(state.selectedYear, state.selectedMonth);
@@ -18581,7 +18584,9 @@ width: 2rem;
                     <div class="monthly-balance-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.wallet}</span> মাস ভিত্তিক ছাত্রাবাসের সর্বমোট আয় ব্যয় হিসাব</h3>
+                            ${collapsible ? `<button type="button" data-fn-click="toggleMonthlyIncomeBox" data-monthly-toggle="1" aria-expanded="${monthlyCollapsed ? 'false' : 'true'}" aria-label="${monthlyCollapsed ? 'হিসাব খুলুন' : 'হিসাব ছোট করুন'}" class="shrink-0 w-7 h-7 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${monthlyCollapsed ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'}"/></svg></button>` : ''}
                         </div>
+                        <div class="monthly-income-body space-y-3"${monthlyCollapsed ? ' style="display:none"' : ''}>
                         <div class="text-[11px] text-slate-500"><span style="color:#047857;font-weight:700">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span> • নির্বাচিত মাস</div>
                         <div class="month-balance-row month-balance-row--selected w-full p-3.5 rounded-2xl border bg-emerald-50 border-emerald-300 space-y-1.5" style="overflow:hidden">
                             <div class="font-bold text-slate-900 text-sm" style="background:#D1FAE5;margin:-8px -8px 6px;padding:6px 8px">এই মাসে সর্বমোট বাজার হিসাব</div>
@@ -18627,6 +18632,7 @@ width: 2rem;
                                 <span class="text-xs text-slate-600 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.wallet}</span>মোট জমা (মেম্বারদের জমা আছে)</span>
                                 <span class="text-sm font-extrabold text-emerald-700">৳${membersCreditTotal}</span>
                             </div>
+                        </div>
                         </div>
                     </div>
             `;
@@ -18715,9 +18721,9 @@ width: 2rem;
                     </div>
 
                     
-                    ${renderAdminHomeShortcuts(viewerIsMain)}
+                    ${renderMonthlyIncomeExpense(true)}
 
-                    ${renderMonthlyIncomeExpense()}
+                    ${renderAdminHomeShortcuts(viewerIsMain)}
 
                     
                     
@@ -27078,6 +27084,7 @@ ${drawerShowMain ? `
         clearRegAvatar: clearRegAvatar,
         closeModal: closeModal,
         closeSideMenu: closeSideMenu,
+        toggleMonthlyIncomeBox: toggleMonthlyIncomeBox,
         confirmGasPurchase: confirmGasPurchase,
         confirmMealSession: confirmMealSession,
         openMealEntryDate: openMealEntryDate,
