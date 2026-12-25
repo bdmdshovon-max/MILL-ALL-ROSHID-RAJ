@@ -18776,17 +18776,17 @@ width: 2rem;
         const mainItems = [
             { fn: 'menuGoAdminMealCollect', label: 'মিল সংগ্রহ', icon: ICONS.basket, color: '#F59E0B' },
             { fn: 'menuGoMealSheetScan', label: 'মিলশীট স্ক্যান', icon: barcodeIcon, color: '#4F46E5' },
-            { fn: 'menuGoAdminLinkBranding', label: 'লিংক, নাম ও লোগো', icon: ICONS.link, color: '#059669' },
-            { fn: 'menuGoAdminSubAdmins', label: 'সাব-অ্যাডমিন অ্যাক্সেস', icon: ICONS.shield, color: '#7C3AED' },
-            { fn: 'menuGoAdminMemberSerial', label: 'মেম্বার সিরিয়াল', icon: ICONS.users, color: '#0D9488' },
-            { fn: 'menuGoAdminIdCards', label: 'আইডি কার্ড', icon: ICONS.download, color: '#0D9488' },
             { fn: 'menuGoMemberCardScan', label: 'মেম্বার কার্ড স্ক্যান', icon: barcodeIcon, color: '#0D9488' },
-            { fn: 'menuGoAdminMemberOnline', label: 'মেম্বার অনলাইন অবস্থা', icon: ICONS.users, color: '#DB2777' },
-            { fn: 'menuGoAdminSmsHistory', label: 'SMS হিস্ট্রি', icon: ICONS.sms, color: '#0F766E' },
             { fn: 'menuGoAdminAnnouncement', label: 'ঘোষণা', icon: ICONS.bell, color: '#EA580C' },
-            { fn: 'menuGoAdminMealAccess', label: 'Access', icon: ICONS.shield, color: '#2563EB' },
+            { fn: 'menuGoAdminMemberOnline', label: 'মেম্বার অনলাইন অবস্থা', icon: ICONS.users, color: '#DB2777' },
+            { fn: 'menuGoAdminIdCards', label: 'আইডি কার্ড', icon: ICONS.download, color: '#0D9488' },
+            { fn: 'menuGoAdminMemberSerial', label: 'মেম্বার সিরিয়াল', icon: ICONS.users, color: '#0D9488' },
+            { fn: 'menuGoAdminMealAccess', label: 'Access & Password', icon: ICONS.shield, color: '#2563EB', wide: true },
+            { fn: 'menuGoAdminSubAdmins', label: 'সাব-অ্যাডমিন অ্যাক্সেস', icon: ICONS.shield, color: '#7C3AED' },
+            { fn: 'menuGoAdminLinkBranding', label: 'লিংক, নাম ও লোগো', icon: ICONS.link, color: '#059669' },
+            { fn: 'menuGoAdminSmsHistory', label: 'SMS হিস্ট্রি', icon: ICONS.sms, color: '#0F766E' },
             { fn: 'menuGoAdminNazardari', label: 'নজরদারি', icon: ICONS.eye, color: '#059669' },
-            { fn: 'menuGoAdminDeleteHistory', label: 'সব হিস্ট্রি ডিলিট', icon: ICONS.trash, color: '#DC2626' }
+            { fn: 'menuGoAdminDeleteHistory', label: 'সব হিস্ট্রি ডিলিট', icon: ICONS.trash, color: '#DC2626', wide: true, border: '#FCA5A5' }
         ];
         const subItems = [
             { fn: 'menuGoAdminMealCollect', label: 'মিল সংগ্রহ', icon: ICONS.basket, color: '#F59E0B' },
@@ -18813,8 +18813,8 @@ width: 2rem;
                         </button>
                         ${open ? `<div class="member-nav-grid admin-home-shortcuts grid grid-cols-2 sm:grid-cols-3" style="padding:10px;gap:10px;background:#FFFFFF">
                             ${items.map((item, idx) => `
-                                <button data-fn-click="${item.fn}" data-home-shortcut="${item.fn}" data-shortcut-section-btn="${kind}"
-                                    class="member-nav-btn admin-home-shortcut-btn py-2.5 px-2 rounded-xl text-xs font-bold flex items-center ${idx === 0 ? 'col-span-2 sm:col-span-3 justify-center' : 'justify-start'} gap-1.5 transition text-slate-600 hover:bg-slate-100">
+                                <button data-fn-click="${item.fn}" data-home-shortcut="${item.fn}" data-shortcut-section-btn="${kind}"${kind === 'main' ? ` style="padding-top:8px !important;padding-bottom:8px !important${item.border ? `;border-color:${item.border} !important` : ''}"` : ''}
+                                    class="member-nav-btn admin-home-shortcut-btn py-2.5 px-2 rounded-xl text-xs font-bold flex items-center ${(idx === 0 || item.wide) ? 'col-span-2 sm:col-span-3 justify-center' : 'justify-start'} gap-1.5 transition text-slate-600 hover:bg-slate-100">
                                     <span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.label}</span>
                                 </button>
                             `).join('')}
