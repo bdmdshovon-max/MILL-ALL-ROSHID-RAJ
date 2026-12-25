@@ -1005,9 +1005,9 @@ text-shadow: none !important;
 }
 #app .member-balance-hero--deposit .member-balance-amount { color: #FFFFFF !important; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important; }
 #app .hero-total-box--added { color: #047857 !important; }
-#app .home-card-switch .member-balance-badge { background-color: #FBBF24 !important; background-image: none !important; color: #111827 !important; box-shadow: none !important; }
-#app .home-card-switch .member-balance-amount { font-size: 42px !important; line-height: 1 !important; margin-top: 20px !important; }
-#app .home-card-switch .member-balance-hero > p { margin-top: 14px !important; font-size: 11px !important; line-height: 1.45 !important; }
+#app .home-card-switch .member-balance-badge { background-color: #FBBF24 !important; background-image: none !important; color: #111827 !important; box-shadow: none !important; padding: 4px 10px !important; font-size: 10.5px !important; line-height: 1.3 !important; border-radius: 999px !important; }
+#app .home-card-switch .member-balance-amount { font-size: 42px !important; line-height: 1 !important; margin-top: 10px !important; }
+#app .home-card-switch .member-balance-hero p { margin-top: 14px !important; font-size: 11px !important; line-height: 1.45 !important; }
 #app .hero-total-box--spent { color: #DC2626 !important; }
 #app .month-bar { background-color: #FFFFFF !important; background-image: none !important; }
 #app .month-bar button.month-btn,
@@ -26149,29 +26149,31 @@ width: 2rem;
                     (heroIsSettled || isPositive)
                     ? 'bg-gradient-to-br from-emerald-800 via-emerald-900 to-teal-950 shadow-emerald-900/40 ring-1 ring-gold-300/60'
                     : 'bg-gradient-to-br from-rose-800 via-rose-900 to-red-950 shadow-rose-900/40 ring-1 ring-white/25'
-                }" style="aspect-ratio:85.6/53.98;box-sizing:border-box;display:flex;flex-direction:column;padding:16px 20px;overflow:hidden">
-                        <div class="flex items-start justify-between gap-2">
+                }" style="aspect-ratio:85.6/53.98;box-sizing:border-box;display:flex;flex-direction:column;padding:0;overflow:hidden;border:2px solid ${heroIsSettled || isPositive ? '#047857' : '#9F1239'} !important">
+                        <div class="flex items-center justify-between gap-2" style="background:${heroIsSettled || isPositive ? '#D1FAE5' : '#FFE4E6'};border-bottom:1.5px solid ${heroIsSettled || isPositive ? '#047857' : '#9F1239'};padding:7px 18px;color:${heroIsSettled || isPositive ? '#065F46' : '#9F1239'}">
                             <span>
-                                <span class="block text-[12.5px] font-extrabold leading-tight">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
-                                <span class="block text-[11.5px] font-semibold leading-snug mt-0.5">${heroIsSettled ? 'পরিশোধ হয়েছে' : isPositive ? 'এই মাসে আপনার জমা টাকা' : 'এই মাসে আপনার বকেয়া (বাকি)'}</span>
+                                <span class="block font-extrabold leading-tight" style="font-size:12px">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
+                                <span class="block font-semibold leading-snug" style="font-size:10.5px;margin-top:1px">${heroIsSettled ? 'পরিশোধ হয়েছে' : isPositive ? 'এই মাসে আপনার জমা টাকা' : 'এই মাসে আপনার বকেয়া (বাকি)'}</span>
                             </span>
-                            <span class="member-balance-badge px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0">মেম্বার প্যানেল</span>
+                            <span class="member-balance-badge font-extrabold whitespace-nowrap shrink-0">মেম্বার প্যানেল</span>
                         </div>
+                        <div style="flex:1;display:flex;flex-direction:column;padding:20px 18px 14px;box-sizing:border-box;min-height:0">
                         <div class="member-balance-amount text-[44px] leading-none font-extrabold mt-[22px]${!heroIsSettled && !memberHomeAnimPlayed ? ' hero-count-anim' : ''}"${!heroIsSettled && !memberHomeAnimPlayed ? ' data-amount="' + Math.abs(heroMonthNet) + '"' : ''}>${heroIsSettled ? 'পরিশোধ' : (!memberHomeAnimPlayed ? '৳0' : '৳' + Math.abs(heroMonthNet))}</div>
                         <p class="text-[11px] leading-snug opacity-95" style="margin-top:14px">
                             ${heroIsSettled ? 'আপনার সব বকেয়া পরিশোধ হয়েছে।' : (isPositive
                             ? 'এই মাসে আপনার হিসাবে জমা আছে।<br>টাকা শেষ হওয়ার আগে মিল ম্যানেজারের কাছে টাকা জমা দিন'
                             : 'এই মাসে আপনার হিসাবে বাকি আছে<br>মিল ম্যানেজারের কাছে টাকা জমা দিন')}
                         </p>
-                        <div class="grid grid-cols-2 gap-2.5" style="margin-top:auto;padding-top:12px">
-                            <div class="hero-total-box hero-total-box--added${!memberHomeAnimPlayed ? ' hero-total-box-anim' : ''} bg-white rounded-2xl px-2.5 py-2.5 text-center whitespace-nowrap">
+                        <div style="display:flex;gap:20px;margin-top:auto;padding-top:12px">
+                            <div class="hero-total-box hero-total-box--added${!memberHomeAnimPlayed ? ' hero-total-box-anim' : ''} bg-white text-center whitespace-nowrap" style="flex:1;min-width:0;height:34px;display:flex;align-items:center;justify-content:center;padding:0 8px;border-radius:999px;box-sizing:border-box">
                                 <span class="text-[11px] font-bold">সর্বমোট জমা</span> <span class="text-sm font-extrabold${!memberHomeAnimPlayed ? ' hero-count-anim' : ''}"${!memberHomeAnimPlayed ? ' data-amount="' + heroMonthSummary.totalAdded + '"' : ''}>${!memberHomeAnimPlayed ? '৳0' : '৳' + heroMonthSummary.totalAdded}</span>
                             </div>
-                            <div class="hero-total-box hero-total-box--spent${!memberHomeAnimPlayed ? ' hero-total-box-anim' : ''} bg-white rounded-2xl px-2.5 py-2.5 text-center whitespace-nowrap">
+                            <div class="hero-total-box hero-total-box--spent${!memberHomeAnimPlayed ? ' hero-total-box-anim' : ''} bg-white text-center whitespace-nowrap" style="flex:1;min-width:0;height:34px;display:flex;align-items:center;justify-content:center;padding:0 8px;border-radius:999px;box-sizing:border-box">
                                 <span class="text-[11px] font-bold">সর্বমোট খরচ</span> <span class="text-sm font-extrabold${!memberHomeAnimPlayed ? ' hero-count-anim' : ''}"${!memberHomeAnimPlayed ? ' data-amount="' + heroMonthSummary.totalSpent + '"' : ''}>${!memberHomeAnimPlayed ? '৳0' : '৳' + heroMonthSummary.totalSpent}</span>
                             </div>
                         </div>
                         ${heroMonthSummary.deductTotal > 0 ? `<div class="text-[11px] font-bold opacity-90 mt-1.5 text-center">মাইনাস: ৳${heroMonthSummary.deductTotal}</div>` : ''}
+                        </div>
                     </div>`}</div>
                         <button type="button" data-fn-click="toggleHomeCard" aria-label="পরের কার্ড" style="position:absolute;z-index:2;right:-8px;top:calc(50% + 6px);transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#FFFFFF;border:1px solid #E5E7EB;box-shadow:0 2px 8px rgba(0,0,0,.18);color:#0F766E;font-size:22px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;padding:0 0 3px">›</button>
                         <div aria-hidden="true" style="display:flex;gap:6px;justify-content:center;margin-top:10px"><span style="width:7px;height:7px;border-radius:50%;background:${homeCardShow ? '#CBD5E1' : '#0F766E'}"></span><span style="width:7px;height:7px;border-radius:50%;background:${homeCardShow ? '#0F766E' : '#CBD5E1'}"></span></div>
