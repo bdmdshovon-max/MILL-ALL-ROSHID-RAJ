@@ -19351,7 +19351,7 @@ width: 2rem;
         canvas.height = Math.round((H * 2 + GAP) * S);
         const ctx = canvas.getContext('2d');
         ctx.scale(S, S);
-        ctx.fillStyle = '#F3F4F6';
+        ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, W, H * 2 + GAP);
         const serial = getMemberSerial(user);
         const code = memberIdCardCode(user);
@@ -19479,7 +19479,15 @@ width: 2rem;
         if (!user) { showToast('মেম্বার পাওয়া যায়নি।', 'error'); return; }
         const finish = (photoImg) => {
             try {
-                const canvas = drawIdCardCanvas(user, photoImg);
+                const cardCanvas = drawIdCardCanvas(user, photoImg);
+                const marginPx = 125; // 5mm সাদা ফাঁকা চারপাশে (fix457)
+                const canvas = document.createElement('canvas');
+                canvas.width = cardCanvas.width + marginPx * 2;
+                canvas.height = cardCanvas.height + marginPx * 2;
+                const mctx = canvas.getContext('2d');
+                mctx.fillStyle = '#FFFFFF';
+                mctx.fillRect(0, 0, canvas.width, canvas.height);
+                mctx.drawImage(cardCanvas, marginPx, marginPx);
                 const serial = getMemberSerial(user);
                 const roomDigits = digitsToEn(user.room).replace(/\D/g, '') || '0';
                 const a = document.createElement('a');
@@ -19534,9 +19542,10 @@ width: 2rem;
         if (typeof window !== 'undefined' && window.print) window.print();
     }
 
-    // আসল PDF বানানো: প্রতিটি পেজের MediaBox হুবহু ATM/CR80
-    // 85.60mm × 53.98mm = 242.65pt × 153.01pt, মার্জিন নেই।
-    // সামনের দিক ১ম পেজ, পেছনের দিক ২য় পেজ, পুরো পেজজুড়ে কার্ডের ছবি।
+    // আসল PDF বানানো: কার্ড হুবহু ATM/CR80
+    // 85.60mm × 53.98mm = 242.65pt × 153.01pt, চারপাশে 5mm (14.17pt)
+    // সাদা ফাঁকা মার্জিন (fix457), পেজ 270.99pt × 181.35pt।
+    // সামনের দিক ১ম পেজ, পেছনের দিক ২য় পেজ।
     function idCardPdfBytes(jpegs) {
         const enc = new TextEncoder();
         const parts = [];
@@ -19558,9 +19567,9 @@ width: 2rem;
         obj(2, '<< /Type /Pages /Kids [' + jpegs.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + '] /Count ' + jpegs.length + ' >>');
         jpegs.forEach((jpeg, i) => {
             const pageObj = 3 + i * 3, contentObj = 4 + i * 3, imageObj = 5 + i * 3;
-            obj(pageObj, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 242.65 153.01] ' +
+            obj(pageObj, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 270.99 181.35] ' +
                 '/Resources << /XObject << /Im0 ' + imageObj + ' 0 R >> >> /Contents ' + contentObj + ' 0 R >>');
-            const content = 'q 242.65 0 0 153.01 0 0 cm /Im0 Do Q';
+            const content = 'q 242.65 0 0 153.01 14.17 14.17 cm /Im0 Do Q';
             obj(contentObj, '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
             obj(imageObj, () => {
                 push('<< /Type /XObject /Subtype /Image /Width ' + jpeg.width + ' /Height ' + jpeg.height +
