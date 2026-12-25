@@ -19016,12 +19016,12 @@ width: 2rem;
 
 
     // নতুন ডিজাইনের গ্রাফিক্স: বামে হালকা ঢেউ, ডানে বৃত্ত+ডট, নিচে ঢেউ।
-    function idCardGraphicsSvg() {
+    function idCardGraphicsSvg(opacity) {
         let dots = '';
         for (let gx = 78.4; gx < 97; gx += 3.14)
             for (let gy = 19.6; gy < 31.4; gy += 3.14)
                 dots += '<circle cx="' + gx.toFixed(2) + '" cy="' + gy.toFixed(2) + '" r="0.39" fill="#A7F3D0"/>';
-        return '<svg viewBox="0 0 100 63.06" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' +
+        return '<svg viewBox="0 0 100 63.06" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%' + (opacity ? ';opacity:' + opacity : '') + '" aria-hidden="true">' +
             '<path d="M0 15.9 Q4.5 31 2.2 47 Q1 56 0 63.06 Z" fill="#F0FDFA"/>' +
             '<path d="M2.6 15.9 Q5.4 31 3.4 47 Q2.2 56 1.4 63.06" fill="none" stroke="#CCFBF1" stroke-width="0.5"/>' +
             '<circle cx="88.2" cy="29.4" r="14.7" fill="none" stroke="#F0FDFA" stroke-width="1"/>' +
@@ -19032,10 +19032,10 @@ width: 2rem;
             '</svg>';
     }
 
-    function idCardHeadlineHtml(title, subtitle) {
-        return '<div style="position:absolute;top:0;left:0;right:0;height:14.7cqw;background:#0D9488;text-align:center">' +
-            '<div style="color:#FFFFFF;font-weight:700;font-size:5.3cqw;line-height:1.25;padding-top:1.9cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + title + '</div>' +
-            '<div style="color:#CCFBF1;font-size:3.05cqw;line-height:1.3">' + subtitle + '</div>' +
+    function idCardHeadlineHtml(title, subtitle, inverted) {
+        return '<div style="position:absolute;top:0;left:0;right:0;height:14.7cqw;background:' + (inverted ? '#FFFFFF' : '#0D9488') + ';text-align:center">' +
+            '<div style="color:' + (inverted ? '#0D9488' : '#FFFFFF') + ';font-weight:700;font-size:5.3cqw;line-height:1.25;padding-top:1.9cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + title + '</div>' +
+            '<div style="color:' + (inverted ? '#0F766E' : '#CCFBF1') + ';font-size:3.05cqw;line-height:1.3">' + subtitle + '</div>' +
             '</div>' +
             '<div style="position:absolute;top:14.4cqw;left:0;right:0;height:0.6cqw;background:#045C54"></div>';
     }
@@ -19091,7 +19091,7 @@ width: 2rem;
             '<div class="idcard-row" style="position:absolute;left:31.37cqw;top:' + (29.8 + i * 5.29).toFixed(2) + 'cqw;width:50.5cqw;height:4.7cqw;background:#F0FDFA;border:0.2cqw solid #CCFBF1;border-radius:0.98cqw;box-sizing:border-box">' +
             '<span style="position:absolute;left:1.37cqw;top:50%;transform:translateY(-50%);font-size:3.33cqw;color:#4B5563;white-space:nowrap">' + r[0] + '</span>' +
             '<span class="idcard-colon" style="position:absolute;left:21.76cqw;top:50%;transform:translateY(-50%);font-size:3.53cqw;font-weight:700;color:#0D9488">:</span>' +
-            '<span class="idcard-value" style="position:absolute;left:24.3cqw;top:50%;transform:translateY(-50%);font-size:3.53cqw;font-weight:400;color:#111827;white-space:nowrap">' + r[1] + '</span></div>'
+            '<span class="idcard-value' + (i === 3 ? ' idcard-join-value' : '') + '" style="position:absolute;left:24.3cqw;top:50%;transform:translateY(calc(-50% + ' + (i === 3 ? '0.30cqw' : '0cqw') + '));font-size:' + (i === 3 ? '2.63cqw' : '3.53cqw') + ';font-weight:400;color:#111827;white-space:nowrap;line-height:1">' + r[1] + '</span></div>'
         ).join('');
         return '<div class="idcard-cr80" style="' + IDCARD_BOX + '">' +
             idCardGraphicsSvg() +
@@ -19117,10 +19117,10 @@ width: 2rem;
         const lines = ['বারকোড স্ক্যান করে মিল সংগ্রহ করুন।',
                        'বারকোড স্ক্যান করে মিল ON/OFF করুন।',
                        'মিল সংগ্রহের সময় এই কার্ডটি সঙ্গে রাখুন।'];
-        return '<div class="idcard-cr80" style="' + IDCARD_BOX + '">' +
-            idCardGraphicsSvg() +
-            idCardHeadlineHtml('মেম্বার আইডি কার্ড', escapeHtml(state.messName || 'আল-রশিদ ছাত্রাবাস') + ', ' + escapeHtml(state.messSubtitle || 'মালোপাড়া, রাজশাহী')) +
-            '<div style="position:absolute;top:18.4cqw;left:2cqw;right:2cqw;text-align:center;font-size:2.94cqw;color:#374151;line-height:1.42">' +
+        return '<div class="idcard-cr80" style="' + IDCARD_BOX.replace('background:#FFFFFF', 'background:#0D9488') + '">' +
+            idCardGraphicsSvg(0.35) +
+            idCardHeadlineHtml('মেম্বার আইডি কার্ড', escapeHtml(state.messName || 'আল-রশিদ ছাত্রাবাস') + ', ' + escapeHtml(state.messSubtitle || 'মালোপাড়া, রাজশাহী'), true) +
+            '<div style="position:absolute;top:18.4cqw;left:2cqw;right:2cqw;text-align:center;font-size:2.94cqw;color:#FFFFFF;line-height:1.42">' +
                 lines.join('<br>') +
                 '<div style="height:2.2cqw"></div>' +
                 '<div style="white-space:nowrap">কার্ডটি হারালে অফিসে যোগাযোগ করুন, অন্য কারো সঙ্গে শেয়ার করবেন না।</div>' +
@@ -19129,7 +19129,7 @@ width: 2rem;
                 idCardBarcodeSvg(code, '8.2cqw') +
                 '<div style="text-align:center;font-weight:700;font-size:2.94cqw;color:#111827;line-height:1.45">' + code + '</div>' +
             '</div>' +
-            '<div style="position:absolute;top:57.6cqw;left:0;right:0;text-align:center;font-weight:700;font-size:3.14cqw;color:#0A1940;line-height:1.3">যোগাযোগ: 01743-659595</div>' +
+            '<div style="position:absolute;top:57.6cqw;left:0;right:0;text-align:center;font-weight:700;font-size:3.14cqw;color:#FFFFFF;line-height:1.3">যোগাযোগ: 01743-659595</div>' +
         '</div>';
     }
 
@@ -19330,13 +19330,13 @@ width: 2rem;
         ctx.restore();
     }
 
-    function idCardCanvasHeadline(ctx, y0, title, subtitle) {
-        ctx.fillStyle = '#0D9488'; ctx.fillRect(0, y0, 1020, 150);
+    function idCardCanvasHeadline(ctx, y0, title, subtitle, inverted) {
+        ctx.fillStyle = inverted ? '#FFFFFF' : '#0D9488'; ctx.fillRect(0, y0, 1020, 150);
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = inverted ? '#0D9488' : '#FFFFFF';
         idCardFitFont(ctx, title, '700', 56, 940);
         ctx.fillText(title, 510, y0 + 82);
-        ctx.fillStyle = '#CCFBF1';
+        ctx.fillStyle = inverted ? '#0F766E' : '#CCFBF1';
         ctx.font = '400 32px "PdfBangla", "Hind Siliguri", sans-serif';
         ctx.fillText(subtitle, 510, y0 + 126);
         ctx.fillStyle = '#045C54'; ctx.fillRect(0, y0 + 147, 1020, 6);
@@ -19378,15 +19378,17 @@ width: 2rem;
         const sub = state.messSubtitle || 'মালোপাড়া, রাজশাহী';
         const FONT = '"PdfBangla", "AdorshoDigits", "Hind Siliguri", sans-serif';
 
-        const drawSide = (top, drawFn) => {
+        const drawSide = (top, drawFn, isBack) => {
             ctx.save();
             ctx.translate(0, top);
             ctx.scale(W / 1020, H / 643);
             idCardRoundRect(ctx, 2, 2, 1016, 639, 36);
-            ctx.fillStyle = '#FFFFFF'; ctx.fill();
+            ctx.fillStyle = isBack ? '#0D9488' : '#FFFFFF'; ctx.fill();
             ctx.save();
             idCardRoundRect(ctx, 2, 2, 1016, 639, 36); ctx.clip();
+            if (isBack) ctx.globalAlpha = 0.35;
             idCardCanvasGraphics(ctx, 0);
+            ctx.globalAlpha = 1;
             drawFn();
             ctx.restore();
             idCardRoundRect(ctx, 2, 2, 1016, 639, 36);
@@ -19440,8 +19442,13 @@ width: 2rem;
                 ctx.font = '700 36px ' + FONT;
                 ctx.fillText(':', 552, ry + 32);
                 ctx.fillStyle = '#111827';
-                ctx.font = '400 36px ' + FONT;
-                ctx.fillText(r[1], 578, ry + 32);
+                if (idx === 3) {
+                    ctx.font = '400 27px ' + FONT;
+                    ctx.fillText(r[1], 578, ry + 32);
+                } else {
+                    ctx.font = '400 36px ' + FONT;
+                    ctx.fillText(r[1], 578, ry + 32);
+                }
             });
             // খাড়া বারকোড ডান পাশে
             idCardRoundRect(ctx, 880, 230, 96, 343, 16);
@@ -19471,9 +19478,9 @@ width: 2rem;
 
         // পেছনের দিক
         drawSide(H + GAP, () => {
-            idCardCanvasHeadline(ctx, 0, 'মেম্বার আইডি কার্ড', mess + ', ' + sub);
+            idCardCanvasHeadline(ctx, 0, 'মেম্বার আইডি কার্ড', mess + ', ' + sub, true);
             ctx.textAlign = 'center';
-            ctx.fillStyle = '#374151';
+            ctx.fillStyle = '#FFFFFF';
             ctx.font = '400 30px ' + FONT;
             ctx.fillText('বারকোড স্ক্যান করে মিল সংগ্রহ করুন।', 510, 218);
             ctx.fillText('বারকোড স্ক্যান করে মিল ON/OFF করুন।', 510, 260);
@@ -19487,10 +19494,10 @@ width: 2rem;
             ctx.fillStyle = '#111827';
             ctx.font = '700 30px ' + FONT;
             ctx.fillText(code, 510, 562);
-            ctx.fillStyle = '#0A1940';
+            ctx.fillStyle = '#FFFFFF';
             ctx.font = '700 32px ' + FONT;
             ctx.fillText('যোগাযোগ: 01743-659595', 510, 620);
-        });
+        }, true);
         return canvas;
     }
 
