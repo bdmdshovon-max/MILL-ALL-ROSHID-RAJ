@@ -580,14 +580,14 @@ padding: 28px !important;
 .collect-popup > *:last-child { padding-bottom: 2px; }
 
 /* scan frame: live box unchanged; moving line inside, tick on detect (fix456) */
-#scan-collect-frame { position: relative; box-sizing: border-box; background: transparent; }
+#scan-collect-frame, #meal-sheet-scan-frame { position: relative; box-sizing: border-box; background: transparent; }
 .scan-line { position: absolute; left: 10px; right: 10px; height: 3px; border-radius: 2px; background: #EF4444; box-shadow: 0 0 12px 2px rgba(239,68,68,.75); animation: scanLineMove 1.8s ease-in-out infinite alternate; }
 @keyframes scanLineMove { from { top: 12px; } to { top: calc(100% - 15px); } }
 .scan-tick { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .18s ease; }
 .scan-tick polyline { stroke-dasharray: 60; stroke-dashoffset: 60; }
-#scan-collect-frame.detected .scan-line { opacity: 0; animation: none; }
-#scan-collect-frame.detected .scan-tick { opacity: 1; transform: scale(1); }
-#scan-collect-frame.detected .scan-tick polyline { animation: scanTickDraw .45s ease forwards; }
+#scan-collect-frame.detected .scan-line, #meal-sheet-scan-frame.detected .scan-line { opacity: 0; animation: none; }
+#scan-collect-frame.detected .scan-tick, #meal-sheet-scan-frame.detected .scan-tick { opacity: 1; transform: scale(1); }
+#scan-collect-frame.detected .scan-tick polyline, #meal-sheet-scan-frame.detected .scan-tick polyline { animation: scanTickDraw .45s ease forwards; }
 @keyframes scanTickDraw { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
 .text-slate-950 { color: #111827 !important; }
 .text-slate-900 { color: #1F2937 !important; }
@@ -1684,8 +1684,9 @@ margin: -0.75rem -0.75rem 0.5rem;
 .meal-pdf-print-btn:hover { background: #047857; }
 @font-face{font-family:'PdfBangla';font-weight:400;src:url(https://fonts.gstatic.com/s/notoserifbengali/v31/hYkuPvggTvnzO14VSXltirUdnnkt1pwmWrprmO7RjE0a5BtdATYU1crFaM_5JfcAHnqn.ttf) format('truetype');unicode-range:U+0980-09E5,U+09F0-09FE}
 @font-face{font-family:'PdfBangla';font-weight:700;src:url(https://fonts.gstatic.com/s/notoserifbengali/v31/hYkuPvggTvnzO14VSXltirUdnnkt1pwmWrprmO7RjE0a5BtdATYU1crFaM_5JffnGXqn.ttf) format('truetype');unicode-range:U+0980-09E5,U+09F0-09FE}
-.meal-pdf-sheet { font-family: "PdfBangla", "AdorshoDigits", "Hind Siliguri", "Inter", sans-serif; background: #FFFFFF; color: #111111; width: 100%; min-width: 900px; margin: 0 auto; padding: 2px; }
+.meal-pdf-sheet { position: relative; font-family: "PdfBangla", "AdorshoDigits", "Hind Siliguri", "Inter", sans-serif; background: #FFFFFF; color: #111111; width: 100%; min-width: 900px; margin: 0 auto; padding: 2px; }
 .meal-pdf-head { text-align: center; margin-bottom: 3px; }
+.meal-pdf-barcode { display: none; }
 .meal-pdf-mess { font-size: 13pt; font-weight: 700; margin-top: 1px; line-height: 1.2; }
 .meal-pdf-meta { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 4px; padding: 0 6mm; font-size: 10pt; font-weight: 700; line-height: 1.2; }
 .meal-pdf-date { text-align: left; }
@@ -1715,6 +1716,8 @@ body * { visibility: hidden; }
 .meal-pdf-sheet { position: absolute; left: 0; top: 0; width: 100%; min-width: 0; margin: 0; padding: 0; }
 .meal-pdf-screen-wrap { overflow: visible; }
 .meal-pdf-screen-only { display: none !important; }
+.meal-pdf-barcode { display: block; position: absolute; right: 50mm; top: 0; width: 40mm; text-align: center; }
+.meal-pdf-barcode-code { font-size: 7pt; font-weight: 700; line-height: 1.1; letter-spacing: 1px; }
 .idcard-print-sheet, .idcard-print-sheet * { visibility: visible; }
 .idcard-print-sheet, .idcard-print-sheet * { print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
 .idcard-print-sheet { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; }
@@ -3976,7 +3979,7 @@ width: 2rem;
     
     
     
-    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards'];
+    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan'];
     const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory', 'idcards'];
     const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome', 'myidcard'];
     const GUEST_MEAL_EXTRA_FEE = 10; 
@@ -15241,9 +15244,11 @@ width: 2rem;
             rightSlots.push({ serial, user: u });
         });
         const totals = getMealPdfTotals(dateStr);
+        const sheetBarcodeCode = 'MS-' + String(dateStr || '').replace(/-/g, '');
         const totalsRow = (label, vals, cls) => `<tr class="${cls}"><td class="meal-pdf-totals-label">${label}</td>${MEAL_PDF_SLOTS.map(sk => `<td>${vals[sk]}</td>`).join('')}</tr>`;
         return `
                 <div class="meal-pdf-sheet">
+                    <div class="meal-pdf-barcode">${idCardBarcodeSvg(sheetBarcodeCode, '8mm')}<div class="meal-pdf-barcode-code">${sheetBarcodeCode}</div></div>
                     <div class="meal-pdf-head">
                         <div class="meal-pdf-mess">${escapeHtml(state.messName)}, মালোপাড়া, রাজশাহী</div>
                     </div>
@@ -23483,6 +23488,7 @@ width: 2rem;
         else if (state.activeTab === 'subadmins') content = renderAdminSubAdmins();
         else if (state.activeTab === 'memberserial') content = renderAdminMemberSerial();
         else if (state.activeTab === 'idcards') content = renderAdminIdCards();
+        else if (state.activeTab === 'mealsheetscan') content = renderMealSheetScan();
         else if (state.activeTab === 'deletehistory') content = renderAdminDeleteHistory();
         else if (state.activeTab === 'announcement') content = renderAdminAnnouncement();
         else if (state.activeTab === 'mealaccess') content = renderAdminMealAccess();
@@ -24747,6 +24753,243 @@ width: 2rem;
                 </div>`;
     }
 
+
+    /* মিলশীট স্ক্যান (fix459): PDF-এর দৈনিক বারকোড MS-YYYYMMDD স্ক্যান
+       করলে ওই তারিখের মিল এন্ট্রি পেজ খোলে। */
+    let mealSheetScanBusy = false;
+    let mealSheetScanCamStream = null;
+    let mealSheetScanCamTimer = null;
+    let mealSheetScanCamStarting = false;
+    let mealSheetScanDetectPending = false;
+    let mealSheetScanLastCode = '';
+    let mealSheetScanLastAt = 0;
+    function stopMealSheetScanCamera() {
+        if (mealSheetScanCamTimer) { clearInterval(mealSheetScanCamTimer); mealSheetScanCamTimer = null; }
+        if (mealSheetScanCamStream) {
+            try { mealSheetScanCamStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+            mealSheetScanCamStream = null;
+        }
+    }
+    function setMealSheetScanFrame(detected) {
+        const f = document.getElementById('meal-sheet-scan-frame');
+        if (!f) return;
+        f.style.borderColor = detected ? '#22C55E' : '#EF4444';
+        f.classList.toggle('detected', !!detected);
+    }
+    function setMealSheetScanCamUi(running, msgText, starting) {
+        const m = document.getElementById('meal-sheet-scan-cam-msg');
+        if (m && msgText) m.textContent = msgText;
+        const b = document.getElementById('meal-sheet-scan-cam-btn');
+        if (b) {
+            b.style.display = running ? 'none' : '';
+            b.disabled = !!starting;
+            b.textContent = starting ? 'ক্যামেরা চালু হচ্ছে…' : 'ক্যামেরা চালু করুন';
+            b.style.opacity = starting ? '0.65' : '';
+        }
+    }
+    function onMealSheetScanDetected(code) {
+        if (!code || mealSheetScanBusy || mealSheetScanDetectPending) return;
+        mealSheetScanDetectPending = true;
+        setMealSheetScanFrame(true);
+        setTimeout(function () {
+            mealSheetScanDetectPending = false;
+            handleMealSheetScanCode(code);
+            if (!mealSheetScanBusy && state.activeTab === 'mealsheetscan') setMealSheetScanFrame(false);
+        }, 600);
+    }
+    function startMealSheetScanDecodeLoop() {
+        if (mealSheetScanCamTimer) clearInterval(mealSheetScanCamTimer);
+        let detector = null;
+        if ('BarcodeDetector' in window) {
+            try { detector = new window.BarcodeDetector({ formats: ['code_128'] }); } catch (e) { detector = null; }
+        }
+        mealSheetScanCamTimer = setInterval(function () {
+            if (state.activeTab !== 'mealsheetscan') { stopMealSheetScanCamera(); return; }
+            const vv = document.getElementById('meal-sheet-scan-video');
+            if (!vv || vv.readyState < 2 || mealSheetScanBusy || mealSheetScanDetectPending) return;
+            const own = decodeBarcodeFromVideo(vv);
+            if (own) { onMealSheetScanDetected(own); return; }
+            if (detector) {
+                detector.detect(vv).then(function (codes) {
+                    if (codes && codes.length && codes[0].rawValue) onMealSheetScanDetected(codes[0].rawValue);
+                }).catch(() => {});
+            }
+        }, 300);
+    }
+    function restartMealSheetScanCamera() {
+        setMealSheetScanCamUi(false, 'ক্যামেরা চালু হচ্ছে…', true);
+        stopMealSheetScanCamera();
+        mealSheetScanCamStarting = false;
+        startMealSheetScanCamera();
+    }
+    function startMealSheetScanCamera() {
+        if (state.activeTab !== 'mealsheetscan' || mealSheetScanBusy) return;
+        const video = document.getElementById('meal-sheet-scan-video');
+        if (!video) return;
+        bindMealSheetScanWedge();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            setMealSheetScanCamUi(false, 'এই ফোনে ক্যামেরা চালু করা যাচ্ছে না — ম্যানুয়ালি তারিখ দিন বা স্ক্যানার ডিভাইস ব্যবহার করুন।');
+            return;
+        }
+        if (mealSheetScanCamStream) {
+            if (video.srcObject !== mealSheetScanCamStream) video.srcObject = mealSheetScanCamStream;
+            playScanCollectVideo(video);
+            setMealSheetScanCamUi(true, 'মিলশীটের বারকোড ক্যামেরার সামনে ধরুন');
+            startMealSheetScanDecodeLoop();
+            return;
+        }
+        if (mealSheetScanCamStarting) return;
+        mealSheetScanCamStarting = true;
+        setMealSheetScanCamUi(false, 'ক্যামেরা চালু হচ্ছে…', true);
+        const tries = [
+            { video: { facingMode: { ideal: 'environment' } }, audio: false },
+            { video: { facingMode: 'environment' }, audio: false },
+            { video: true, audio: false }
+        ];
+        const attempt = function (i, lastErr) {
+            if (i >= tries.length) {
+                mealSheetScanCamStarting = false;
+                setMealSheetScanCamUi(false, scanCollectCamErrorText(lastErr));
+                return;
+            }
+            let settled = false;
+            const timeoutId = setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                const e = new Error('timeout'); e.name = 'TimeoutError';
+                attempt(i + 1, e);
+            }, 7000);
+            navigator.mediaDevices.getUserMedia(tries[i]).then(function (stream) {
+                if (settled) { try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} return; }
+                settled = true;
+                clearTimeout(timeoutId);
+                mealSheetScanCamStarting = false;
+                mealSheetScanCamStream = stream;
+                const v = document.getElementById('meal-sheet-scan-video');
+                if (!v || state.activeTab !== 'mealsheetscan') { stopMealSheetScanCamera(); return; }
+                v.srcObject = stream;
+                playScanCollectVideo(v);
+                setMealSheetScanCamUi(true, 'মিলশীটের বারকোড ক্যামেরার সামনে ধরুন');
+                startMealSheetScanDecodeLoop();
+            }).catch(function (err) {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timeoutId);
+                attempt(i + 1, err);
+            });
+        };
+        attempt(0, null);
+    }
+    function bindMealSheetScanWedge() {
+        if (window.__mealSheetScanWedgeBound) return;
+        window.__mealSheetScanWedgeBound = true;
+        let buf = '', last = 0;
+        document.addEventListener('keydown', function (e) {
+            if (state.activeTab !== 'mealsheetscan' || mealSheetScanBusy) return;
+            const t = e.target;
+            if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+            const now = Date.now();
+            if (now - last > 120) buf = '';
+            last = now;
+            if (e.key === 'Enter') {
+                const code = buf.trim();
+                buf = '';
+                if (code.length >= 8) handleMealSheetScanCode(code);
+            } else if (e.key && e.key.length === 1) {
+                buf += e.key;
+            }
+        });
+    }
+    function parseMealSheetBarcode(code) {
+        const m = /^MS-(\d{4})(\d{2})(\d{2})$/.exec(String(code || '').trim().toUpperCase());
+        if (!m) return null;
+        const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+        const dt = new Date(y, mo - 1, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+        return m[1] + '-' + m[2] + '-' + m[3];
+    }
+    function openMealSheetScanDate(dateStr) {
+        const y = Number(dateStr.slice(0, 4)), mo = Number(dateStr.slice(5, 7)) - 1;
+        const user = getCurrentUser();
+        if (user && isSubAdminActive(user) && !isMainAdmin(user) && !isMonthAllocatedForUser(user, y, mo)) {
+            mealSheetScanBusy = true;
+            showCollectPopup(null, dateStr, '', 'এই মাসে আপনার অ্যাক্সেস নেই', false, function () { mealSheetScanBusy = false; render(); });
+            return;
+        }
+        stopMealSheetScanCamera();
+        const finish = function () {
+            mealSheetScanBusy = false;
+            state.activeTab = 'meal';
+            openMealEntryDate(dateStr);
+        };
+        if (y === state.selectedYear && mo === state.selectedMonth) { finish(); return; }
+        mealSheetScanBusy = true;
+        const prevYear = state.selectedYear, prevMonth = state.selectedMonth;
+        stashCurrentMonthToCache();
+        clearLedgerSelection();
+        state.selectedYear = y;
+        state.selectedMonth = mo;
+        switchMonthListener(prevYear, prevMonth, y, mo);
+        if (monthCache[monthKey(y, mo)]) {
+            applyMonthFromCache(y, mo);
+            finish();
+        } else {
+            clearSelectedMonthArrays(prevYear, prevMonth);
+            loadMonthDoc(y, mo).then(finish).catch(finish);
+        }
+    }
+    function handleMealSheetScanCode(code) {
+        if (!code || mealSheetScanBusy) return;
+        const now = Date.now();
+        if (code === mealSheetScanLastCode && now - mealSheetScanLastAt < 3000) return;
+        mealSheetScanLastCode = code;
+        mealSheetScanLastAt = now;
+        const dateStr = parseMealSheetBarcode(code);
+        if (!dateStr) {
+            mealSheetScanBusy = true;
+            showCollectPopup(null, '', '', 'বারকোডটি সঠিক নয়', false, function () { mealSheetScanBusy = false; render(); });
+            return;
+        }
+        openMealSheetScanDate(dateStr);
+    }
+    function openMealSheetScanManual() {
+        const el = document.getElementById('meal-sheet-scan-date');
+        const dateStr = el ? el.value : '';
+        if (!dateStr || !parseMealSheetBarcode('MS-' + dateStr.replace(/-/g, ''))) {
+            showToast('সঠিক তারিখ দিন।', 'error');
+            return;
+        }
+        openMealSheetScanDate(dateStr);
+    }
+    function renderMealSheetScan() {
+        setTimeout(startMealSheetScanCamera, 60);
+        return `
+                <div class="space-y-4 animate-fade-up">
+                    <div class="rounded-3xl p-5 text-center shadow-sm" style="background:#059669">
+                        <h1 class="font-extrabold text-white text-xl">মিলশীট স্ক্যান</h1>
+                        <p class="text-xs text-white/85 mt-1">${escapeHtml(state.messName)} — ${escapeHtml(state.messSubtitle)}</p>
+                    </div>
+                    <div class="rounded-3xl overflow-hidden shadow-sm" style="background:#111827">
+                        <div class="relative">
+                            <video id="meal-sheet-scan-video" playsinline muted autoplay class="w-full block" style="height:320px;object-fit:cover;background:#111827"></video>
+                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                <div id="meal-sheet-scan-frame" style="width:72%;height:130px;border:3px solid #EF4444;border-radius:18px;transition:border-color .15s ease"><div class="scan-line"></div><div class="scan-tick"><svg width="72" height="56" viewBox="0 0 72 56" fill="none"><polyline points="10,30 28,48 62,10" stroke="#22C55E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+                            </div>
+                        </div>
+                        <p id="meal-sheet-scan-cam-msg" class="text-center text-sm font-bold text-white px-4 py-3">মিলশীটের বারকোড ক্যামেরার সামনে ধরুন</p>
+                        <div class="flex justify-center pb-4"><button type="button" id="meal-sheet-scan-cam-btn" data-fn-click="restartMealSheetScanCamera" class="px-5 py-2.5 rounded-full text-white text-sm font-extrabold shadow transition" style="background:#059669">ক্যামেরা চালু করুন</button></div>
+                    </div>
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                        <h2 class="font-extrabold text-slate-900 text-base">ম্যানুয়ালি তারিখ দিন</h2>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <input id="meal-sheet-scan-date" type="date" value="${getTodayStr()}" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 outline-none">
+                            <button type="button" data-fn-click="openMealSheetScanManual" class="px-5 py-2.5 rounded-full text-white text-sm font-extrabold shadow transition" style="background:#059669">মিল এন্ট্রি খুলুন</button>
+                        </div>
+                    </div>
+                    <p class="text-center text-xs text-slate-500">স্ক্যানার ডিভাইস থাকলে সরাসরি স্ক্যান করুন</p>
+                </div>`;
+    }
+
     function renderMemberMeals(user) {
         const monthMeals = state.meals
             .filter(m => m.year === state.selectedYear && m.month === state.selectedMonth)
@@ -25690,6 +25933,7 @@ width: 2rem;
     function menuGoMemberView() { sideMenuOpen = false; togglePanelMode(); }
     function menuGoAdminLinkBranding() { sideMenuOpen = false; setActiveTab('linkbranding'); }
     function menuGoAdminMealHistory() { sideMenuOpen = false; setActiveTab('mealhistory'); }
+    function menuGoMealSheetScan() { sideMenuOpen = false; setActiveTab('mealsheetscan'); }
     function menuGoAdminDueMembers() { sideMenuOpen = false; setActiveTab('duemembers'); }
     function menuGoAdminMemberAccounts() { sideMenuOpen = false; setActiveTab('memberaccounts'); }
     function menuGoAdminMembers() { sideMenuOpen = false; setActiveTab('users'); }
@@ -26100,6 +26344,16 @@ ${!viewerIsMain || drawerShowSub ? `
                                 </div>
                             </div>
                         </button>
+<button data-fn-click="menuGoMealSheetScan" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealsheetscan">
+                            <div class="flex items-center gap-2.5">
+                                <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 8v8M11 8v8M15 8v8"/></svg></span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm">মিলশীট স্ক্যান</div>
+                                    <div class="text-[11px] opacity-85 mt-0.5">মিলশীটের বারকোড স্ক্যান করে ওই তারিখের মিল এডিট করুন</div>
+                                </div>
+                            </div>
+                        </button>
+
 <button data-fn-click="menuGoAdminDueMembers" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--duemembers">
                             <div class="flex items-center gap-2.5">
                                 <span class="shrink-0">${ICONS.fine}</span>
@@ -26151,6 +26405,16 @@ ${drawerShowMain ? `
                                 </div>
                             </div>
                         </button>
+<button data-fn-click="menuGoMealSheetScan" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealsheetscan">
+                            <div class="flex items-center gap-2.5">
+                                <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 8v8M11 8v8M15 8v8"/></svg></span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm">মিলশীট স্ক্যান</div>
+                                    <div class="text-[11px] opacity-85 mt-0.5">মিলশীটের বারকোড স্ক্যান করে ওই তারিখের মিল এডিট করুন</div>
+                                </div>
+                            </div>
+                        </button>
+
 <button data-fn-click="menuGoAdminLinkBranding" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--linkbranding">
                             <div class="flex items-center gap-2.5">
                                 <span class="shrink-0">${ICONS.link}</span>
@@ -26661,6 +26925,9 @@ ${drawerShowMain ? `
         scanManualCollect: scanManualCollect,
         backToScanCollect: backToScanCollect,
         restartScanCollectCamera: restartScanCollectCamera,
+        menuGoMealSheetScan: menuGoMealSheetScan,
+        restartMealSheetScanCamera: restartMealSheetScanCamera,
+        openMealSheetScanManual: openMealSheetScanManual,
         openAdminCollectDate: openAdminCollectDate,
         closeAdminCollectDate: closeAdminCollectDate,
         askAdminCollectEdit: askAdminCollectEdit,
