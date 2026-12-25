@@ -1688,7 +1688,8 @@ margin: -0.75rem -0.75rem 0.5rem;
 @font-face{font-family:'PdfBangla';font-weight:700;src:url(https://fonts.gstatic.com/s/notoserifbengali/v31/hYkuPvggTvnzO14VSXltirUdnnkt1pwmWrprmO7RjE0a5BtdATYU1crFaM_5JffnGXqn.ttf) format('truetype');unicode-range:U+0980-09E5,U+09F0-09FE}
 .meal-pdf-sheet { position: relative; font-family: "PdfBangla", "AdorshoDigits", "Hind Siliguri", "Inter", sans-serif; background: #FFFFFF; color: #111111; width: 100%; min-width: 900px; margin: 0 auto; padding: 2px; }
 .meal-pdf-head { text-align: center; margin-bottom: 3px; }
-.meal-pdf-barcode { display: none; }
+.meal-pdf-barcode { display: block; width: 40mm; margin-left: 2mm; text-align: center; }
+.meal-pdf-barcode-code { font-size: 7pt; font-weight: 700; line-height: 1.1; letter-spacing: 1px; }
 .meal-pdf-mess { font-size: 13pt; font-weight: 700; margin-top: 1px; line-height: 1.2; }
 .meal-pdf-meta { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 4px; padding: 0 6mm; font-size: 10pt; font-weight: 700; line-height: 1.2; }
 .meal-pdf-date { text-align: left; }
@@ -24910,7 +24911,55 @@ width: 2rem;
         if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
         return m[1] + '-' + m[2] + '-' + m[3];
     }
-    function openMealSheetScanDate(dateStr) {
+    function showMealSheetScanPopup(dateStr, after) {
+        const approved = getApprovedMembers();
+        const bn = (n) => digitsToBn(String(n));
+        let grand = 0, guestTotal = 0, hasEntry = false;
+        const slotGuests = {};
+        const rows = ['lunch', 'dinner', 'morning'].map(function (sk) {
+            const rec = state.meals.find(m => m.date === dateStr && m.slot === sk);
+            if (rec) hasEntry = true;
+            const on = rec ? approved.filter(u => rec.records && rec.records[u.id]).length : 0;
+            const rate = rec ? (Number(rec.rate) || 0) : 0;
+            const money = on * rate;
+            grand += money;
+            slotGuests[sk] = rec ? approved.reduce((s, u) => s + sanitizeGuestCount(rec.guestRecords && rec.guestRecords[u.id]), 0) : 0;
+            guestTotal += slotGuests[sk];
+            return { label: MEAL_SLOTS[sk].label, on: on, money: money, has: !!rec };
+        });
+        let feeCount = 0;
+        const lunchRec = state.meals.find(m => m.date === dateStr && m.slot === 'lunch');
+        const dinnerRec = state.meals.find(m => m.date === dateStr && m.slot === 'dinner');
+        approved.forEach(function (u) {
+            const lg = lunchRec ? sanitizeGuestCount(lunchRec.guestRecords && lunchRec.guestRecords[u.id]) : 0;
+            const dg = dinnerRec ? sanitizeGuestCount(dinnerRec.guestRecords && dinnerRec.guestRecords[u.id]) : 0;
+            feeCount += Math.max(lg, dg);
+        });
+        const guestFee = feeCount * GUEST_MEAL_EXTRA_FEE;
+        grand += guestFee;
+        const allOff = rows.every(r => r.has && r.on === 0) && guestTotal === 0;
+        const td = 'padding:10px 4px;border-top:1px solid #E5E7EB;font-size:15px;color:#111827';
+        const rowHtml = rows.map(r => `<tr><td style="${td};text-align:left">${r.label}</td><td style="${td};text-align:right">${bn(r.on)}টি</td><td style="${td};text-align:right;width:76px">${r.money}</td></tr>`).join('');
+        openModal(`
+                <div class="collect-popup" style="padding:28px;text-align:center">
+                    <div style="display:flex;justify-content:center"><span style="width:72px;height:72px;border-radius:999px;background:${allOff ? '#EF4444' : '#22C55E'};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;line-height:1">${allOff ? '✕' : '✓'}</span></div>
+                    <h3 style="font-size:20px;font-weight:800;color:${allOff ? '#DC2626' : '#111827'};margin-top:14px">${allOff ? 'সব মিল OFF' : 'মিলশীট স্ক্যান হয়েছে'}</h3>
+                    <p style="font-size:14px;color:#475569;margin-top:4px">${escapeHtml(collectPopupDateText(dateStr))}</p>
+                    ${allOff ? '<p style="font-size:14px;color:#475569;margin-top:6px">এই দিনে সারাদিন সব মিল বন্ধ ছিল</p>' : (hasEntry ? '' : '<p style="font-size:13px;font-weight:800;color:#D97706;margin-top:6px">মিল এন্ট্রি হয়নি</p>')}
+                    <table style="width:100%;border-collapse:collapse;margin-top:16px">
+                        <tr><th style="text-align:left;padding:8px 4px;font-size:16px;font-weight:800;color:#111827">বেলা</th><th style="text-align:right;padding:8px 4px;font-size:16px;font-weight:800;color:#111827">মিল ON</th><th style="text-align:right;padding:8px 4px;font-size:16px;font-weight:800;color:#111827;width:76px">টাকা</th></tr>
+                        ${rowHtml}
+                        <tr><td style="${td};text-align:left">গেস্ট মিল</td><td style="${td};text-align:right">${bn(guestTotal)}টি</td><td style="${td};text-align:right;width:76px">${guestFee}</td></tr>
+                        <tr><td style="${td};text-align:left;font-weight:800;color:${allOff ? '#DC2626' : '#059669'};font-size:16px">সর্বমোট</td><td style="${td}"></td><td style="${td};text-align:right;width:76px;font-weight:800;color:${allOff ? '#DC2626' : '#059669'};font-size:17px">${grand}</td></tr>
+                    </table>
+                </div>`);
+        let done = false;
+        const finishPopup = function () { if (done) return; done = true; closeModal(); if (after) after(); };
+        const timer = setTimeout(finishPopup, 3500);
+        const root = document.getElementById('modal-root');
+        if (root) root.onclick = function () { clearTimeout(timer); finishPopup(); };
+    }
+    function openMealSheetScanDate(dateStr, fromScan) {
         const y = Number(dateStr.slice(0, 4)), mo = Number(dateStr.slice(5, 7)) - 1;
         const user = getCurrentUser();
         if (user && isSubAdminActive(user) && !isMainAdmin(user) && !isMonthAllocatedForUser(user, y, mo)) {
@@ -24920,9 +24969,13 @@ width: 2rem;
         }
         stopMealSheetScanCamera();
         const finish = function () {
-            mealSheetScanBusy = false;
-            state.activeTab = 'meal';
-            openMealEntryDate(dateStr);
+            const goEntry = function () {
+                mealSheetScanBusy = false;
+                state.activeTab = 'meal';
+                openMealEntryDate(dateStr);
+            };
+            if (fromScan) showMealSheetScanPopup(dateStr, goEntry);
+            else goEntry();
         };
         if (y === state.selectedYear && mo === state.selectedMonth) { finish(); return; }
         mealSheetScanBusy = true;
@@ -24952,7 +25005,8 @@ width: 2rem;
             showCollectPopup(null, '', '', 'বারকোডটি সঠিক নয়', false, function () { mealSheetScanBusy = false; render(); });
             return;
         }
-        openMealSheetScanDate(dateStr);
+        mealSheetScanBusy = true;
+        openMealSheetScanDate(dateStr, true);
     }
     function openMealSheetScanManual() {
         const el = document.getElementById('meal-sheet-scan-date');
