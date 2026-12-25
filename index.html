@@ -13709,6 +13709,32 @@ width: 2rem;
     
 
  
+    function renderHeaderPanelSwitchButtons(user) {
+        if (!user || isOriginalMainAdmin(user)) return '';
+        const master = isMasterAdmin(user);
+        const sub = isSubAdminActive(user);
+        if (!master && !sub) return '';
+        let targets;
+        if (master) {
+            if (state.panelMode === 'member') targets = ['sub', 'main'];
+            else if (state.adminViewKind === 'sub') targets = ['main', 'member'];
+            else targets = ['sub', 'member'];
+        } else {
+            targets = [state.panelMode === 'member' ? 'sub' : 'member'];
+        }
+        const meta = {
+            sub: { label: 'সাব-অ্যাডমিন প্যানেলে যান', bg: '#7C3AED', ring: '#EDE9FE', icon: ICONS.shield, fn: 'togglePanelMode', args: ' data-args-click="s:sub"' },
+            main: { label: 'মেইন অ্যাডমিন প্যানেলে যান', bg: '#B45309', ring: '#FEF3C7', icon: ICONS.shield, fn: 'togglePanelMode', args: ' data-args-click="s:main"' },
+            // No-arg delegated handlers receive the click event, so the member
+            // button uses menuGoMemberView (which calls togglePanelMode()).
+            member: { label: 'মেম্বার প্যানেলে যান', bg: '#059669', ring: '#D1FAE5', icon: ICONS.users, fn: 'menuGoMemberView', args: '' }
+        };
+        return targets.map(kind => {
+            const m = meta[kind];
+            return `<button type="button" data-fn-click="${m.fn}"${m.args} data-panel-switch="${kind}" title="${m.label}" aria-label="${m.label}" class="header-panel-switch-btn relative rounded-full text-white shadow-sm transition shrink-0" style="width:34px;height:34px;box-sizing:border-box;padding:0;display:inline-flex;align-items:center;justify-content:center;background:${m.bg};border:1.5px solid ${m.ring}">${m.icon.replace('class="w-5 h-5"', 'style="width:16px;height:16px"')}</button>`;
+        }).join('');
+    }
+
     function setActiveTab(tab) {
         state.activeTab = tab;
         saveSavedTab();
@@ -24222,6 +24248,7 @@ width: 2rem;
                         </nav>
 
                         <div class="flex items-center gap-2">
+                            ${renderHeaderPanelSwitchButtons(user)}
                             <button data-fn-click="openNotifications" title="নোটিফিকেশন"
                                 class="header-bell-btn${headerBellEnterAnimClass()}${unreadNotifCount > 0 ? ' header-bell-anim' : ''} relative p-2 rounded-full bg-white border border-slate-300 text-slate-700 shadow-sm hover:bg-slate-50 transition shrink-0">
                                 ${ICONS.bell}
@@ -27346,6 +27373,7 @@ width: 2rem;
                         </div>
 
                         <div class="flex items-center gap-2 shrink-0">
+                            ${renderHeaderPanelSwitchButtons(user)}
                             <button data-fn-click="openNotifications" title="নোটিফিকেশন"
                                 class="header-bell-btn${headerBellEnterAnimClass()}${unreadNotifCount > 0 ? ' header-bell-anim' : ''} relative p-2 rounded-full bg-white border border-slate-300 text-slate-700 shadow-sm hover:bg-slate-50 transition shrink-0">
                                 ${ICONS.bell}
