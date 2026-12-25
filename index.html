@@ -578,6 +578,17 @@ padding: 28px !important;
 .collect-popup h3 { line-height: 1.45 !important; }
 .collect-popup p { line-height: 1.6 !important; margin: 0; }
 .collect-popup > *:last-child { padding-bottom: 2px; }
+
+/* scan frame: live box unchanged; moving line inside, tick on detect (fix456) */
+#scan-collect-frame { position: relative; box-sizing: border-box; background: transparent; }
+.scan-line { position: absolute; left: 10px; right: 10px; height: 3px; border-radius: 2px; background: #EF4444; box-shadow: 0 0 12px 2px rgba(239,68,68,.75); animation: scanLineMove 1.8s ease-in-out infinite alternate; }
+@keyframes scanLineMove { from { top: 12px; } to { top: calc(100% - 15px); } }
+.scan-tick { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .18s ease; }
+.scan-tick polyline { stroke-dasharray: 60; stroke-dashoffset: 60; }
+#scan-collect-frame.detected .scan-line { opacity: 0; animation: none; }
+#scan-collect-frame.detected .scan-tick { opacity: 1; transform: scale(1); }
+#scan-collect-frame.detected .scan-tick polyline { animation: scanTickDraw .45s ease forwards; }
+@keyframes scanTickDraw { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
 .text-slate-950 { color: #111827 !important; }
 .text-slate-900 { color: #1F2937 !important; }
 .text-slate-800 { color: #1F2937 !important; }
@@ -24412,7 +24423,9 @@ width: 2rem;
     }
     function setScanCollectFrame(detected) {
         const f = document.getElementById('scan-collect-frame');
-        if (f) f.style.borderColor = detected ? '#22C55E' : '#EF4444';
+        if (!f) return;
+        f.style.borderColor = detected ? '#22C55E' : '#EF4444';
+        f.classList.toggle('detected', !!detected);
     }
     function onScanCollectDetected(code) {
         if (!code || scanCollectBusy || scanCollectMemberId || scanCollectDetectPending) return;
@@ -24706,7 +24719,7 @@ width: 2rem;
                             <div class="relative">
                                 <video id="scan-collect-video" playsinline muted autoplay class="w-full block" style="height:320px;object-fit:cover;background:#111827"></video>
                                 <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                    <div id="scan-collect-frame" style="width:72%;height:130px;border:3px solid #EF4444;border-radius:18px;transition:border-color .15s ease"></div>
+                                    <div id="scan-collect-frame" style="width:72%;height:130px;border:3px solid #EF4444;border-radius:18px;transition:border-color .15s ease"><div class="scan-line"></div><div class="scan-tick"><svg width="72" height="56" viewBox="0 0 72 56" fill="none"><polyline points="10,30 28,48 62,10" stroke="#22C55E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
                                 </div>
                             </div>
                             <p id="scan-collect-cam-msg" class="text-center text-sm font-bold text-white px-4 py-3">কার্ডের বারকোড ক্যামেরার সামনে ধরুন</p>
