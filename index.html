@@ -5327,6 +5327,7 @@ width: 2rem;
         correctionNotices: [], 
         memberMealAccess: false, 
         mealCollectAccess: false, 
+        scanMealCollectAccess: true, 
         bazarDateAccess: true, 
         mealCarryForward: false, 
         smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true}, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093', 
@@ -5817,7 +5818,7 @@ width: 2rem;
     
 
     
-    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'bazarDateAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; 
+    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'bazarDateAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; 
     
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections', 'smsLogs'];
     
@@ -7265,7 +7266,7 @@ width: 2rem;
             const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || [])); 
             if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
             
-            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'bazarDateAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
+            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'bazarDateAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
                 
                 
                 
@@ -10910,6 +10911,7 @@ width: 2rem;
         state.adminFcmTokens = normalizeFcmTokens((state.adminFcmTokens || []).concat(parsed.adminFcmTokens || [])); 
         state.memberMealAccess = parsed.memberMealAccess === true;
         state.mealCollectAccess = parsed.mealCollectAccess === true;
+        state.scanMealCollectAccess = parsed.scanMealCollectAccess !== false;
         state.bazarDateAccess = parsed.bazarDateAccess !== false;
         state.mealCarryForward = parsed.mealCarryForward === true;
         state.smsAccess = parsed.smsAccess === true; state.smsKinds = parsed.smsKinds || {registration:true,due:true,bazar:true,settlement:true}; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
@@ -20805,6 +20807,7 @@ width: 2rem;
         }
         const on = state.memberMealAccess === true;
         const collectOn = state.mealCollectAccess === true;
+        const scanCollectOn = state.scanMealCollectAccess !== false;
         const bazarOn = state.bazarDateAccess !== false;
         const carryOn = state.mealCarryForward === true;
         const smsOn = state.smsAccess === true;
@@ -20837,6 +20840,17 @@ width: 2rem;
                             </button>
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${collectOn ? 'মেম্বাররা মিল সংগ্রহ ফিচারটি ব্যবহার করতে পারবে।' : 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।'}</p>
+                    </div>
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #FED7AA">
+                        <div class="access-head" style="background:#FFEDD5;color:#C2410C">${ICONS.basket} স্ক্যান মিল সংগ্রহ</div>
+                        <p class="text-xs text-slate-500 leading-relaxed">স্ক্যানার লিংকে কার্ড স্ক্যান করে মিল সংগ্রহ করা যাবে কিনা। মেম্বারদের মিল সংগ্রহ এক্সেস বন্ধ থাকলেও এটি চালু থাকলে স্ক্যানার কাজ করবে।</p>
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <span class="text-xs font-bold ${scanCollectOn ? 'text-emerald-700' : 'text-rose-600'}">${scanCollectOn ? 'চালু আছে' : 'বন্ধ আছে'}</span>
+                            <button type="button" role="switch" aria-checked="${scanCollectOn}" aria-label="স্ক্যান মিল সংগ্রহ চালু বা বন্ধ করুন" data-fn-click="toggleScanMealCollectAccess" class="w-11 h-6 rounded-full p-0.5 transition-colors ${scanCollectOn ? 'bg-emerald-600' : 'bg-rose-500'}">
+                                <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${scanCollectOn ? 'translate-x-5' : 'translate-x-0'}"></div>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">${scanCollectOn ? 'কার্ড স্ক্যান করে মিল সংগ্রহ করা যাবে।' : 'স্ক্যানার লিংকে মিল সংগ্রহ করা যাবে না।'}</p>
                     </div>
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #D1FAE5">
                         <div class="access-head" style="background:#D1FAE5;color:#047857">${ICONS.calendar} বাজার ডেট এক্সেস</div>
@@ -24096,6 +24110,18 @@ width: 2rem;
         showToast(state.mealCollectAccess ? 'মিল সংগ্রহ এক্সেস চালু করা হয়েছে।' : 'মিল সংগ্রহ এক্সেস বন্ধ করা হয়েছে।', 'success');
         render();
     }
+    // স্ক্যান মিল সংগ্রহ সুইচ (শুধু মেইন অ্যাডমিন) — মেম্বার এক্সেস থেকে আলাদা
+    function toggleScanMealCollectAccess() {
+        if (!isMainAdmin(getCurrentUser())) {
+            showToast('দুঃখিত, স্ক্যান মিল সংগ্রহ বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+            return;
+        }
+        state.scanMealCollectAccess = state.scanMealCollectAccess === false;
+        saveData();
+        showToast(state.scanMealCollectAccess ? 'স্ক্যান মিল সংগ্রহ চালু করা হয়েছে।' : 'স্ক্যান মিল সংগ্রহ বন্ধ করা হয়েছে।', 'success');
+        render();
+    }
+    function scanMealCollectBlocked() { return state.scanMealCollectAccess === false; }
     function menuGoAdminMealCollect() {
         sideMenuOpen = false;
         ensureCollectMonthLoaded(state.adminCollectDate || getTodayStr());
@@ -24607,7 +24633,7 @@ width: 2rem;
         startScanCollectCamera();
     }
     function startScanCollectCamera() {
-        if (!isScanCollectEntry() || scanCollectMemberId || scanCollectBusy) return;
+        if (!isScanCollectEntry() || scanMealCollectBlocked() || scanCollectMemberId || scanCollectBusy) return;
         const video = document.getElementById('scan-collect-video');
         if (!video) return;
         bindScanCollectWedge();
@@ -24670,7 +24696,7 @@ width: 2rem;
         window.__scanCollectWedgeBound = true;
         let buf = '', last = 0;
         document.addEventListener('keydown', function (e) {
-            if (!isScanCollectEntry() || !isMealSheetUnlocked() || scanCollectMemberId || scanCollectBusy) return;
+            if (!isScanCollectEntry() || scanMealCollectBlocked() || !isMealSheetUnlocked() || scanCollectMemberId || scanCollectBusy) return;
             const t = e.target;
             if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
             const now = Date.now();
@@ -24692,6 +24718,7 @@ width: 2rem;
         render();
     }
     function handleScanCollectCode(rawCode) {
+        if (scanMealCollectBlocked()) return;
         const code = String(rawCode || '').trim().toUpperCase();
         if (!code || scanCollectBusy || scanCollectMemberId) return;
         const now = Date.now();
@@ -24714,6 +24741,7 @@ width: 2rem;
         setTimeout(function () { autoScanCollect(member); }, 800);
     }
     function autoScanCollect(member) {
+        if (scanMealCollectBlocked()) { showCollectPopup(member, '', '', 'স্ক্যান মিল সংগ্রহ বন্ধ আছে', false, function () { backToScanCollect(); }); return; }
         const info = currentCollectSlotInfo();
         const dateStr = info.dateStr, slot = info.slot;
         ensureCollectMonthLoaded(dateStr);
@@ -24733,6 +24761,7 @@ width: 2rem;
         });
     }
     function openScanCollectManual(userId) {
+        if (scanMealCollectBlocked()) return;
         const member = getUserById(userId);
         if (!member) return;
         scanCollectMemberId = member.id;
@@ -24741,6 +24770,7 @@ width: 2rem;
         render();
     }
     function scanManualCollect(slot) {
+        if (scanMealCollectBlocked()) { showToast('স্ক্যান মিল সংগ্রহ বন্ধ আছে।', 'error'); return; }
         const member = getUserById(scanCollectMemberId);
         if (!member) return;
         const dateStr = getTodayStr();
@@ -24801,6 +24831,23 @@ width: 2rem;
                 </div>`;
         }
         if (!isMealSheetUnlocked()) return renderMealSheetGate();
+        if (scanMealCollectBlocked()) {
+            stopScanCollectCamera();
+            return `
+                <div class="min-h-screen bg-stone-100 flex flex-col">
+                    <div class="w-full max-w-3xl mx-auto px-4 py-5 space-y-4 flex-1">
+                        <div class="rounded-3xl p-5 text-center shadow-sm" style="background:#D97706">
+                            <h1 class="font-extrabold text-white text-xl">মিল সংগ্রহ — স্ক্যান</h1>
+                            <p class="text-xs text-white/85 mt-1">${escapeHtml(state.messName)} — ${escapeHtml(state.messSubtitle)}</p>
+                        </div>
+                        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-8 text-center space-y-2">
+                            <div class="font-extrabold text-slate-900 text-base">স্ক্যান মিল সংগ্রহ বন্ধ আছে</div>
+                            <p class="text-xs text-slate-500 leading-relaxed">মেইন অ্যাডমিন চালু করলে আবার স্ক্যান করে মিল সংগ্রহ করা যাবে।</p>
+                        </div>
+                    </div>
+                    ${renderPoweredByFooter()}
+                </div>`;
+        }
         const member = scanCollectMemberId ? getUserById(scanCollectMemberId) : null;
         if (!member) setTimeout(startScanCollectCamera, 60);
         const header = `
@@ -27175,6 +27222,7 @@ ${drawerShowMain ? `
         toggleMemberMealAccess: toggleMemberMealAccess,
         toggleBazarDateAccess: toggleBazarDateAccess,
         toggleMealCollectAccess: toggleMealCollectAccess,
+        toggleScanMealCollectAccess: toggleScanMealCollectAccess,
         setMemberBillsTab: setMemberBillsTab, setMemberMealTab: setMemberMealTab,
         setMemberCollectDate: setMemberCollectDate,
         setAdminCollectDate: setAdminCollectDate,
