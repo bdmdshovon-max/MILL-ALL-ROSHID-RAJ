@@ -3988,7 +3988,7 @@ width: 2rem;
     
     
     
-    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan'];
+    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting'];
     const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory', 'idcards', 'membercardscan'];
     const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome', 'myidcard'];
     const GUEST_MEAL_EXTRA_FEE = 10; 
@@ -5215,6 +5215,8 @@ width: 2rem;
         announcementDraft: '', 
         urgentAnnouncement: '', 
         urgentAnnouncementDraft: '', 
+        meeting: null,
+        meetingDraft: null,
         emergencyContacts: [], 
         dismissedNotifications: [], 
         hiddenLedgerTxIdsByUserByMonth: {}, 
@@ -5788,7 +5790,9 @@ width: 2rem;
         'copyMobileNumber', 'copyEntryLink', 'copyMemberDetailField', 'copyJustSetSheetPassword',
         'stopContactPropagation', 'removeParentEl',
         'dismissUserMessages', 'markBlockedMessagesSeen', 'clearNotifications',
-        'saveUrgentAnnouncement', 'clearUrgentAnnouncement', 'setUrgentAnnouncementDraft'
+        'saveUrgentAnnouncement', 'clearUrgentAnnouncement', 'setUrgentAnnouncementDraft',
+        'menuGoAdminMeeting', 'saveMeeting', 'clearMeeting', 'setMeetingDraftField',
+        'dismissEntryPopup'
     ]);
     function isSubAdminMonthActionBlocked(fnName) {
         if (SUBADMIN_MONTH_ALLOWED_HANDLERS.has(fnName)) return false;
@@ -5821,7 +5825,7 @@ width: 2rem;
     
 
     
-    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'bazarDateAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; 
+    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'bazarDateAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; 
     
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections', 'smsLogs'];
     
@@ -7283,6 +7287,14 @@ width: 2rem;
             });
             
             
+            const meetingBase = JSON.stringify(normalizeMeeting(basePayload ? basePayload.meeting : null));
+            const meetingLocal = JSON.stringify(normalizeMeeting(localPayload.meeting));
+            const meetingCloud = JSON.stringify(normalizeMeeting(cloudPayload.meeting));
+            if (meetingLocal !== meetingBase && meetingLocal !== meetingCloud) {
+                cloudPayload.meeting = normalizeMeeting(localPayload.meeting);
+                changed = true;
+            }
+
             const linkCodesBase = JSON.stringify(normalizeLinkCodes(basePayload ? basePayload.linkCodes : null));
             const linkCodesLocal = JSON.stringify(normalizeLinkCodes(localPayload.linkCodes));
             const linkCodesCloud = JSON.stringify(normalizeLinkCodes(cloudPayload.linkCodes));
@@ -10904,6 +10916,7 @@ width: 2rem;
         state.messLogo = typeof parsed.messLogo === 'string' ? parsed.messLogo : '';
         state.announcement = typeof parsed.announcement === 'string' ? parsed.announcement : '';
         state.urgentAnnouncement = typeof parsed.urgentAnnouncement === 'string' ? parsed.urgentAnnouncement : '';
+        state.meeting = normalizeMeeting(parsed.meeting);
         state.emergencyContacts = Array.isArray(parsed.emergencyContacts) ? parsed.emergencyContacts : [];
         state.dismissedNotifications = Array.isArray(parsed.dismissedNotifications) ? parsed.dismissedNotifications : [];
         state.users = Array.isArray(parsed.users) ? parsed.users : [];
@@ -18717,7 +18730,8 @@ width: 2rem;
             { fn: 'menuGoAdminMemberAccounts', label: 'মেম্বার হিসাব', icon: ICONS.wallet, color: '#0D9488' },
             { fn: 'menuGoAdminFoodQuality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
             { fn: 'menuGoAdminLedger', label: 'জমা-খরচ', icon: ICONS.wallet, color: '#059669' },
-            { fn: 'menuGoAdminAnnouncement', label: 'ঘোষণা', icon: ICONS.bell, color: '#EA580C' }
+            { fn: 'menuGoAdminAnnouncement', label: 'ঘোষণা', icon: ICONS.bell, color: '#EA580C' },
+            { fn: 'menuGoAdminMeeting', label: 'মিটিং ডেট', icon: ICONS.calendar, color: '#9333EA' }
         ];
         const starIcon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26 6.6.57-5 4.36 1.5 6.45L12 16.9 5.99 19.64l1.5-6.45-5-4.36 6.6-.57z"/></svg>';
         const shieldIcon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg>';
@@ -20264,6 +20278,250 @@ width: 2rem;
 
     
     
+    // ---- fix490: মিটিং ডেট + অ্যাপে ঢুকলেই বড় পপ-আপ ----
+    function meetingIdFor(date, time, place) {
+        let h = 5381; const t = date + '|' + time + '|' + place;
+        for (let i = 0; i < t.length; i++) h = (((h << 5) + h + t.charCodeAt(i)) >>> 0);
+        return 'mtg-' + date + '-' + time.replace(':', '') + '-' + h.toString(36);
+    }
+    function normalizeMeeting(m) {
+        if (!m || typeof m !== 'object') return null;
+        const date = String(m.date || ''); const time = String(m.time || '');
+        const place = String(m.place || '').trim().slice(0, 120);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return null;
+        const id = String(m.id || '') || meetingIdFor(date, time, place);
+        return { id: id, date: date, time: time, place: place, updatedAt: Number(m.updatedAt) || 0 };
+    }
+    function meetingDateTime(m) {
+        if (!m) return null;
+        const d = String(m.date || '').split('-').map(Number);
+        const t = String(m.time || '').split(':').map(Number);
+        if (d.length !== 3 || t.length !== 2 || !d[0] || !d[1] || !d[2]) return null;
+        return new Date(d[0], d[1] - 1, d[2], t[0] || 0, t[1] || 0, 0, 0);
+    }
+    function formatMeetingTime(time) {
+        const t = String(time || '').split(':').map(Number);
+        if (t.length !== 2 || isNaN(t[0]) || isNaN(t[1])) return String(time || '');
+        let h = t[0] % 12; if (!h) h = 12;
+        return h + ':' + pad2(t[1]) + ' ' + (t[0] < 12 ? 'AM' : 'PM');
+    }
+    function meetingPeriodBN(time) {
+        const h = Number(String(time || '').split(':')[0]) || 0;
+        if (h >= 4 && h < 12) return 'সকাল';
+        if (h >= 12 && h < 16) return 'দুপুর';
+        if (h >= 16 && h < 19) return 'বিকাল';
+        return 'রাত';
+    }
+    function meetingDescText(me, m) {
+        const name = me && me.name ? String(me.name).trim() : '';
+        const when = (m.date === getTodayStr() ? 'আজ ' : '') + formatDateBN(m.date) + ' (' + getWeekdayBN(m.date) + ') ' + formatMeetingTime(m.time);
+        return (name ? name + ', ' : '') + when + '-এ মিটিং আছে।' + (m.place ? ' স্থান: ' + m.place + '।' : '') + ' সবাই উপস্থিত থাকুন।';
+    }
+    function canSetMeeting(user) { return isMainAdmin(user) || isSubAdminActive(user); }
+    function setMeetingDraftField(field, value) {
+        if (!state.meetingDraft) {
+            const saved = normalizeMeeting(state.meeting);
+            state.meetingDraft = saved ? { date: saved.date, time: saved.time, place: saved.place } : { date: getTodayStr(), time: '20:00', place: '' };
+        }
+        state.meetingDraft[field] = value;
+        if (field !== 'place') render();
+    }
+    function saveMeeting() {
+        if (!canSetMeeting(getCurrentUser())) { showToast('দুঃখিত, মিটিং ডেট সেট করার অনুমতি আপনার নেই।', 'error'); return; }
+        const draft = state.meetingDraft || {};
+        const date = (document.getElementById('meeting-date')?.value || draft.date || '').trim();
+        const time = (document.getElementById('meeting-time')?.value || draft.time || '').trim();
+        const place = (document.getElementById('meeting-place')?.value || draft.place || '').trim().slice(0, 120);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) { showToast('মিটিংয়ের তারিখ ও সময় ঠিক করে দিন।', 'error'); return; }
+        if (!place) { showToast('উপস্থিতির স্থান লিখুন।', 'error'); return; }
+        const dt = meetingDateTime({ date: date, time: time });
+        if (!dt || dt.getTime() <= Date.now()) { showToast('অতীতের তারিখ/সময়ে মিটিং সেট করা যাবে না।', 'error'); return; }
+        state.meeting = { id: meetingIdFor(date, time, place), date: date, time: time, place: place, updatedAt: Date.now() };
+        state.meetingDraft = { date: date, time: time, place: place };
+        saveData();
+        showToast(state.smsAccess ? 'মিটিং ডেট সেট হয়েছে — মিটিংয়ের ২ ঘণ্টা আগে সবার কাছে নোটিফিকেশন ও SMS যাবে।' : 'মিটিং ডেট সেট হয়েছে — মিটিংয়ের ২ ঘণ্টা আগে সবার কাছে নোটিফিকেশন যাবে। SMS Access ON থাকলে SMS-ও যাবে।', 'success');
+        render();
+    }
+    function clearMeeting() {
+        if (!canSetMeeting(getCurrentUser())) { showToast('দুঃখিত, মিটিং ডেট মুছার অনুমতি আপনার নেই।', 'error'); return; }
+        state.meeting = null;
+        state.meetingDraft = { date: getTodayStr(), time: '20:00', place: '' };
+        saveData();
+        showToast('মিটিং ডেট মুছে ফেলা হয়েছে।', 'info');
+        render();
+    }
+    function renderAdminMeeting() {
+        const saved = normalizeMeeting(state.meeting);
+        const draft = state.meetingDraft || (saved ? { date: saved.date, time: saved.time, place: saved.place } : { date: getTodayStr(), time: '20:00', place: '' });
+        const dt = meetingDateTime(draft);
+        let reminderLine = '';
+        if (dt) {
+            const r = new Date(dt.getTime() - 2 * 3600 * 1000);
+            const rDate = r.getFullYear() + '-' + pad2(r.getMonth() + 1) + '-' + pad2(r.getDate());
+            reminderLine = formatDateBN(rDate) + ' (' + getWeekdayBN(rDate) + ') ' + formatMeetingTime(pad2(r.getHours()) + ':' + pad2(r.getMinutes()));
+        }
+        return `
+                <div class="space-y-5 animate-fade-up">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← হোমে ফিরুন</button>
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div style="background:#9333EA;color:#FFFFFF;padding:14px;text-align:center;font-weight:800;font-size:16px">📅 মিটিং ডেট</div>
+                        <div class="p-5 space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 mb-1.5">তারিখ</label>
+                                    <input id="meeting-date" type="date" value="${escapeHtml(draft.date || '')}" data-fn-change="setMeetingDraftField" data-args-change="s:date|tv" class="w-full h-14 px-3 rounded-2xl border border-slate-300 focus:border-violet-500 outline-none text-sm font-extrabold text-slate-800 text-center">
+                                    <div class="text-[11px] font-bold text-slate-400 text-center mt-1">${escapeHtml(getWeekdayBN(draft.date || ''))}</div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 mb-1.5">সময়</label>
+                                    <input id="meeting-time" type="time" value="${escapeHtml(draft.time || '')}" data-fn-change="setMeetingDraftField" data-args-change="s:time|tv" class="w-full h-14 px-3 rounded-2xl border border-slate-300 focus:border-violet-500 outline-none text-sm font-extrabold text-slate-800 text-center">
+                                    <div class="text-[11px] font-bold text-slate-400 text-center mt-1">${escapeHtml(meetingPeriodBN(draft.time || ''))}</div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1.5">উপস্থিতির স্থান</label>
+                                <input id="meeting-place" type="text" value="${escapeHtml(draft.place || '')}" data-fn-input="setMeetingDraftField" data-args-input="s:place|tv" placeholder="স্থান লিখুন (যেমন: ছাত্রাবাসের ডাইনিং রুম)" class="w-full h-14 px-4 rounded-2xl border border-slate-300 focus:border-violet-500 outline-none text-sm font-extrabold text-slate-800 text-center">
+                            </div>
+                            <button data-fn-click="saveMeeting" class="w-full py-3.5 rounded-full text-white text-sm font-extrabold shadow-sm transition" style="background:#9333EA">মিটিং ডেট সেট করুন</button>
+                            <p class="text-xs text-slate-500 leading-relaxed text-center">তারিখ, সময় আর স্থান বসিয়ে সেট করলেই হবে। রিমাইন্ডার অটো যাবে মিটিংয়ের <b>২ ঘণ্টা আগে</b>${reminderLine ? ' — নোটিফিকেশন + SMS যাবে <b>' + escapeHtml(reminderLine) + '</b>-এ' : ''}। সময় বদলালে রিমাইন্ডারের সময়ও সাথে সাথে বদলে যাবে।</p>
+                            ${saved ? `
+                            <div class="rounded-2xl border p-4 text-center space-y-1" style="background:#F4EAFE;border-color:#DDD6FE">
+                                <div class="text-[11px] font-extrabold" style="color:#9333EA">সেট করা মিটিং</div>
+                                <div class="text-sm font-extrabold text-slate-900">${escapeHtml(formatDateBN(saved.date))} (${escapeHtml(getWeekdayBN(saved.date))}) • ${escapeHtml(formatMeetingTime(saved.time))}</div>
+                                <div class="text-xs font-bold text-slate-600">উপস্থিতির স্থান: ${escapeHtml(saved.place)}</div>
+                                <button data-fn-click="clearMeeting" class="mt-2 px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-extrabold transition">মিটিং ডেট মুছুন</button>
+                            </div>` : ''}
+                        </div>
+                    </div>
+                </div>`;
+    }
+
+    // অ্যাপে প্রথম ঢুকলেই বড় পপ-আপ: জরুরি ঘোষণা / সারাদিনের মিল OFF /
+    // মিটিংয়ের দিন / মিটিং রিমাইন্ডার (২ ঘণ্টা আগে)। প্রতিটা একবারই
+    // দেখায় (ডিভাইসে মনে রাখা হয়), একটার পর একটা আসে।
+    const ENTRY_POPUP_SEEN_KEY = 'mess_entry_popup_v1';
+    let entryPopupQueue = [];
+    let entryPopupShowing = false;
+    function entryPopupSeenSet(userId) {
+        try {
+            const arr = JSON.parse(localStorage.getItem(ENTRY_POPUP_SEEN_KEY) || '[]');
+            const prefix = userId + '|';
+            return new Set((Array.isArray(arr) ? arr : []).filter(x => typeof x === 'string' && x.indexOf(prefix) === 0).map(x => x.slice(prefix.length)));
+        } catch (e) { return new Set(); }
+    }
+    function markEntryPopupSeen(userId, key) {
+        try {
+            let arr = [];
+            try { arr = JSON.parse(localStorage.getItem(ENTRY_POPUP_SEEN_KEY) || '[]'); } catch (e) { arr = []; }
+            if (!Array.isArray(arr)) arr = [];
+            const full = userId + '|' + key;
+            if (!arr.includes(full)) arr.push(full);
+            localStorage.setItem(ENTRY_POPUP_SEEN_KEY, JSON.stringify(arr.slice(-80)));
+        } catch (e) {}
+    }
+    function entryPopupHtml(kind) {
+        const today = getTodayStr();
+        const datePill = (dateStr, color, bg, border) => `<div class="inline-block px-4 py-1.5 rounded-full text-[13px] font-extrabold" style="color:${color};background:${bg};border:1px solid ${border}">${escapeHtml(formatDateBN(dateStr))} • ${escapeHtml(getWeekdayBN(dateStr))}</div>`;
+        const okBtn = `<button data-fn-click="dismissEntryPopup" class="w-full rounded-full text-white font-extrabold shadow-sm transition" style="height:54px;font-size:16px;background:linear-gradient(90deg,#F87171,#E11D48)">বুঝেছি</button>`;
+        const iconCircle = (emoji, bg, border) => `<div class="mx-auto flex items-center justify-center rounded-full" style="width:84px;height:84px;background:${bg};border:1px solid ${border};font-size:38px;line-height:1">${emoji}</div>`;
+        if (kind === 'urgent') {
+            const urgent = (state.urgentAnnouncement || '').trim();
+            return `<div data-entry-popup="urgent" class="text-center space-y-4" style="padding:28px 22px">
+                ${iconCircle('📣', '#FFF1F2', '#FECDD3')}
+                <h3 class="font-extrabold" style="font-size:26px;color:#BE123C">জরুরি ঘোষণা</h3>
+                <div>${datePill(today, '#BE123C', '#FFF1F2', '#FECDD3')}</div>
+                <p class="font-bold text-slate-900 whitespace-pre-line" style="font-size:16px;line-height:1.6">${escapeHtml(urgent)}</p>
+                ${okBtn}
+            </div>`;
+        }
+        if (kind === 'mealoff') {
+            const slotBox = (label) => `<div class="flex-1 rounded-2xl py-3" style="background:#FFF7F7;border:1px solid #FECDD3"><div class="text-sm font-extrabold text-slate-800">${label}</div><div class="text-sm font-extrabold" style="color:#E11D48">OFF</div></div>`;
+            return `<div data-entry-popup="mealoff" class="text-center space-y-4" style="padding:28px 22px">
+                ${iconCircle('🚫', '#FFF1F2', '#FECDD3')}
+                <h3 class="font-extrabold" style="font-size:25px;color:#BE123C">আজ সারাদিনের মিল OFF</h3>
+                <div>${datePill(today, '#BE123C', '#FFF1F2', '#FECDD3')}</div>
+                <div class="flex gap-2.5">${slotBox('দুপুর')}${slotBox('রাত')}${slotBox('সকাল')}</div>
+                <p class="font-bold text-slate-900" style="font-size:15px">আজ কোনো বেলার মিল চলবে না।</p>
+                ${okBtn}
+            </div>`;
+        }
+        const m = normalizeMeeting(state.meeting);
+        if (!m) return '';
+        return `<div data-entry-popup="meeting" class="text-center space-y-4" style="padding:28px 22px">
+            ${iconCircle('📅', '#F4EAFE', '#DDD6FE')}
+            <h3 class="font-extrabold" style="font-size:26px;color:#9333EA">আজ মিটিং আছে</h3>
+            <div>${datePill(m.date, '#9333EA', '#F4EAFE', '#DDD6FE')}</div>
+            <div class="font-extrabold text-slate-900" style="font-size:30px;line-height:1.1">${escapeHtml(formatMeetingTime(m.time))}</div>
+            ${m.place ? `<div class="rounded-2xl py-3 px-4" style="background:#FAF5FF;border:1px solid #DDD6FE"><div class="text-[11px] font-extrabold" style="color:#9333EA">উপস্থিতির স্থান</div><div class="text-base font-extrabold text-slate-900">${escapeHtml(m.place)}</div></div>` : ''}
+            <p class="font-bold text-slate-900" style="font-size:15px;line-height:1.6">সবাইকে মিটিংয়ে উপস্থিত থাকার অনুরোধ করা হলো।</p>
+            ${okBtn}
+        </div>`;
+    }
+    function showNextEntryPopup(user) {
+        const item = entryPopupQueue.shift();
+        if (!item) { entryPopupShowing = false; return; }
+        const html = entryPopupHtml(item.kind);
+        if (!html) { showNextEntryPopup(user); return; }
+        entryPopupShowing = true;
+        markEntryPopupSeen(user.id, item.key);
+        openModal(html);
+        const root = document.getElementById('modal-root');
+        if (root) root.onclick = null;
+        try { ntfChime(); } catch (e) {}
+    }
+    function dismissEntryPopup() {
+        closeModal();
+        entryPopupShowing = false;
+        const user = getCurrentUser();
+        if (user && entryPopupQueue.length) showNextEntryPopup(user);
+    }
+    function maybeShowEntryPopups(user) {
+        try {
+            if (!user || window.__spl || isSheetEntry()) return;
+            if (isOriginalMainAdmin(user)) return;
+            if ((isSubAdminActive(user) || isMasterAdmin(user)) && state.panelMode === 'admin') return;
+            if (entryPopupShowing || entryPopupQueue.length) return;
+            const root = document.getElementById('modal-root');
+            if (root && !root.classList.contains('hidden')) return;
+            const ae = document.activeElement;
+            if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
+            const seen = entryPopupSeenSet(user.id);
+            const today = getTodayStr();
+            const items = [];
+            const urgent = (state.urgentAnnouncement || '').trim();
+            if (urgent) {
+                const key = 'urgent:' + urgentNotifId(urgent);
+                if (!seen.has(key)) items.push({ kind: 'urgent', key: key });
+            }
+            const tp = today.split('-').map(Number);
+            const todayMonthLoaded = (tp[0] === state.selectedYear && tp[1] - 1 === state.selectedMonth) || !!monthCache[monthKey(tp[0], tp[1] - 1)];
+            if (!todayMonthLoaded) ensureCollectMonthLoaded(today);
+            else if (isAllDayMealOff(today)) {
+                const key = 'mealoff:' + today;
+                if (!seen.has(key)) items.push({ kind: 'mealoff', key: key });
+            }
+            const m = normalizeMeeting(state.meeting);
+            if (m) {
+                const dt = meetingDateTime(m);
+                const now = Date.now();
+                const remindDue = dt && now >= dt.getTime() - 2 * 3600 * 1000 && now < dt.getTime();
+                if (remindDue) {
+                    const key = 'meetingremind:' + m.id;
+                    if (!seen.has(key)) items.push({ kind: 'meeting', key: key });
+                    if (m.date === today) markEntryPopupSeen(user.id, 'meeting:' + m.id);
+                } else if (m.date === today) {
+                    const key = 'meeting:' + m.id;
+                    if (!seen.has(key)) items.push({ kind: 'meeting', key: key });
+                }
+            }
+            if (!items.length) return;
+            entryPopupQueue = items;
+            showNextEntryPopup(user);
+        } catch (e) {}
+    }
+    setInterval(function () { const u = getCurrentUser(); if (u) maybeShowEntryPopups(u); }, 20000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { const u = getCurrentUser(); if (u) maybeShowEntryPopups(u); } });
+
     const NOTIF_SEEN_KEY = 'mess_notif_seen_v1';
     function getSeenNotifIds() {
         try {
@@ -20333,7 +20591,7 @@ width: 2rem;
         const _key = perfDataVersion + '|' + perfLengthsFingerprint() + '|' + perfBazarFingerprint() + '|' + (_me ? _me.id : '') + '|' + getTodayStr() + '|' +
             _now.getHours() + ':' + _now.getMinutes() + '|' + (state.memberMealAccess ? 1 : 0) + (state.mealCollectAccess ? 1 : 0) + (state.scanMealCollectAccess !== false ? 1 : 0) + '|' +
             _dismissed.length + '|' + (_dismissed[_dismissed.length - 1] || '') + '|' +
-            (typeof state.urgentAnnouncement === 'string' ? state.urgentAnnouncement : '');
+            (typeof state.urgentAnnouncement === 'string' ? state.urgentAnnouncement : '') + '|' + JSON.stringify(state.meeting || null);
         if (perfNotifCache.key === _key) return perfNotifCache.value;
         const _value = getNotificationsUncached();
         perfNotifCache = { key: _key, value: _value };
@@ -20447,6 +20705,14 @@ width: 2rem;
         const urgent = (state.urgentAnnouncement || '').trim();
         if (urgent) {
             items.push({ id: urgentNotifId(urgent), kind: 'urgent', date: today, title: 'জরুরি ঘোষণা', desc: `${namePrefix}আপনার জন্য জরুরি ঘোষণা (${dmy(today)}): ${urgent}` });
+        }
+        const _meeting = normalizeMeeting(state.meeting);
+        if (_meeting && me.role !== 'admin') {
+            const _mdt = meetingDateTime(_meeting);
+            const _mend = _mdt ? new Date(_mdt.getFullYear(), _mdt.getMonth(), _mdt.getDate(), 23, 59, 59).getTime() : 0;
+            if (_mdt && Date.now() >= _mdt.getTime() - 2 * 3600 * 1000 && Date.now() <= _mend) {
+                items.push({ id: 'ntf:meeting:' + _meeting.id, kind: 'meeting', date: _meeting.date, title: 'মিটিং', desc: meetingDescText(me, _meeting) });
+            }
         }
         
         
@@ -23455,7 +23721,7 @@ width: 2rem;
     function toggleSmsSelectIfActive(id){if(smsSelectedIds.length)toggleSmsSelect(id);}
     function toggleSmsSelect(id){const i=smsSelectedIds.indexOf(id);if(i>=0)smsSelectedIds.splice(i,1);else smsSelectedIds.push(id);const row=document.querySelector('[data-sms-row="'+id+'"]');const mark=row?row.querySelector('[data-sms-mark]'):null;if(mark&&smsSelectedIds.length){const on=smsSelectedIds.includes(id);mark.textContent=on?'✓':'';mark.style.background=on?'#DC2626':'#fff';const btn=document.querySelector('[data-sms-delete-btn]');if(btn)btn.textContent='ডিলিট ('+smsSelectedIds.length+')';}else render();}
     function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;appConfirmDelete(smsOuterSelectedUsers.length+' জন মেম্বারের সব SMS হিস্ট্রি ডিলিট করবেন?',()=>{markDeletedIds((state.smsLogs||[]).filter(l=>smsOuterSelectedUsers.includes(l.userId)).map(l=>l.id));state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));smsOuterSelectedUsers=[];saveData();render();});} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;appConfirmDelete(smsSelectedIds.length+'টি SMS হিস্ট্রি ডিলিট করবেন?',()=>{markDeletedIds(smsSelectedIds.slice());state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));smsSelectedIds=[];saveData();render();});}
-    function smsLogKindLabel(kind) { return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : 'বাকির SMS'; }
+    function smsLogKindLabel(kind) { return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : kind === 'meeting' ? 'মিটিংয়ের SMS' : 'বাকির SMS'; }
     function smsLogBadge(status) {
         const sent = status === 'sent';
         const color = sent ? '#059669' : '#DC2626';
@@ -23648,6 +23914,7 @@ width: 2rem;
         else if (state.activeTab === 'membercardscan') content = renderMemberCardScan();
         else if (state.activeTab === 'deletehistory') content = renderAdminDeleteHistory();
         else if (state.activeTab === 'announcement') content = renderAdminAnnouncement();
+        else if (state.activeTab === 'meeting') content = renderAdminMeeting();
         else if (state.activeTab === 'mealaccess') content = renderAdminMealAccess();
         else if (state.activeTab === 'mealcollect') content = renderAdminMealCollect();
         else if (state.activeTab === 'nazardari') content = renderAdminNazardari();
@@ -23659,7 +23926,7 @@ width: 2rem;
         // মাস-স্কোপ (2026-12-11, সুরক্ষা): বরাদ্দের বাইরের মাসে সাব-অ্যাডমিন
         // কোনো পেজের কনটেন্টই দেখতে পাবেন না — মাসের বার উপরে থাকায় সেখান
         // থেকে বরাদ্দ মাসে ফিরতে পারবেন (বারে শুধু বরাদ্দ মাসই দেখায়)
-        if (subAdmin && state.activeTab !== 'announcement' && !isMonthAllocatedForUser(user, state.selectedYear, state.selectedMonth)) {
+        if (subAdmin && state.activeTab !== 'announcement' && state.activeTab !== 'meeting' && !isMonthAllocatedForUser(user, state.selectedYear, state.selectedMonth)) {
             const _noAccessMonths = formatSubAdminMonths(user);
             content = `
                     <div class="bg-white rounded-3xl border p-6 sm:p-8 text-center space-y-3" style="border-color:#DDD6FE">
@@ -26361,6 +26628,11 @@ width: 2rem;
     }
     function menuGoAdminDeleteHistory() { sideMenuOpen = false; setActiveTab('deletehistory'); }
     function menuGoAdminAnnouncement() { sideMenuOpen = false; setActiveTab('announcement'); }
+    function menuGoAdminMeeting() {
+        const saved = normalizeMeeting(state.meeting);
+        state.meetingDraft = saved ? { date: saved.date, time: saved.time, place: saved.place } : { date: getTodayStr(), time: '20:00', place: '' };
+        sideMenuOpen = false; setActiveTab('meeting');
+    }
     function menuGoAdminMealAccess() { sideMenuOpen = false; setActiveTab('mealaccess'); }
     function menuGoAdminNazardari() { sideMenuOpen = false; setActiveTab('nazardari'); }
     function menuGoAdminMemberOnline() {
@@ -27148,6 +27420,7 @@ ${drawerShowMain ? `
         // এই ব্যবহারকারীর জন্য অপঠিত মেসেজ থাকলে নোটিফিকেশন হিসেবে
         // পপআপে দেখানো হলো (কোথা থেকে এসেছে তা কোথাও লেখা থাকে না)
         maybeShowUserMessages(user);
+        maybeShowEntryPopups(user);
         // মাসের বারের স্ক্রল ঠিক করা — সিলেক্ট করা মাসটি বারের মধ্যে
         // দৃশ্যমান থাকে, ক্লিকের পর বার আর জানুয়ারিতে ফিরে যায় না;
         // rAF-এ চালানো হয়, যাতে লেআউট বসার পরে মাপা হয় — প্রথম
@@ -27324,6 +27597,11 @@ ${drawerShowMain ? `
         doPrintIdCards: doPrintIdCards,
         menuGoAdminDeleteHistory: menuGoAdminDeleteHistory,
         menuGoAdminAnnouncement: menuGoAdminAnnouncement,
+        menuGoAdminMeeting: menuGoAdminMeeting,
+        saveMeeting: saveMeeting,
+        clearMeeting: clearMeeting,
+        setMeetingDraftField: setMeetingDraftField,
+        dismissEntryPopup: dismissEntryPopup,
         menuGoAdminMealAccess: menuGoAdminMealAccess,
         menuGoAdminNazardari: menuGoAdminNazardari,
         menuGoAdminMemberOnline: menuGoAdminMemberOnline,
