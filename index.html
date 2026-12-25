@@ -24274,6 +24274,137 @@ width: 2rem;
             scanCollectCamStream = null;
         }
     }
+    /* নিজস্ব Code128 ডিকোডার (BarcodeDetector না থাকলেও ক্যামেরায় স্ক্যান হবে) */
+    const CODE128_VALUE_BY_PATTERN = {};
+    CODE128_PATTERNS.forEach(function (p, i) { CODE128_VALUE_BY_PATTERN[p] = i; });
+    function decodeCode128Seq(runs) {
+        // runs: কালো থেকে শুরু, পর্যায়ক্রমে কালো/সাদা দৈর্ঘ্য
+        const groupValue = function (i, count, modules) {
+            if (i + count > runs.length) return null;
+            const total = runs.slice(i, i + count).reduce((a, b) => a + b, 0);
+            if (!total) return null;
+            const unit = total / modules;
+            let pat = '', sum = 0;
+            for (let k = 0; k < count; k++) {
+                const w = Math.max(1, Math.min(4, Math.round(runs[i + k] / unit)));
+                pat += String(w); sum += w;
+            }
+            if (sum !== modules) return null;
+            const v = CODE128_VALUE_BY_PATTERN[pat];
+            return v === undefined ? null : v;
+        };
+        const finish = function (values) {
+            if (values.length < 5 || values[0] !== 104 || values[values.length - 1] !== 106) return null;
+            const data = values.slice(1, -2);
+            const check = values[values.length - 2];
+            let sum = 104;
+            data.forEach(function (v, idx) { sum += v * (idx + 1); });
+            if (sum % 103 !== check) return null;
+            let text = '';
+            for (const v of data) {
+                if (v > 94) return null;
+                text += String.fromCharCode(v + 32);
+            }
+            return text;
+        };
+        const values = [];
+        let i = 0;
+        while (i + 6 <= runs.length && values.length <= 40) {
+            if (values.length >= 3 && groupValue(i, 7, 13) === 106) {
+                const text = finish(values.concat([106]));
+                if (text) return text;
+            }
+            const v = groupValue(i, 6, 11);
+            if (v === null) return null;
+            values.push(v);
+            i += 6;
+        }
+        return null;
+    }
+    function decodeCode128Runs(colorRuns) {
+        // colorRuns: [{black:boolean,len:number}]
+        const tries = [colorRuns, colorRuns.slice().reverse()];
+        for (const arr of tries) {
+            for (let s = 0; s < arr.length; s++) {
+                if (!arr[s].black) continue;
+                const runs = arr.slice(s).map(r => r.len);
+                const text = decodeCode128Seq(runs);
+                if (text) return text;
+            }
+        }
+        return null;
+    }
+    function scanlineRuns(lums) {
+        let mn = 255, mx = 0;
+        for (const v of lums) { if (v < mn) mn = v; if (v > mx) mx = v; }
+        if (mx - mn < 45) return null;
+        const thr = (mn + mx) / 2;
+        const runs = [];
+        let black = lums[0] < thr, len = 1;
+        for (let i = 1; i < lums.length; i++) {
+            const b = lums[i] < thr;
+            if (b === black) len++;
+            else { runs.push({ black: black, len: len }); black = b; len = 1; }
+        }
+        runs.push({ black: black, len: len });
+        return runs;
+    }
+    let scanCollectCanvas = null;
+    function decodeBarcodeFromVideo(video) {
+        if (!video || video.readyState < 2 || !video.videoWidth) return null;
+        const scale = Math.min(1, 1100 / video.videoWidth);
+        const w = Math.max(320, Math.round(video.videoWidth * scale));
+        const h = Math.max(240, Math.round(video.videoHeight * scale));
+        if (!scanCollectCanvas) scanCollectCanvas = document.createElement('canvas');
+        const cv = scanCollectCanvas;
+        if (cv.width !== w) cv.width = w;
+        if (cv.height !== h) cv.height = h;
+        const ctx = cv.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return null;
+        ctx.drawImage(video, 0, 0, w, h);
+        let img;
+        try { img = ctx.getImageData(0, 0, w, h); } catch (e) { return null; }
+        const d = img.data;
+        const lumAt = function (x, y) {
+            const o = (y * w + x) * 4;
+            return (d[o] * 299 + d[o + 1] * 587 + d[o + 2] * 114) / 1000;
+        };
+        // আড়াআড়ি বারকোড (কার্ডের পেছনে): সারি ধরে
+        for (let f = 0.18; f <= 0.83; f += 0.045) {
+            const y = Math.floor(h * f);
+            const lums = new Array(w);
+            for (let x = 0; x < w; x++) lums[x] = lumAt(x, y);
+            const runs = scanlineRuns(lums);
+            if (runs) { const t = decodeCode128Runs(runs); if (t) return t; }
+        }
+        // খাড়া বারকোড (কার্ডের সামনে): কলাম ধরে
+        for (let f = 0.12; f <= 0.89; f += 0.045) {
+            const x = Math.floor(w * f);
+            const lums = new Array(h);
+            for (let y = 0; y < h; y++) lums[y] = lumAt(x, y);
+            const runs = scanlineRuns(lums);
+            if (runs) { const t = decodeCode128Runs(runs); if (t) return t; }
+        }
+        return null;
+    }
+    function startScanCollectDecodeLoop() {
+        if (scanCollectCamTimer) clearInterval(scanCollectCamTimer);
+        let detector = null;
+        if ('BarcodeDetector' in window) {
+            try { detector = new window.BarcodeDetector({ formats: ['code_128'] }); } catch (e) { detector = null; }
+        }
+        scanCollectCamTimer = setInterval(function () {
+            const vv = document.getElementById('scan-collect-video');
+            if (!vv || vv.readyState < 2 || scanCollectBusy || scanCollectMemberId) return;
+            const own = decodeBarcodeFromVideo(vv);
+            if (own) { handleScanCollectCode(own); return; }
+            if (detector) {
+                detector.detect(vv).then(function (codes) {
+                    if (codes && codes.length && codes[0].rawValue) handleScanCollectCode(codes[0].rawValue);
+                }).catch(() => {});
+            }
+        }, 300);
+    }
     function scanCollectCamErrorText(err) {
         const name = (err && err.name) ? err.name : 'UnknownError';
         if (name === 'NotAllowedError' || name === 'SecurityError')
@@ -24282,13 +24413,20 @@ width: 2rem;
             return 'ক্যামেরা পাওয়া যায়নি (' + name + ') — ম্যানুয়ালি করুন বা স্ক্যানার ডিভাইস ব্যবহার করুন।';
         if (name === 'NotReadableError' || name === 'AbortError')
             return 'ক্যামেরা চালু হয়নি (' + name + ') — অন্য অ্যাপে ক্যামেরা চললে বন্ধ করে আবার চেষ্টা করুন।';
+        if (name === 'TimeoutError')
+            return 'ক্যামেরা চালু হতে দেরি হচ্ছে (TimeoutError) — আবার ক্যামেরা চালু করুন বাটনে চাপ দিন।';
         return 'ক্যামেরা চালু হয়নি (' + name + ') — আবার চেষ্টা করুন, না হলে ম্যানুয়ালি করুন।';
     }
-    function setScanCollectCamUi(running, msgText) {
+    function setScanCollectCamUi(running, msgText, starting) {
         const m = document.getElementById('scan-collect-cam-msg');
         if (m && msgText) m.textContent = msgText;
         const b = document.getElementById('scan-collect-cam-btn');
-        if (b) b.style.display = running ? 'none' : '';
+        if (b) {
+            b.style.display = running ? 'none' : '';
+            b.disabled = !!starting;
+            b.textContent = starting ? 'ক্যামেরা চালু হচ্ছে…' : 'ক্যামেরা চালু করুন';
+            b.style.opacity = starting ? '0.65' : '';
+        }
     }
     function playScanCollectVideo(video) {
         if (!video) return;
@@ -24297,6 +24435,7 @@ width: 2rem;
         else video.onloadedmetadata = go;
     }
     function restartScanCollectCamera() {
+        setScanCollectCamUi(false, 'ক্যামেরা চালু হচ্ছে…', true);
         stopScanCollectCamera();
         scanCollectCamStarting = false;
         startScanCollectCamera();
@@ -24311,13 +24450,15 @@ width: 2rem;
             return;
         }
         if (scanCollectCamStream) {
-            video.srcObject = scanCollectCamStream;
+            if (video.srcObject !== scanCollectCamStream) video.srcObject = scanCollectCamStream;
             playScanCollectVideo(video);
             setScanCollectCamUi(true, 'কার্ডের বারকোড ক্যামেরার সামনে ধরুন');
+            startScanCollectDecodeLoop();
             return;
         }
         if (scanCollectCamStarting) return;
         scanCollectCamStarting = true;
+        setScanCollectCamUi(false, 'ক্যামেরা চালু হচ্ছে…', true);
         const tries = [
             { video: { facingMode: { ideal: 'environment' } }, audio: false },
             { video: { facingMode: 'environment' }, audio: false },
@@ -24329,30 +24470,31 @@ width: 2rem;
                 setScanCollectCamUi(false, scanCollectCamErrorText(lastErr));
                 return;
             }
+            let settled = false;
+            const timeoutId = setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                const e = new Error('timeout'); e.name = 'TimeoutError';
+                attempt(i + 1, e);
+            }, 7000);
             navigator.mediaDevices.getUserMedia(tries[i]).then(function (stream) {
+                if (settled) { try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} return; }
+                settled = true;
+                clearTimeout(timeoutId);
                 scanCollectCamStarting = false;
                 scanCollectCamStream = stream;
                 const v = document.getElementById('scan-collect-video');
                 if (!v || scanCollectMemberId) { stopScanCollectCamera(); return; }
                 v.srcObject = stream;
                 playScanCollectVideo(v);
-                if (!('BarcodeDetector' in window)) {
-                    setScanCollectCamUi(true, 'এই ব্রাউজারে বারকোড পড়া যাচ্ছে না — ম্যানুয়ালি করুন বা স্ক্যানার ডিভাইস ব্যবহার করুন।');
-                    return;
-                }
                 setScanCollectCamUi(true, 'কার্ডের বারকোড ক্যামেরার সামনে ধরুন');
-                let detector = null;
-                try { detector = new window.BarcodeDetector({ formats: ['code_128'] }); } catch (e) { detector = null; }
-                if (!detector) return;
-                if (scanCollectCamTimer) clearInterval(scanCollectCamTimer);
-                scanCollectCamTimer = setInterval(function () {
-                    const vv = document.getElementById('scan-collect-video');
-                    if (!vv || vv.readyState < 2 || scanCollectBusy || scanCollectMemberId) return;
-                    detector.detect(vv).then(function (codes) {
-                        if (codes && codes.length && codes[0].rawValue) handleScanCollectCode(codes[0].rawValue);
-                    }).catch(() => {});
-                }, 350);
-            }).catch(function (err) { attempt(i + 1, err); });
+                startScanCollectDecodeLoop();
+            }).catch(function (err) {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timeoutId);
+                attempt(i + 1, err);
+            });
         };
         attempt(0, null);
     }
