@@ -19139,8 +19139,8 @@ width: 2rem;
     }
 
     function idCardHeadlineHtml(title, subtitle, inverted) {
-        return '<div style="position:absolute;top:0;left:0;right:0;height:14.7cqw;background:' + (inverted ? '#FFFFFF' : '#0D9488') + ';text-align:center">' +
-            '<div style="color:' + (inverted ? '#0D9488' : '#FFFFFF') + ';font-weight:700;font-size:5.3cqw;line-height:1.25;padding-top:1.9cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + title + '</div>' +
+        return '<div style="position:absolute;top:' + (inverted ? '0' : '-0.65cqw') + ';left:' + (inverted ? '0' : '-0.65cqw') + ';right:' + (inverted ? '0' : '-0.65cqw') + ';height:' + (inverted ? '14.7cqw' : '15.35cqw') + ';background:' + (inverted ? '#FFFFFF' : '#0D9488') + ';text-align:center">' +
+            '<div style="color:' + (inverted ? '#0D9488' : '#FFFFFF') + ';font-weight:700;font-size:5.3cqw;line-height:1.25;padding-top:' + (inverted ? '1.9cqw' : '2.55cqw') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + title + '</div>' +
             '<div style="color:' + (inverted ? '#0F766E' : '#CCFBF1') + ';font-size:3.05cqw;line-height:1.3">' + subtitle + '</div>' +
             '</div>' +
             '<div style="position:absolute;top:14.4cqw;left:0;right:0;height:0.6cqw;background:#045C54"></div>';
@@ -19191,7 +19191,7 @@ width: 2rem;
                       ['মোবাইল', escapeHtml(mobile)],
                       ['জয়েন', escapeHtml(idCardJoinDate(user))]];
         const rowsHtml = rows.map((r, i) =>
-            '<div class="idcard-row" style="position:absolute;left:32.35cqw;top:' + (31.2 + i * 5.29).toFixed(2) + 'cqw;width:43.5cqw;height:4.7cqw;background:#FFFFFF;border:0.2cqw solid #CCFBF1;border-radius:0.98cqw;box-sizing:border-box;overflow:hidden">' +
+            '<div class="idcard-row" style="position:absolute;left:32.35cqw;top:' + (32 + i * 5.29).toFixed(2) + 'cqw;width:43.5cqw;height:4.7cqw;background:#FFFFFF;border:0.2cqw solid #CCFBF1;border-radius:0.98cqw;box-sizing:border-box;overflow:hidden">' +
             '<span style="position:absolute;left:0;top:0;bottom:0;width:19cqw;background:#F0FDFA"></span>' +
             '<span style="position:absolute;left:1.37cqw;top:50%;transform:translateY(-50%);font-size:3.33cqw;color:#4B5563;white-space:nowrap">' + r[0] + '</span>' +
             '<span class="idcard-value' + (i === 2 ? ' idcard-join-value' : '') + '" style="position:absolute;left:21.5cqw;top:50%;transform:translateY(calc(-50% + ' + (i === 2 ? '0.30cqw' : '0cqw') + '));font-size:' + (i === 2 ? '2.63cqw' : '3.1cqw') + ';font-weight:400;color:#111827;white-space:nowrap;line-height:1">' + r[1] + '</span></div>'
@@ -19200,9 +19200,9 @@ width: 2rem;
             idCardGraphicsSvg() +
             idCardHeadlineHtml(escapeHtml(state.messName || 'আল-রশিদ ছাত্রাবাস'), escapeHtml(state.messSubtitle || 'মালোপাড়া, রাজশাহী')) +
             idCardPhotoHtml(user) +
-            '<div style="position:absolute;left:32.35cqw;top:23cqw;max-width:52cqw;font-weight:700;font-size:5.5cqw;color:#0A1940;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(user.name) + '</div>' +
-            '<div style="position:absolute;left:32.35cqw;top:29.56cqw;width:23.53cqw;height:0.59cqw;background:#0D9488"></div>' +
-            '<div style="position:absolute;left:56.67cqw;top:29.36cqw;width:1.37cqw;height:1.37cqw;border-radius:50%;background:#0D9488"></div>' +
+            '<div style="position:absolute;left:32.35cqw;top:22.2cqw;max-width:52cqw;font-weight:700;font-size:5.5cqw;color:#0A1940;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeHtml(user.name) + '</div>' +
+            '<div style="position:absolute;left:32.35cqw;top:30.36cqw;width:23.53cqw;height:0.59cqw;background:#0D9488"></div>' +
+            '<div style="position:absolute;left:56.67cqw;top:30.16cqw;width:1.37cqw;height:1.37cqw;border-radius:50%;background:#0D9488"></div>' +
             rowsHtml +
             '<div class="idcard-vbarcode" style="position:absolute;left:86.27cqw;top:22.55cqw;width:9.41cqw;height:33.63cqw;background:#FFFFFF;border:0.29cqw solid #0D9488;border-radius:1.57cqw;box-sizing:border-box;padding:1.2cqw 1.1cqw 0">' +
                 '<div style="height:28.6cqw">' + idCardBarcodeVerticalSvg(code) + '</div>' +
@@ -19521,16 +19521,16 @@ width: 2rem;
             ctx.textAlign = 'left';
             ctx.fillStyle = '#0A1940';
             idCardFitFont(ctx, user.name || '', '700', 58, 520);
-            ctx.fillText(user.name || '', 330, 285);
+            ctx.fillText(user.name || '', 330, 277);
             ctx.fillStyle = '#0D9488';
-            ctx.fillRect(330, 300, 240, 6);
-            ctx.beginPath(); ctx.arc(585, 303, 7, 0, Math.PI * 2); ctx.fill();
+            ctx.fillRect(330, 308, 240, 6);
+            ctx.beginPath(); ctx.arc(585, 311, 7, 0, Math.PI * 2); ctx.fill();
             // তথ্যের বক্স, ফোঁটা এক লাইনে, মান বোল্ড নয়
             const rows = [['আইডি', code],
                           ['মোবাইল', mobile],
                           ['জয়েন', idCardJoinDate(user)]];
             rows.forEach((r, idx) => {
-                const ry = 330 + idx * 54;
+                const ry = 338 + idx * 54;
                 idCardRoundRect(ctx, 330, ry - 4, 445, 48, 10);
                 ctx.fillStyle = '#FFFFFF'; ctx.fill();
                 ctx.save(); idCardRoundRect(ctx, 330, ry - 4, 445, 48, 10); ctx.clip();
