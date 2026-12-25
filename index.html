@@ -19070,6 +19070,13 @@ width: 2rem;
 
     const IDCARD_BOX = 'position:relative;width:100%;height:100%;aspect-ratio:85.6/53.98;container-type:inline-size;background:#FFFFFF;border:0.49cqw solid #0D9488;border-radius:3.53cqw;overflow:hidden;box-sizing:border-box;font-family:"PdfBangla","Hind Siliguri",sans-serif';
 
+    function idCardJoinDate(user) {
+        const raw = String((user && (user.joinedAt || user.approvedAt)) || '').trim();
+        if (!raw) return '—';
+        const formatted = formatDateBN(raw.slice(0, 10)).replace(',', '');
+        return formatted && formatted !== raw.slice(0, 10) ? formatted : '—';
+    }
+
     function idCardFrontHtml(user) {
         const serial = getMemberSerial(user);
         const code = memberIdCardCode(user);
@@ -19077,9 +19084,9 @@ width: 2rem;
         const idNo = roomDigits + '-' + (serial === null ? '00' : pad2(serial));
         const mobile = digitsToEn(user.mobile || '').trim() || '—';
         const rows = [['রুম নম্বর', roomDigits],
-                      ['সিরিয়াল নম্বর', serial === null ? '—' : digitsToBn(pad2(serial))],
                       ['আইডি নম্বর', idNo],
-                      ['মোবাইল নম্বর', escapeHtml(mobile)]];
+                      ['মোবাইল নম্বর', escapeHtml(mobile)],
+                      ['জয়েন', escapeHtml(idCardJoinDate(user))]];
         const rowsHtml = rows.map((r, i) =>
             '<div class="idcard-row" style="position:absolute;left:31.37cqw;top:' + (29.8 + i * 5.29).toFixed(2) + 'cqw;width:50.5cqw;height:4.7cqw;background:#F0FDFA;border:0.2cqw solid #CCFBF1;border-radius:0.98cqw;box-sizing:border-box">' +
             '<span style="position:absolute;left:1.37cqw;top:50%;transform:translateY(-50%);font-size:3.33cqw;color:#4B5563;white-space:nowrap">' + r[0] + '</span>' +
@@ -19098,8 +19105,9 @@ width: 2rem;
                 '<div style="height:28.6cqw">' + idCardBarcodeVerticalSvg(code) + '</div>' +
                 '<div style="text-align:center;font-weight:700;font-size:2.45cqw;color:#111827;line-height:1.5;white-space:nowrap">' + idNo + '</div>' +
             '</div>' +
-            '<div class="idcard-badge" style="position:absolute;left:6.27cqw;top:54.12cqw;width:29.02cqw;height:5.29cqw;background:#0D9488;border-radius:2.65cqw;display:flex;align-items:center;justify-content:center">' +
-                '<span style="color:#FFFFFF;font-weight:700;font-size:3.14cqw;line-height:1.2;white-space:nowrap">মেম্বার আইডি কার্ড</span>' +
+            '<div class="idcard-badge" style="position:absolute;left:6.27cqw;top:54.12cqw;width:28.43cqw;height:4.55cqw;background:#0D9488;border-radius:2.26cqw;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;padding-left:2.06cqw">' +
+                '<span style="color:#FFFFFF;font-weight:700;font-size:2.75cqw;line-height:1.2;white-space:nowrap">মেম্বার আইডি কার্ড</span>' +
+                '<span class="idcard-badge-serial" style="width:3.53cqw;height:3.53cqw;border-radius:50%;background:#FFFFFF;color:#0D9488;font-weight:700;font-size:2.55cqw;line-height:1;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:0.79cqw;margin-right:0.39cqw">' + (serial === null ? '—' : digitsToBn(serial)) + '</span>' +
             '</div>' +
         '</div>';
     }
@@ -19417,9 +19425,9 @@ width: 2rem;
             ctx.beginPath(); ctx.arc(585, 280, 7, 0, Math.PI * 2); ctx.fill();
             // তথ্যের বক্স, ফোঁটা এক লাইনে, মান বোল্ড নয়
             const rows = [['রুম নম্বর', roomDigits],
-                          ['সিরিয়াল নম্বর', serial === null ? '—' : digitsToBn(pad2(serial))],
                           ['আইডি নম্বর', idNo],
-                          ['মোবাইল নম্বর', mobile]];
+                          ['মোবাইল নম্বর', mobile],
+                          ['জয়েন', idCardJoinDate(user)]];
             rows.forEach((r, idx) => {
                 const ry = 304 + idx * 54;
                 idCardRoundRect(ctx, 320, ry - 4, 515, 48, 10);
@@ -19444,12 +19452,19 @@ width: 2rem;
             ctx.fillStyle = '#111827';
             ctx.font = '700 28px ' + FONT;
             ctx.fillText(idNo, 928, 562);
-            // মেম্বার আইডি কার্ড ব্যাজ, লেখা মাঝখানে
-            idCardRoundRect(ctx, 64, 552, 296, 54, 27);
+            // মেম্বার আইডি কার্ড ব্যাজ, শেষে সাদা গোলে সিরিয়াল (fix464)
+            idCardRoundRect(ctx, 64, 552, 287, 46, 23);
             ctx.fillStyle = '#0D9488'; ctx.fill();
+            ctx.textAlign = 'left';
             ctx.fillStyle = '#FFFFFF';
-            ctx.font = '700 32px ' + FONT;
-            ctx.fillText('মেম্বার আইডি কার্ড', 212, 591);
+            ctx.font = '700 30px ' + FONT;
+            ctx.fillText('মেম্বার আইডি কার্ড', 85, 586);
+            ctx.beginPath(); ctx.arc(329, 575, 18, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF'; ctx.fill();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#0D9488';
+            ctx.font = '700 26px ' + FONT;
+            ctx.fillText(serial === null ? '—' : digitsToBn(serial), 329, 584);
         });
 
         // পেছনের দিক
