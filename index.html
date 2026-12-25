@@ -20353,19 +20353,19 @@ width: 2rem;
             const amt = Number(tx.amount) || 0;
             if (isSettleTx(tx)) {
                 const my = (Number.isInteger(tx.year) && Number.isInteger(tx.month) && tx.month >= 0 && tx.month <= 11) ? MONTHS_BN[tx.month] + ' ' + digitsToBn(String(tx.year)) : monthYear(tx.date);
-                const desc = amt > 0 ? `${namePrefix}আপনার ${my}-এর বাকি পরিশোধ সম্পন্ন হয়েছে। পরিশোধ: ৳${Math.abs(amt)}` : `${namePrefix}আপনার ${my}-এর জমা টাকা ফেরত দেওয়া হয়েছে। ফেরত: ৳${Math.abs(amt)}`;
+                const desc = (amt > 0 ? `${namePrefix}আপনার ${my}-এর বাকি পরিশোধ সম্পন্ন হয়েছে। পরিশোধ: ৳${Math.abs(amt)}` : `${namePrefix}আপনার ${my}-এর জমা টাকা ফেরত দেওয়া হয়েছে। ফেরত: ৳${Math.abs(amt)}`) + ` (${formatDateBN(tx.date)})`;
                 items.push({ id: 'ntf:settlement:' + tx.id, kind: 'settlement', date: tx.date, ts: recTs(tx), title: 'পরিশোধ', desc });
             } else if (tx.type === 'deduct' && amt < 0) {
-                items.push({ id: 'ntf:deduct:' + tx.id, kind: 'otherbill', date: tx.date, ts: recTs(tx), title: 'টাকা কাটা', desc: `${namePrefix}আপনার ${monthYear(tx.date)}-এর অ্যাকাউন্ট থেকে ৳${Math.abs(amt)} কাটা হয়েছে` + notifDescSuffix(tx.description, 'টাকা কাটা') });
+                items.push({ id: 'ntf:deduct:' + tx.id, kind: 'otherbill', date: tx.date, ts: recTs(tx), title: 'টাকা কাটা', desc: `${namePrefix}আপনার ${monthYear(tx.date)}-এর অ্যাকাউন্ট থেকে ৳${Math.abs(amt)} কাটা হয়েছে` + notifDescSuffix(tx.description, 'টাকা কাটা') + ` (${formatDateBN(tx.date)})` });
             } else if (tx.type === 'deposit') {
-                items.push({ id: 'ntf:deposit:' + tx.id, kind: 'deposit', date: tx.date, ts: recTs(tx), title: 'টাকা জমা', desc: `${namePrefix}আপনার ${monthYear(tx.date)}-এর অ্যাকাউন্টে ৳${amt} জমা হয়েছে` });
+                items.push({ id: 'ntf:deposit:' + tx.id, kind: 'deposit', date: tx.date, ts: recTs(tx), title: 'টাকা জমা', desc: `${namePrefix}আপনার ${monthYear(tx.date)}-এর অ্যাকাউন্টে ৳${amt} জমা হয়েছে (${formatDateBN(tx.date)})` });
             } else if (tx.type === 'fine') {
-                items.push({ id: 'ntf:fine:' + tx.id, kind: 'fine', date: tx.date, ts: recTs(tx), title: 'জরিমানা', desc: `${namePrefix}আপনার ${monthYear(tx.date)}-এর জরিমানা ৳${Math.abs(amt)} কাটা হয়েছে` + notifDescSuffix(tx.description, 'জরিমানা') });
+                items.push({ id: 'ntf:fine:' + tx.id, kind: 'fine', date: tx.date, ts: recTs(tx), title: 'জরিমানা', desc: `${namePrefix}আপনার ${monthYear(tx.date)}-এর জরিমানা ৳${Math.abs(amt)} কাটা হয়েছে` + notifDescSuffix(tx.description, 'জরিমানা') + ` (${formatDateBN(tx.date)})` });
             } else if (tx.type === 'other_bill' && amt < 0) {
                 if (isGasDescription(tx.description)) {
-                    items.push({ id: 'ntf:gasbill:' + tx.id, kind: 'gasbill', date: tx.date, ts: recTs(tx), title: 'গ্যাস বিল', desc: `${namePrefix}আপনার ${monthYear(tx.date)}-এর গ্যাস বিল ৳${Math.abs(amt)} কাটা হয়েছে` });
+                    items.push({ id: 'ntf:gasbill:' + tx.id, kind: 'gasbill', date: tx.date, ts: recTs(tx), title: 'গ্যাস বিল', desc: `${namePrefix}আপনার ${monthYear(tx.date)}-এর গ্যাস বিল ৳${Math.abs(amt)} কাটা হয়েছে (${formatDateBN(tx.date)})` });
                 } else {
-                    items.push({ id: 'ntf:otherbill:' + tx.id, kind: 'otherbill', date: tx.date, ts: recTs(tx), title: 'অন্যান্য বিল', desc: `${namePrefix}আপনার ${monthYear(tx.date)}-এর অন্যান্য বিল ৳${Math.abs(amt)} কাটা হয়েছে` + notifDescSuffix(tx.description, 'অন্যান্য বিল') });
+                    items.push({ id: 'ntf:otherbill:' + tx.id, kind: 'otherbill', date: tx.date, ts: recTs(tx), title: 'অন্যান্য বিল', desc: `${namePrefix}আপনার ${monthYear(tx.date)}-এর অন্যান্য বিল ৳${Math.abs(amt)} কাটা হয়েছে` + notifDescSuffix(tx.description, 'অন্যান্য বিল') + ` (${formatDateBN(tx.date)})` });
                 }
             }
         });
@@ -20409,11 +20409,11 @@ width: 2rem;
         if (state.memberMealAccess && me.role !== 'admin') {
             const hourNow = new Date().getHours();
             if (hourNow === 22) {
-                items.push({ id: 'ntf:mealreminder:' + tomorrow, kind: 'mealreminder', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আপনার আগামীকাল (${digitsToBn(pad2(tomorrowDate.getDate()) + '/' + pad2(tomorrowDate.getMonth() + 1) + '/' + tomorrowDate.getFullYear())}) তারিখের মিল ON/OFF আজ রাত ১১:০০ টার ভিতর করুন` });
+                items.push({ id: 'ntf:mealreminder:' + tomorrow, kind: 'mealreminder', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আপনার আগামীকাল (${digitsToBn(pad2(tomorrowDate.getDate()) + '/' + pad2(tomorrowDate.getMonth() + 1) + '/' + tomorrowDate.getFullYear())}) তারিখের মিল ON/OFF আজ 11:00 PM-এর ভিতর করুন` });
             } else if (hourNow === 23) {
-                items.push({ id: 'ntf:mealtimeover:' + tomorrow, kind: 'mealtimeover', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আপনার আগামীকালের (${digitsToBn(pad2(tomorrowDate.getDate()) + '/' + pad2(tomorrowDate.getMonth() + 1) + '/' + tomorrowDate.getFullYear())}) তারিখের মিল ON/OFFের সময় শেষ` });
+                items.push({ id: 'ntf:mealtimeover:' + tomorrow, kind: 'mealtimeover', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আপনার আগামীকালের (${digitsToBn(pad2(tomorrowDate.getDate()) + '/' + pad2(tomorrowDate.getMonth() + 1) + '/' + tomorrowDate.getFullYear())}) তারিখের মিল ON/OFFের সময় শেষ। শেষ সময় 11:00 PM।` });
             } else {
-                items.push({ id: 'ntf:mealtimeover:' + today, kind: 'mealtimeover', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আপনার আজকের (${digitsToBn(pad2(todayParts[2]) + '/' + pad2(todayParts[1]) + '/' + todayParts[0])}) তারিখের মিল ON/OFFের সময় শেষ` });
+                items.push({ id: 'ntf:mealtimeover:' + today, kind: 'mealtimeover', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আপনার আজকের (${digitsToBn(pad2(todayParts[2]) + '/' + pad2(todayParts[1]) + '/' + todayParts[0])}) তারিখের মিল ON/OFFের সময় শেষ। শেষ সময় 11:00 PM।` });
             }
         }
         
@@ -24078,9 +24078,10 @@ width: 2rem;
         if ((recs.mealCollections || []).some(r => r && r.userId === me.id && r.date === ev.dateStr && r.slot === ev.slot && r.collected === true)) return null;
         const name = (me.name || '').trim();
         const label = MEAL_SLOTS[ev.slot].label;
-        const desc = (name ? name + ', ' : '') + (ev.phase === 'start'
-            ? label + 'ের মিল সংগ্রহের সময় হয়েছে, এখন সংগ্রহ করুন।'
-            : label + 'ের মিল সংগ্রহের সময় শেষ হয়েছে।');
+        const endTime = { lunch: '5:00 PM', dinner: '12:00 AM', morning: '11:00 AM' }[ev.slot];
+        const desc = (name ? name + ', ' : '') + 'আপনার (' + formatDateBN(ev.dateStr) + ') তারিখের ' + label + 'ের মিল সংগ্রহের সময় ' + (ev.phase === 'start'
+            ? 'হয়েছে, এখন সংগ্রহ করুন। শেষ সময় ' + endTime + '।'
+            : 'শেষ হয়েছে। শেষ সময় ' + endTime + '।');
         return { id: 'ntf:collect' + ev.phase + ':' + ev.dateStr + ':' + ev.slot, kind: 'collect' + ev.phase, date: ev.dateStr, title: 'মিল সংগ্রহ', desc };
     }
     let collectWindowPopupTimer = null;
@@ -24105,7 +24106,7 @@ width: 2rem;
                 '<div class="flex justify-center"><span class="w-20 h-20 rounded-full text-white flex items-center justify-center" style="background:' + (start ? '#059669' : '#DC2626') + ';font-size:44px;font-weight:800;line-height:1">' + (start ? '✓' : '!') + '</span></div>' +
                 '<h3 class="text-xl font-extrabold text-slate-900">মিল সংগ্রহ</h3>' +
                 '<p class="text-sm font-bold text-slate-700">' + escapeHtml(n.desc) + '</p>' +
-                '<p class="text-xs text-slate-500">' + escapeHtml(collectPopupDateText(ev.dateStr)) + '</p></div>');
+                '</div>');
             try { ntfChime(); } catch (e) {}
             if (collectWindowPopupTimer) clearTimeout(collectWindowPopupTimer);
             collectWindowPopupTimer = setTimeout(function () {
