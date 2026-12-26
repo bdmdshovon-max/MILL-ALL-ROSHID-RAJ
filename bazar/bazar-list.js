@@ -416,19 +416,29 @@ window.BAZARLIST={
  save:save,
  goPdf:function(){pdfReturn='edit';if(B.goTab)B.goTab('bazarlistpdf')},
  back:function(){if(pdfReturn!=='edit'){view='list';if(B.state)B.state.bazarListOpen=false}pdfReturn='list';if(B.goTab)B.goTab('bazarlist')},
+ closePrint:function(){
+   var e=document.getElementById('bl-print-style');if(e)e.remove();
+   var r=document.getElementById('bl-print-root');if(r)r.remove();
+   var app=document.getElementById('app');if(app)app.style.removeProperty('display');
+   window.removeEventListener('afterprint',window.BAZARLIST.closePrint);
+ },
  print:function(){
+   window.BAZARLIST.closePrint();
    var sheet=document.getElementById('bl-sheet');if(!sheet)return;
-   var old=document.getElementById('bl-print-style');if(old)old.remove();
-   var oldRoot=document.getElementById('bl-print-root');if(oldRoot)oldRoot.remove();
    var st=document.createElement('style');st.id='bl-print-style';
-   st.textContent='#bl-print-root{display:none}@page{size:legal portrait;margin:0}@media print{html,body{height:1344px!important;overflow:hidden!important;background:#fff!important}body>*{display:none!important}#bl-print-root{display:block!important;width:816px;height:1344px;overflow:hidden}#bl-print-root .bl-sheet{position:static!important;width:816px;min-width:816px;height:1344px;margin:0;visibility:visible!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}#bl-print-root .bl-sheet *{visibility:visible!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
+   st.textContent='#bl-print-root{position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto}#bl-print-bar{position:fixed;top:10px;left:10px;z-index:2}@page{size:legal portrait;margin:0}@media print{html,body{margin:0!important;height:1344px!important;overflow:hidden!important;background:#fff!important}body>*{display:none!important}#app{display:none!important}#bl-print-root{display:block!important;position:static!important;margin:0!important;width:816px;height:1344px;overflow:hidden;visibility:visible!important}#bl-print-bar{display:none!important}#bl-print-root .bl-sheet{position:static!important;width:816px;min-width:816px;height:1344px;margin:0;visibility:visible!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}#bl-print-root .bl-sheet *{visibility:visible!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
    document.head.appendChild(st);
    var root=document.createElement('div');root.id='bl-print-root';
+   root.innerHTML='<div id="bl-print-bar"><button onclick="BAZARLIST.closePrint()" style="background:#0F172A;color:#fff;border:none;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:800;cursor:pointer">← ফিরুন</button></div>';
    root.appendChild(sheet.cloneNode(true));document.body.appendChild(root);
-   window.__printPaper='legal-portrait';
-   var clean=function(){var e=document.getElementById('bl-print-style');if(e)e.remove();var r=document.getElementById('bl-print-root');if(r)r.remove();window.removeEventListener('afterprint',clean)};
-   window.addEventListener('afterprint',clean);
-   window.print();
+   var app=document.getElementById('app');if(app)app.style.setProperty('display','none','important');
+   window.addEventListener('afterprint',window.BAZARLIST.closePrint);
+   void root.offsetHeight;
+   requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){
+     if(!document.getElementById('bl-print-root'))return;
+     window.__printPaper='legal-portrait';
+     window.print();
+   },300)})});
  }
 };
 ensureStore();
