@@ -4078,7 +4078,7 @@ width: 2rem;
 
 
  
-    const APP_LATEST_VERSION_MEMBER = '2.0';
+    const APP_LATEST_VERSION_MEMBER = '2.1';
     const APP_LATEST_VERSION_ADMIN = '1.7';
     const APP_UPDATE_DISMISS_KEY = 'mess_app_update_dismissed_v1';
     function getAppUpdateVariant() {
@@ -27401,10 +27401,16 @@ width: 2rem;
         const paper = NEWSPAPERS.find(item => item.id === id);
         if (!paper || !newspaperSelectedValid()) return;
         const url = paper.url.replace('{date}', newspaperSelectedDate);
+        // অ্যাপের ভিতরেই খুলবে (নিজের টপ-বার: ফিরুন + পত্রিকার নাম + তারিখ,
+        // ব্রাউজারের নাম/ঠিকানা দেখাবে না) — Chrome-এ যাবে না।
         try {
             const bridge = window.MessAppBridge;
-            if (bridge && typeof bridge.openExternal === 'function' && bridge.openExternal(url)) return;
+            if (bridge && typeof bridge.openInApp === 'function') {
+                const subtitle = formatDateBN(newspaperSelectedDate).replace(',', '') + ', ' + getWeekdayBN(newspaperSelectedDate);
+                if (bridge.openInApp(url, paper.name, subtitle)) return;
+            }
         } catch (e) {}
+        // ব্রাউজারে (অ্যাপ ছাড়া) নতুন ট্যাবে খুলবে — ব্রাউজারের বার লুকানো যায় না।
         const opened = window.open(url, '_blank', 'noopener');
         if (!opened) window.location.href = url;
     }
@@ -27424,7 +27430,7 @@ width: 2rem;
                     <span style="min-width:0;flex:1"><span style="display:block;font-size:14px;font-weight:800;color:#0F172A;line-height:1.25">${paper.name}</span><span style="display:block;font-size:10px;color:#64748B;margin-top:1px">${dayBn} তারিখের খবর পড়ুন</span></span>
                     <button type="button" data-fn-click="openNewspaper" data-args-click="s:${paper.id}" style="width:80px;height:27px;border:0;border-radius:999px;background:${paper.color};color:#FFFFFF;font-size:13px;font-weight:800;text-align:center;flex-shrink:0">পড়ুন</button>
                 </div>`).join('')}
-                <div style="background:#ECFDF5;border:1.5px solid #6EE7B7;border-radius:14px;padding:10px 12px;color:#065F46;font-size:13px;font-weight:800;text-align:center">“পড়ুন” চাপলেই ওই তারিখের ওই পত্রিকার সাইটে নিয়ে যাবে</div>
+                <div style="background:#ECFDF5;border:1.5px solid #6EE7B7;border-radius:14px;padding:10px 12px;color:#065F46;font-size:13px;font-weight:800;text-align:center">“পড়ুন” চাপলেই অ্যাপের ভিতরেই ওই তারিখের পত্রিকা খুলবে</div>
             </div>`;
         }
         const daysInMonth = new Date(state.selectedYear, state.selectedMonth + 1, 0).getDate();
