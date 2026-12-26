@@ -5785,7 +5785,7 @@ width: 2rem;
     const SUBADMIN_MONTH_ALLOWED_HANDLERS = new Set([
         'setActiveTab', 'selectMonth', 'selectYear',
         'menuGoAdminPanel', 'menuGoMemberView', 'menuGoHome', 'menuGoMemberInfo',
-        'menuGoClaimBazar', 'menuGoMonthlyIncome', 'menuGoEmergencyContacts', 'menuGoMyIdCard', 'menuGoNewspaper', 'selectNewspaperDate', 'setNewspaperTab', 'openNewspaper', 'openLiveTv',
+        'menuGoClaimBazar', 'menuGoMonthlyIncome', 'menuGoEmergencyContacts', 'menuGoMyIdCard', 'menuGoNewspaper', 'selectNewspaperDate', 'setNewspaperTab', 'openNewspaper', 'openLiveTv', 'closeLiveTv',
         'menuGoAdminLinkBranding', 'menuGoAdminMealHistory', 'menuGoAdminDueMembers',
         'menuGoAdminMemberAccounts', 'menuGoAdminMembers', 'menuGoAdminFoodQuality',
         'menuGoAdminMemberInfo', 'menuGoAdminLedger', 'menuGoAdminSubAdmins', 'menuGoAdminMemberSerial',
@@ -27375,12 +27375,12 @@ width: 2rem;
         { id: 'jugantor', name: 'যুগান্তর', color: '#D97706', logo: 'data:image/png;base64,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', url: 'https://epaper.jugantor.com/saradesh/{date}' },
     ];
     const LIVE_TV_CHANNELS = [
-        { id: 'somoy', name: 'সময় টিভি', color: '#DC2626', url: 'https://www.youtube.com/@somoytvbd360/live' },
-        { id: 'jamuna', name: 'যমুনা টিভি', color: '#0284C7', url: 'https://www.youtube.com/@jamunatvbd/live' },
-        { id: 'ekattor', name: 'একাত্তর টিভি', color: '#EA580C', url: 'https://www.youtube.com/@ekattortelevision/live' },
-        { id: 'independent', name: 'ইন্ডিপেনডেন্ট টিভি', color: '#7C3AED', url: 'https://www.youtube.com/@independenttvlive2843/live' },
-        { id: 'news24', name: 'নিউজ২৪', color: '#059669', url: 'https://www.youtube.com/@news24television90/live' },
-        { id: 'channel24', name: 'চ্যানেল ২৪', color: '#0F766E', url: 'https://www.youtube.com/@channel24digital/live' },
+        { id: 'somoy', name: 'সময় টিভি', color: '#DC2626', yt: 'UCxHoBXkY88Tb8z1Ssj6CWsQ' },
+        { id: 'jamuna', name: 'যমুনা টিভি', color: '#0284C7', yt: 'UCN6sm8iHiPd0cnoUardDAnw' },
+        { id: 'ekattor', name: 'একাত্তর টিভি', color: '#EA580C', yt: 'UCtqvtAVmad5zywaziN6CbfA' },
+        { id: 'independent', name: 'ইন্ডিপেনডেন্ট টিভি', color: '#7C3AED', yt: 'UCATUkaOHwO9EP_W87zCiPbA' },
+        { id: 'news24', name: 'নিউজ২৪', color: '#059669', yt: 'UCPREnbhKQP-hsVfsfKP-mCw' },
+        { id: 'channel24', name: 'চ্যানেল ২৪', color: '#0F766E', yt: 'UCHLqIOMPk20w-6cFgkA90jw' },
     ];
     let newspaperSelectedDate = '';
     let newspaperTab = 'paper';
@@ -27429,10 +27429,39 @@ width: 2rem;
         const subtitle = formatDateBN(dateStr).replace(',', '') + ', ' + getWeekdayBN(dateStr);
         openInAppOrTab(paper.url.replace('{date}', dateStr), paper.name, subtitle);
     }
+    let liveTvPopHandler = null;
+    function closeLiveTv() {
+        const overlay = document.getElementById('live-tv-fullscreen');
+        if (!overlay) return;
+        overlay.remove();
+        document.body.style.overflow = '';
+        try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+        if (liveTvPopHandler) { window.removeEventListener('popstate', liveTvPopHandler); liveTvPopHandler = null; }
+    }
     function openLiveTv(id) {
         const channel = LIVE_TV_CHANNELS.find(item => item.id === id);
         if (!channel) return;
-        openInAppOrTab(channel.url, channel.name, 'সরাসরি লাইভ খবর');
+        closeLiveTv();
+        // সরাসরি ভিডিও গোটা স্ক্রিনে — YouTube-এর পেজ/ঠিকানা আসবে না,
+        // নিচে অন্য চ্যানেলের অপশনও থাকবে না (নমুনা ৩)।
+        const overlay = document.createElement('div');
+        overlay.id = 'live-tv-fullscreen';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:99998;background:#000000;width:100vw;height:100dvh;overflow:hidden';
+        const embedUrl = 'https://www.youtube-nocookie.com/embed/live_stream?channel=' + channel.yt + '&autoplay=1&rel=0&playsinline=1&modestbranding=1';
+        overlay.innerHTML = '<iframe title="' + channel.name + '" src="' + embedUrl + '" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000000" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'
+            + '<button type="button" data-fn-click="closeLiveTv" style="position:absolute;top:14px;left:14px;z-index:2;background:rgba(0,0,0,.82);color:#FFFFFF;border:0;border-radius:999px;padding:9px 20px;font-size:14px;font-weight:800;cursor:pointer">← ফিরুন</button>'
+            + '<div style="position:absolute;top:14px;right:14px;z-index:2;background:rgba(0,0,0,.82);color:#FFFFFF;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:800"><span style="color:#F87171">●</span> LIVE</div>'
+            + '<div style="position:absolute;top:62px;right:14px;z-index:2;background:#DC2626;color:#FFFFFF;border-radius:10px;padding:7px 16px;font-size:14px;font-weight:800">' + channel.name + '</div>';
+        document.body.appendChild(overlay);
+        document.body.style.overflow = 'hidden';
+        try { history.pushState({ liveTv: true }, ''); } catch (e) {}
+        liveTvPopHandler = function () { closeLiveTv(); };
+        window.addEventListener('popstate', liveTvPopHandler);
+        try {
+            const fs = overlay.requestFullscreen && overlay.requestFullscreen();
+            if (fs && fs.then) fs.then(function () { try { screen.orientation.lock('landscape'); } catch (e) {} }).catch(function () {});
+        } catch (e) {}
     }
     function renderMemberNewspaper() {
         const dateStr = newspaperDate();
@@ -28770,6 +28799,7 @@ ${drawerShowMain ? `
         setNewspaperTab: setNewspaperTab,
         openNewspaper: openNewspaper,
         openLiveTv: openLiveTv,
+        closeLiveTv: closeLiveTv,
         onHistoryRateInput: onHistoryRateInput,
         onMessLogoChange: onMessLogoChange,
         onProfileEditAvatarChange: onProfileEditAvatarChange,
