@@ -27918,16 +27918,17 @@ width: 2rem;
         const sp = (f, v) => `<span style="flex:${f};text-align:center">${v}</span>`;
         const fmtT=v=>fmt(v).replace(/ (AM|PM)$/,' <span style="font-size:9px">$1</span>');
         const ttRows = Array.from({ length: 30 }, (_, i) => {
-            const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), pt = prayerTimes(d), td = i === diffDays;
+            const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), pt = prayerTimes(d), td = i === diffDays, pd = i < diffDays;
             const ds = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-            return `<div style="display:flex;gap:6px;padding:8px 12px;font-size:13px;font-weight:${td ? 500 : 400};color:${td ? '#065F46' : '#0F172A'};border-top:1px solid #E5E7EB;box-sizing:border-box;${td ? 'background:#D1FAE5;border-radius:10px' : ''}">${sp(.7, (td ? '<b style="font-size:10px;color:#059669">আজ </b>' : '') + bn(i + 1))}${sp(1.2, formatDateBN(ds).split(',')[0])}${sp(1, fmtT(pt.fajr))}${sp(1, fmtT(pt.maghrib))}</div>`;
+            const tick = '<span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1px solid #CBD5E1;background:#F1F5F9;border-radius:999px;color:#64748B;font-size:10px;font-weight:800;vertical-align:-3px;margin-right:4px">✓</span>';
+            return `<div style="display:flex;gap:6px;padding:8px 12px;font-size:13px;font-weight:${td ? 500 : 400};color:${td ? '#065F46' : pd ? '#94A3B8' : '#0F172A'};border-top:1px solid #E5E7EB;box-sizing:border-box;${td ? 'background:#D1FAE5;border-radius:10px' : ''}">${sp(.7, (td ? '<b style="font-size:10px;color:#059669">আজ </b>' : pd ? tick : '') + bn(i + 1))}${sp(1.2, formatDateBN(ds).split(',')[0])}${sp(1, fmtT(pt.fajr))}${sp(1, fmtT(pt.maghrib))}</div>`;
         }).join('');
         const timetableBox = `<div style="margin-top:10px;text-align:center;font-size:12px;color:#6B7280">পুরো রমজান মাসের সেহরি-ইফতারের সময়সূচি — ${bn(ramYear)} হি.</div>
         <div style="background:#FFFFFF;border:1.5px solid #CCFBF1;border-radius:16px;overflow:hidden;margin-top:6px;box-sizing:border-box">
             <div style="min-height:36px;background:#CCFBF1;color:#065F46;padding:5px 12px;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box"><b style="font-size:13px">সেহরি এবং ইফতারের সময়সূচি</b><span style="font-size:11px;font-weight:700;color:#6B7280">${escapeHtml(locName)}</span></div>
             <div style="display:flex;gap:6px;padding:8px 12px;font-size:13px;font-weight:600;color:#475569;box-sizing:border-box">${sp(.7, 'রোজা')}${sp(1.2, 'তারিখ')}${sp(1, 'সেহরি শেষ')}${sp(1, 'ইফতার')}</div>
             ${ttRows}
-            <div style="padding:9px 12px 11px;text-align:center;font-size:11px;color:#64748B">তারিখ চাঁদ দেখার উপর নির্ভর করে একদিন এদিক-ওদিক হতে পারে</div>
+            <div style="padding:9px 12px 11px;text-align:center;font-size:11px;color:#64748B">পার হওয়া রোজা ধূসর, আজকের রোজা সবুজ<br>তারিখ চাঁদ দেখার উপর নির্ভর করে একদিন এদিক-ওদিক হতে পারে</div>
         </div>
         <div style="margin-top:6px;text-align:center;font-size:11px;color:#6B7280">এই সময়সূচি শুধুমাত্র ${escapeHtml(locName.replace(/([াী])$/,'$1র'))} জন্য প্রযোজ্য</div>`;
         const pTabBtn = (tab, label) => { const active = prayerTab === tab; return `<button type="button" data-fn-click="setPrayerTab" data-args-click="s:${tab}" style="flex:1;height:38px;border-radius:12px;border:1.5px solid ${active ? '#0F766E' : '#D1D5DB'};background:${active ? '#0F766E' : '#FFFFFF'};color:${active ? '#FFFFFF' : '#0F766E'};font-size:14px;font-weight:800;box-sizing:border-box">${label}</button>`; };
