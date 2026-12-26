@@ -27439,6 +27439,34 @@ width: 2rem;
     let liveTvPopHandler = null;
     let liveTvRotated = false;
     const liveTvState = {}; // id -> 'live' | 'last'
+    let liveTvTimes = null; // id -> শেষ ভিডিওর আপলোড সময় (ms), poller Firestore-এ রাখে
+    let liveTvTimesAt = 0;
+    function liveTvRelTime(ms) {
+        const diff = Date.now() - Number(ms || 0);
+        if (!ms || diff < 0) return '';
+        const min = Math.floor(diff / 60000);
+        if (min < 60) return ' • ' + digitsToBn(String(Math.max(1, min))) + ' মিনিট আগে';
+        const hr = Math.floor(min / 60);
+        if (hr < 24) return ' • ' + digitsToBn(String(hr)) + ' ঘণ্টা আগে';
+        const day = Math.floor(hr / 24);
+        if (day < 7) return ' • ' + digitsToBn(String(day)) + ' দিন আগে';
+        const d = new Date(Number(ms));
+        return ' • ' + digitsToBn(String(d.getDate())) + ' ' + MONTHS_BN[d.getMonth()];
+    }
+    function loadLiveTvTimes() {
+        if (!cloudDb || Date.now() - liveTvTimesAt < 60000) return;
+        liveTvTimesAt = Date.now();
+        try {
+            cloudDocRef('livetv').get().then(snap => {
+                const raw = snap && snap.exists ? snap.data() : null;
+                const parsed = raw && typeof raw.data === 'string' ? JSON.parse(raw.data) : null;
+                if (parsed && typeof parsed === 'object') {
+                    liveTvTimes = parsed;
+                    if (newspaperTab === 'tv') render();
+                }
+            }).catch(() => {});
+        } catch (e) {}
+    }
     let liveTvMsgHandler = null;
     let liveTvFallbackTimer = null;
     let liveTvStateChanged = false;
@@ -27569,15 +27597,16 @@ width: 2rem;
                 </div>
             </div>`;
         if (!isPaper) {
+            loadLiveTvTimes();
             const tvRow = (channel, idx) => {
                 const isLive = !channel.fb || liveTvState[channel.id] === 'live';
                 const badge = isLive
                     ? '<span style="display:inline-block;font-size:9px;font-weight:800;color:#DC2626;background:#FEE2E2;border-radius:999px;padding:1px 6px;margin-top:2px"><span style="animation:presDot 1s infinite">●</span> LIVE</span>'
-                    : '<span style="display:inline-block;font-size:9px;font-weight:800;color:#64748B;background:#E2E8F0;border-radius:999px;padding:1px 6px;margin-top:2px">শেষ ভিডিও</span>';
+                    : '<span style="display:inline-block;font-size:9px;font-weight:800;color:#64748B;background:#E2E8F0;border-radius:999px;padding:0 5px;margin-top:2px;white-space:nowrap">শেষ ভিডিও' + liveTvRelTime(liveTvTimes && liveTvTimes[channel.id]) + '</span>';
                 return `<div style="display:flex;align-items:center;gap:10px;padding:7px 0;${idx ? 'border-top:1px solid #E5E7EB;' : ''}box-sizing:border-box">
                         <span style="width:30px;height:30px;border-radius:50%;background:#FFFFFF;border:1px solid #D1D5DB;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-sizing:border-box"><img src="${channel.logo}" alt="${channel.name}" style="width:26px;height:26px;object-fit:contain;display:block"></span>
                         <span style="min-width:0;flex:1"><span style="display:block;font-size:14px;font-weight:800;color:#0F172A;line-height:1.25">${channel.name}</span>${badge}</span>
-                        <button type="button" data-fn-click="openLiveTv" data-args-click="s:${channel.id}" style="width:96px;height:24px;border:0;border-radius:999px;background:${isLive ? '#059669' : '#FACC15'};color:${isLive ? '#FFFFFF' : '#713F12'};font-size:12px;font-weight:800;text-align:center;flex-shrink:0;white-space:nowrap">${isLive ? 'লাইভ দেখুন' : 'ভিডিও দেখুন'}</button>
+                        <button type="button" data-fn-click="openLiveTv" data-args-click="s:${channel.id}" style="width:96px;height:24px;border:0;border-radius:999px;background:${isLive ? '#FECACA' : '#059669'};color:${isLive ? '#B91C1C' : '#FFFFFF'};font-size:12px;font-weight:800;text-align:center;flex-shrink:0;white-space:nowrap">${isLive ? '<span style="color:#DC2626;animation:presDot 1s infinite">●</span> লাইভ দেখুন' : 'ভিডিও দেখুন'}</button>
                     </div>`;
             };
             const tvBox = (headline, list, note) => `<div style="background:#FFFFFF;border:1.5px solid #A7F3D0;border-radius:16px;padding:10px 12px 4px;margin-bottom:10px;box-sizing:border-box">
