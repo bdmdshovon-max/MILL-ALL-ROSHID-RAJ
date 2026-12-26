@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix563) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix564) — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -247,6 +247,57 @@ function sheetTable(from,to,d){
  +'<tr class="bl-hd"><td>নং</td><td>দ্রব্যের নাম</td><td>পরিমাণ</td><td>পিস</td><td>দ.মূল্য</td><td>মূল্য</td></tr>'
  +sheetRows(from,to,d)+'</table>';
 }
+
+function renderMemberView(date){
+ injectCss();ensureStore();
+ var d=newDraft(date),gt=grandTotal(d);
+ var budget=num(d.budget),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
+ var base=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
+ var remLabel=hasSpent&&spent>base?'বাড়তি':'অবশিষ্ট';
+ var remVal=hasSpent?Math.abs(base-spent):null;
+ var who=d.who||'',bw=B.who?B.who(date):'';
+ if(bw&&(!who||bw.indexOf(who+' (')===0))who=bw;
+ var h='<div class="space-y-3" style="max-width:560px;margin:0 auto">';
+ h+='<button type="button" onclick="BAZARLIST.memberBack()" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 border border-slate-600 text-white text-xs font-extrabold shadow-sm" style="margin-top:14px">← ফিরুন</button>';
+ h+='<div style="background:#065F46;border-radius:20px;padding:16px;text-align:center;color:#fff"><div style="font-size:26px;font-weight:800">বাজার তালিকা</div>'
+   +'<div style="font-size:13px;opacity:.92">আল-রশিদ ছাত্রাবাস — মালোপাড়া, রাজশাহী</div>'
+   +'<div style="display:inline-block;margin-top:8px;border:1px solid rgba(255,255,255,.6);border-radius:99px;padding:2px 14px;font-size:12px;font-weight:700">মেম্বার · শুধু দেখুন · '+monthLabel(date)+'</div></div>';
+ h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+   +'<div style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#F1F5F9;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">তারিখ</span>'
+   +'<span style="flex:1;text-align:center;font-size:14px;font-weight:400;color:#475569">'+date.slice(5,7)+'/'+date.slice(8,10)+'/'+date.slice(0,4)+'</span></div>'
+   +'<div style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">বার</span><span style="flex:1;text-align:center;font-size:14px;font-weight:400">'+weekday(date)+'</span></div></div>';
+ h+='<div style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">বাজারকারী</span>'
+   +'<span style="flex:1;text-align:center;font-size:14px;font-weight:400">'+esc(who||'—')+'</span></div>';
+ h+='<div style="background:#fff;border-radius:18px;overflow:hidden;border:1px solid #E2E8F0">';
+ h+='<div class="bl-row" style="background:#064E3B;color:#fff;font-size:12px;font-weight:800;text-align:center"><span>নং</span><span style="text-align:left">দ্রব্যের নাম</span><span>পরিমাণ</span><span>পিস</span><span>দ.মূল্য</span><span>মূল্য</span></div>';
+ for(var i=1;i<=94;i++){
+  if(SEC[i]){var bg=i===1?'#E6F2ED':i===30?'#DCFCE7':i===92?'#E2E8F0':'#FFEDD5',fg=i===84?'#C2410C':'#065F46';
+    h+='<div class="bl-sec" style="background:'+bg+';color:'+fg+'">'+SEC[i]+'</div>';}
+  var r=d.rows[i],t=rowTotal(r);
+  var qty=(r.qty!==''&&r.qty!=null&&num(r.qty)>0)?fmt(num(r.qty))+' '+r.unit:'—';
+  var ps=(r.ps!==''&&r.ps!=null&&num(r.ps)>0)?fmt(num(r.ps)):'—';
+  var rate=(r.rate!==''&&r.rate!=null&&num(r.rate)>0)?fmt(num(r.rate)):'—';
+  h+='<div class="bl-row'+(r.hl?' hl':'')+'" style="font-size:13px;text-align:center">'
+    +'<span class="bl-no">'+bn(('0'+i).slice(-2))+'</span>'
+    +'<span class="bl-name" style="cursor:default;text-align:left">'+esc(ITEMS[i-1]||r.name||'—')+'</span>'
+    +'<span>'+qty+'</span><span>'+ps+'</span><span>'+rate+'</span>'
+    +'<span style="font-weight:800;color:#065F46">'+(t?fmt(t):'—')+'</span></div>';
+ }
+ h+='</div>';
+ function trow(label,val,color,last){
+  return '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;'+(last?'':'border-bottom:1px solid #E2E8F0')+'">'
+   +'<span style="font-size:15px">'+label+'</span><span style="font-size:17px;font-weight:800;color:'+color+'">৳'+val+'</span></div>';
+ }
+ h+='<div style="background:#fff;border:1px solid #CBD5E1;border-radius:18px;overflow:hidden">'
+   +trow('সর্বমোট মূল্য',fmt(gt),'#065F46')
+   +trow('মোট বাজেট',fmt(budget),'#2563EB')
+   +trow('মোট খরচ',hasSpent?fmt(spent):'—','#EA580C')
+   +trow(remLabel,remVal==null?'—':fmt(remVal),remLabel==='বাড়তি'?'#DC2626':'#059669',true)
+   +'</div>';
+ h+='<div style="text-align:center;font-size:12px;color:#64748B">মেম্বাররা শুধু দেখতে পারবেন — এডিট বা সেভের কোনো অপশন থাকবে না</div>';
+ h+='</div>';
+ return h;
+}
 function renderSheet(date){
  injectCss();ensureStore();
  var d=(draft&&draft.date===date)?draft:newDraft(date);
@@ -310,7 +361,8 @@ function updateTotalsDom(){
  if(l)l.textContent=has&&spent>base?'বাড়তি':'অবশিষ্ট';
 }
 window.BAZARLIST={
- renderPage:renderPage,renderPdfPage:renderPdfPage,renderSheet:renderSheet,renderDateList:renderDateList,
+ renderPage:renderPage,renderPdfPage:renderPdfPage,renderSheet:renderSheet,renderDateList:renderDateList,renderMemberView:renderMemberView,
+ memberBack:function(){if(B.memberBack)B.memberBack()},
  openDate:function(v){if(!v)return;if(draft&&draft.dirty)persistLocal();draft=null;searchQ='';view='edit';if(B.state){B.state.bazarListDate=v;B.state.mealPdfDate=v;B.state.bazarListOpen=true}if(B.ensureMonth)B.ensureMonth(v);if(B.render)B.render()},
  backList:function(){if(draft&&draft.dirty)persistLocal();view='list';if(B.state)B.state.bazarListOpen=false;if(B.render)B.render()},
  goHome:function(){view='list';if(B.state)B.state.bazarListOpen=false;if(B.goTab)B.goTab('home')},
