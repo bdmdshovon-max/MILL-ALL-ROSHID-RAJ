@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix564) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix566) — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -46,7 +46,8 @@ function newDraft(date){
      :{name:'',qty:'',unit:'KG',ps:'',rate:(store&&store.prices&&store.prices[i]!=null?store.prices[i]:''),total:'',ov:false,hl:false};
  }
  var sw=saved&&saved.who?saved.who:'',bw=B.who?B.who(date):'';if(sw&&bw&&bw.indexOf(sw+' (')===0)sw=bw;
- return {date:date,who:sw||bw,budget:saved&&saved.budget!=null?saved.budget:'',paid:saved&&saved.paid!=null?saved.paid:'',spent:saved&&saved.spent!=null?saved.spent:'',rows:rows,dirty:false};
+ var ci=B.cardInfo?B.cardInfo(date):null;
+ return {date:date,who:sw||bw,budget:saved&&saved.budget!=null&&saved.budget!==''?saved.budget:(ci?ci.budget:''),paid:saved&&saved.paid!=null?saved.paid:'',spent:saved&&saved.spent!=null&&saved.spent!==''?saved.spent:(ci?ci.spent:''),rows:rows,dirty:false};
 }
 function getDraft(date){
  ensureStore();
@@ -67,7 +68,7 @@ function save(){
  persistLocal();
  var rec=serialize(),date=draft.date;
  var prices={};Object.keys(draft.rows).forEach(function(k){if(draft.rows[k].rate!=='')prices[k]=draft.rows[k].rate});
- var ok=function(){draft.dirty=false;if(B.toast)B.toast('বাজার তালিকা সেভ হয়েছে।','success');if(B.render)B.render()};
+ var ok=function(){draft.dirty=false;if(B.onSave)B.onSave(rec);if(B.toast)B.toast('বাজার তালিকা সেভ হয়েছে।','success');if(B.render)B.render()};
  var fail=function(){if(B.toast)B.toast('ইন্টারনেটে সেভ করা গেল না — এই ফোনে সেভ আছে, আবার সেভ করুন।','error')};
  if(!B.cloudRef||!B.cloudDb){fail();return}
  try{
@@ -364,7 +365,7 @@ window.BAZARLIST={
  renderPage:renderPage,renderPdfPage:renderPdfPage,renderSheet:renderSheet,renderDateList:renderDateList,renderMemberView:renderMemberView,
  memberBack:function(){if(B.memberBack)B.memberBack()},
  openDate:function(v){if(!v)return;if(draft&&draft.dirty)persistLocal();draft=null;searchQ='';view='edit';if(B.state){B.state.bazarListDate=v;B.state.mealPdfDate=v;B.state.bazarListOpen=true}if(B.ensureMonth)B.ensureMonth(v);if(B.render)B.render()},
- backList:function(){if(draft&&draft.dirty)persistLocal();view='list';if(B.state)B.state.bazarListOpen=false;if(B.render)B.render()},
+ backList:function(){if(draft&&draft.dirty)persistLocal();view='list';if(B.editorBack&&B.editorBack())return;if(B.state)B.state.bazarListOpen=false;if(B.render)B.render()},
  goHome:function(){view='list';if(B.state)B.state.bazarListOpen=false;if(B.goTab)B.goTab('home')},
  calc:{rowTotal:rowTotal,grandTotal:grandTotal,items:ITEMS},
  setDate:function(v){if(!v)return;if(draft&&draft.dirty)persistLocal();draft=null;searchQ='';
