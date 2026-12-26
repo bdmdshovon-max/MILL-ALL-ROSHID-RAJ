@@ -5601,6 +5601,12 @@ width: 2rem;
         if (state.panelMode !== 'admin') return true;
         return isMonthAllocatedForUser(user, state.selectedYear, state.selectedMonth);
     }
+    function subAdminDateBlocked(d, q) {
+        const u = getCurrentUser();
+        const b = !!(u && state.panelMode === 'admin' && isSubAdminActive(u) && !isMasterAdmin(u) && !isMainAdmin(u) && /^\d{4}-\d{2}/.test(String(d || '')) && getSubAdminMonths(u).indexOf(String(d).slice(0, 7)) === -1);
+        if (b && !q) showToast('এই মাসে আপনার অ্যাক্সেস নেই', 'error');
+        return b;
+    }
 
 
 
@@ -14598,6 +14604,7 @@ width: 2rem;
     function toggleMealEntryMenu(dateStr) { state.mealEntryMenuDate = state.mealEntryMenuDate === dateStr ? null : dateStr; render(); }
     function confirmMealSession() {
         const { date, slots } = state.mealDraft;
+        if (subAdminDateBlocked(date)) return;
         const approved = getApprovedMembers();
         const order = ['lunch', 'dinner', 'morning'];
 
@@ -15388,7 +15395,7 @@ width: 2rem;
     }
 
 
-    /* বাজার তালিকা (fix570): lazy module bazar/bazar-list.js; sub-admin buttons always open */
+    /* বাজার তালিকা (fix571) */
     let sheetTab = 'meal';
     function loadBazarListModule() {
         if (window.BAZARLIST || window.__blLoading) return;
@@ -15399,6 +15406,8 @@ width: 2rem;
             toast: showToast, cloudRef: cloudDocRef, barcode: idCardBarcodeSvg,
             cloudDb: function () { return cloudDb; },
             ensureMonth: ensureCollectMonthLoaded,
+            canDate: function (d) { return !subAdminDateBlocked(d, 1); },
+            safeDate: function (d) { return subAdminDateBlocked(d, 1) ? getDefaultDateForMonth(state.selectedYear, state.selectedMonth) : d; },
             goTab: function (t) { setActiveTab(t); },
             memberBack: function () { state.memberBazarViewDate = null; render(); },
             cardInfo: function (dateStr) { const it = (state.dailyBazarLogs || []).find(b => b.date === dateStr); return it ? { budget: it.budget, spent: it.spent } : null; },
@@ -15425,7 +15434,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=570';
+        sc.src = 'bazar/bazar-list.js?v=571';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -15434,12 +15443,12 @@ width: 2rem;
         if (!window.BAZARLIST) { loadBazarListModule(); return '<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">বাজার তালিকা লোড হচ্ছে…</div>'; }
         return pdf ? window.BAZARLIST.renderPdfPage() : window.BAZARLIST.renderPage();
     }
-    function menuGoBazarList() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarScrollTotals = false; if (!state.bazarListDate) state.bazarListDate = getTodayStr(); setActiveTab('bazarlist'); }
-    function menuGoBazarListPdf() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; if (!state.bazarListDate) state.bazarListDate = getTodayStr(); setActiveTab('bazarlistpdf'); }
+    function menuGoBazarList() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarScrollTotals = false; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); setActiveTab('bazarlist'); }
+    function menuGoBazarListPdf() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); setActiveTab('bazarlistpdf'); }
     /* fix567: bazar date writable from previous day 20:00 */
     function bazarDateLocked(d) { const p = String(d).split('-').map(Number); return new Date() < new Date(p[0], p[1] - 1, p[2] - 1, 20, 0, 0); }
     function openAdminBazarEditor(dateStr) {
-        if (!dateStr) return;
+        if (!dateStr || subAdminDateBlocked(dateStr)) return;
         state.bazarListDate = dateStr; state.mealPdfDate = dateStr;
         state.bazarListOpen = true; state.bazarEditorReturn = 'daily'; state.bazarScrollTotals = true;
         loadBazarListModule();
@@ -15448,7 +15457,7 @@ width: 2rem;
     }
     /* fix566: save->card sync; spent 0 = meal OFF */
     function syncDailyBazarFromList(rec) {
-        if (!rec || !rec.date) return;
+        if (!rec || !rec.date || subAdminDateBlocked(rec.date, 1)) return;
         if (rec.spent === '' || rec.spent == null) return;
         const spent = Number(rec.spent) || 0;
         let budget = Number(rec.budget) || 0;
@@ -15470,7 +15479,7 @@ width: 2rem;
     function setSheetTab(tab) { sheetTab = tab === 'bazar' ? 'bazar' : 'meal'; if (sheetTab === 'bazar') { state.bazarListDate = state.mealPdfDate || getTodayStr(); loadBazarListModule(); } render(); }
 
     function renderAdminMealPdf() {
-        const dateStr = state.mealPdfDate;
+        const dateStr = subAdminDateBlocked(state.mealPdfDate, 1) ? getDefaultDateForMonth(state.selectedYear, state.selectedMonth) : state.mealPdfDate;
         if (!dateStr) return renderAdminMealHistory();
         const backLabel = state.mealPdfReturnTo === 'meal' ? '← মিল এন্ট্রিতে ফিরুন' : '← হোমে ফিরুন';
         return `
@@ -15499,6 +15508,7 @@ width: 2rem;
     }
 
     function openMealPdfSheet(dateStr, returnTo) {
+        if (subAdminDateBlocked(dateStr)) return;
         state.mealPdfDate = dateStr;
         state.mealPdfReturnTo = returnTo || 'home';
         setActiveTab('mealpdf');
@@ -15507,7 +15517,7 @@ width: 2rem;
 
 
     function setMealPdfDate(dateStr) {
-        if (!dateStr) return;
+        if (!dateStr || subAdminDateBlocked(dateStr)) { render(); return; }
         state.mealPdfDate = dateStr;
         state.bazarListDate = dateStr;
         ensureCollectMonthLoaded(dateStr);
@@ -16082,6 +16092,7 @@ width: 2rem;
     function saveBazarEntry(event) {
         event.preventDefault();
         const { editId, date, userId, userIds } = state.bazarDraft;
+        if (subAdminDateBlocked(date)) return;
         const ids = (userIds && userIds.length) ? userIds : (userId ? [userId] : []);
         if (!date || !ids.length) {
             showToast('তারিখ এবং মেম্বার নির্বাচন করুন।', 'error');
@@ -16296,6 +16307,7 @@ width: 2rem;
     function saveDailyBazarLog(event) {
         event.preventDefault();
         const { editId, date, userId, userIds, budget, spent } = state.dailyBazarDraft;
+        if (subAdminDateBlocked(date)) return;
         const numBudget = Number(budget);
         const numSpent = Number(spent);
 
@@ -16601,6 +16613,7 @@ width: 2rem;
 
 
     function setOtherDraftField(field, value) {
+        if (field === 'date' && subAdminDateBlocked(value)) { render(); return; }
         state.otherDraft[field] = value;
         if (field === 'date') refreshWeekdayBoxes(value);
     }
@@ -16608,6 +16621,7 @@ width: 2rem;
     function confirmOtherExpense(event) {
         event.preventDefault();
         const { date, title, amount } = state.otherDraft;
+        if (subAdminDateBlocked(date)) return;
         const cleanTitle = (title || '').trim();
         const numAmt = Number(amount);
 
@@ -16666,6 +16680,7 @@ width: 2rem;
     }
 
     function setBillDraftField(field, value) {
+        if (field === 'date' && subAdminDateBlocked(value)) { render(); return; }
         state.billDraft[field] = value;
         if (field === 'date') refreshWeekdayBoxes(value);
         if (field === 'amount') {
@@ -16808,6 +16823,7 @@ width: 2rem;
     function confirmOtherBill(event) {
         event.preventDefault();
         const { date, amount } = state.billDraft;
+        if (subAdminDateBlocked(date)) return;
 
 
         const cleanTitle = 'গ্যাস বাবদ';
@@ -17089,6 +17105,7 @@ width: 2rem;
 
 
     function setFineDraftField(field, value) {
+        if (field === 'date' && subAdminDateBlocked(value)) { render(); return; }
         state.fineDraft[field] = value;
         if (field === 'date') refreshWeekdayBoxes(value);
         if (field === 'amount') {
@@ -17149,6 +17166,7 @@ width: 2rem;
     function confirmFine(event) {
         event.preventDefault();
         const { date, amount } = state.fineDraft;
+        if (subAdminDateBlocked(date)) return;
         const kind = state.fineDraft.kind === 'other' ? 'other' : 'fine';
         const fixedLabel = kind === 'other' ? 'অন্যান্য বিল' : 'জরিমানা';
         const numAmt = Number(amount);
@@ -17326,6 +17344,7 @@ width: 2rem;
     }
 
     function setGasDraftField(field, value) {
+        if (field === 'date' && subAdminDateBlocked(value)) { render(); return; }
         state.gasDraft[field] = value;
         if (field === 'date') refreshWeekdayBoxes(value);
         if (field === 'gasPrice' || field === 'transportCost') updateGasDraftPreview();
@@ -17344,6 +17363,7 @@ width: 2rem;
     function confirmGasPurchase(event) {
         event.preventDefault();
         const draft = state.gasDraft;
+        if (subAdminDateBlocked(draft.date)) return;
         const gasPrice = Number(draft.gasPrice);
         const transport = draft.transportCost === '' ? 0 : Number(draft.transportCost);
 
@@ -24720,14 +24740,7 @@ width: 2rem;
     }
 
 
-    /* =========================================================================
-       মিল সংগ্রহ (fix33) — মেম্বার নিজের বেলা সংগ্রহ করে; অ্যাডমিন/
-       সাব-অ্যাডমিন এডিট করতে পারেন; পাবলিক লিংক (?collect=1) শুধু দেখা।
-       রেকর্ড মাসের ডকুমেন্টে (mealCollections, MONTH_FIELDS) — id
-       নির্দিষ্ট (তারিখ+মেম্বার+বেলা), তাই দুই ফোন একসাথে সেভ করলেও
-       ID-ভিত্তিক তিন-পক্ষ মার্জে একটাই রেকর্ড থাকে। টাকার হিসাব নয়।
-       ========================================================================= */
-    const COLLECT_SLOTS = ['lunch', 'dinner', 'morning']; // দুপুর, রাত, সকাল
+        const COLLECT_SLOTS = ['lunch', 'dinner', 'morning']; // দুপুর, রাত, সকাল
 
     function mealCollectRecordId(dateStr, userId, slot) {
         return 'mc-' + dateStr + '-' + userId + '-' + slot;
@@ -24800,12 +24813,12 @@ width: 2rem;
         render();
     }
     function setAdminCollectDate(dateStr) {
-        if (!dateStr) return;
+        if (!dateStr || subAdminDateBlocked(dateStr)) { render(); return; }
         state.adminCollectDate = dateStr;
         ensureCollectMonthLoaded(dateStr);
         render();
     }
-    function openAdminCollectDate(dateStr) { state.adminCollectDate = dateStr; state.adminCollectOpen = true; state.collectSearch = ''; render(); }
+    function openAdminCollectDate(dateStr) { if (subAdminDateBlocked(dateStr)) return; state.adminCollectDate = dateStr; state.adminCollectOpen = true; state.collectSearch = ''; render(); }
     function closeAdminCollectDate() { state.adminCollectOpen = false; state.collectSearch = ''; render(); }
     function setAdminCollectSlot(slot) {
         if (!COLLECT_SLOTS.includes(slot)) return;
@@ -25251,13 +25264,7 @@ width: 2rem;
                 </div>`;
     }
 
-    /* =========================================================================
-       স্ক্যান মিল সংগ্রহ লিংক (?scancollect=1) — fix451
-       পাসওয়ার্ড মিলশীটেরটাই, মনে রাখা ডিভাইসে। স্ক্যান (ক্যামেরা/স্ক্যানার
-       ডিভাইস) = অটোমেটিক চলতি বেলা সংগ্রহ + পপ-আপ + স্ক্যান পেজে ফেরত।
-       ম্যানুয়াল সার্চ = মেম্বার প্যানেলের বড় বক্সে হাতে সংগ্রহ।
-       ========================================================================= */
-    let scanCollectMemberId = '';
+        let scanCollectMemberId = '';
     let scanCollectManual = false;
     let scanCollectSearch = '';
     let scanCollectBusy = false;
@@ -26642,6 +26649,7 @@ width: 2rem;
     }
     function openBazarSheetScanDate(dateStr) {
         stopMealSheetScanCamera();
+        if (subAdminDateBlocked(dateStr)) { mealSheetScanBusy = false; render(); return; }
         showBazarSheetScanPopup(dateStr, function () {
             mealSheetScanBusy = false;
             state.bazarListDate = dateStr;
