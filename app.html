@@ -13,8 +13,8 @@ button{background:#059669;color:#fff;border:0;border-radius:99px;padding:15px 38
 <div class="card">
 <h1>আল-রশিদ ছাত্রাবাস</h1>
 <p>মেম্বার অ্যাপ (ভার্সন 2.3)</p>
-<p>ডাউনলোড শুরু হচ্ছে… না হলে নিচের বাটনে চাপ দিন।</p>
-<button onclick="downloadApp()">অ্যাপ ডাউনলোড করুন</button>
+<p id="dlmsg">নিচের বাটনে চাপ দিলে ডাউনলোড শুরু হবে।</p>
+<button id="dlbtn" onclick="downloadApp()">অ্যাপ ডাউনলোড করুন</button>
 <p class="small">ডাউনলোডের পর ফাইলটিতে চাপ দিয়ে ইনস্টল করুন। পুরনো অ্যাপের উপরেই ইনস্টল হবে, লগইন আবার করতে হবে না। ইনস্টলের পর অ্যাপটি একবার খুলুন।</p>
 </div>
 <script>
@@ -45096,7 +45096,11 @@ AAAUAAAAAAAAAAAAAAAAAE67JgBNRVRBLUlORi9BTFJBU0hJRC5TRlBLAQIUABQAAAgIAMFzml0l
 3+ZnSgQAABsFAAAVAAAAAAAAAAAAAAAAAGDSJgBNRVRBLUlORi9BTFJBU0hJRC5SU0FQSwECFAAU
 AAAICADBc5pdTp619iEUAAAdQgAAFAAAAAAAAAAAAAAAAADd1iYATUVUQS1JTkYvTUFOSUZFU1Qu
 TUZQSwUGAAAAAI0AjQCvNAAAAAAnAAAA`;
+var dlDone=false;
 function downloadApp(){
+  if(dlDone) return; dlDone=true;
+  var b=document.getElementById('dlbtn'); if(b){b.disabled=true;b.textContent='ডাউনলোড হচ্ছে…';b.style.opacity='0.6';}
+  var m=document.getElementById('dlmsg'); if(m) m.textContent='ডাউনলোড শুরু হয়েছে। আবার ডাউনলোড করতে পেজটি রিফ্রেশ করুন।';
   var bin = atob(B64.replace(/\s/g,''));
   var bytes = new Uint8Array(bin.length);
   for (var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
@@ -45107,6 +45111,5 @@ function downloadApp(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
 }
-window.addEventListener('load', function(){ setTimeout(downloadApp, 600); });
 </script>
 </body></html>
