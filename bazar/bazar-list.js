@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix568) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix570) — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -278,6 +278,14 @@ function renderMemberView(date){
    +'<div style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">বার</span><span style="flex:1;text-align:center;font-size:14px;font-weight:400">'+weekday(date)+'</span></div></div>';
  h+='<div style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">বাজারকারী</span>'
    +'<span style="flex:1;text-align:center;font-size:14px;font-weight:400">'+esc(who||'—')+'</span></div>';
+ var ci=B.cardInfo?B.cardInfo(date):null;
+ if((ci&&num(ci.budget)===0&&num(ci.spent)===0)||(hasSpent&&spent===0)){
+  h+='<div style="border:1px solid #FECACA;background:#FEF2F2;border-radius:18px;padding:34px 16px;text-align:center">'
+   +'<div style="color:#DC2626;font-size:26px;font-weight:800">মিল OFF</div>'
+   +'<div style="font-size:13px;color:#991B1B;margin-top:6px">এই দিন বাজার হয়নি</div></div>';
+  h+='<div style="text-align:center;font-size:12px;color:#64748B">মিল OFF দিনে বাজার তালিকার ছক দেখানো হবে না</div></div>';
+  return h;
+ }
  h+='<div style="background:#fff;border-radius:18px;overflow:hidden;border:1px solid #E2E8F0">';
  h+='<div class="bl-row" style="background:#064E3B;color:#fff;font-size:12px;font-weight:800;text-align:center"><span>নং</span><span style="text-align:left">দ্রব্যের নাম</span><span>পরিমাণ</span><span>পিস</span><span>দ.মূল্য</span><span>মূল্য</span></div>';
  for(var i=1;i<=94;i++){
