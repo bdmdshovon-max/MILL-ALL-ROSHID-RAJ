@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix572) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix575) — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -145,7 +145,7 @@ function renderDateList(){
  var days=new Date(y,m+1,0).getDate(),td=today(),cards='';
  for(var d=1;d<=days;d++){
   var date=y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+d).slice(-2);
-  var info=savedInfo(date),isToday=date===td;
+  var info=savedInfo(date),isToday=date===td,off=isMealOff(date);
   var dp=date.split('-').map(Number),locked=new Date()<new Date(dp[0],dp[1]-1,dp[2]-1,20,0,0);
   var btnStyle='width:118px;height:26px;flex:none;padding:0;border-radius:9999px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;cursor:pointer;';
   var btn=locked?'<button type="button" disabled style="'+btnStyle+'border:1px solid #E5E7EB;background:#E5E7EB;color:#64748B;cursor:not-allowed"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>এখনো সময় আসেনি</button>'
@@ -156,16 +156,17 @@ function renderDateList(){
   var tdStyle='border:1px solid #E5E7EB;padding:2px 6px;font-size:11px';
   cards+='<div '+(locked?'':'onclick="BAZARLIST.openDate(\''+date+'\')" ')+'style="border:2px solid '+(isToday?'#059669':'#E5E7EB')+';border-radius:16px;overflow:hidden;background:#FFFFFF;cursor:'+(locked?'default':'pointer')+'">'
    +'<div style="background:#F1F5F9;padding:5px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center">'
-   +'<span style="color:'+(isToday?'#DC2626':info.done?'#059669':'#000000')+';font-weight:700">📅 '+dateLong(date)
+   +'<span style="color:'+(isToday?'#DC2626':(info.done||off)?'#059669':'#000000')+';font-weight:700">📅 '+dateLong(date)
    +(isToday?' <span style="background:#059669;color:#FFFFFF;border-radius:9999px;padding:1px 8px;font-size:10px;font-weight:700;vertical-align:1px">আজ</span>':'')+'</span>'
    +'<span style="color:#64748B;font-weight:400">'+weekday(date)+'</span></div>'
-   +'<div style="padding:8px 12px;background:#FFFFFF;display:flex;justify-content:space-between;align-items:center;gap:8px">'
+   +(off?'<div style="padding:8px 12px;background:#FFFFFF"><div style="border:1px solid #FECACA;background:#FEF2F2;border-radius:14px;padding:14px 12px;text-align:center"><div style="color:#E11D48;font-size:17px;font-weight:800;line-height:1.3">মিল OFF</div><div style="font-size:12px;color:#64748B;margin-top:4px">এই তারিখে সারাদিনের মিল অফ ছিল</div></div></div></div>'
+   :'<div style="padding:8px 12px;background:#FFFFFF;display:flex;justify-content:space-between;align-items:center;gap:8px">'
    +'<span style="width:200px;flex:none;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;display:inline-block">'
    +'<table style="width:100%;border-collapse:collapse;font-size:9px;text-align:center;line-height:1.1;font-weight:400;table-layout:fixed"><colgroup><col style="width:128px"><col style="width:72px"></colgroup>'
    +'<tr><th style="'+th+'">বাজারকারী</th><th style="border:1px solid #E5E7EB;padding:2px 6px;background:#FEE2E2;font-weight:400">সর্বমোট মূল্য</th></tr>'
    +'<tr><td style="'+tdStyle+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(info.who||'—')+'</td>'
    +'<td style="'+tdStyle+'"><b style="color:#DC2626">৳'+info.total+'</b></td></tr></table></span>'
-   +btn+'</div></div>';
+   +btn+'</div></div>');
  }
  return '<div class="space-y-5 animate-fade-up"><button type="button" onclick="BAZARLIST.goHome()" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 border border-slate-600 text-white text-xs font-extrabold shadow-sm">← হোমে ফিরুন</button><div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5"><h2 class="font-extrabold text-slate-900 text-base">বাজার তালিকা</h2><p class="text-xs text-slate-500">তারিখ অনুযায়ী বাজার তালিকা তৈরি বা এডিট করুন</p></div>'
   +'<div style="display:flex;flex-direction:column;gap:12px">'+cards+'</div>'
