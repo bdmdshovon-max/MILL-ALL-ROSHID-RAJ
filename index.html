@@ -5320,7 +5320,7 @@ width: 2rem;
         historyEditDraft: null,
         historyMemberPopupDraft: null,
         mealPdfDate: null,
-        bazarListDate: null,
+        bazarListDate: null, bazarListOpen: false,
         mealPdfReturnTo: null,
         bazarPickerFor: null,
         bazarPickerSelection: [],
@@ -15388,7 +15388,7 @@ width: 2rem;
     }
 
 
-    /* বাজার তালিকা (fix556): lazy module bazar/bazar-list.js */
+    /* বাজার তালিকা (fix559): lazy module bazar/bazar-list.js */
     let sheetTab = 'meal';
     function loadBazarListModule() {
         if (window.BAZARLIST || window.__blLoading) return;
@@ -15421,7 +15421,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=556';
+        sc.src = 'bazar/bazar-list.js?v=559';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -15430,8 +15430,8 @@ width: 2rem;
         if (!window.BAZARLIST) { loadBazarListModule(); return '<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">বাজার তালিকা লোড হচ্ছে…</div>'; }
         return pdf ? window.BAZARLIST.renderPdfPage() : window.BAZARLIST.renderPage();
     }
-    function menuGoBazarList() { sideMenuOpen = false; if (!state.bazarListDate) state.bazarListDate = getTodayStr(); setActiveTab('bazarlist'); }
-    function menuGoBazarListPdf() { sideMenuOpen = false; if (!state.bazarListDate) state.bazarListDate = getTodayStr(); setActiveTab('bazarlistpdf'); }
+    function menuGoBazarList() { sideMenuOpen = false; state.bazarListOpen = false; if (!state.bazarListDate) state.bazarListDate = getTodayStr(); setActiveTab('bazarlist'); }
+    function menuGoBazarListPdf() { sideMenuOpen = false; state.bazarListOpen = false; if (!state.bazarListDate) state.bazarListDate = getTodayStr(); setActiveTab('bazarlistpdf'); }
     function setSheetTab(tab) { sheetTab = tab === 'bazar' ? 'bazar' : 'meal'; if (sheetTab === 'bazar') { state.bazarListDate = state.mealPdfDate || getTodayStr(); loadBazarListModule(); } render(); }
 
     function renderAdminMealPdf() {
@@ -26605,6 +26605,7 @@ width: 2rem;
         showBazarSheetScanPopup(dateStr, function () {
             mealSheetScanBusy = false;
             state.bazarListDate = dateStr;
+            state.bazarListOpen = true;
             setActiveTab('bazarlist');
         });
     }
