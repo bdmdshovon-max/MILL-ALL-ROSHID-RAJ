@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix571) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix572) — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -47,7 +47,7 @@ function newDraft(date){
  }
  var sw=saved&&saved.who?saved.who:'',bw=B.who?B.who(date):'';if(sw&&bw&&bw.indexOf(sw+' (')===0)sw=bw;
  var ci=B.cardInfo?B.cardInfo(date):null;
- return {date:date,who:sw||bw,budget:saved&&saved.budget!=null&&saved.budget!==''?saved.budget:(ci?ci.budget:''),paid:saved&&saved.paid!=null?saved.paid:'',spent:saved&&saved.spent!=null&&saved.spent!==''?saved.spent:(ci?ci.spent:''),rows:rows,dirty:false};
+ return {date:date,who:sw||bw,budget:saved&&saved.budget!=null&&saved.budget!==''?saved.budget:(ci?ci.budget:''),budgetAuto:saved?!!saved.budgetAuto:!(ci&&ci.budget!==''&&ci.budget!=null),paid:saved&&saved.paid!=null?saved.paid:'',spent:saved&&saved.spent!=null&&saved.spent!==''?saved.spent:(ci?ci.spent:''),rows:rows,dirty:false};
 }
 function getDraft(date){
  ensureStore();
@@ -62,7 +62,7 @@ function serialize(){
    if(r.name||r.qty!==''||r.ps!==''||r.hl||r.ov)rows[k]={name:r.name,qty:r.qty,unit:r.unit,ps:r.ps,rate:r.rate,total:r.ov?r.total:'',ov:!!r.ov,hl:!!r.hl};
    else if(r.rate!==''&&store&&store.prices&&String(store.prices[k])!==String(r.rate))rows[k]={name:'',qty:'',unit:r.unit,ps:'',rate:r.rate,total:'',ov:false,hl:false};
  });
- return {date:draft.date,who:draft.who,budget:draft.budget,paid:draft.paid,spent:draft.spent,rows:rows,total:Math.round(grandTotal(draft)*100)/100,updatedAt:Date.now()};
+ return {date:draft.date,who:draft.who,budget:effBudget(draft,draft.date),budgetAuto:!!draft.budgetAuto,paid:draft.paid,spent:draft.spent,rows:rows,total:Math.round(grandTotal(draft)*100)/100,updatedAt:Date.now()};
 }
 function save(){
  if(B.canDate&&draft&&!B.canDate(draft.date)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');return}
@@ -123,6 +123,8 @@ var CSS='.bl-in{height:32px;border:1px solid #CBD5E1;border-radius:10px;padding:
 +'@media(max-width:430px){.bl-row{grid-template-columns:28px 1fr 68px 46px 46px 50px;gap:4px;padding:5px 4px}.bl-name{font-size:12.5px}}';
 function injectCss(){if(document.getElementById('bl-css'))return;var s=document.createElement('style');s.id='bl-css';s.textContent=CSS;document.head.appendChild(s)}
 function mealCounts(date){return B.mealTotals?B.mealTotals(date):{total:{lunch:0,dinner:0,morning:0},extra:{lunch:0,dinner:0,morning:0},grand:{lunch:0,dinner:0,morning:0}}}
+function effBudget(d,date){var mc=mealCounts(date);if(d.budgetAuto&&mc.budgetAuto!=null)return mc.budgetAuto;if(d.budget!==''&&d.budget!=null)return num(d.budget);return mc.budgetAuto||0}
+function isMealOff(date){var mc=mealCounts(date);return !!mc.mealOff}
 
 function dateLong(d){var p=String(d).split('-').map(Number);return bn(p[2]+' '+['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'][p[1]-1]+', '+p[0])}
 function savedInfo(date){
@@ -181,7 +183,8 @@ function renderPage(){
  var date=(B.state&&B.state.bazarListDate)||today();
  if(B.safeDate)date=B.safeDate(date);
  var d=getDraft(date),mc=mealCounts(date),gt=grandTotal(d);
- var budget=num(d.budget),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
+ var budget=effBudget(d,date);if(d.budgetAuto)d.budget=budget;
+ var spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
  var base=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
  var remLabel=hasSpent&&spent>base?'বাড়তি':'অবশিষ্ট';
  var remVal=hasSpent?Math.abs(base-spent):null;
@@ -218,8 +221,9 @@ function renderPage(){
  h+='</div>';
  h+='<div id="bl-totals" style="background:#fff;border:1.5px solid #065F46;border-radius:18px;padding:14px;scroll-margin-top:84px">';
  h+='<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:17px;font-weight:800">সর্বমোট মূল্য</span><span id="bl-grand" style="font-size:19px;font-weight:800">'+fmt(gt)+' টাকা</span></div>';
- h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><span style="font-size:14px;font-weight:700">মোট বাজেট (লিখতে পারবেন)</span>'
-   +'<input class="bl-in" style="width:130px;height:38px" inputmode="decimal" value="'+esc(d.budget)+'" oninput="BAZARLIST.field(\'budget\',this.value)"></div>';
+ h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><span style="font-size:14px;font-weight:700">মোট বাজেট (অটোমেটিক · গেস্ট বাদে)</span>'
+   +(mc.mealOff?'<span style="width:130px;height:38px;display:flex;align-items:center;justify-content:center;border:1px solid #FECACA;background:#FEF2F2;border-radius:10px;color:#DC2626;font-weight:800">মিল OFF</span>'
+   :'<input class="bl-in" style="width:130px;height:38px" inputmode="decimal" value="'+esc(budget)+'" oninput="BAZARLIST.field(\'budget\',this.value)">')+'</div>';
  h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><span style="font-size:14px;font-weight:700">মোট প্রদান (লিখতে পারবেন)</span>'
    +'<input class="bl-in" style="width:130px;height:38px" inputmode="decimal" value="'+esc(d.paid)+'" oninput="BAZARLIST.field(\'paid\',this.value)"></div>';
  h+='<div style="border:1.5px dashed #F59E0B;background:#FFFBEB;border-radius:14px;padding:12px;margin-top:12px">'
@@ -263,7 +267,7 @@ function sheetTable(from,to,d){
 function renderMemberView(date){
  injectCss();ensureStore();
  var d=newDraft(date),gt=grandTotal(d);
- var budget=num(d.budget),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
+ var budget=effBudget(d,date),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
  var base=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
  var remLabel=hasSpent&&spent>base?'বাড়তি':'অবশিষ্ট';
  var remVal=hasSpent?Math.abs(base-spent):null;
@@ -281,7 +285,7 @@ function renderMemberView(date){
  h+='<div style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">বাজারকারী</span>'
    +'<span style="flex:1;text-align:center;font-size:14px;font-weight:400">'+esc(who||'—')+'</span></div>';
  var ci=B.cardInfo?B.cardInfo(date):null;
- if((ci&&num(ci.budget)===0&&num(ci.spent)===0)||(hasSpent&&spent===0)){
+ if(isMealOff(date)||(ci&&num(ci.budget)===0&&num(ci.spent)===0)||(hasSpent&&spent===0)){
   h+='<div style="border:1px solid #FECACA;background:#FEF2F2;border-radius:18px;padding:34px 16px;text-align:center">'
    +'<div style="color:#DC2626;font-size:26px;font-weight:800">মিল OFF</div>'
    +'<div style="font-size:13px;color:#991B1B;margin-top:6px">এই দিন বাজার হয়নি</div></div>';
@@ -322,7 +326,7 @@ function renderSheet(date){
  injectCss();ensureStore();
  var d=(draft&&draft.date===date)?draft:newDraft(date);
  var mc=mealCounts(date),gt=grandTotal(d);
- var budget=num(d.budget),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
+ var budget=effBudget(d,date),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
  var paid=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
  var remLabel=hasSpent&&spent>paid?'বাড়তি':'অবশিষ্ট';
  var remVal=hasSpent?Math.abs(paid-spent):null;
@@ -354,8 +358,8 @@ function renderSheet(date){
   +'<div class="bl-sig"><div class="sp"></div><div class="lb">বাজারকারীর স্বাক্ষর</div></div>'
   +'<div class="bl-sig"><div class="sp"></div><div class="lb">অনুমোদনকারীর স্বাক্ষর</div></div></div>'
   +'<div class="bl-buds">'
-  +bud('মোট বাজেট:',d.budget!==''&&d.budget!=null?fmt(budget):'')
-  +bud('মোট প্রদান:',(d.paid!==''&&d.paid!=null)||d.budget!==''?fmt(paid):'')
+  +bud('মোট বাজেট:',mc.mealOff?'মিল OFF':fmt(budget))
+  +bud('মোট প্রদান:',mc.mealOff?'মিল OFF':fmt(paid))
   +bud('মোট খরচ:',hasSpent?fmt(spent):'')
   +bud(remLabel+':',remVal==null?'':fmt(remVal))
   +'</div></div>'
@@ -390,7 +394,7 @@ window.BAZARLIST={
  calc:{rowTotal:rowTotal,grandTotal:grandTotal,items:ITEMS},
  setDate:function(v){if(!v)return;if(B.canDate&&!B.canDate(v)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');if(B.render)B.render();return}if(draft&&draft.dirty)persistLocal();draft=null;searchQ='';
    view='edit';if(B.state){B.state.bazarListDate=v;B.state.mealPdfDate=v;B.state.bazarListOpen=true}if(B.ensureMonth)B.ensureMonth(v);if(B.render)B.render()},
- field:function(k,v){draft[k]=v;draft.dirty=true;updateTotalsDom()},
+ field:function(k,v){draft[k]=v;if(k==='budget')draft.budgetAuto=false;draft.dirty=true;updateTotalsDom()},
  row:function(i,k,v){var r=draft.rows[i];r[k]=v;draft.dirty=true;
    if(k==='qty'||k==='ps'||k==='rate'){r.ov=false;r.total='';
      var t=document.getElementById('bl-tot-'+i);if(t)t.value=rowTotal(r)?fmt(rowTotal(r)):'';}
@@ -413,11 +417,16 @@ window.BAZARLIST={
  goPdf:function(){pdfReturn='edit';if(B.goTab)B.goTab('bazarlistpdf')},
  back:function(){if(pdfReturn!=='edit'){view='list';if(B.state)B.state.bazarListOpen=false}pdfReturn='list';if(B.goTab)B.goTab('bazarlist')},
  print:function(){
+   var sheet=document.getElementById('bl-sheet');if(!sheet)return;
    var old=document.getElementById('bl-print-style');if(old)old.remove();
+   var oldRoot=document.getElementById('bl-print-root');if(oldRoot)oldRoot.remove();
    var st=document.createElement('style');st.id='bl-print-style';
-   st.textContent='@page{size:legal portrait;margin:0}@media print{body *{visibility:hidden}.bl-sheet,.bl-sheet *{visibility:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}.bl-sheet{position:absolute;left:0;top:0;width:816px;min-width:816px;height:1344px;margin:0}.meal-pdf-screen-only{display:none!important}}';
+   st.textContent='#bl-print-root{display:none}@page{size:legal portrait;margin:0}@media print{html,body{height:1344px!important;overflow:hidden!important;background:#fff!important}body>*{display:none!important}#bl-print-root{display:block!important;width:816px;height:1344px;overflow:hidden}#bl-print-root .bl-sheet{position:static!important;width:816px;min-width:816px;height:1344px;margin:0;visibility:visible!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}#bl-print-root .bl-sheet *{visibility:visible!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
    document.head.appendChild(st);
-   var clean=function(){var e=document.getElementById('bl-print-style');if(e)e.remove();window.removeEventListener('afterprint',clean)};
+   var root=document.createElement('div');root.id='bl-print-root';
+   root.appendChild(sheet.cloneNode(true));document.body.appendChild(root);
+   window.__printPaper='legal-portrait';
+   var clean=function(){var e=document.getElementById('bl-print-style');if(e)e.remove();var r=document.getElementById('bl-print-root');if(r)r.remove();window.removeEventListener('afterprint',clean)};
    window.addEventListener('afterprint',clean);
    window.print();
  }
