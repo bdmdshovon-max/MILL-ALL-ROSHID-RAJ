@@ -4086,8 +4086,8 @@ width: 2rem;
 
 
 
-    const APP_LATEST_VERSION_MEMBER = '2.5';
-    const APP_LATEST_VERSION_ADMIN = '1.7';
+    const APP_LATEST_VERSION_MEMBER = '2.6';
+    const APP_LATEST_VERSION_ADMIN = '1.8';
     const APP_UPDATE_DISMISS_KEY = 'mess_app_update_dismissed_v1';
     function getAppUpdateVariant() {
         try {
@@ -15419,22 +15419,28 @@ width: 2rem;
             mealTotals: function (dateStr) {
                 const all = collectAllMonthRecordsCached();
                 const total = { lunch: 0, dinner: 0, morning: 0 }, extra = { lunch: 0, dinner: 0, morning: 0 }, grand = {};
+                const member = { lunch: 0, dinner: 0, morning: 0 }, guest = { lunch: 0, dinner: 0, morning: 0 }, rates = {};
+                let hasEntry = false;
+                MEAL_PDF_SLOTS.forEach(sk => { const m = (all.meals || []).find(r => r && r.date === dateStr && r.slot === sk); if (m) hasEntry = true; rates[sk] = m && typeof m.rate === 'number' ? m.rate : MEAL_SLOTS[sk].defaultRate; });
                 getApprovedMembers().forEach(u => {
                     MEAL_PDF_SLOTS.forEach(sk => {
                         const m = (all.meals || []).find(r => r && r.date === dateStr && r.slot === sk);
                         if (!m) return;
                         const g = sanitizeGuestCount(m.guestRecords ? m.guestRecords[u.id] : 0);
-                        if (m.records && m.records[u.id]) total[sk] += 1 + g;
+                        guest[sk] += g;
+                        if (m.records && m.records[u.id]) { total[sk] += 1 + g; member[sk] += 1; }
                         else if (g > 0) total[sk] += g;
                     });
                 });
                 const rec = (all.extraMeals || []).find(r => r && r.date === dateStr);
-                MEAL_PDF_SLOTS.forEach(sk => { extra[sk] = sanitizeExtraMealCount(rec ? rec[sk] : 0); grand[sk] = total[sk] + extra[sk]; });
-                return { total, extra, grand };
+                let budgetAuto = 0;
+                MEAL_PDF_SLOTS.forEach(sk => { extra[sk] = sanitizeExtraMealCount(rec ? rec[sk] : 0); grand[sk] = total[sk] + extra[sk]; budgetAuto += (member[sk] + extra[sk]) * rates[sk]; });
+                const mealOff = hasEntry && MEAL_PDF_SLOTS.every(sk => member[sk] + extra[sk] === 0);
+                return { total, extra, grand, member, guest, rates, budgetAuto, mealOff, hasEntry };
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=571';
+        sc.src = 'bazar/bazar-list.js?v=572';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -15544,7 +15550,16 @@ width: 2rem;
     }
 
     function printMealPdfSheet() {
-        if (typeof window !== 'undefined' && window.print) window.print();
+        window.__printPaper = 'a4-landscape';
+        const sh = document.querySelector('.meal-pdf-sheet');
+        if (sh) { const o = document.getElementById('bl-print-root'); if (o) o.remove();
+          const st = document.createElement('style'); st.id = 'bl-print-style';
+          st.textContent = '#bl-print-root{display:none}@page{size:A4 landscape;margin:3mm}@media print{html,body{overflow:hidden!important;background:#fff!important}body>*{display:none!important}#bl-print-root{display:block!important}#bl-print-root .meal-pdf-sheet{position:static!important;width:100%;min-width:0;margin:0;visibility:visible!important}#bl-print-root .meal-pdf-sheet *{visibility:visible!important}}';
+          const oe = document.getElementById('bl-print-style'); if (oe) oe.remove(); document.head.appendChild(st);
+          const r = document.createElement('div'); r.id = 'bl-print-root'; r.appendChild(sh.cloneNode(true)); document.body.appendChild(r);
+          const clean = () => { const e = document.getElementById('bl-print-style'); if (e) e.remove(); const rr = document.getElementById('bl-print-root'); if (rr) rr.remove(); window.removeEventListener('afterprint', clean); };
+          window.addEventListener('afterprint', clean); }
+        if (window.print) window.print();
     }
 
     let mealSheetGateError = '';
@@ -24496,9 +24511,7 @@ width: 2rem;
             `;
     }
 
-    /* =========================================================================
-       13. MEMBER PANEL VIEWS (MEALS + GUESTS, BAZAR LOG, BAZAR DATE, LEDGER)
-       ========================================================================= */
+    /* */
     // মেম্বার মিল ON/OFF (2026-12-10, ওয়ার্কস্ট্রিম ২): মেম্বার নিজে
     // তার মিলের পছন্দ জানায় — অ্যাডমিন কনফার্ম না করা পর্যন্ত টাকা
     // কাটে না। পছন্দ state.memberMealChoices-এ থাকে (কোর
@@ -25822,15 +25835,7 @@ width: 2rem;
     }
 
 
-    /* =========================================================================
-       স্ক্যান মিল ON/OFF লিংক (?scanmeal=1) — fix493
-       পাসওয়ার্ড মিলশীটেরটাই, মনে রাখা ডিভাইসে। স্ক্যান/ম্যানুয়াল =
-       আগামীকালের আসল মেম্বার ON/OFF বক্স (তারিখ বদলানো যায় না),
-       কনফার্ম হাতে — পেন্ডিংয়ে থাকে, অ্যাডমিন কনফার্মে হিসাব।
-       আবার স্ক্যানে অপেক্ষমাণ+এডিট। শুধু স্ক্যান করে কিছু না করলেও,
-       অপেক্ষমাণে এডিট না করলেও ২০ সেকেন্ডে স্ক্যানে ফেরত; বাটনে চাপে আবার ২০।
-       আলাদা সুইচ: মেম্বার এক্সেস বন্ধ থাকলেও এটি চালু থাকলে চলবে।
-       ========================================================================= */
+    /* */
     let scanMealMemberId = '';
     let scanMealSearch = '';
     let scanMealBusy = false;
@@ -28482,9 +28487,7 @@ width: 2rem;
     // Language switch removed 2026-12-11 (user decision 08:28 +06): app is Bengali-only now.
     const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
 
-    /* =========================================================================
-       SIDE MENU (DRAWER) — মেম্বার হেডারের মেনু বাটন (2026-12-08)
-       ========================================================================= */
+    /* */
     // মেম্বার হেডারে শুধু সাব-অ্যাডমিন বাটন আর মেনু বাটন থাকে; প্রোফাইল,
     // লগআউট মেনু খুললে ডান দিক থেকে স্লাইড করে আসা ড্রয়ারে থাকে।
     // এটা শুধু দেখার অবস্থা (state-এ নয়, ডেটা নয়) — তাই আলাদা ভেরিয়েবল।
@@ -29125,9 +29128,7 @@ ${drawerShowMain ? `
             `;
     }
 
-    /* =========================================================================
-       14. MASTER RENDER & INITIALIZATION
-       ========================================================================= */
+    /* */
     /* ব্লক স্ক্রিন — ব্লক করা ব্যক্তি যেকোনো লিংকে (মেম্বার লগইন,
        সাব-অ্যাডমিনের প্যানেল, মেইন অ্যাডমিন লিংক) ঢুকলে প্যানেলের বদলে
        শুধু এই স্ক্রিনটি দেখেন। এখানে কে ব্লক করেছেন তার কোনো উল্লেখ
@@ -29404,16 +29405,7 @@ ${drawerShowMain ? `
         }
     }
 
-    /* =========================================================================
-       6. DELEGATED EVENT BINDING
-       Every interactive element carries data-fn-<event> / data-args-<event>
-       attributes, and this single delegated dispatcher invokes the matching
-       handler function. (Inline on* handler attributes are silently dropped
-       by some embedded webviews / sandbox layers, which can leave every
-       button on the page dead; addEventListener delegation keeps working.)
-       Arg tokens, joined with '|': e = event, t = element (this),
-       tv = element.value, s: = string, n: = number, b: = boolean.
-       ========================================================================= */
+    /* */
     const HANDLER_MAP = {
         toggleSmsSelectIfActive: toggleSmsSelectIfActive,
         deleteSelectedSmsLogs: deleteSelectedSmsLogs,
