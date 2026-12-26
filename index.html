@@ -4139,6 +4139,10 @@ width: 2rem;
         
         const page = getAppUpdateVariant() === 'admin' ? 'admin-app.html' : 'app.html';
         const url = HOSTED_APP_URL + page;
+        try {
+            const bridge = window.MessAppBridge;
+            if (bridge && typeof bridge.openExternal === 'function' && bridge.openExternal(url)) return;
+        } catch (e) {   }
         let leftPage = false;
         const onVis = () => { if (document.hidden) leftPage = true; };
         const onLeave = () => { leftPage = true; };
@@ -4155,10 +4159,6 @@ width: 2rem;
             } catch (e) {}
             if (!leftPage && !document.hidden) window.location.href = url;
         }, 1500);
-        try {
-            const bridge = window.MessAppBridge;
-            if (bridge && typeof bridge.openExternal === 'function' && bridge.openExternal(url)) return;
-        } catch (e) {   }
         try {
             window.location.href = 'intent://' + url.replace(/^https:\/\//, '') +
                 '#Intent;scheme=https;action=android.intent.action.VIEW;end';
@@ -21245,6 +21245,10 @@ width: 2rem;
                     <button data-fn-click="setActiveTab" data-args-click="s:newspaper"
                         class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
                         <span class="text-blue-600">${ICONS.newspaper}</span> দৈনিক খবর
+                    </button>
+                    <button data-fn-click="setActiveTab" data-args-click="s:prayer"
+                        class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
+                        <span class="text-teal-700"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/><path d="M17.8 3.2l.7 1.7 1.8.2-1.4 1.2.4 1.8-1.5-1-1.6 1 .4-1.8-1.3-1.2 1.8-.2z"/></svg></span> নামাজ ও রমজান
                     </button>`;
     }
 
