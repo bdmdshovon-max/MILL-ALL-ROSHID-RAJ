@@ -5785,7 +5785,7 @@ width: 2rem;
     const SUBADMIN_MONTH_ALLOWED_HANDLERS = new Set([
         'setActiveTab', 'selectMonth', 'selectYear',
         'menuGoAdminPanel', 'menuGoMemberView', 'menuGoHome', 'menuGoMemberInfo',
-        'menuGoClaimBazar', 'menuGoMonthlyIncome', 'menuGoEmergencyContacts', 'menuGoMyIdCard', 'menuGoNewspaper', 'selectNewspaperDate', 'setNewspaperTab', 'openNewspaper', 'openLiveTv', 'closeLiveTv',
+        'menuGoClaimBazar', 'menuGoMonthlyIncome', 'menuGoEmergencyContacts', 'menuGoMyIdCard', 'menuGoNewspaper', 'selectNewspaperDate', 'setNewspaperTab', 'openNewspaper', 'openLiveTv', 'closeLiveTv', 'toggleLiveTvRotate',
         'menuGoAdminLinkBranding', 'menuGoAdminMealHistory', 'menuGoAdminDueMembers',
         'menuGoAdminMemberAccounts', 'menuGoAdminMembers', 'menuGoAdminFoodQuality',
         'menuGoAdminMemberInfo', 'menuGoAdminLedger', 'menuGoAdminSubAdmins', 'menuGoAdminMemberSerial',
@@ -27430,9 +27430,29 @@ width: 2rem;
         openInAppOrTab(paper.url.replace('{date}', dateStr), paper.name, subtitle);
     }
     let liveTvPopHandler = null;
+    let liveTvRotated = false;
+    function toggleLiveTvRotate() {
+        const inner = document.getElementById('live-tv-inner');
+        if (!inner) return;
+        liveTvRotated = !liveTvRotated;
+        if (liveTvRotated) {
+            inner.style.width = '100dvh';
+            inner.style.height = '100dvw';
+            inner.style.left = '50%';
+            inner.style.top = '50%';
+            inner.style.transform = 'translate(-50%,-50%) rotate(90deg)';
+        } else {
+            inner.style.width = '100%';
+            inner.style.height = '100%';
+            inner.style.left = '0';
+            inner.style.top = '0';
+            inner.style.transform = '';
+        }
+    }
     function closeLiveTv() {
         const overlay = document.getElementById('live-tv-fullscreen');
         if (!overlay) return;
+        liveTvRotated = false;
         overlay.remove();
         document.body.style.overflow = '';
         try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
@@ -27449,10 +27469,13 @@ width: 2rem;
         overlay.id = 'live-tv-fullscreen';
         overlay.style.cssText = 'position:fixed;inset:0;z-index:99998;background:#000000;width:100vw;height:100dvh;overflow:hidden';
         const embedUrl = 'https://www.youtube-nocookie.com/embed/live_stream?channel=' + channel.yt + '&autoplay=1&rel=0&playsinline=1&modestbranding=1';
-        overlay.innerHTML = '<iframe title="' + channel.name + '" src="' + embedUrl + '" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000000" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'
+        overlay.innerHTML = '<div id="live-tv-inner" style="position:absolute;left:0;top:0;width:100%;height:100%;background:#000000">'
+            + '<iframe title="' + channel.name + '" src="' + embedUrl + '" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000000" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'
             + '<button type="button" data-fn-click="closeLiveTv" style="position:absolute;top:14px;left:14px;z-index:2;background:rgba(0,0,0,.82);color:#FFFFFF;border:0;border-radius:999px;padding:9px 20px;font-size:14px;font-weight:800;cursor:pointer">← ফিরুন</button>'
             + '<div style="position:absolute;top:14px;right:14px;z-index:2;background:rgba(0,0,0,.82);color:#FFFFFF;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:800"><span style="color:#F87171">●</span> LIVE</div>'
-            + '<div style="position:absolute;top:62px;right:14px;z-index:2;background:#DC2626;color:#FFFFFF;border-radius:10px;padding:7px 16px;font-size:14px;font-weight:800">' + channel.name + '</div>';
+            + '<div style="position:absolute;top:62px;right:14px;z-index:2;background:#DC2626;color:#FFFFFF;border-radius:10px;padding:7px 16px;font-size:14px;font-weight:800">' + channel.name + '</div>'
+            + '<button type="button" data-fn-click="toggleLiveTvRotate" aria-label="রোটেট" style="position:absolute;bottom:58px;right:14px;z-index:2;background:rgba(0,0,0,.82);color:#FFFFFF;border:0;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:800;cursor:pointer">⟳ রোটেট</button>'
+            + '</div>';
         document.body.appendChild(overlay);
         document.body.style.overflow = 'hidden';
         try { history.pushState({ liveTv: true }, ''); } catch (e) {}
@@ -28800,6 +28823,7 @@ ${drawerShowMain ? `
         openNewspaper: openNewspaper,
         openLiveTv: openLiveTv,
         closeLiveTv: closeLiveTv,
+        toggleLiveTvRotate: toggleLiveTvRotate,
         onHistoryRateInput: onHistoryRateInput,
         onMessLogoChange: onMessLogoChange,
         onProfileEditAvatarChange: onProfileEditAvatarChange,
