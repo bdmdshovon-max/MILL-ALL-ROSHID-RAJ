@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix562) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix563) — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -145,7 +145,7 @@ function renderDateList(){
   var btnStyle='width:118px;height:26px;flex:none;padding:0;border-radius:9999px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;';
   var btn=info.done?'<button type="button" style="'+btnStyle+'border:1px solid #059669;background:#059669;color:#FFFFFF">দেখুন ✓</button>'
     :info.has?'<button type="button" style="'+btnStyle+'border:1px solid #2563EB;background:#2563EB;color:#FFFFFF">এডিট করুন</button>'
-    :'<button type="button" style="'+btnStyle+'border:1px solid #E5E7EB;background:#E5E7EB;color:#64748B">তৈরি করুন</button>';
+    :'<button type="button" style="'+btnStyle+'border:1px solid #334155;background:#334155;color:#FFFFFF">তৈরি করুন</button>';
   var th='border:1px solid #E5E7EB;padding:2px 6px;background:#F8FAFC;font-weight:400';
   var tdStyle='border:1px solid #E5E7EB;padding:2px 6px;font-size:11px';
   cards+='<div onclick="BAZARLIST.openDate(\''+date+'\')" style="border:2px solid '+(isToday?'#059669':'#E5E7EB')+';border-radius:16px;overflow:hidden;background:#FFFFFF;cursor:pointer">'
@@ -161,7 +161,7 @@ function renderDateList(){
    +'<td style="'+tdStyle+'"><b style="color:#DC2626">৳'+info.total+'</b></td></tr></table></span>'
    +btn+'</div></div>';
  }
- return '<div class="space-y-5 animate-fade-up"><div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5"><h2 class="font-extrabold text-slate-900 text-base">বাজার তালিকা</h2><p class="text-xs text-slate-500">তারিখ অনুযায়ী বাজার তালিকা তৈরি বা এডিট করুন</p></div>'
+ return '<div class="space-y-5 animate-fade-up"><button type="button" onclick="BAZARLIST.goHome()" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 border border-slate-600 text-white text-xs font-extrabold shadow-sm">← হোমে ফিরুন</button><div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5"><h2 class="font-extrabold text-slate-900 text-base">বাজার তালিকা</h2><p class="text-xs text-slate-500">তারিখ অনুযায়ী বাজার তালিকা তৈরি বা এডিট করুন</p></div>'
   +'<div style="display:flex;flex-direction:column;gap:12px">'+cards+'</div></div>';
 }
 function renderPage(){
@@ -313,6 +313,7 @@ window.BAZARLIST={
  renderPage:renderPage,renderPdfPage:renderPdfPage,renderSheet:renderSheet,renderDateList:renderDateList,
  openDate:function(v){if(!v)return;if(draft&&draft.dirty)persistLocal();draft=null;searchQ='';view='edit';if(B.state){B.state.bazarListDate=v;B.state.mealPdfDate=v;B.state.bazarListOpen=true}if(B.ensureMonth)B.ensureMonth(v);if(B.render)B.render()},
  backList:function(){if(draft&&draft.dirty)persistLocal();view='list';if(B.state)B.state.bazarListOpen=false;if(B.render)B.render()},
+ goHome:function(){view='list';if(B.state)B.state.bazarListOpen=false;if(B.goTab)B.goTab('home')},
  calc:{rowTotal:rowTotal,grandTotal:grandTotal,items:ITEMS},
  setDate:function(v){if(!v)return;if(draft&&draft.dirty)persistLocal();draft=null;searchQ='';
    view='edit';if(B.state){B.state.bazarListDate=v;B.state.mealPdfDate=v;B.state.bazarListOpen=true}if(B.ensureMonth)B.ensureMonth(v);if(B.render)B.render()},
