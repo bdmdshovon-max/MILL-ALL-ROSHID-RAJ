@@ -45,7 +45,8 @@ function newDraft(date){
    rows[i]=s?{name:s.name||'',qty:s.qty==null?'':s.qty,unit:s.unit||'KG',ps:s.ps==null?'':s.ps,rate:s.rate==null?'':s.rate,total:s.total==null?'':s.total,ov:!!s.ov,hl:!!s.hl}
      :{name:'',qty:'',unit:'KG',ps:'',rate:(store&&store.prices&&store.prices[i]!=null?store.prices[i]:''),total:'',ov:false,hl:false};
  }
- return {date:date,who:saved&&saved.who?saved.who:(B.who?B.who(date):''),budget:saved&&saved.budget!=null?saved.budget:'',paid:saved&&saved.paid!=null?saved.paid:'',spent:saved&&saved.spent!=null?saved.spent:'',rows:rows,dirty:false};
+ var sw=saved&&saved.who?saved.who:'',bw=B.who?B.who(date):'';if(sw&&bw&&bw.indexOf(sw+' (')===0)sw=bw;
+ return {date:date,who:sw||bw,budget:saved&&saved.budget!=null?saved.budget:'',paid:saved&&saved.paid!=null?saved.paid:'',spent:saved&&saved.spent!=null?saved.spent:'',rows:rows,dirty:false};
 }
 function getDraft(date){
  ensureStore();
@@ -180,10 +181,10 @@ function renderPage(){
    +'<div style="display:inline-block;margin-top:8px;border:1px solid rgba(255,255,255,.6);border-radius:99px;padding:2px 14px;font-size:12px;font-weight:700">অ্যাডমিন · '+monthLabel(date)+'</div></div>';
  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
    +'<label style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">তারিখ</span>'
-   +'<input type="date" value="'+date+'" onchange="BAZARLIST.setDate(this.value)" style="flex:1;min-width:0;border:none;outline:none;font-size:16px;font-weight:800;background:transparent;text-align:center"></label>'
-   +'<div style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">বার</span><span style="flex:1;text-align:center;font-size:17px;font-weight:800">'+weekday(date)+'</span></div></div>';
+   +'<input type="date" value="'+date+'" onchange="BAZARLIST.setDate(this.value)" style="flex:1;min-width:0;border:none;outline:none;font-size:14px;font-weight:400;background:transparent;text-align:center"></label>'
+   +'<div style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">বার</span><span style="flex:1;text-align:center;font-size:14px;font-weight:400">'+weekday(date)+'</span></div></div>';
  h+='<label style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">বাজারকারী</span>'
-   +'<input value="'+esc(d.who)+'" placeholder="বাজারকারীর নাম" oninput="BAZARLIST.field(\'who\',this.value)" style="flex:1;min-width:0;border:none;outline:none;font-size:16px;font-weight:800;text-align:center;background:transparent"></label>';
+   +'<input value="'+esc(d.who)+'" placeholder="বাজারকারীর নাম" oninput="BAZARLIST.field(\'who\',this.value)" style="flex:1;min-width:0;border:none;outline:none;font-size:14px;font-weight:400;text-align:center;background:transparent"></label>';
  h+='<input value="'+esc(searchQ)+'" placeholder="জিনিসের নাম দিয়ে খুঁজুন" oninput="BAZARLIST.search(this.value)" style="width:100%;height:40px;border:1px solid #CBD5E1;border-radius:99px;padding:0 16px;font-size:13px;box-sizing:border-box;background:#fff;outline:none">';
  h+='<div style="background:#fff;border-radius:18px;overflow:hidden;border:1px solid #E2E8F0">';
  h+='<div class="bl-row" style="background:#064E3B;color:#fff;font-size:12px;font-weight:800;text-align:center"><span>নং</span><span style="text-align:left">দ্রব্যের নাম</span><span>পরিমাণ</span><span>পিস</span><span>দ.মূল্য</span><span>মূল্য</span></div>';
