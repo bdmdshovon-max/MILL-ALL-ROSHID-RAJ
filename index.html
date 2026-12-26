@@ -15395,7 +15395,7 @@ width: 2rem;
     }
 
 
-    /* বাজার তালিকা (fix573) */
+    /* বাজার তালিকা (fix574) */
     let sheetTab = 'meal';
     function loadBazarListModule() {
         if (window.BAZARLIST || window.__blLoading) return;
@@ -15440,7 +15440,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=573';
+        sc.src = 'bazar/bazar-list.js?v=574';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -15550,16 +15550,19 @@ width: 2rem;
     }
 
     function printMealPdfSheet() {
-        window.__printPaper = 'a4-landscape';
-        const sh = document.querySelector('.meal-pdf-sheet');
-        if (sh) { const o = document.getElementById('bl-print-root'); if (o) o.remove();
-          const st = document.createElement('style'); st.id = 'bl-print-style';
-          st.textContent = '#bl-print-root{display:none}@page{size:A4 landscape;margin:3mm}@media print{html,body{overflow:hidden!important;background:#fff!important}body>*{display:none!important}#bl-print-root{display:block!important}#bl-print-root .meal-pdf-sheet{position:static!important;width:100%;min-width:0;margin:0;visibility:visible!important}#bl-print-root .meal-pdf-sheet *{visibility:visible!important}}';
-          const oe = document.getElementById('bl-print-style'); if (oe) oe.remove(); document.head.appendChild(st);
-          const r = document.createElement('div'); r.id = 'bl-print-root'; r.appendChild(sh.cloneNode(true)); document.body.appendChild(r);
-          const clean = () => { const e = document.getElementById('bl-print-style'); if (e) e.remove(); const rr = document.getElementById('bl-print-root'); if (rr) rr.remove(); window.removeEventListener('afterprint', clean); };
-          window.addEventListener('afterprint', clean); }
-        if (window.print) window.print();
+        window.__closePrintOverlay = () => { const e = document.getElementById('bl-print-style'); if (e) e.remove(); const r = document.getElementById('bl-print-root'); if (r) r.remove(); const a = document.getElementById('app'); if (a) a.style.removeProperty('display'); window.removeEventListener('afterprint', window.__closePrintOverlay); };
+        window.__closePrintOverlay();
+        const sh = document.querySelector('.meal-pdf-sheet'); if (!sh) return;
+        const st = document.createElement('style'); st.id = 'bl-print-style';
+        st.textContent = '#bl-print-root{position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto}#bl-print-bar{position:fixed;top:10px;left:10px;z-index:2}@page{size:A4 landscape;margin:3mm}@media print{html,body{margin:0!important;overflow:hidden!important;background:#fff!important}body>*{display:none!important}#app{display:none!important}#bl-print-root{display:block!important;position:relative!important;margin:0!important;overflow:hidden;visibility:visible!important}#bl-print-bar{display:none!important}#bl-print-root .meal-pdf-sheet{position:static!important;width:100%;min-width:0;margin:0;visibility:visible!important}#bl-print-root .meal-pdf-sheet *{visibility:visible!important}}';
+        document.head.appendChild(st);
+        const r = document.createElement('div'); r.id = 'bl-print-root';
+        r.innerHTML = '<div id="bl-print-bar"><button onclick="window.__closePrintOverlay()" style="background:#0F172A;color:#fff;border:none;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:800;cursor:pointer">← ফিরুন</button></div>';
+        r.appendChild(sh.cloneNode(true)); document.body.appendChild(r);
+        const a = document.getElementById('app'); if (a) a.style.setProperty('display', 'none', 'important');
+        window.addEventListener('afterprint', window.__closePrintOverlay);
+        void r.offsetHeight;
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { if (!document.getElementById('bl-print-root')) return; window.__printPaper = 'a4-landscape'; if (window.print) window.print(); }, 300)));
     }
 
     let mealSheetGateError = '';
@@ -29133,13 +29136,7 @@ ${drawerShowMain ? `
     }
 
     /* */
-    /* ব্লক স্ক্রিন — ব্লক করা ব্যক্তি যেকোনো লিংকে (মেম্বার লগইন,
-       সাব-অ্যাডমিনের প্যানেল, মেইন অ্যাডমিন লিংক) ঢুকলে প্যানেলের বদলে
-       শুধু এই স্ক্রিনটি দেখেন। এখানে কে ব্লক করেছেন তার কোনো উল্লেখ
-       নেই — ব্লকের বার্তা আর মালিকের লেখা কারণের টেক্সটটি থাকে, আর
-       তার জন্য পাঠানো অপঠিত মেসেজ থাকলে সেগুলোও নোটিফিকেশন হিসেবে
-       এই স্ক্রিনেই দেখায় (উৎসের কোনো চিহ্ন ছাড়া)। */
-    function renderBlockedScreen(user) {
+        function renderBlockedScreen(user) {
         const rec = getBlockRecord(user.id);
         const reason = rec && rec.reason ? String(rec.reason).trim() : '';
         // ব্লক করা ব্যক্তির জন্যও মেসেজ পাঠানো যায় — তার অপঠিত
