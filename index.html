@@ -15384,7 +15384,7 @@ width: 2rem;
     }
 
 
-    /* বাজার তালিকা (fix555): lazy module bazar/bazar-list.js */
+    /* বাজার তালিকা (fix556): lazy module bazar/bazar-list.js */
     let sheetTab = 'meal';
     function loadBazarListModule() {
         if (window.BAZARLIST || window.__blLoading) return;
@@ -15417,7 +15417,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=555';
+        sc.src = 'bazar/bazar-list.js?v=556';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
