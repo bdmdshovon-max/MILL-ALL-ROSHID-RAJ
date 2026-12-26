@@ -1,10 +1,10 @@
-/* বাজার তালিকা (fix567) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix568) — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
 var ITEMS=["চাল (দুপুর)", "চাল (রাত)", "চাল (সকাল)", "চাল (তামরি)", "চাল (আতব)", "তেল", "সরিষা তেল", "জিরা", "গরম মসলা", "হলুদ গুঁড়া", "মরিচ গুঁড়া", "লবণ", "শুকনা মরিচ", "ডাল (মসুর)", "ডাল (মুগ)", "(মসুর + মুগ) ডাল", "বুটের ডাল", "ছোলা", "মাংসের মসলা", "পাঁচ ফোড়ন", "ধুনিয়া গুঁড়া", "জিরা গুঁড়া", "তেজপাতা", "হুইল / সাবান", "রোস্ট মসলা", "বিরিয়ানির মসলা", "কুমড়ো বড়ি", "", "", "আলু", "দেশি আলু", "ছোট আলু", "পেঁয়াজ", "আদা", "রসুন", "কাঁচা মরিচ", "বেগুন", "পটল", "ঢেঁড়স", "করলা", "কাঁকরোল", "মিষ্টি কুমড়া", "চাল কুমড়া", "লাউ", "ওল", "পেঁপে", "শাক (লাল)", "শাক (সবুজ)", "শাক (কলমি)", "শাক (পুঁই)", "শাক (পালং)", "মূলা (শাক)", "বরবটি", "সিম", "ডুমুর", "কাঁচা কলা", "কচু", "কচু (শাক)", "কচু (লতি)", "মূলা", "সাজনা", "সজনে ডাঁটা", "ডাঁটা", "কপি (ফুল)", "কপি (বাঁধা)", "ব্রকলি", "ধুন্দুল", "ঝিঙা", "চিচিঙ্গা", "ধনিয়া পাতা", "কলার (মোচা)", "কলার (থোর)", "কাঁচা কাঁঠাল", "মটরশুঁটি", "পেঁয়াজের পাতা", "পুঁই শাকের ফুল", "শসা / ফিরা", "গাজর", "টমেটো", "লেবু", "", "", "", "মাংস - (মুরগি)", "মাংস - (হাঁস)", "মাংস - (গরু / খাসি)", "মাছ - (বড়)", "মাছ - (ছোট)", "ডিম - (সাদা / লাল)", "", "", "কুলি", "", ""];
 var SEC={1:'মুদি বাজার',30:'কাঁচা বাজার',84:'মাছ / মাংস / ডিম বাজার',92:'অন্যান্য'};
-var store=null,loading=false,loaded=false,draft=null,searchQ='',view='list',pdfReturn='list';
+var store=null,loading=false,loaded=false,draft=null,searchQ='',view='list',pdfReturn='list',scrollTotals=false;
 function esc(s){return B.esc?B.esc(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function bn(v){return B.bn?B.bn(String(v)):String(v)}
 function num(v){var n=parseFloat(String(v==null?'':v).replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d)}));return isNaN(n)?0:n}
@@ -168,6 +168,11 @@ function renderDateList(){
   +'<div style="display:flex;flex-direction:column;gap:12px">'+cards+'</div>'
   +'<p style="text-align:center;font-size:12px;color:#64748B;margin:0">আগের দিন রাত ৮টা থেকে ওই তারিখের তালিকা লেখা যাবে</p></div>';
 }
+function scheduleTotalsScroll(){
+ if(B.state&&B.state.bazarScrollTotals){B.state.bazarScrollTotals=false;scrollTotals=true}
+ if(!scrollTotals)return;scrollTotals=false;
+ [60,400].forEach(function(ms){setTimeout(function(){var e=document.getElementById('bl-totals');if(e)e.scrollIntoView({behavior:'auto',block:'start'})},ms)});
+}
 function renderPage(){
  if(B.state&&B.state.bazarListOpen)view='edit';
  if(view!=='edit')return renderDateList();
@@ -209,7 +214,7 @@ function renderPage(){
   h+='</div>';
  }
  h+='</div>';
- h+='<div style="background:#fff;border:1.5px solid #065F46;border-radius:18px;padding:14px">';
+ h+='<div id="bl-totals" style="background:#fff;border:1.5px solid #065F46;border-radius:18px;padding:14px;scroll-margin-top:84px">';
  h+='<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:17px;font-weight:800">সর্বমোট মূল্য</span><span id="bl-grand" style="font-size:19px;font-weight:800">'+fmt(gt)+' টাকা</span></div>';
  h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><span style="font-size:14px;font-weight:700">মোট বাজেট (লিখতে পারবেন)</span>'
    +'<input class="bl-in" style="width:130px;height:38px" inputmode="decimal" value="'+esc(d.budget)+'" oninput="BAZARLIST.field(\'budget\',this.value)"></div>';
@@ -229,6 +234,7 @@ function renderPage(){
  h+='<button type="button" onclick="BAZARLIST.goPdf()" style="width:100%;height:48px;border:none;border-radius:14px;background:#0F172A;color:#fff;font-size:16px;font-weight:800;cursor:pointer">🖨 PDF ডাউনলোড</button>';
  h+='<div style="text-align:center;font-size:12px;color:#64748B">PDF আসবে ৪৮ নম্বর নমুনার মতো এক পেজে (লিগ্যাল সাইজ)</div>';
  h+='</div>';
+ scheduleTotalsScroll();
  return h;
 }
 
@@ -367,7 +373,7 @@ function updateTotalsDom(){
 window.BAZARLIST={
  renderPage:renderPage,renderPdfPage:renderPdfPage,renderSheet:renderSheet,renderDateList:renderDateList,renderMemberView:renderMemberView,
  memberBack:function(){if(B.memberBack)B.memberBack()},
- openDate:function(v){if(!v)return;if(draft&&draft.dirty)persistLocal();draft=null;searchQ='';view='edit';if(B.state){B.state.bazarListDate=v;B.state.mealPdfDate=v;B.state.bazarListOpen=true}if(B.ensureMonth)B.ensureMonth(v);if(B.render)B.render()},
+ openDate:function(v,totals){if(!v)return;if(draft&&draft.dirty)persistLocal();draft=null;searchQ='';view='edit';scrollTotals=!!totals;if(B.state){B.state.bazarListDate=v;B.state.mealPdfDate=v;B.state.bazarListOpen=true;B.state.bazarScrollTotals=!!totals}if(B.ensureMonth)B.ensureMonth(v);if(B.render)B.render();if(!totals)window.scrollTo(0,0)},
  backList:function(){if(draft&&draft.dirty)persistLocal();view='list';if(B.editorBack&&B.editorBack())return;if(B.state)B.state.bazarListOpen=false;if(B.render)B.render()},
  goHome:function(){view='list';if(B.state)B.state.bazarListOpen=false;if(B.goTab)B.goTab('home')},
  calc:{rowTotal:rowTotal,grandTotal:grandTotal,items:ITEMS},
