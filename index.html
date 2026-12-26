@@ -27446,12 +27446,34 @@ width: 2rem;
         const opened = window.open(url, '_blank', 'noopener');
         if (!opened) window.location.href = url;
     }
+    let ittefaqMap = null; // তারিখ -> ইত্তেফাক সংস্করণ নম্বর (poller Firestore-এ রাখে)
+    try { ittefaqMap = JSON.parse(localStorage.getItem('ittefaqMap') || 'null'); } catch (e) {}
+    let ittefaqAt = 0;
+    function loadIttefaq() {
+        if (Date.now() - ittefaqAt < 600000) return;
+        if (!cloudDb) { setTimeout(loadIttefaq, 3000); return; }
+        ittefaqAt = Date.now();
+        try {
+            cloudDocRef('ittefaq').get().then(snap => {
+                const raw = snap && snap.exists ? snap.data() : null;
+                const parsed = raw && typeof raw.data === 'string' ? JSON.parse(raw.data) : null;
+                if (parsed && parsed.map) {
+                    ittefaqMap = parsed.map;
+                    try { localStorage.setItem('ittefaqMap', JSON.stringify(parsed.map)); } catch (e) {}
+                } else ittefaqAt = 0;
+            }).catch(() => { ittefaqAt = 0; });
+        } catch (e) { ittefaqAt = 0; }
+    }
     function openNewspaper(id) {
         const paper = NEWSPAPERS.find(item => item.id === id);
         if (!paper) return;
         const dateStr = newspaperDate();
         const subtitle = formatDateBN(dateStr).replace(',', '') + ', ' + getWeekdayBN(dateStr);
-        openInAppOrTab(paper.url.split('{date}').join(dateStr).split('{yyyy}').join(dateStr.slice(0,4)).split('{mm}').join(dateStr.slice(5,7)).split('{dd}').join(dateStr.slice(8,10)), paper.name, subtitle);
+        let url = paper.url.split('{date}').join(dateStr).split('{yyyy}').join(dateStr.slice(0,4)).split('{mm}').join(dateStr.slice(5,7)).split('{dd}').join(dateStr.slice(8,10));
+        if (id === 'ittefaq' && ittefaqMap && ittefaqMap[dateStr]) {
+            url = 'https://epaper.ittefaq.com.bd/edition/' + ittefaqMap[dateStr] + '/2nd-edition';
+        }
+        openInAppOrTab(url, paper.name, subtitle);
     }
     let liveTvPopHandler = null;
     let liveTvRotated = false;
@@ -27664,6 +27686,7 @@ width: 2rem;
         const dateLabel = formatDateBN(dateStr).replace(',', '');
         const weekday = getWeekdayBN(dateStr);
         const isPaper = newspaperTab === 'paper';
+        if (isPaper) loadIttefaq();
         const tabBtn = (tab, label, icon, activeBg, idleBorder, idleColor) => {
             const active = newspaperTab === tab;
             return `<button type="button" data-fn-click="setNewspaperTab" data-args-click="s:${tab}" style="flex:1;height:38px;border-radius:12px;border:1.5px solid ${active ? activeBg : idleBorder};background:${active ? activeBg : '#FFFFFF'};color:${active ? '#FFFFFF' : idleColor};font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box"><span style="width:24px;height:24px;border-radius:50%;background:${active ? '#FFFFFF' : idleColor};color:${active ? activeBg : '#FFFFFF'};display:flex;align-items:center;justify-content:center;flex-shrink:0">${icon}</span>${label}</button>`;
