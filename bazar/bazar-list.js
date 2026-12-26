@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix570) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix571) — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -65,6 +65,7 @@ function serialize(){
  return {date:draft.date,who:draft.who,budget:draft.budget,paid:draft.paid,spent:draft.spent,rows:rows,total:Math.round(grandTotal(draft)*100)/100,updatedAt:Date.now()};
 }
 function save(){
+ if(B.canDate&&draft&&!B.canDate(draft.date)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');return}
  persistLocal();
  var rec=serialize(),date=draft.date;
  var prices={};Object.keys(draft.rows).forEach(function(k){if(draft.rows[k].rate!=='')prices[k]=draft.rows[k].rate});
@@ -178,6 +179,7 @@ function renderPage(){
  if(view!=='edit')return renderDateList();
  injectCss();
  var date=(B.state&&B.state.bazarListDate)||today();
+ if(B.safeDate)date=B.safeDate(date);
  var d=getDraft(date),mc=mealCounts(date),gt=grandTotal(d);
  var budget=num(d.budget),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
  var base=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
@@ -363,6 +365,7 @@ function renderSheet(date){
 function renderPdfPage(){
  injectCss();
  var date=(B.state&&B.state.bazarListDate)||today();
+ if(B.safeDate)date=B.safeDate(date);
  getDraft(date);
  return '<div class="space-y-4"><div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">'
   +'<button onclick="BAZARLIST.back()" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 border border-slate-600 text-white text-xs font-extrabold shadow-sm">← বাজার তালিকায় ফিরুন</button>'
@@ -381,11 +384,11 @@ function updateTotalsDom(){
 window.BAZARLIST={
  renderPage:renderPage,renderPdfPage:renderPdfPage,renderSheet:renderSheet,renderDateList:renderDateList,renderMemberView:renderMemberView,
  memberBack:function(){if(B.memberBack)B.memberBack()},
- openDate:function(v,totals){if(!v)return;if(draft&&draft.dirty)persistLocal();draft=null;searchQ='';view='edit';scrollTotals=!!totals;if(B.state){B.state.bazarListDate=v;B.state.mealPdfDate=v;B.state.bazarListOpen=true;B.state.bazarScrollTotals=!!totals}if(B.ensureMonth)B.ensureMonth(v);if(B.render)B.render();if(!totals)window.scrollTo(0,0)},
+ openDate:function(v,totals){if(!v)return;if(B.canDate&&!B.canDate(v)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');return}if(draft&&draft.dirty)persistLocal();draft=null;searchQ='';view='edit';scrollTotals=!!totals;if(B.state){B.state.bazarListDate=v;B.state.mealPdfDate=v;B.state.bazarListOpen=true;B.state.bazarScrollTotals=!!totals}if(B.ensureMonth)B.ensureMonth(v);if(B.render)B.render();if(!totals)window.scrollTo(0,0)},
  backList:function(){if(draft&&draft.dirty)persistLocal();view='list';if(B.editorBack&&B.editorBack())return;if(B.state)B.state.bazarListOpen=false;if(B.render)B.render()},
  goHome:function(){view='list';if(B.state)B.state.bazarListOpen=false;if(B.goTab)B.goTab('home')},
  calc:{rowTotal:rowTotal,grandTotal:grandTotal,items:ITEMS},
- setDate:function(v){if(!v)return;if(draft&&draft.dirty)persistLocal();draft=null;searchQ='';
+ setDate:function(v){if(!v)return;if(B.canDate&&!B.canDate(v)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');if(B.render)B.render();return}if(draft&&draft.dirty)persistLocal();draft=null;searchQ='';
    view='edit';if(B.state){B.state.bazarListDate=v;B.state.mealPdfDate=v;B.state.bazarListOpen=true}if(B.ensureMonth)B.ensureMonth(v);if(B.render)B.render()},
  field:function(k,v){draft[k]=v;draft.dirty=true;updateTotalsDom()},
  row:function(i,k,v){var r=draft.rows[i];r[k]=v;draft.dirty=true;
