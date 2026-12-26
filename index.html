@@ -15422,7 +15422,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=564';
+        sc.src = 'bazar/bazar-list.js?v=565';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -29372,6 +29372,7 @@ ${drawerShowMain ? `
         deleteSelectedSmsLogs: deleteSelectedSmsLogs,
         deleteOuterSmsUsers: deleteOuterSmsUsers, toggleOtherExpSelect: toggleOtherExpSelect, toggleGasSelect: toggleGasSelect, toggleDailySelect: toggleDailySelect, editSelectedDaily: editSelectedDaily, deleteSelectedDaily: deleteSelectedDaily, editSelectedGas: editSelectedGas, selectAllGas: selectAllGas, selectAllDaily: selectAllDaily, toggleNotifSelect: toggleNotifSelect, selectAllNotif: selectAllNotif, deleteSelectedNotif: deleteSelectedNotif, deleteSelectedGas: deleteSelectedGas, deleteSelectedOtherExpenses: deleteSelectedOtherExpenses, selectAllOtherExp:selectAllOtherExp, selectAllSmsOuter:selectAllSmsOuter, selectAllSmsInner:selectAllSmsInner, openHistPage:openHistPage, closeHistPage:closeHistPage, toggleBillMemberSelect:toggleBillMemberSelect, toggleFineMemberSelect:toggleFineMemberSelect, selectAllBillMembers:selectAllBillMembers, selectAllFineMembers:selectAllFineMembers, editSelectedBillMember:editSelectedBillMember, saveMemberChargeEdit:saveMemberChargeEdit, editSelectedFineMember:editSelectedFineMember, deleteSelectedBillMembers:deleteSelectedBillMembers, deleteSelectedFineMembers:deleteSelectedFineMembers,
         openLiveScore: openLiveScore,
+        openMemberBazarList: openMemberBazarList,
         closeLiveScore: closeLiveScore,
         dismissAppUpdateBanner: dismissAppUpdateBanner,
         openAppUpdateDownload: openAppUpdateDownload,
