@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix559) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix562) — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -180,8 +180,9 @@ function renderPage(){
    +'<div style="font-size:13px;opacity:.92">আল-রশিদ ছাত্রাবাস — মালোপাড়া, রাজশাহী</div>'
    +'<div style="display:inline-block;margin-top:8px;border:1px solid rgba(255,255,255,.6);border-radius:99px;padding:2px 14px;font-size:12px;font-weight:700">অ্যাডমিন · '+monthLabel(date)+'</div></div>';
  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
-   +'<label style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">তারিখ</span>'
-   +'<input type="date" value="'+date+'" onchange="BAZARLIST.setDate(this.value)" style="flex:1;min-width:0;border:none;outline:none;font-size:14px;font-weight:400;background:transparent;text-align:center"></label>'
+   +'<div style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#F1F5F9;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">তারিখ</span>'
+   +'<span style="flex:1;text-align:center;font-size:14px;font-weight:400;color:#475569">'+date.slice(5,7)+'/'+date.slice(8,10)+'/'+date.slice(0,4)+'</span>'
+   +'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>'
    +'<div style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">বার</span><span style="flex:1;text-align:center;font-size:14px;font-weight:400">'+weekday(date)+'</span></div></div>';
  h+='<label style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">বাজারকারী</span>'
    +'<input value="'+esc(d.who)+'" placeholder="বাজারকারীর নাম" oninput="BAZARLIST.field(\'who\',this.value)" style="flex:1;min-width:0;border:none;outline:none;font-size:14px;font-weight:400;text-align:center;background:transparent"></label>';
@@ -255,6 +256,8 @@ function renderSheet(date){
  var remLabel=hasSpent&&spent>paid?'বাড়তি':'অবশিষ্ট';
  var remVal=hasSpent?Math.abs(paid-spent):null;
  var mess=(B.state&&B.state.messName)||'আল-রশিদ ছাত্রাবাস';
+ var whoPdf=d.who||'',bwPdf=B.who?B.who(date):'';
+ if(bwPdf&&(!whoPdf||bwPdf.indexOf(whoPdf+' (')===0))whoPdf=bwPdf;
  var code='BZ-'+String(date).replace(/-/g,'');
  var bc=B.barcode?B.barcode(code,'26px'):'';
  function hbox(label,val,w,lw){
@@ -269,7 +272,7 @@ function renderSheet(date){
   +'<div class="bl-bc">'+bc+'<div class="code">'+code+'</div></div>'
   +'<div class="bl-h1">'+esc(mess)+', মালোপাড়া, রাজশাহী</div>'
   +'<div class="bl-sub">বাজার তালিকা - '+monthLabel(date).replace(' - ',' ')+'</div>'
-  +'<div class="bl-hrow">'+hbox('তারিখ:',dateBn(date),250,66)+hbox('বার:',weekday(date),188,56)+hbox('বাজারকারী:',esc(d.who||''),312,94)+'</div>'
+  +'<div class="bl-hrow">'+hbox('তারিখ:',dateBn(date),250,66)+hbox('বার:',weekday(date),188,56)+hbox('বাজারকারী:',esc(whoPdf),312,94)+'</div>'
   +'<div class="bl-tables"><div>'+sheetTable(1,52,d)+'</div><div>'+right
   +'<div class="bl-meal"><table>'
   +'<tr><td rowspan="3" class="big" style="width:108px">মিল সংখ্যা</td><td class="ash" style="width:82px;font-weight:700">বেলা</td><td class="ash" style="font-weight:700">দুপুর</td><td class="ash" style="font-weight:700">রাত</td><td class="ash" style="font-weight:700">সকাল</td></tr>'
