@@ -15401,7 +15401,7 @@ width: 2rem;
             ensureMonth: ensureCollectMonthLoaded,
             goTab: function (t) { setActiveTab(t); },
             who: function (dateStr) {
-                return getScheduledBazarUserIdsForDate(dateStr).map(id => { const u = getUserById(id); return u ? u.name : ''; }).filter(Boolean).join(', ');
+                return getScheduledBazarUserIdsForDate(dateStr).map(id => { const u = getUserById(id); return u ? u.name + (u.room ? ' (' + u.room + ')' : '') : ''; }).filter(Boolean).join(', ');
             },
             mealTotals: function (dateStr) {
                 const all = collectAllMonthRecordsCached();
@@ -15421,7 +15421,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=560';
+        sc.src = 'bazar/bazar-list.js?v=561';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
