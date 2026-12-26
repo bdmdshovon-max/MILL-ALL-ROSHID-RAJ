@@ -174,19 +174,17 @@ function renderPage(){
  var remLabel=hasSpent&&spent>base?'বাড়তি':'অবশিষ্ট';
  var remVal=hasSpent?Math.abs(base-spent):null;
  var h='<div class="space-y-3" style="max-width:560px;margin:0 auto">';
- h+='<button type="button" onclick="BAZARLIST.backList()" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 border border-slate-600 text-white text-xs font-extrabold shadow-sm">← তারিখের তালিকায় ফিরুন</button>';
+ h+='<button type="button" onclick="BAZARLIST.backList()" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 border border-slate-600 text-white text-xs font-extrabold shadow-sm" style="margin-top:14px">← ফিরুন</button>';
  h+='<div style="background:#065F46;border-radius:20px;padding:16px;text-align:center;color:#fff"><div style="font-size:26px;font-weight:800">বাজার তালিকা</div>'
    +'<div style="font-size:13px;opacity:.92">আল-রশিদ ছাত্রাবাস — মালোপাড়া, রাজশাহী</div>'
    +'<div style="display:inline-block;margin-top:8px;border:1px solid rgba(255,255,255,.6);border-radius:99px;padding:2px 14px;font-size:12px;font-weight:700">অ্যাডমিন · '+monthLabel(date)+'</div></div>';
  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
-   +'<label style="background:#fff;border:1.5px solid #065F46;border-radius:14px;padding:6px 10px"><span style="font-size:11px;color:#64748B;font-weight:700">তারিখ (চাপ দিয়ে বদলানো যাবে)</span>'
-   +'<input type="date" value="'+date+'" onchange="BAZARLIST.setDate(this.value)" style="width:100%;border:none;outline:none;font-size:16px;font-weight:800;background:transparent"></label>'
-   +'<div style="background:#fff;border:1.5px solid #065F46;border-radius:14px;padding:6px 10px;text-align:center"><div style="font-size:11px;color:#64748B;font-weight:700">বার</div><div style="font-size:17px;font-weight:800">'+weekday(date)+'</div></div></div>';
- h+='<label style="display:block;background:#fff;border:1.5px solid #065F46;border-radius:14px;padding:6px 10px;text-align:center"><span style="font-size:11px;color:#64748B;font-weight:700">বাজারকারী (অটোমেটিক বসবে)</span>'
-   +'<input value="'+esc(d.who)+'" placeholder="বাজারকারীর নাম" oninput="BAZARLIST.field(\'who\',this.value)" style="width:100%;border:none;outline:none;font-size:16px;font-weight:800;text-align:center;background:transparent"></label>';
+   +'<label style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">তারিখ</span>'
+   +'<input type="date" value="'+date+'" onchange="BAZARLIST.setDate(this.value)" style="flex:1;min-width:0;border:none;outline:none;font-size:16px;font-weight:800;background:transparent;text-align:center"></label>'
+   +'<div style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">বার</span><span style="flex:1;text-align:center;font-size:17px;font-weight:800">'+weekday(date)+'</span></div></div>';
+ h+='<label style="display:flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 10px"><span style="font-size:11px;color:#64748B;font-weight:700;white-space:nowrap">বাজারকারী</span>'
+   +'<input value="'+esc(d.who)+'" placeholder="বাজারকারীর নাম" oninput="BAZARLIST.field(\'who\',this.value)" style="flex:1;min-width:0;border:none;outline:none;font-size:16px;font-weight:800;text-align:center;background:transparent"></label>';
  h+='<input value="'+esc(searchQ)+'" placeholder="জিনিসের নাম দিয়ে খুঁজুন" oninput="BAZARLIST.search(this.value)" style="width:100%;height:40px;border:1px solid #CBD5E1;border-radius:99px;padding:0 16px;font-size:13px;box-sizing:border-box;background:#fff;outline:none">';
- h+='<div style="text-align:center;font-size:12.5px;color:#334155;line-height:1.7">দাম প্রথমে <b style="color:#065F46">অটোমেটিক</b> বসবে — চাইলে বদলে যেকোনো দাম বসাতে পারবেন<br>যেটা কিনতে হবে নামে চাপ দিলে হালকা অ্যাশ হবে<br>ফাঁকা বক্সে লিস্টের বাইরের জিনিসের নাম নিজে লিখতে পারবেন</div>';
- h+='<div style="border:1.5px dashed #F59E0B;background:#FFFBEB;border-radius:14px;padding:8px;text-align:center;font-size:12.5px;color:#92400E">পরিমাণের পাশের <b>KG</b> বাটনে চাপ দিলে <b>KG / GM</b> বেছে নিতে পারবেন — যেমন ৫০০ GM × কেজি ৩০০ টাকা = ১৫০ টাকা</div>';
  h+='<div style="background:#fff;border-radius:18px;overflow:hidden;border:1px solid #E2E8F0">';
  h+='<div class="bl-row" style="background:#064E3B;color:#fff;font-size:12px;font-weight:800;text-align:center"><span>নং</span><span style="text-align:left">দ্রব্যের নাম</span><span>পরিমাণ</span><span>পিস</span><span>দ.মূল্য</span><span>মূল্য</span></div>';
  for(var i=1;i<=94;i++){
