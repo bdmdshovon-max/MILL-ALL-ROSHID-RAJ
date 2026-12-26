@@ -4771,7 +4771,9 @@ width: 2rem;
         const now = new Date();
         return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
     }
-    const todayBadge=d=>d===getTodayStr()?' <span style="background:#059669;color:#fff;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:700">আজ</span>':'';
+    const todayBadge=d=>d===getTodayStr()?' <span data-today="1" style="background:#059669;color:#fff;border-radius:999px;padding:1px 8px;font-size:10px;font-weight:700">আজ</span>':'';
+    const TODAY_TABS=['meal','mealhistory','mealcollect','bazar','bazarlist','bazar_log'];
+    const scrollTodayCard=()=>{let n=0;const go=()=>{if(TODAY_TABS.indexOf(state.activeTab)===-1)return;const b=document.querySelector('[data-today]');if(b){let e=b;while(e&&!(e.style&&e.style.borderColor))e=e.parentElement;(e||b).scrollIntoView({block:'center'});return}if(++n<20)setTimeout(go,300)};setTimeout(go,80)};
 
     function getDefaultDateForMonth(year, month) {
         const now = new Date();
@@ -13796,6 +13798,7 @@ width: 2rem;
 
 
 
+        if (TODAY_TABS.indexOf(tab) !== -1) { scrollTodayCard(); return; }
         const memberContentEl = document.getElementById('member-tab-content');
         if (memberContentEl && ['mealcollect', 'meals', 'bazar_log', 'bazar', 'ledger', 'other', 'gas', 'fine', 'memberinfo', 'foodquality', 'emergencycontacts', 'monthlyincome', 'newspaper'].indexOf(tab) !== -1) {
             memberContentEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -15441,7 +15444,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=578';
+        sc.src = 'bazar/bazar-list.js?v=579';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -16296,7 +16299,7 @@ width: 2rem;
 
     function setAdminBazarSubTab(subTab) {
         state.adminBazarSubTab = subTab; try{localStorage.setItem('adminBazarSubTab',subTab)}catch(e){}
-        render();
+        render(); scrollTodayCard();
     }
 
     function setDailyBazarDraftField(field, value) {
@@ -19859,7 +19862,6 @@ width: 2rem;
             ctx.fillStyle = '#111827';
             idCardFitFont(ctx, idNo, '700', 28, 84);
             ctx.fillText(idNo, 928, 562);
-            // মেম্বার আইডি কার্ড ব্যাজ, শেষে সাদা গোলে সিরিয়াল (fix465: লেখা-গোল ফাঁক 6px)
             ctx.font = '700 30px ' + FONT;
             const badgeTextW = ctx.measureText('মেম্বার আইডি কার্ড').width;
             idCardRoundRect(ctx, 64, 552, badgeTextW + 42, 46, 23);
@@ -23251,7 +23253,6 @@ width: 2rem;
                                 const isFuture = dateKey > todayKey;
                                 const firstSlot = slots.lunch ? 'lunch' : (slots.dinner ? 'dinner' : 'morning');
                                 const dayTotalFeeCount = approved.reduce((s, u) => s + ((guestFeeByDate[dateKey] || {})[u.id] || 0), 0);
-                                // সেদিন সব মিল অফ থাকলে (তিন বেলাতেই অন: 0, গেস্ট: 0) তিনটা বক্সই হালকা লাল।
                                 const dayAllOff = ['lunch', 'dinner', 'morning'].every(sk => {
                                     const m = slots[sk];
                                     if (!m) return false;
@@ -24369,7 +24370,6 @@ width: 2rem;
     function renderAdminLayout(user) {
         const mainAdmin = isMainAdmin(user);
         const subAdmin = !mainAdmin && isSubAdminActive(user);
-        // পেন্ডিং অ্যাপ্রুভালের ব্যাজ শুধু মেইন অ্যাডমিন দেখবেন (সাব-অ্যাডমিন অ্যাপ্রুভ করতে পারেন না)
         const pendingCount = mainAdmin ? getPendingMembers().length : 0;
         const unreadNotifCount = getUnreadNotifCount();
         const navItems = [
@@ -24793,7 +24793,6 @@ width: 2rem;
         loadMonthDoc(year, month).then(() => render());
     }
     // সংগ্রহ অবস্থা লেখা — মাস লোড না থাকলে আগে লোড (saveMemberMealChoices-এর
-    // নিয়মেই, নইলে খালি মাসের পেলোড আসল মাস মুছে দিত); সেভ সাথে সাথে ক্লাউডে
     function setMealCollected(userId, dateStr, slot, collected, done, _isRetry) {
         const parts = String(dateStr || '').split('-').map(Number);
         if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2] || !COLLECT_SLOTS.includes(slot)) { if (done) done(false); return false; }
@@ -24862,7 +24861,6 @@ width: 2rem;
     function renderCollectSearch() {
         return `<input id="collect-search" type="text" value="${escapeHtml(state.collectSearch || '')}" data-fn-input="onCollectSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" class="w-full border border-slate-200 rounded-full px-3.5 py-2 text-xs outline-none bg-white">`;
     }
-    // সংগ্রহের সময়: দুপুর ওই দিন ১২টা-বিকাল ৫টা, রাত সন্ধ্যা ৭টা-রাত ১২টা, সকাল পরের দিন সকাল ৭টা-দুপুর ১১টা
 
     function collectWindowEventNow() {
         const now = new Date(); const h = now.getHours(); const today = getTodayStr();
@@ -24996,7 +24994,6 @@ width: 2rem;
         showToast(state.mealCollectAccess ? 'মিল সংগ্রহ এক্সেস চালু করা হয়েছে।' : 'মিল সংগ্রহ এক্সেস বন্ধ করা হয়েছে।', 'success');
         render();
     }
-    // স্ক্যান মিল সংগ্রহ সুইচ (শুধু মেইন অ্যাডমিন) — মেম্বার এক্সেস থেকে আলাদা
     function toggleScanMealCollectAccess() {
         if (!isMainAdmin(getCurrentUser())) {
             showToast('দুঃখিত, স্ক্যান মিল সংগ্রহ বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -27476,7 +27473,6 @@ width: 2rem;
         if (!days.length) return null;
         const votes = days.reduce((sum, d) => sum + d.count, 0);
         // অডিট ঠিক (2026-12-09, E4): দিনের গড় রাউন্ড করে মাসের গড় বের
-        // করলে ১ পয়েন্ট সরে যায় — কাঁচা গড় দিয়ে হিসাব, রাউন্ড শুধু শেষে একবার
         const avg = Math.round(days.reduce((sum, d) => sum + (typeof d.rawAvg === 'number' ? d.rawAvg : d.avg), 0) / days.length);
         return { avg, days: days.length, votes };
     }
@@ -27658,7 +27654,6 @@ width: 2rem;
                 if (bridge.openInApp(url, title, subtitle)) return;
             }
         } catch (e) {}
-        // ব্রাউজারে (অ্যাপ ছাড়া) নতুন ট্যাবে খুলবে — ব্রাউজারের বার লুকানো যায় না।
         const opened = window.open(url, '_blank', 'noopener');
         if (!opened) window.location.href = url;
     }
@@ -28368,7 +28363,6 @@ width: 2rem;
         // দেখায়; নতুন খরচ হলে মাসের নিট আবার বাকি/জমা হয়, তাই এই
         // অবস্থা নিজে থেকেই সরে যায়।
         const heroIsSettled = heroMonthNet === 0 && hasSettledDue(user.id, state.selectedYear, state.selectedMonth);
-        // মেম্বার প্যানেলের ব্যালেন্স সম্পূর্ণ মাসভিত্তিক: নির্বাচিত মাসের
         // জমা−খরচই এখানে মূল ব্যালেন্স — এক মাসের ব্যালেন্স অন্য মাসে
         // দেখানো হয় না, সব মাস মিলিয়ে মোট ব্যালেন্স এখানে আসে না
         const isPositive = heroMonthNet >= 0;
@@ -29383,7 +29377,7 @@ ${drawerShowMain ? `
                 state.bazarDraft.userIds = [];
                 applyDailyBazarAutoWho();
             }
-            render();
+            render(); scrollTodayCard();
             try { schedulePhotoCompress(); } catch (e) {}
             // লোকাল ডেটা দিয়ে অ্যাপ চালু হওয়ার পর ক্লাউড (Firestore) সিঙ্ক
             // শুরু হয় — প্রথমবার এই ডিভাইসের লোকাল ডেটা ক্লাউডে উঠবে,
@@ -29755,7 +29749,6 @@ ${drawerShowMain ? `
 
     document.addEventListener('click', function (ev) { if (ledgerRowClickAfterLongPress(ev)) return; dispatchDelegated('click', ev); });
     // মেম্বার মেনু বাটনে আঙুল ছোঁয়ার সাথে সাথেই (ক্লিক/রেন্ডারের আগেই)
-    // ওই বাটনটা নিজের আইকনের হালকা রঙ হয়ে যায় — কোন বাটনে টিপ দেওয়া হয়েছে তা
     // তাৎক্ষণিক বোঝা যায়; রেন্ডারের পরও শেষ টিপ দেওয়া বাটনটাই
     // ওই রঙেই থাকে, যতক্ষণ না অন্য বাটনে টিপ দেওয়া হয়
     document.addEventListener('pointerdown', function (ev) {
