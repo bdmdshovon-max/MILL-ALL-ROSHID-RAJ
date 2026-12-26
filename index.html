@@ -5785,7 +5785,7 @@ width: 2rem;
     const SUBADMIN_MONTH_ALLOWED_HANDLERS = new Set([
         'setActiveTab', 'selectMonth', 'selectYear',
         'menuGoAdminPanel', 'menuGoMemberView', 'menuGoHome', 'menuGoMemberInfo',
-        'menuGoClaimBazar', 'menuGoMonthlyIncome', 'menuGoEmergencyContacts', 'menuGoMyIdCard', 'menuGoNewspaper', 'selectNewspaperDate', 'setNewspaperTab', 'openNewspaper', 'openInfoLink', 'openLiveTv', 'closeLiveTv', 'toggleLiveTvRotate',
+        'menuGoClaimBazar', 'menuGoMonthlyIncome', 'menuGoEmergencyContacts', 'menuGoMyIdCard', 'menuGoNewspaper', 'selectNewspaperDate', 'setNewspaperTab', 'openNewspaper', 'openLiveTv', 'closeLiveTv', 'toggleLiveTvRotate',
         'menuGoAdminLinkBranding', 'menuGoAdminMealHistory', 'menuGoAdminDueMembers',
         'menuGoAdminMemberAccounts', 'menuGoAdminMembers', 'menuGoAdminFoodQuality',
         'menuGoAdminMemberInfo', 'menuGoAdminLedger', 'menuGoAdminSubAdmins', 'menuGoAdminMemberSerial',
@@ -27406,7 +27406,7 @@ width: 2rem;
     let newspaperTab = 'paper';
     try {
         newspaperSelectedDate = localStorage.getItem('newspaperSelectedDate') || '';
-        newspaperTab = ['tv', 'job', 'edu'].includes(localStorage.getItem('newspaperTab')) ? localStorage.getItem('newspaperTab') : 'paper';
+        newspaperTab = localStorage.getItem('newspaperTab') === 'tv' ? 'tv' : 'paper';
     } catch (e) {}
     function newspaperSelectedValid() {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(newspaperSelectedDate) || newspaperSelectedDate > getTodayStr()) return false;
@@ -27425,7 +27425,7 @@ width: 2rem;
         render();
     }
     function setNewspaperTab(tab) {
-        newspaperTab = ['tv', 'job', 'edu'].includes(tab) ? tab : 'paper';
+        newspaperTab = tab === 'tv' ? 'tv' : 'paper';
         try { localStorage.setItem('newspaperTab', newspaperTab); } catch (e) {}
         render();
     }
@@ -27441,21 +27441,6 @@ width: 2rem;
         // ব্রাউজারে (অ্যাপ ছাড়া) নতুন ট্যাবে খুলবে — ব্রাউজারের বার লুকানো যায় না।
         const opened = window.open(url, '_blank', 'noopener');
         if (!opened) window.location.href = url;
-    }
-    const INFO_LINKS = [
-        { id: 'govjob', tab: 'job', icon: '🏛️', name: 'সরকারি চাকরি', sub: 'নতুন নিয়োগ • আবেদনের শেষ তারিখ', url: 'https://alljobs.teletalk.com.bd/jobs/government' },
-        { id: 'bankjob', tab: 'job', icon: '🏦', name: 'ব্যাংক ও আর্থিক প্রতিষ্ঠান', sub: 'ব্যাংকের নতুন নিয়োগ বিজ্ঞপ্তি', url: 'https://students.bd/jobs/bank-job-circular' },
-        { id: 'teacherjob', tab: 'job', icon: '👨‍🏫', name: 'শিক্ষক নিয়োগ', sub: 'স্কুল • কলেজ • মাদ্রাসা', url: 'https://www.ntrca.gov.bd/' },
-        { id: 'privatejob', tab: 'job', icon: '🏢', name: 'বেসরকারি চাকরি', sub: 'কোম্পানির নতুন নিয়োগ', url: 'https://bdjobs.com/h/jobs/' },
-        { id: 'ssc', tab: 'edu', icon: 'SSC', name: 'SSC', sub: 'পরীক্ষার রুটিন • রেজাল্ট', url: 'https://newsblog.bd/ssc-result/' },
-        { id: 'hsc', tab: 'edu', icon: 'HSC', name: 'HSC', sub: 'রুটিন • রেজাল্ট • ভর্তি', url: 'https://newsblog.bd/topic/hsc/' },
-        { id: 'nu', tab: 'edu', icon: '🎓', name: 'অনার্স / মাস্টার্স', sub: 'জাতীয় বিশ্ববিদ্যালয়ের নোটিশ', url: 'https://www.nu.ac.bd/' },
-        { id: 'bcs', tab: 'edu', icon: 'BCS', name: 'BCS', sub: 'আবেদন • পরীক্ষা • রেজাল্ট', url: 'https://bpsc.gov.bd/pages/notices' },
-    ];
-    function openInfoLink(id) {
-        const item = INFO_LINKS.find(x => x.id === id);
-        if (!item) return;
-        openInAppOrTab(item.url, item.name, item.tab === 'job' ? 'নিয়োগ বিজ্ঞপ্তি' : 'পড়াশোনার খবর');
     }
     function openNewspaper(id) {
         const paper = NEWSPAPERS.find(item => item.id === id);
@@ -27684,10 +27669,6 @@ width: 2rem;
                     ${tabBtn('paper', 'দৈনিক পত্রিকা', ICONS.newspaper, '#059669', '#6EE7B7', '#059669')}
                     ${tabBtn('tv', 'লাইভ টিভি', ICONS.tv, '#DC2626', '#FCA5A5', '#DC2626')}
                 </div>
-                <div style="display:flex;gap:8px;margin-top:8px">
-                    ${tabBtn('job', 'নিয়োগ বিজ্ঞপ্তি', '<span style="font-size:13px;line-height:1">💼</span>', '#2563EB', '#93C5FD', '#2563EB')}
-                    ${tabBtn('edu', 'পড়াশোনার খবর', '<span style="font-size:13px;line-height:1">🎓</span>', '#7C3AED', '#C4B5FD', '#7C3AED')}
-                </div>
             </div>`;
         if (newspaperTab === 'tv') {
             loadLiveTvTimes();
@@ -27715,22 +27696,6 @@ width: 2rem;
                 ${tvBox('সরাসরি খবর দেখুন', LIVE_TV_CHANNELS.filter(channel => !channel.sports && !channel.talk), '')}
                 ${tvBox('খেলাধুলা', LIVE_TV_CHANNELS.filter(channel => channel.sports), '')}
                 ${tvBox('টকশো', LIVE_TV_CHANNELS.filter(channel => channel.talk), 'ভিডিও চললে ইন্টারনেট ডাটা খরচ হবে')}
-            </div>`;
-        }
-        if (newspaperTab === 'job' || newspaperTab === 'edu') {
-            const isJob = newspaperTab === 'job';
-            const color = isJob ? '#2563EB' : '#7C3AED';
-            const list = INFO_LINKS.filter(item => item.tab === newspaperTab);
-            return `<div>
-                ${tabsBox}
-                <div style="background:#FFFFFF;border:1.5px solid #A7F3D0;border-radius:16px;padding:10px 12px 4px;box-sizing:border-box">
-                    <div style="font-size:14px;font-weight:800;color:${color};text-align:center;margin-bottom:6px">${isJob ? '💼 নিয়োগ বিজ্ঞপ্তি' : '🎓 পড়াশোনার খবর'}</div>
-                    ${list.map((item, idx) => `<div style="display:flex;align-items:center;gap:10px;padding:7px 0;${idx ? 'border-top:1px solid #E5E7EB;' : ''}box-sizing:border-box">
-                        <span style="width:30px;height:30px;border-radius:50%;background:#FFFFFF;border:1px solid #D1D5DB;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-sizing:border-box;font-size:${item.icon.length > 2 ? '9px' : '15px'};font-weight:800;color:${color}">${item.icon}</span>
-                        <span style="min-width:0;flex:1"><span style="display:block;font-size:14px;font-weight:800;color:#0F172A;line-height:1.25">${item.name}</span><span style="display:block;font-size:10px;color:#64748B;margin-top:1px">${item.sub}</span></span>
-                        <button type="button" data-fn-click="openInfoLink" data-args-click="s:${item.id}" style="width:64px;height:24px;border:0;border-radius:999px;background:${color};color:#FFFFFF;font-size:12px;font-weight:800;text-align:center;flex-shrink:0">দেখুন</button>
-                    </div>`).join('')}
-                </div>
             </div>`;
         }
         return `<div>
@@ -27774,7 +27739,7 @@ width: 2rem;
             { id: 'memberinfo', label: 'মেম্বার মোবাইল নাম্বার', icon: ICONS.users },
             { id: 'emergencycontacts', label: 'জরুরি যোগাযোগ', icon: ICONS.phone },
             { id: 'ledger', label: 'আমার জমা-খরচ', icon: ICONS.wallet },
-            { id: 'newspaper', label: 'দৈনিক পত্রিকা', icon: ICONS.newspaper, color: '#2563EB' }
+            { id: 'newspaper', label: 'দৈনিক খবর', icon: ICONS.newspaper, color: '#2563EB' }
         ];
         const unreadNotifCount = getUnreadNotifCount();
 
@@ -28276,7 +28241,7 @@ width: 2rem;
                                 <span class="drawer-circle-icon" style="background:#0D9488">${ICONS.download}</span> আমার আইডি কার্ড
                             </button>
                             <button data-fn-click="menuGoNewspaper" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
-                                <span class="drawer-circle-icon" style="background:#2563EB">${ICONS.newspaper}</span> দৈনিক পত্রিকা
+                                <span class="drawer-circle-icon" style="background:#2563EB">${ICONS.newspaper}</span> দৈনিক খবর
                             </button>
                             <div class="drawer-logout-divider border-t border-blue-100"></div>
                             <button data-fn-click="menuLogout" class="w-full flex items-center justify-center gap-2 mt-2 px-3 py-1.5 rounded-full bg-white border border-rose-300 text-rose-600 text-xs font-bold shadow-sm hover:bg-rose-50 transition">
@@ -29038,7 +29003,6 @@ ${drawerShowMain ? `
         selectNewspaperDate: selectNewspaperDate,
         setNewspaperTab: setNewspaperTab,
         openNewspaper: openNewspaper,
-        openInfoLink: openInfoLink,
         openLiveTv: openLiveTv,
         closeLiveTv: closeLiveTv,
         toggleLiveTvRotate: toggleLiveTvRotate,
