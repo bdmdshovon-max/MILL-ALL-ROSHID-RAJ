@@ -154,11 +154,11 @@ function renderDateList(){
     :'<button type="button" style="'+btnStyle+'border:1px solid #334155;background:#334155;color:#FFFFFF">তৈরি করুন</button>';
   var th='border:1px solid #E5E7EB;padding:2px 6px;background:#F8FAFC;font-weight:400';
   var tdStyle='border:1px solid #E5E7EB;padding:2px 6px;font-size:11px';
-  cards+='<div '+(locked?'':'onclick="BAZARLIST.openDate(\''+date+'\')" ')+'style="border:2px solid '+(isToday?'#059669':'#E5E7EB')+';border-radius:16px;overflow:hidden;background:#FFFFFF;cursor:'+(locked?'default':'pointer')+'">'
+  cards+='<div '+(locked?'':'onclick="BAZARLIST.openDate(\''+date+'\')" ')+'style="border:2px solid '+(isToday?'#059669':'#E5E7EB')+';'+(isToday?'box-shadow:inset 0 0 0 1px #059669;':'')+'border-radius:16px;overflow:hidden;background:#FFFFFF;cursor:'+(locked?'default':'pointer')+'">'
    +'<div style="background:#F1F5F9;padding:5px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center">'
-   +'<span style="color:'+(isToday?'#DC2626':(info.done||off)?'#059669':'#000000')+';font-weight:700">📅 '+dateLong(date)
-   +(isToday?' <span style="background:#059669;color:#FFFFFF;border-radius:9999px;padding:1px 8px;font-size:10px;font-weight:700;vertical-align:1px">আজ</span>':'')+'</span>'
-   +'<span style="color:#64748B;font-weight:400">'+weekday(date)+'</span></div>'
+   +'<span style="color:'+(isToday?'#DC2626':(info.done||off)?'#059669':'#000000')+';font-weight:700">📅 '+dateLong(date)+'</span>'
+   +'<span style="color:#64748B;font-weight:400">'+weekday(date)
+   +(isToday?' <span style="background:#059669;color:#FFFFFF;border-radius:9999px;padding:1px 8px;font-size:10px;font-weight:700;vertical-align:1px">আজ</span>':'')+'</span></div>'
    +(off?'<div style="padding:8px 12px;background:#FFFFFF"><div style="border:1px solid #FECACA;background:#FEF2F2;border-radius:14px;padding:14px 12px;text-align:center"><div style="color:#E11D48;font-size:17px;font-weight:800;line-height:1.3">মিল OFF</div><div style="font-size:12px;color:#64748B;margin-top:4px">এই তারিখে সারাদিনের মিল অফ ছিল</div></div></div></div>'
    :'<div style="padding:8px 12px;background:#FFFFFF;display:flex;justify-content:space-between;align-items:center;gap:8px">'
    +'<span style="width:200px;flex:none;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;display:inline-block">'
