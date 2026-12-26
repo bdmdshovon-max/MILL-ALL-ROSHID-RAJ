@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix554) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix555) — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -45,7 +45,7 @@ function newDraft(date){
    rows[i]=s?{name:s.name||'',qty:s.qty==null?'':s.qty,unit:s.unit||'KG',ps:s.ps==null?'':s.ps,rate:s.rate==null?'':s.rate,total:s.total==null?'':s.total,ov:!!s.ov,hl:!!s.hl}
      :{name:'',qty:'',unit:'KG',ps:'',rate:(store&&store.prices&&store.prices[i]!=null?store.prices[i]:''),total:'',ov:false,hl:false};
  }
- return {date:date,who:saved&&saved.who?saved.who:(B.who?B.who(date):''),budget:saved&&saved.budget!=null?saved.budget:'',spent:saved&&saved.spent!=null?saved.spent:'',rows:rows,dirty:false};
+ return {date:date,who:saved&&saved.who?saved.who:(B.who?B.who(date):''),budget:saved&&saved.budget!=null?saved.budget:'',paid:saved&&saved.paid!=null?saved.paid:'',spent:saved&&saved.spent!=null?saved.spent:'',rows:rows,dirty:false};
 }
 function getDraft(date){
  ensureStore();
@@ -60,7 +60,7 @@ function serialize(){
    if(r.name||r.qty!==''||r.ps!==''||r.hl||r.ov)rows[k]={name:r.name,qty:r.qty,unit:r.unit,ps:r.ps,rate:r.rate,total:r.ov?r.total:'',ov:!!r.ov,hl:!!r.hl};
    else if(r.rate!==''&&store&&store.prices&&String(store.prices[k])!==String(r.rate))rows[k]={name:'',qty:'',unit:r.unit,ps:'',rate:r.rate,total:'',ov:false,hl:false};
  });
- return {date:draft.date,who:draft.who,budget:draft.budget,spent:draft.spent,rows:rows,total:Math.round(grandTotal(draft)*100)/100,updatedAt:Date.now()};
+ return {date:draft.date,who:draft.who,budget:draft.budget,paid:draft.paid,spent:draft.spent,rows:rows,total:Math.round(grandTotal(draft)*100)/100,updatedAt:Date.now()};
 }
 function save(){
  persistLocal();
@@ -90,11 +90,33 @@ var CSS='.bl-in{height:32px;border:1px solid #CBD5E1;border-radius:10px;padding:
 +'.bl-row.hl{background:#D1D5DB}.bl-no{background:#E2E8F0;border-radius:8px;text-align:center;font-size:12px;font-weight:800;color:#475569;padding:5px 0}'
 +'.bl-name{font-size:13.5px;font-weight:700;color:#0F172A;cursor:pointer;line-height:1.25}.bl-tot{background:#E6F2ED;border-radius:10px;height:32px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#065F46}'
 +'.bl-unit{font-size:9px;font-weight:800;color:#fff;border:none;border-radius:6px;padding:2px 4px;cursor:pointer}'
-+'.bl-sec{text-align:center;font-weight:800;font-size:15px;padding:7px}.bl-sheet{font-family:"PdfBangla","AdorshoDigits","Hind Siliguri",sans-serif;background:#fff;color:#111;width:100%;min-width:760px;margin:0 auto;padding:6px;box-sizing:border-box}'
-+'.bl-sheet table{width:100%;border-collapse:collapse;table-layout:fixed}.bl-sheet th,.bl-sheet td{border:1px solid #444;padding:2px 3px 0;font-size:10.5px;line-height:1.25;text-align:center;height:16.5pt;vertical-align:middle;box-sizing:border-box}'
-+'.bl-sheet td.bl-nm{text-align:left}.bl-sheet td.bl-sno{background:#D9D9D9!important;font-weight:700;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
++'.bl-sec{text-align:center;font-weight:800;font-size:15px;padding:7px}'
++'.bl-sheet{font-family:"AdorshoDigits","Noto Sans Bengali","Hind Siliguri",sans-serif;background:#fff;color:#000;width:816px;min-width:816px;height:1344px;margin:0 auto;padding:15px 19px 0;box-sizing:border-box;position:relative;overflow:hidden}'
++'.bl-sheet *{box-sizing:border-box}.bl-h1{text-align:center;font-size:24px;font-weight:800;line-height:34px}'
++'.bl-sub{text-align:center;font-size:15px;font-weight:700;line-height:20px}'
++'.bl-bc{position:absolute;top:27px;right:19px;width:128px;text-align:center}.bl-bc .code{font-size:10px;line-height:12px;letter-spacing:1px}'
++'.bl-hrow{display:flex;gap:14px;margin-top:6px}.bl-hbox{display:flex;border:1.2px solid #333;border-radius:9px;overflow:hidden;height:24px;font-size:13px;font-weight:400;background:#fff}'
++'.bl-hbox .lb{background:#E5E7EB;flex:none;display:flex;align-items:center;justify-content:center;line-height:1.2;padding-top:5px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
++'.bl-hbox .vl{flex:1;display:flex;align-items:center;justify-content:center;line-height:1.2;padding-top:5px;font-weight:700;white-space:nowrap;overflow:hidden}'
++'.bl-hbox span{display:block;transform:translateY(-0.75px)}'
++'.bl-tables{display:flex;gap:10px;margin-top:9px;align-items:flex-start}'
++'.bl-sheet table{border-collapse:collapse;table-layout:fixed;width:384px}'
++'.bl-sheet td{border:1px solid #333;height:19px;font-size:13px;line-height:19px;text-align:center;vertical-align:middle;padding:2px 2px 0;white-space:nowrap}'
++'.bl-sheet td.bl-nm{text-align:left;padding-left:6px}'
++'.bl-sheet td.bl-sno{background:#E5E7EB;font-weight:700;font-size:12.1px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
++'.bl-sheet tr.bl-hd td{background:#E5E7EB;font-weight:700;font-size:12.5px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
++'.bl-sheet td.bl-head2{background:#E5E7EB;font-weight:800;font-size:13px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
 +'.bl-sheet tr.bl-hl td{background:#D1D5DB!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
-+'.bl-sheet .bl-head2{font-weight:800;text-align:center;background:#F2F2F2!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
++'.bl-sheet small{font-size:9px}.bl-tot2{font-weight:700}'
++'.bl-meal{margin-top:4px;border:1.2px solid #333;border-radius:10px;overflow:hidden}.bl-meal table{width:100%}.bl-meal td{border-color:#555}'
++'.bl-meal .ash{background:#E5E7EB;print-color-adjust:exact;-webkit-print-color-adjust:exact}.bl-meal .big{font-weight:800;font-size:14.5px}'
++'.bl-bottom{display:flex;gap:8px;margin-top:4px}.bl-sigs{width:188px;display:flex;flex-direction:column;gap:5px}'
++'.bl-sig{border:1.2px solid #333;border-radius:10px;overflow:hidden;height:60px;display:flex;flex-direction:column;background:#fff}.bl-sig .sp{flex:1}'
++'.bl-sig .lb{background:#E5E7EB;font-weight:700;font-size:12.5px;height:22px;flex:none;display:flex;align-items:center;justify-content:center;line-height:1.2;padding-top:5px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
++'.bl-buds{width:188px;display:flex;flex-direction:column;gap:4px}'
++'.bl-bud{display:flex;border:1.2px solid #333;border-radius:9px;overflow:hidden;height:28.05px;font-size:13px;background:#fff}'
++'.bl-bud .lb{background:#E5E7EB;width:88px;flex:none;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1.2;padding-top:4px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
++'.bl-bud .vl{flex:1;display:flex;align-items:center;justify-content:center;line-height:1.2;padding-top:4px}'
 +'@media(max-width:430px){.bl-row{grid-template-columns:28px 1fr 68px 46px 46px 50px;gap:4px;padding:5px 4px}.bl-name{font-size:12.5px}}';
 function injectCss(){if(document.getElementById('bl-css'))return;var s=document.createElement('style');s.id='bl-css';s.textContent=CSS;document.head.appendChild(s)}
 function mealCounts(date){return B.mealTotals?B.mealTotals(date):{total:{lunch:0,dinner:0,morning:0},extra:{lunch:0,dinner:0,morning:0},grand:{lunch:0,dinner:0,morning:0}}}
@@ -103,7 +125,9 @@ function renderPage(){
  var date=(B.state&&B.state.bazarListDate)||today();
  var d=getDraft(date),mc=mealCounts(date),gt=grandTotal(d);
  var budget=num(d.budget),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
- var rem=hasSpent?Math.max(budget-spent,0):null,extra=hasSpent?Math.max(spent-budget,0):null;
+ var base=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
+ var remLabel=hasSpent&&spent>base?'বাড়তি':'অবশিষ্ট';
+ var remVal=hasSpent?Math.abs(base-spent):null;
  var h='<div class="space-y-3" style="max-width:560px;margin:0 auto">';
  h+='<div style="background:#065F46;border-radius:20px;padding:16px;text-align:center;color:#fff"><div style="font-size:26px;font-weight:800">বাজার তালিকা</div>'
    +'<div style="font-size:13px;opacity:.92">আল-রশিদ ছাত্রাবাস — মালোপাড়া, রাজশাহী</div>'
@@ -136,24 +160,24 @@ function renderPage(){
  }
  h+='</div>';
  h+='<div style="background:#fff;border:1.5px solid #065F46;border-radius:18px;padding:14px">';
- h+='<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:17px;font-weight:800">মোট মূল্য</span><span id="bl-grand" style="font-size:19px;font-weight:800">'+fmt(gt)+' টাকা</span></div>';
+ h+='<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:17px;font-weight:800">সর্বমোট মূল্য</span><span id="bl-grand" style="font-size:19px;font-weight:800">'+fmt(gt)+' টাকা</span></div>';
  h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><span style="font-size:14px;font-weight:700">মোট বাজেট (লিখতে পারবেন)</span>'
    +'<input class="bl-in" style="width:130px;height:38px" inputmode="decimal" value="'+esc(d.budget)+'" oninput="BAZARLIST.field(\'budget\',this.value)"></div>';
+ h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><span style="font-size:14px;font-weight:700">মোট প্রদান (লিখতে পারবেন)</span>'
+   +'<input class="bl-in" style="width:130px;height:38px" inputmode="decimal" value="'+esc(d.paid)+'" oninput="BAZARLIST.field(\'paid\',this.value)"></div>';
  h+='<div style="border:1.5px dashed #F59E0B;background:#FFFBEB;border-radius:14px;padding:12px;margin-top:12px">'
    +'<div style="text-align:center;font-weight:800;color:#C2410C;margin-bottom:8px">বাজার করে আসার পর লিখুন</div>'
    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="font-weight:800;font-size:14px">সর্বমোট বাজার (মোট খরচ)<br><small style="color:#64748B;font-weight:600">লিখতে পারবেন</small></span>'
    +'<input class="bl-in" style="width:130px;height:38px" inputmode="decimal" value="'+esc(d.spent)+'" oninput="BAZARLIST.field(\'spent\',this.value)"></div>'
-   +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px"><span style="font-weight:800;font-size:14px">অবশিষ্ট<br><small style="color:#64748B;font-weight:600">অটোমেটিক</small></span>'
-   +'<span class="bl-tot" id="bl-rem" style="width:130px;height:38px;color:#059669">'+(rem==null?'':fmt(rem))+'</span></div>'
-   +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px"><span style="font-weight:800;font-size:14px">বাড়তি<br><small style="color:#64748B;font-weight:600">অটোমেটিক</small></span>'
-   +'<span class="bl-tot" id="bl-extra" style="width:130px;height:38px;color:#DC2626">'+(extra==null?'':fmt(extra))+'</span></div></div>';
+   +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px"><span style="font-weight:800;font-size:14px"><span id="bl-rem-label">'+remLabel+'</span><br><small style="color:#64748B;font-weight:600">অটোমেটিক</small></span>'
+   +'<span class="bl-tot" id="bl-rem" style="width:130px;height:38px">'+(remVal==null?'':fmt(remVal))+'</span></div></div>';
  h+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px">'
    +[['দুপুর','lunch'],['রাত','dinner'],['সকাল','morning']].map(function(s){
      return '<div style="background:#E6F2ED;border:1px solid #A7F3D0;border-radius:12px;padding:7px;text-align:center"><div style="font-size:11.5px;font-weight:700;color:#065F46">মিল সংখ্যা · '+s[0]+'</div><div style="font-size:17px;font-weight:800">'+bn(mc.grand[s[1]]||0)+'</div></div>'}).join('')
    +'</div></div>';
  h+='<button type="button" onclick="BAZARLIST.save()" style="width:100%;height:48px;border:none;border-radius:14px;background:#16A34A;color:#fff;font-size:16px;font-weight:800;cursor:pointer">সেভ করুন</button>';
  h+='<button type="button" onclick="BAZARLIST.goPdf()" style="width:100%;height:48px;border:none;border-radius:14px;background:#0F172A;color:#fff;font-size:16px;font-weight:800;cursor:pointer">🖨 PDF ডাউনলোড</button>';
- h+='<div style="text-align:center;font-size:12px;color:#64748B">PDF আসবে ৩১ নম্বর নমুনার মতো এক পেজে (লিগ্যাল সাইজ)</div>';
+ h+='<div style="text-align:center;font-size:12px;color:#64748B">PDF আসবে ৪৮ নম্বর নমুনার মতো এক পেজে (লিগ্যাল সাইজ)</div>';
  h+='</div>';
  return h;
 }
@@ -173,8 +197,8 @@ function sheetRows(from,to,d){
  return h;
 }
 function sheetTable(from,to,d){
- return '<table><colgroup><col style="width:8.9%"><col style="width:31.9%"><col style="width:15.7%"><col style="width:15.4%"><col style="width:13.9%"><col style="width:14.2%"></colgroup>'
- +'<tr><th>নং</th><th>দ্রব্যের নাম</th><th>পরিমাণ</th><th>পিস</th><th>দ.মূল্য</th><th>মূল্য</th></tr>'
+ return '<table><colgroup><col style="width:34px"><col style="width:122px"><col style="width:60px"><col style="width:59px"><col style="width:54px"><col style="width:55px"></colgroup>'
+ +'<tr class="bl-hd"><td>নং</td><td>দ্রব্যের নাম</td><td>পরিমাণ</td><td>পিস</td><td>দ.মূল্য</td><td>মূল্য</td></tr>'
  +sheetRows(from,to,d)+'</table>';
 }
 function renderSheet(date){
@@ -182,33 +206,40 @@ function renderSheet(date){
  var d=(draft&&draft.date===date)?draft:newDraft(date);
  var mc=mealCounts(date),gt=grandTotal(d);
  var budget=num(d.budget),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
- var rem=hasSpent?Math.max(budget-spent,0):null,extra=hasSpent?Math.max(spent-budget,0):null;
+ var paid=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
+ var remLabel=hasSpent&&spent>paid?'বাড়তি':'অবশিষ্ট';
+ var remVal=hasSpent?Math.abs(paid-spent):null;
  var mess=(B.state&&B.state.messName)||'আল-রশিদ ছাত্রাবাস';
- function infoBox(label,val,flex){
-  return '<span style="display:flex;flex:'+flex+';border:1px solid #444;border-radius:8px;overflow:hidden;font-size:10.5px;font-weight:700;white-space:nowrap">'
-   +'<span style="background:#E5E7EB;padding:3px 7px;print-color-adjust:exact;-webkit-print-color-adjust:exact">'+label+'</span>'
-   +'<span style="flex:1;text-align:center;padding:3px 4px;overflow:hidden;text-overflow:ellipsis">'+val+'</span></span>';
+ var code='BZ-'+String(date).replace(/-/g,'');
+ var bc=B.barcode?B.barcode(code,'26px'):'';
+ function hbox(label,val,w,lw){
+  return '<div class="bl-hbox" style="width:'+w+'px"><div class="lb" style="width:'+lw+'px"><span>'+label+'</span></div><div class="vl"><span>'+val+'</span></div></div>';
  }
+ function bud(label,val){
+  return '<div class="bl-bud"><div class="lb">'+label+'</div><div class="vl">'+val+'</div></div>';
+ }
+ var right=sheetTable(53,94,d);
+ right=right.replace('</table>','<tr><td class="bl-head2" colspan="4">সর্বমোট মূল্য</td><td class="bl-tot2" colspan="2">'+fmt(gt)+'</td></tr></table>');
  var h='<div class="bl-sheet" id="bl-sheet">'
-  +'<div style="text-align:center;font-size:17px;font-weight:800;line-height:1.3">'+esc(mess)+', মালোপাড়া, রাজশাহী</div>'
-  +'<div style="text-align:center;font-size:11.5px;font-weight:700;margin:1px 0 5px">বাজার তালিকা - '+monthLabel(date).replace(' - ',' ')+'</div>'
-  +'<div style="display:flex;gap:6px;margin-bottom:5px">'
-  +infoBox('তারিখ:',dateBn(date),'1.15')+infoBox('বার:',weekday(date),'1')+infoBox('বাজারকারী:',esc(d.who||''),'1.9')
-  +'</div>'
-  +'<div style="display:flex;gap:10px;align-items:flex-start">'
-  +'<div style="flex:1;min-width:0">'+sheetTable(1,52,d)+'</div>'
-  +'<div style="flex:1;min-width:0">'+sheetTable(53,94,d)
-  +'<table><tr><td colspan="5" style="font-weight:800;background:#E5E7EB;print-color-adjust:exact;-webkit-print-color-adjust:exact">সর্বমোট মূল্য</td><td style="font-weight:800">'+fmt(gt)+'</td></tr></table>'
-  +'<div style="height:12px"></div>'
-  +'<table><tr><td rowspan="3" style="font-weight:800;width:26%">মিল সংখ্যা</td><td style="font-weight:700">বেলা</td><td style="font-weight:700">দুপুর</td><td style="font-weight:700">রাত</td><td style="font-weight:700">সকাল</td></tr>'
-  +'<tr><td>সদস্য মিল</td><td>'+bn(mc.total.lunch||0)+'</td><td>'+bn(mc.total.dinner||0)+'</td><td>'+bn(mc.total.morning||0)+'</td></tr>'
-  +'<tr><td style="font-weight:700">সর্বমোট মিল</td><td style="font-weight:700">'+bn(mc.grand.lunch||0)+'</td><td style="font-weight:700">'+bn(mc.grand.dinner||0)+'</td><td style="font-weight:700">'+bn(mc.grand.morning||0)+'</td></tr></table>'
-  +'<div style="height:12px"></div>'
-  +'<table><tr><td rowspan="2" style="width:46%">বাজারকারীর স্বাক্ষর</td><td style="text-align:left">মোট বাজেট : '+(d.budget!==''?fmt(budget):'')+'</td></tr>'
-  +'<tr><td style="text-align:left">মোট প্রদান : '+(d.budget!==''?fmt(budget):'')+'</td></tr>'
-  +'<tr><td rowspan="3">অনুমোদনকারীর স্বাক্ষর</td><td style="text-align:left">মোট খরচ : '+(hasSpent?fmt(spent):'')+'</td></tr>'
-  +'<tr><td style="text-align:left;font-weight:800">অবশিষ্ট : '+(rem==null?'':fmt(rem))+'</td></tr>'
-  +'<tr><td style="text-align:left;font-weight:800">বাড়তি : '+(extra==null?'':fmt(extra))+'</td></tr></table>'
+  +'<div class="bl-bc">'+bc+'<div class="code">'+code+'</div></div>'
+  +'<div class="bl-h1">'+esc(mess)+', মালোপাড়া, রাজশাহী</div>'
+  +'<div class="bl-sub">বাজার তালিকা - '+monthLabel(date).replace(' - ',' ')+'</div>'
+  +'<div class="bl-hrow">'+hbox('তারিখ:',dateBn(date),250,66)+hbox('বার:',weekday(date),188,56)+hbox('বাজারকারী:',esc(d.who||''),312,94)+'</div>'
+  +'<div class="bl-tables"><div>'+sheetTable(1,52,d)+'</div><div>'+right
+  +'<div class="bl-meal"><table>'
+  +'<tr><td rowspan="3" class="big" style="width:108px">মিল সংখ্যা</td><td class="ash" style="width:82px;font-weight:700">বেলা</td><td class="ash" style="font-weight:700">দুপুর</td><td class="ash" style="font-weight:700">রাত</td><td class="ash" style="font-weight:700">সকাল</td></tr>'
+  +'<tr><td class="ash">সদস্য মিল</td><td>'+bn(mc.total.lunch||0)+'</td><td>'+bn(mc.total.dinner||0)+'</td><td>'+bn(mc.total.morning||0)+'</td></tr>'
+  +'<tr><td class="ash" style="font-weight:700;font-size:12.5px">সর্বমোট মিল</td><td style="font-weight:700">'+bn(mc.grand.lunch||0)+'</td><td style="font-weight:700">'+bn(mc.grand.dinner||0)+'</td><td style="font-weight:700">'+bn(mc.grand.morning||0)+'</td></tr>'
+  +'</table></div>'
+  +'<div class="bl-bottom"><div class="bl-sigs">'
+  +'<div class="bl-sig"><div class="sp"></div><div class="lb">বাজারকারীর স্বাক্ষর</div></div>'
+  +'<div class="bl-sig"><div class="sp"></div><div class="lb">অনুমোদনকারীর স্বাক্ষর</div></div></div>'
+  +'<div class="bl-buds">'
+  +bud('মোট বাজেট:',d.budget!==''&&d.budget!=null?fmt(budget):'')
+  +bud('মোট প্রদান:',(d.paid!==''&&d.paid!=null)||d.budget!==''?fmt(paid):'')
+  +bud('মোট খরচ:',hasSpent?fmt(spent):'')
+  +bud(remLabel+':',remVal==null?'':fmt(remVal))
+  +'</div></div>'
   +'</div></div></div>';
  return h;
 }
@@ -225,9 +256,10 @@ function renderPdfPage(){
 function updateTotalsDom(){
  var g=document.getElementById('bl-grand');if(g)g.textContent=fmt(grandTotal(draft))+' টাকা';
  var budget=num(draft.budget),spent=num(draft.spent),has=draft.spent!==''&&draft.spent!=null;
- var r=document.getElementById('bl-rem'),e=document.getElementById('bl-extra');
- if(r)r.textContent=has?fmt(Math.max(budget-spent,0)):'';
- if(e)e.textContent=has?fmt(Math.max(spent-budget,0)):'';
+ var base=(draft.paid!==''&&draft.paid!=null)?num(draft.paid):budget;
+ var r=document.getElementById('bl-rem'),l=document.getElementById('bl-rem-label');
+ if(r)r.textContent=has?fmt(Math.abs(base-spent)):'';
+ if(l)l.textContent=has&&spent>base?'বাড়তি':'অবশিষ্ট';
 }
 window.BAZARLIST={
  renderPage:renderPage,renderPdfPage:renderPdfPage,renderSheet:renderSheet,
@@ -258,7 +290,7 @@ window.BAZARLIST={
  back:function(){if(B.goTab)B.goTab('bazarlist')},
  print:function(){
    var st=document.createElement('style');st.id='bl-print-style';
-   st.textContent='@page{size:legal portrait;margin:4mm 5mm}@media print{body *{visibility:hidden}.bl-sheet,.bl-sheet *{visibility:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}.bl-sheet{position:absolute;left:0;top:0;width:100%;min-width:0;margin:0;padding:0}.meal-pdf-screen-only{display:none!important}}';
+   st.textContent='@page{size:legal portrait;margin:0}@media print{body *{visibility:hidden}.bl-sheet,.bl-sheet *{visibility:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}.bl-sheet{position:absolute;left:0;top:0;width:816px;min-width:816px;height:1344px;margin:0}.meal-pdf-screen-only{display:none!important}}';
    document.head.appendChild(st);
    var clean=function(){var e=document.getElementById('bl-print-style');if(e)e.remove();window.removeEventListener('afterprint',clean)};
    window.addEventListener('afterprint',clean);setTimeout(clean,4000);
