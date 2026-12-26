@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix566) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix567) — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -143,13 +143,15 @@ function renderDateList(){
  for(var d=1;d<=days;d++){
   var date=y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+d).slice(-2);
   var info=savedInfo(date),isToday=date===td;
-  var btnStyle='width:118px;height:26px;flex:none;padding:0;border-radius:9999px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer;';
-  var btn=info.done?'<button type="button" style="'+btnStyle+'border:1px solid #059669;background:#059669;color:#FFFFFF">দেখুন ✓</button>'
+  var dp=date.split('-').map(Number),locked=new Date()<new Date(dp[0],dp[1]-1,dp[2]-1,20,0,0);
+  var btnStyle='width:118px;height:26px;flex:none;padding:0;border-radius:9999px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;cursor:pointer;';
+  var btn=locked?'<button type="button" disabled style="'+btnStyle+'border:1px solid #E5E7EB;background:#E5E7EB;color:#64748B;cursor:not-allowed"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>এখনো সময় আসেনি</button>'
+    :info.done?'<button type="button" style="'+btnStyle+'border:1px solid #059669;background:#059669;color:#FFFFFF">দেখুন ✓</button>'
     :info.has?'<button type="button" style="'+btnStyle+'border:1px solid #2563EB;background:#2563EB;color:#FFFFFF">এডিট করুন</button>'
     :'<button type="button" style="'+btnStyle+'border:1px solid #334155;background:#334155;color:#FFFFFF">তৈরি করুন</button>';
   var th='border:1px solid #E5E7EB;padding:2px 6px;background:#F8FAFC;font-weight:400';
   var tdStyle='border:1px solid #E5E7EB;padding:2px 6px;font-size:11px';
-  cards+='<div onclick="BAZARLIST.openDate(\''+date+'\')" style="border:2px solid '+(isToday?'#059669':'#E5E7EB')+';border-radius:16px;overflow:hidden;background:#FFFFFF;cursor:pointer">'
+  cards+='<div '+(locked?'':'onclick="BAZARLIST.openDate(\''+date+'\')" ')+'style="border:2px solid '+(isToday?'#059669':'#E5E7EB')+';border-radius:16px;overflow:hidden;background:#FFFFFF;cursor:'+(locked?'default':'pointer')+'">'
    +'<div style="background:#F1F5F9;padding:5px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center">'
    +'<span style="color:'+(isToday?'#DC2626':info.done?'#059669':'#000000')+';font-weight:700">📅 '+dateLong(date)
    +(isToday?' <span style="background:#059669;color:#FFFFFF;border-radius:9999px;padding:1px 8px;font-size:10px;font-weight:700;vertical-align:1px">আজ</span>':'')+'</span>'
@@ -163,7 +165,8 @@ function renderDateList(){
    +btn+'</div></div>';
  }
  return '<div class="space-y-5 animate-fade-up"><button type="button" onclick="BAZARLIST.goHome()" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 border border-slate-600 text-white text-xs font-extrabold shadow-sm">← হোমে ফিরুন</button><div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5"><h2 class="font-extrabold text-slate-900 text-base">বাজার তালিকা</h2><p class="text-xs text-slate-500">তারিখ অনুযায়ী বাজার তালিকা তৈরি বা এডিট করুন</p></div>'
-  +'<div style="display:flex;flex-direction:column;gap:12px">'+cards+'</div></div>';
+  +'<div style="display:flex;flex-direction:column;gap:12px">'+cards+'</div>'
+  +'<p style="text-align:center;font-size:12px;color:#64748B;margin:0">আগের দিন রাত ৮টা থেকে ওই তারিখের তালিকা লেখা যাবে</p></div>';
 }
 function renderPage(){
  if(B.state&&B.state.bazarListOpen)view='edit';
