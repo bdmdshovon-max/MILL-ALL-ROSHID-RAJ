@@ -27479,6 +27479,7 @@ width: 2rem;
     }
     let liveTvMsgHandler = null;
     let liveTvFallbackTimer = null;
+    let liveTvHideTimer = null;
     let liveTvStateChanged = false;
     function toggleLiveTvRotate() {
         const inner = document.getElementById('live-tv-inner');
@@ -27510,6 +27511,7 @@ width: 2rem;
         if (liveTvPopHandler) { window.removeEventListener('popstate', liveTvPopHandler); liveTvPopHandler = null; }
         if (liveTvMsgHandler) { window.removeEventListener('message', liveTvMsgHandler); liveTvMsgHandler = null; }
         if (liveTvFallbackTimer) { clearTimeout(liveTvFallbackTimer); liveTvFallbackTimer = null; }
+        if (liveTvHideTimer) { clearTimeout(liveTvHideTimer); liveTvHideTimer = null; }
         if (liveTvStateChanged) { liveTvStateChanged = false; try { render(); } catch (e) {} }
     }
     function openLiveTv(id) {
@@ -27530,12 +27532,30 @@ width: 2rem;
         const embedUrl = showingLast ? lastUrl : liveUrl;
         overlay.innerHTML = '<div id="live-tv-inner" style="position:absolute;left:0;top:0;width:100%;height:100%;background:#000000">'
             + '<iframe id="live-tv-frame" title="' + channel.name + '" src="' + embedUrl + '" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000000" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'
-            + '<button type="button" data-fn-click="closeLiveTv" style="position:absolute;top:16px;left:16px;z-index:2;background:rgba(0,0,0,.85);color:#FFFFFF;border:2px solid rgba(255,255,255,.9);box-shadow:0 2px 10px rgba(0,0,0,.55);border-radius:999px;padding:9px 20px;font-size:14px;font-weight:800;cursor:pointer">← ফিরুন</button>'
+            + '<div id="live-tv-tap" style="position:absolute;inset:0;z-index:1;pointer-events:none"></div>'
+            + '<button type="button" data-fn-click="closeLiveTv" style="position:absolute;top:16px;left:16px;z-index:2;background:#FFFFFF;color:#000000;border:2px solid rgba(0,0,0,.18);box-shadow:0 2px 10px rgba(0,0,0,.45);border-radius:999px;padding:9px 20px;font-size:14px;font-weight:800;cursor:pointer;transition:opacity .35s">← ফিরুন</button>'
             + '<div id="live-tv-badge" style="position:absolute;top:16px;right:16px;z-index:2;background:rgba(0,0,0,.85);color:#FFFFFF;border:2px solid rgba(255,255,255,.9);box-shadow:0 2px 10px rgba(0,0,0,.55);border-radius:999px;padding:9px 18px;font-size:13px;font-weight:800">' + (showingLast ? 'শেষ ভিডিও' : '<span style="color:#F87171;animation:presDot 1s infinite">●</span> LIVE') + '</div>'
             + '<div style="position:absolute;top:64px;right:16px;z-index:2;background:#DC2626;color:#FFFFFF;border:2px solid rgba(255,255,255,.9);box-shadow:0 2px 10px rgba(0,0,0,.55);border-radius:10px;padding:7px 16px;font-size:14px;font-weight:800">' + channel.name + '</div>'
-            + '<button type="button" data-fn-click="toggleLiveTvRotate" aria-label="রোটেট" style="position:absolute;bottom:60px;right:16px;z-index:2;background:#059669;color:#FFFFFF;border:2px solid rgba(255,255,255,.95);box-shadow:0 2px 12px rgba(0,0,0,.6);border-radius:999px;padding:11px 24px;font-size:15px;font-weight:800;cursor:pointer">⟳ রোটেট</button>'
+            + '<button type="button" data-fn-click="toggleLiveTvRotate" aria-label="রোটেট" style="position:absolute;bottom:60px;right:16px;z-index:2;background:#FFFFFF;color:#000000;border:2px solid rgba(0,0,0,.18);box-shadow:0 2px 12px rgba(0,0,0,.45);border-radius:999px;padding:11px 24px;font-size:15px;font-weight:800;cursor:pointer;transition:opacity .35s">⟳ রোটেট</button>'
             + '</div>';
         document.body.appendChild(overlay);
+        // ফিরুন/রোটেট কিছুক্ষণ পর নিজে লুকিয়ে যাবে, স্ক্রিনে চাপ দিলে
+        // আবার দেখা যাবে (fix525)।
+        const liveTvBtns = overlay.querySelectorAll('button');
+        const liveTvTap = document.getElementById('live-tv-tap');
+        const showLiveTvBtns = function () {
+            liveTvBtns.forEach(function (b) { b.style.opacity = '1'; b.style.pointerEvents = 'auto'; });
+            if (liveTvTap) liveTvTap.style.pointerEvents = 'none';
+            if (liveTvHideTimer) clearTimeout(liveTvHideTimer);
+            liveTvHideTimer = setTimeout(function () {
+                liveTvBtns.forEach(function (b) { b.style.opacity = '0'; b.style.pointerEvents = 'none'; });
+                if (liveTvTap) liveTvTap.style.pointerEvents = 'auto';
+            }, 3500);
+        };
+        if (liveTvTap) liveTvTap.addEventListener('click', showLiveTvBtns);
+        const liveTvRotateBtn = overlay.querySelector('[data-fn-click="toggleLiveTvRotate"]');
+        if (liveTvRotateBtn) liveTvRotateBtn.addEventListener('click', showLiveTvBtns);
+        showLiveTvBtns();
         // সাউন্ড অটোমেটিক: mute=1 দিয়ে ভিডিও চালু হওয়ার পর YouTube প্লেয়ারকে
         // unMute কমান্ড পাঠানো হয় (fix519)।
         const sendSoundCmds = function () {
