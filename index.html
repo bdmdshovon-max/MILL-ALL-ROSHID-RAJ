@@ -1532,6 +1532,10 @@ box-shadow: 0 6px 14px -8px rgba(225, 29, 72, 0.30) !important;
 #app button.admin-menu-card--mealsheetscan div.flex > span.shrink-0 { background:#4F46E5; }
 #app button.admin-menu-card--membercardscan div.font-bold { color:#0D9488 !important; }
 #app button.admin-menu-card--membercardscan div.flex > span.shrink-0 { background:#0D9488; }
+#app button.admin-menu-card--bazarlist div.font-bold { color:#D97706 !important; }
+#app button.admin-menu-card--bazarlist div.flex > span.shrink-0 { background:#D97706; }
+#app button.admin-menu-card--bazarlistpdf div.font-bold { color:#059669 !important; }
+#app button.admin-menu-card--bazarlistpdf div.flex > span.shrink-0 { background:#059669; }
 #app button.bg-white.text-rose-600[aria-label="গেস্ট কমান"],
 #app button.bg-white.text-rose-600[aria-label="গেস্ট কমান"]:hover {
 background-color: #FFFFFF !important;
@@ -18877,13 +18881,15 @@ width: 2rem;
         const subItems = [
             { fn: 'menuGoAdminMealCollect', label: 'মিল সংগ্রহ', icon: ICONS.basket, color: '#F59E0B' },
             { fn: 'menuGoAdminMealHistory', label: 'মিল হিস্ট্রি', icon: ICONS.calendar, color: '#2563EB' },
-            { fn: 'openMealPdfSheetToday', label: 'মিলশিট পিডিএফ', icon: printerIcon, color: '#059669' },
+            { fn: 'menuGoBazarList', label: 'বাজার তালিকা', icon: ICONS.bazar, color: '#D97706' },
+            { fn: 'menuGoAdminLedger', label: 'জমা-খরচ', icon: ICONS.wallet, color: '#059669' },
             { fn: 'menuGoAdminDueMembers', label: 'বকেয়া থাকা মেম্বারগণ', icon: ICONS.fine, color: '#DC2626' },
             { fn: 'menuGoAdminMemberAccounts', label: 'মেম্বার হিসাব', icon: ICONS.wallet, color: '#0D9488' },
-            { fn: 'menuGoAdminBalanceAddMinus', label: 'মেম্বার ব্যালেন্স অ্যাড/মাইনাস', icon: ICONS.wallet, color: '#059669', wide: true },
-            { fn: 'menuGoMealSheetScan', label: 'মিলশীট ও বাজার স্ক্যান', icon: barcodeIcon, color: '#4F46E5' },
             { fn: 'menuGoAdminMemberInfo', label: 'মেম্বার মোবাইল নাম্বার', icon: ICONS.users, color: '#7C3AED' },
-            { fn: 'menuGoAdminLedger', label: 'জমা-খরচ', icon: ICONS.wallet, color: '#059669' },
+            { fn: 'menuGoAdminBalanceAddMinus', label: 'মেম্বার ব্যালেন্স অ্যাড/মাইনাস', icon: ICONS.wallet, color: '#059669', wide: true },
+            { fn: 'openMealPdfSheetToday', label: 'মিলশিট PDF', icon: printerIcon, color: '#059669' },
+            { fn: 'menuGoBazarListPdf', label: 'বাজার PDF', icon: printerIcon, color: '#059669' },
+            { fn: 'menuGoMealSheetScan', label: 'মিলশীট ও বাজার স্ক্যান', icon: barcodeIcon, color: '#4F46E5' },
             { fn: 'menuGoAdminFoodQuality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
             { fn: 'menuGoAdminAnnouncement', label: 'ঘোষণা', icon: ICONS.bell, color: '#EA580C' },
             { fn: 'menuGoAdminMeeting', label: 'মিটিং ডেট', icon: ICONS.meetingPeople, color: '#9333EA' }
@@ -28868,7 +28874,7 @@ ${!viewerIsMain || drawerShowSub ? `
                             <div class="flex items-center gap-2.5">
                                 <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg></span>
                                 <div class="min-w-0">
-                                    <div class="font-bold text-sm">মিলশিট পিডিএফ</div>
+                                    <div class="font-bold text-sm">মিলশিট PDF</div>
                                     <div class="text-[11px] opacity-85 mt-0.5">যেকোনো তারিখের মিল সিট দেখুন ও PDF নিন</div>
                                 </div>
                             </div>
@@ -28886,7 +28892,7 @@ ${!viewerIsMain || drawerShowSub ? `
                             <div class="flex items-center gap-2.5">
                                 <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg></span>
                                 <div class="min-w-0">
-                                    <div class="font-bold text-sm">বাজার PDF ডাউনলোড</div>
+                                    <div class="font-bold text-sm">বাজার PDF</div>
                                     <div class="text-[11px] opacity-85 mt-0.5">বাজার তালিকার PDF দেখুন ও ডাউনলোড করুন</div>
                                 </div>
                             </div>
