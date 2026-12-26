@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix555) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix556) — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -289,11 +289,12 @@ window.BAZARLIST={
  goPdf:function(){if(B.goTab)B.goTab('bazarlistpdf')},
  back:function(){if(B.goTab)B.goTab('bazarlist')},
  print:function(){
+   var old=document.getElementById('bl-print-style');if(old)old.remove();
    var st=document.createElement('style');st.id='bl-print-style';
    st.textContent='@page{size:legal portrait;margin:0}@media print{body *{visibility:hidden}.bl-sheet,.bl-sheet *{visibility:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}.bl-sheet{position:absolute;left:0;top:0;width:816px;min-width:816px;height:1344px;margin:0}.meal-pdf-screen-only{display:none!important}}';
    document.head.appendChild(st);
    var clean=function(){var e=document.getElementById('bl-print-style');if(e)e.remove();window.removeEventListener('afterprint',clean)};
-   window.addEventListener('afterprint',clean);setTimeout(clean,4000);
+   window.addEventListener('afterprint',clean);
    window.print();
  }
 };
