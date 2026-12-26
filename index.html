@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix582-->
+<!--fix583-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -1626,6 +1626,9 @@ box-shadow: 0 14px 30px -12px rgba(5, 150, 105, 0.55), 0 0 26px -8px rgba(16, 18
 #app .member-hero-anim { animation: member-hero-in 0.5s ease-out backwards; }
 @keyframes my-bazar-date-in { from { opacity: 0; transform: translateX(-8px); pointer-events: none; } to { opacity: 1; transform: translateX(0); pointer-events: auto; } }
 #app .my-bazar-date-anim { animation: my-bazar-date-in 0.35s ease-out backwards; }
+.qbars{display:flex;align-items:center;gap:3px;height:22px;flex-shrink:0}
+.qbars i{width:3px;border-radius:2px;background:#FFFFFF;transform-origin:center;animation:qbar .6s ease-in-out infinite alternate}
+@keyframes qbar{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
 #app .home-food-quality-avg-box { background-color: #EFF6FF !important; border-color: #BFDBFE !important; }
 #app .home-food-quality-avg-box:hover { background-color: #DBEAFE !important; }
 #app header.member-header h1 { font-size: 1rem !important; }
@@ -15445,7 +15448,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=582';
+        sc.src = 'bazar/bazar-list.js?v=583';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -28028,7 +28031,7 @@ width: 2rem;
     // কোরআন (fix547): তালিকা অ্যাপে, আরবি+বাংলা অর্থ alquran.cloud থেকে, তিলাওয়াত
     // islamic.network CDN থেকে — ট্যাব খুললেই কেবল লোড, লেখা ডিভাইসে ক্যাশ
     const QURAN_BN = 'আল-ফাতিহা|আল-বাকারা|আলে ইমরান|আন-নিসা|আল-মায়িদা|আল-আনআম|আল-আরাফ|আল-আনফাল|আত-তাওবা|ইউনুস|হুদ|ইউসুফ|আর-রাদ|ইবরাহিম|আল-হিজর|আন-নাহল|বনি ইসরাইল|আল-কাহফ|মারইয়াম|ত্বা-হা|আল-আম্বিয়া|আল-হাজ্জ|আল-মুমিনুন|আন-নূর|আল-ফুরকান|আশ-শুআরা|আন-নামল|আল-কাসাস|আল-আনকাবুত|আর-রূম|লুকমান|আস-সাজদা|আল-আহযাব|সাবা|ফাতির|ইয়াসিন|আস-সাফফাত|সোয়াদ|আয-যুমার|গাফির|ফুসসিলাত|আশ-শূরা|আয-যুখরুফ|আদ-দুখান|আল-জাসিয়া|আল-আহকাফ|মুহাম্মাদ|আল-ফাতহ|আল-হুজুরাত|কাফ|আয-যারিয়াত|আত-তূর|আন-নাজম|আল-কামার|আর-রাহমান|আল-ওয়াকিয়া|আল-হাদিদ|আল-মুজাদালা|আল-হাশর|আল-মুমতাহিনা|আস-সাফ|আল-জুমুআ|আল-মুনাফিকুন|আত-তাগাবুন|আত-তালাক|আত-তাহরিম|আল-মুলক|আল-কালাম|আল-হাক্কা|আল-মাআরিজ|নূহ|আল-জিন|আল-মুজ্জাম্মিল|আল-মুদ্দাসসির|আল-কিয়ামা|আল-ইনসান|আল-মুরসালাত|আন-নাবা|আন-নাযিয়াত|আবাসা|আত-তাকভির|আল-ইনফিতার|আল-মুতাফফিফিন|আল-ইনশিকাক|আল-বুরুজ|আত-তারিক|আল-আলা|আল-গাশিয়া|আল-ফাজর|আল-বালাদ|আশ-শামস|আল-লাইল|আদ-দুহা|আশ-শারহ|আত-তিন|আল-আলাক|আল-কাদর|আল-বাইয়্যিনা|আয-যালযালা|আল-আদিয়াত|আল-কারিয়া|আত-তাকাসুর|আল-আসর|আল-হুমাযা|আল-ফিল|কুরাইশ|আল-মাউন|আল-কাউসার|আল-কাফিরুন|আন-নাসর|আল-লাহাব|আল-ইখলাস|আল-ফালাক|আন-নাস'.split('|'), QURAN_AR = 'ٱلْفَاتِحَةِ|البَقَرَةِ|آلِ عِمۡرَانَ|النِّسَاءِ|المَائـِدَةِ|الأَنۡعَامِ|الأَعۡرَافِ|الأَنفَالِ|التَّوۡبَةِ|يُونُسَ|هُودٍ|يُوسُفَ|الرَّعۡدِ|إِبۡرَاهِيمَ|الحِجۡرِ|النَّحۡلِ|الإِسۡرَاءِ|الكَهۡفِ|مَرۡيَمَ|طه|الأَنبِيَاءِ|الحَجِّ|المُؤۡمِنُونَ|النُّورِ|الفُرۡقَانِ|الشُّعَرَاءِ|النَّمۡلِ|القَصَصِ|العَنكَبُوتِ|الرُّومِ|لُقۡمَانَ|السَّجۡدَةِ|الأَحۡزَابِ|سَبَإٍ|فَاطِرٍ|يسٓ|الصَّافَّاتِ|صٓ|الزُّمَرِ|غَافِرٍ|فُصِّلَتۡ|الشُّورَىٰ|الزُّخۡرُفِ|الدُّخَانِ|الجَاثِيَةِ|الأَحۡقَافِ|مُحَمَّدٍ|الفَتۡحِ|الحُجُرَاتِ|قٓ|الذَّارِيَاتِ|الطُّورِ|النَّجۡمِ|القَمَرِ|الرَّحۡمَٰن|الوَاقِعَةِ|الحَدِيدِ|المُجَادلَةِ|الحَشۡرِ|المُمۡتَحنَةِ|الصَّفِّ|الجُمُعَةِ|المُنَافِقُونَ|التَّغَابُنِ|الطَّلَاقِ|التَّحۡرِيمِ|المُلۡكِ|القَلَمِ|الحَاقَّةِ|المَعَارِجِ|نُوحٍ|الجِنِّ|المُزَّمِّلِ|المُدَّثِّرِ|القِيَامَةِ|الإِنسَانِ|المُرۡسَلَاتِ|النَّبَإِ|النَّازِعَاتِ|عَبَسَ|التَّكۡوِيرِ|الانفِطَارِ|المُطَفِّفِينَ|الانشِقَاقِ|البُرُوجِ|الطَّارِقِ|الأَعۡلَىٰ|الغَاشِيَةِ|الفَجۡرِ|البَلَدِ|الشَّمۡسِ|اللَّيۡلِ|الضُّحَىٰ|الشَّرۡحِ|التِّينِ|العَلَقِ|القَدۡرِ|البَيِّنَةِ|الزَّلۡزَلَةِ|العَادِيَاتِ|القَارِعَةِ|التَّكَاثُرِ|العَصۡرِ|الهُمَزَةِ|الفِيلِ|قُرَيۡشٍ|المَاعُونِ|الكَوۡثَرِ|الكَافِرُونَ|النَّصۡرِ|المَسَدِ|الإِخۡلَاصِ|الفَلَقِ|النَّاسِ'.split('|'), QURAN_AY = '7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6'.split(',');
-    let quranQ = '', quranSurah = 0, quranData = null, quranBusy = false, quranErr = false, quranAudio = null, quranPlaying = '';
+    let quranQ = '', quranSurah = 0, quranData = null, quranBusy = false, quranErr = false, quranAudio = null, quranPlaying = '', quranNow = 0;
     function quranListHtml() {
         const q = digitsToEn(quranQ).trim().toLowerCase();
         const rows = QURAN_BN.map((name, i) => ({ n: i + 1, name })).filter(x => !q || x.name.includes(quranQ.trim()) || String(x.n) === q || QURAN_AR[x.n - 1].includes(quranQ.trim())).map(x => `
@@ -28041,17 +28044,36 @@ width: 2rem;
         return rows || '<div style="padding:18px;text-align:center;color:#6B7280;font-size:13px;font-weight:700">কোনো সূরা পাওয়া যায়নি</div>';
     }
     function setQuranSearch(v) { quranQ = v || ''; const el = document.getElementById('quranList'); if (el) el.innerHTML = quranListHtml(); }
-    function stopQuranAudio() { if (quranAudio) { try { quranAudio.pause(); } catch (e) {} } quranPlaying = ''; }
+    function stopQuranAudio() { if (quranAudio) { try { quranAudio.pause(); } catch (e) {} } quranPlaying = ''; quranNow = 0; }
     function playQuran(key, url, vol) {
         if (quranPlaying === key) { stopQuranAudio(); render(); return; }
         stopQuranAudio();
-        quranAudio = new Audio(url); quranAudio.volume = vol || 1; quranPlaying = key;
-        quranAudio.onended = () => { quranPlaying = ''; render(); };
-        quranAudio.onerror = () => { quranPlaying = ''; render(); };
-        quranAudio.play().catch(() => { quranPlaying = ''; render(); });
+        quranAudio = new Audio(url); quranAudio.volume = vol || 1; quranPlaying = key; quranNow = key[0] === 'a' ? +key.slice(1) : 0;
+        quranAudio.onended = () => { quranPlaying = ''; quranNow = 0; render(); };
+        quranAudio.onerror = () => { quranPlaying = ''; quranNow = 0; render(); };
+        quranAudio.play().catch(() => { quranPlaying = ''; quranNow = 0; render(); });
         render();
     }
-    function playQuranSurah() { playQuran('s' + quranSurah, 'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/' + quranSurah + '.mp3'); }
+    function playQuranSurah() {
+        const key = 's' + quranSurah;
+        if (quranPlaying === key) { stopQuranAudio(); render(); return; }
+        if (!quranData || !quranData.length) { playQuran(key, 'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/' + quranSurah + '.mp3'); return; }
+        stopQuranAudio(); quranPlaying = key;
+        const n = quranSurah, data = quranData;
+        const step = i => {
+            if (quranPlaying !== key || quranSurah !== n) return;
+            if (i >= data.length) { quranPlaying = ''; quranNow = 0; render(); return; }
+            quranNow = data[i][0];
+            quranAudio = new Audio('https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + quranNow + '.mp3');
+            quranAudio.onended = () => step(i + 1);
+            quranAudio.onerror = () => { if (quranPlaying === key) { quranPlaying = ''; quranNow = 0; render(); } };
+            render();
+            const el = document.getElementById('qayah-' + quranNow);
+            if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            quranAudio.play().catch(() => { if (quranPlaying === key) { quranPlaying = ''; quranNow = 0; render(); } });
+        };
+        step(0);
+    }
     function playQuranAyah(globalNo) { playQuran('a' + globalNo, 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + globalNo + '.mp3'); }
     function playAzan() { stopDuaVoice(); playQuran('azan', 'https://cdn.aladhan.com/audio/adhans/a4.mp3', 1); }
     function openQuranSurah(n) {
@@ -28156,6 +28178,7 @@ width: 2rem;
         const playing = quranPlaying === 'azan';
         return `<div style="background:#FFFFFF;border:1.5px solid #A7F3D0;border-radius:16px;overflow:hidden;box-sizing:border-box"><div style="background:#CCFBF1;color:#115E59;height:38px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box"><span style="display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800">${QICON.azan}আজান</span><span style="font-size:11.5px;color:#0F766E">ভয়েসসহ</span></div><div style="padding:14px"><button type="button" data-fn-click="playAzan" style="width:100%;height:50px;background:${playing ? '#B91C1C' : '#059669'};color:#FFFFFF;border:none;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer">${playing ? 'আজান বন্ধ করুন' : 'আজান শুনুন'}</button><div style="text-align:center;font-size:11.5px;color:#6B7280;line-height:1.7;margin-top:10px">আজান ইন্টারনেট থেকে চলবে।</div></div></div>`;
     }
+    const QBARS = '<span class="qbars"><i style="height:14px"></i><i style="height:22px;animation-delay:.15s"></i><i style="height:10px;animation-delay:.3s"></i><i style="height:18px;animation-delay:.45s"></i></span>';
     function renderQuran() {
         if (quranSub === 'azan') return quranSubBox() + renderAzan();
         if (quranSub !== 'tilawat') return quranSubBox() + renderDua();
@@ -28170,17 +28193,18 @@ width: 2rem;
         let body = '';
         if (quranBusy) body = '<div style="padding:26px;text-align:center;color:#0F766E;font-size:14px;font-weight:800">লোড হচ্ছে...</div>';
         else if (quranErr || !quranData) body = `<div style="padding:22px;text-align:center;color:#B91C1C;font-size:13.5px;font-weight:700;line-height:1.8">ইন্টারনেট সংযোগ পাওয়া যায়নি।<br><button type="button" data-fn-click="openQuranSurah" data-args-click="n:${n}" style="margin-top:8px;background:#0F766E;color:#FFFFFF;border:none;border-radius:12px;padding:9px 22px;font-size:13.5px;font-weight:800;cursor:pointer">আবার চেষ্টা করুন</button></div>`;
-        else body = quranData.map((a, i) => `
-            <button type="button" data-fn-click="playQuranAyah" data-args-click="n:${a[0]}" style="display:block;width:100%;text-align:left;background:${quranPlaying === 'a' + a[0] ? '#D1FAE5' : '#F0FDF9'};border:1.5px solid ${quranPlaying === 'a' + a[0] ? '#34D399' : '#A7F3D0'};border-radius:14px;padding:12px 14px;margin-bottom:10px;box-sizing:border-box;cursor:pointer">
-                <span style="display:flex;align-items:flex-start;gap:10px"><span style="width:28px;height:28px;border-radius:50%;background:#0F766E;color:#FFFFFF;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">${digitsToBn(i + 1)}</span><span dir="rtl" style="flex:1;text-align:right;font-size:23px;line-height:1.9;color:#111827">${escapeHtml(a[1])}</span></span>
-                <span style="display:block;font-size:14px;line-height:1.8;color:#374151;margin-top:8px">${escapeHtml(a[2])}</span>
-            </button>`).join('') + '<div style="text-align:center;font-size:11.5px;color:#6B7280;line-height:1.7;padding-bottom:4px">প্রতিটা আয়াতের আরবি + বাংলা অর্থ, আয়াতে চাপ দিলে সেই আয়াতের তিলাওয়াত</div>';
+        else body = quranData.map((a, i) => { const on = quranNow === a[0]; return `
+            <button type="button" id="qayah-${a[0]}" data-fn-click="playQuranAyah" data-args-click="n:${a[0]}" style="display:block;width:100%;text-align:left;background:${on ? '#A7F3D0' : '#F0FDF9'};border:${on ? '2px' : '1.5px'} solid ${on ? '#059669' : '#A7F3D0'};border-radius:14px;padding:${on ? '9px 11px' : '10px 12px'};margin-bottom:8px;box-sizing:border-box;cursor:pointer">
+                <span style="display:flex;align-items:flex-start;gap:10px"><span style="width:28px;height:28px;border-radius:50%;background:#0F766E;color:#FFFFFF;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">${digitsToBn(i + 1)}</span><span dir="rtl" style="flex:1;text-align:right;font-size:19px;line-height:1.8;color:#111827">${escapeHtml(a[1])}</span></span>
+                <span style="display:block;font-size:13px;line-height:1.7;color:#374151;margin-top:6px">${escapeHtml(a[2])}</span>
+                ${on ? '<span style="display:inline-flex;align-items:center;background:#059669;color:#FFFFFF;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;margin-top:8px">▶ এখন বাজছে</span>' : ''}
+            </button>`; }).join('') + '<div style="text-align:center;font-size:11.5px;color:#6B7280;line-height:1.7;padding-bottom:4px">প্রতিটা আয়াতের আরবি + বাংলা অর্থ, আয়াতে চাপ দিলে সেই আয়াতের তিলাওয়াত</div>';
         return quranSubBox() + `
             <button type="button" data-fn-click="closeQuranSurah" style="background:#111827;color:#FFFFFF;border:none;border-radius:12px;padding:9px 18px;font-size:13.5px;font-weight:800;cursor:pointer;margin-bottom:10px">← সূরার তালিকা</button>
             <div style="background:#FFFFFF;border:1.5px solid #A7F3D0;border-radius:16px;overflow:hidden;box-sizing:border-box">
                 <div style="background:#CCFBF1;color:#115E59;padding:11px 14px;display:flex;align-items:center;justify-content:space-between"><span style="font-size:16px;font-weight:800">${digitsToBn(n)}. সূরা ${QURAN_BN[n - 1]}</span><span dir="rtl" style="font-size:20px">${QURAN_AR[n - 1]}</span></div>
                 <div style="padding:12px">
-                    <button type="button" data-fn-click="playQuranSurah" style="width:100%;height:50px;background:${playingSurah ? '#B91C1C' : '#059669'};color:#FFFFFF;border:none;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:12px">${playingSurah ? 'তিলাওয়াত বন্ধ করুন' : 'তিলাওয়াত শুনুন'}</button>
+                    <button type="button" data-fn-click="playQuranSurah" style="width:100%;height:50px;display:flex;align-items:center;justify-content:${playingSurah ? 'space-between' : 'center'};padding:0 22px;box-sizing:border-box;background:${playingSurah ? '#B91C1C' : '#059669'};color:#FFFFFF;border:none;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:12px">${playingSurah ? QBARS + '<span>তিলাওয়াত বন্ধ করুন</span>' + QBARS : 'তিলাওয়াত শুনুন'}</button>
                     ${body}
                 </div>
             </div>`;
