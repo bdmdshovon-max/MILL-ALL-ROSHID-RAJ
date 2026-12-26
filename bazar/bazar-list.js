@@ -1,9 +1,9 @@
-/* বাজার তালিকা (fix553) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix554) — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
-var ITEMS=['চাল (দুপুর)','চাল (রাত)','চাল (সকাল)','চাল (তামরি)','চাল (আতব)','তেল','সরিষা তেল','জিরা','গরম মসলা','হলুদ গুঁড়া','মরিচ গুঁড়া','লবণ','শুকনা মরিচ','ডাল (মসুর)','ডাল (মুগ)','(মসুর + মুগ) ডাল','বুটের ডাল','ছোলা','মাংসের মসলা','পাঁচ ফোড়ন','ধুনিয়া গুঁড়া','জিরা গুঁড়া','তেজপাতা','হুইল / সাবান','রোস্ট মসলা','বিরিয়ানির মসলা','কুমড়ো বড়ি','আলু','দেশি আলু','ছোট আলু','পেঁয়াজ','আদা','রসুন','কাঁচা মরিচ','বেগুন','পটল','ঢেঁড়স','করলা','কাঁকরোল','মিষ্টি কুমড়া','চাল কুমড়া','লাউ','ওল','পেঁপে','শাক (লাল)','শাক (সবুজ)','শাক (কলমি)','শাক (পুঁই)','শাক (পালং)','মূলা (শাক)','বরবটি','সিম','ডুমুর','কাঁচা কলা','কচু','কচু (শাক)','কচু (লতি)','মূলা','সাজনা','সজনে ডাঁটা','ডাঁটা','কপি (ফুল)','কপি (বাঁধা)','ব্রকলি','ধুন্দুল','ঝিঙা','চিচিঙ্গা','ধনিয়া পাতা','কলার (মোচা)','কলার (থোর)','কাঁচা কাঁঠাল','মটরশুঁটি','পেঁয়াজের পাতা','পুঁই শাকের ফুল','শসা / ফিরা','গাজর','টমেটো','লেবু','','','','','মাংস - (মুরগি)','মাংস - (হাঁস)','মাংস - (গরু / খাসি)','মাছ - (বড়)','মাছ - (ছোট)','ডিম - (সাদা / লাল)','','','কুলি'];
-var SEC={1:'মুদি বাজার',28:'কাঁচা বাজার',83:'মাছ / মাংস / ডিম বাজার'};
+var ITEMS=["চাল (দুপুর)", "চাল (রাত)", "চাল (সকাল)", "চাল (তামরি)", "চাল (আতব)", "তেল", "সরিষা তেল", "জিরা", "গরম মসলা", "হলুদ গুঁড়া", "মরিচ গুঁড়া", "লবণ", "শুকনা মরিচ", "ডাল (মসুর)", "ডাল (মুগ)", "(মসুর + মুগ) ডাল", "বুটের ডাল", "ছোলা", "মাংসের মসলা", "পাঁচ ফোড়ন", "ধুনিয়া গুঁড়া", "জিরা গুঁড়া", "তেজপাতা", "হুইল / সাবান", "রোস্ট মসলা", "বিরিয়ানির মসলা", "কুমড়ো বড়ি", "", "", "আলু", "দেশি আলু", "ছোট আলু", "পেঁয়াজ", "আদা", "রসুন", "কাঁচা মরিচ", "বেগুন", "পটল", "ঢেঁড়স", "করলা", "কাঁকরোল", "মিষ্টি কুমড়া", "চাল কুমড়া", "লাউ", "ওল", "পেঁপে", "শাক (লাল)", "শাক (সবুজ)", "শাক (কলমি)", "শাক (পুঁই)", "শাক (পালং)", "মূলা (শাক)", "বরবটি", "সিম", "ডুমুর", "কাঁচা কলা", "কচু", "কচু (শাক)", "কচু (লতি)", "মূলা", "সাজনা", "সজনে ডাঁটা", "ডাঁটা", "কপি (ফুল)", "কপি (বাঁধা)", "ব্রকলি", "ধুন্দুল", "ঝিঙা", "চিচিঙ্গা", "ধনিয়া পাতা", "কলার (মোচা)", "কলার (থোর)", "কাঁচা কাঁঠাল", "মটরশুঁটি", "পেঁয়াজের পাতা", "পুঁই শাকের ফুল", "শসা / ফিরা", "গাজর", "টমেটো", "লেবু", "", "", "", "মাংস - (মুরগি)", "মাংস - (হাঁস)", "মাংস - (গরু / খাসি)", "মাছ - (বড়)", "মাছ - (ছোট)", "ডিম - (সাদা / লাল)", "", "", "কুলি", "", ""];
+var SEC={1:'মুদি বাজার',30:'কাঁচা বাজার',84:'মাছ / মাংস / ডিম বাজার',92:'অন্যান্য'};
 var store=null,loading=false,loaded=false,draft=null,searchQ='';
 function esc(s){return B.esc?B.esc(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function bn(v){return B.bn?B.bn(String(v)):String(v)}
@@ -40,7 +40,7 @@ function grandTotal(d){var t=0;Object.keys(d.rows||{}).forEach(function(k){t+=ro
 function newDraft(date){
  var saved=store&&store.lists?store.lists[date]:null;
  var rows={};
- for(var i=1;i<=91;i++){
+ for(var i=1;i<=94;i++){
    var s=saved&&saved.rows?saved.rows[i]:null;
    rows[i]=s?{name:s.name||'',qty:s.qty==null?'':s.qty,unit:s.unit||'KG',ps:s.ps==null?'':s.ps,rate:s.rate==null?'':s.rate,total:s.total==null?'':s.total,ov:!!s.ov,hl:!!s.hl}
      :{name:'',qty:'',unit:'KG',ps:'',rate:(store&&store.prices&&store.prices[i]!=null?store.prices[i]:''),total:'',ov:false,hl:false};
@@ -91,7 +91,7 @@ var CSS='.bl-in{height:32px;border:1px solid #CBD5E1;border-radius:10px;padding:
 +'.bl-name{font-size:13.5px;font-weight:700;color:#0F172A;cursor:pointer;line-height:1.25}.bl-tot{background:#E6F2ED;border-radius:10px;height:32px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#065F46}'
 +'.bl-unit{font-size:9px;font-weight:800;color:#fff;border:none;border-radius:6px;padding:2px 4px;cursor:pointer}'
 +'.bl-sec{text-align:center;font-weight:800;font-size:15px;padding:7px}.bl-sheet{font-family:"PdfBangla","AdorshoDigits","Hind Siliguri",sans-serif;background:#fff;color:#111;width:100%;min-width:760px;margin:0 auto;padding:6px;box-sizing:border-box}'
-+'.bl-sheet table{width:100%;border-collapse:collapse;table-layout:fixed}.bl-sheet th,.bl-sheet td{border:1px solid #444;padding:1px 3px;font-size:10.5px;line-height:1.35;text-align:center;height:16.4px;box-sizing:border-box}'
++'.bl-sheet table{width:100%;border-collapse:collapse;table-layout:fixed}.bl-sheet th,.bl-sheet td{border:1px solid #444;padding:2px 3px 0;font-size:10.5px;line-height:1.25;text-align:center;height:16.5pt;vertical-align:middle;box-sizing:border-box}'
 +'.bl-sheet td.bl-nm{text-align:left}.bl-sheet td.bl-sno{background:#D9D9D9!important;font-weight:700;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
 +'.bl-sheet tr.bl-hl td{background:#D1D5DB!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
 +'.bl-sheet .bl-head2{font-weight:800;text-align:center;background:#F2F2F2!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
@@ -119,8 +119,8 @@ function renderPage(){
  h+='<div style="border:1.5px dashed #F59E0B;background:#FFFBEB;border-radius:14px;padding:8px;text-align:center;font-size:12.5px;color:#92400E">পরিমাণের পাশের <b>KG</b> বাটনে চাপ দিলে <b>KG / GM</b> বেছে নিতে পারবেন — যেমন ৫০০ GM × কেজি ৩০০ টাকা = ১৫০ টাকা</div>';
  h+='<div style="background:#fff;border-radius:18px;overflow:hidden;border:1px solid #E2E8F0">';
  h+='<div class="bl-row" style="background:#064E3B;color:#fff;font-size:12px;font-weight:800;text-align:center"><span>নং</span><span style="text-align:left">দ্রব্যের নাম</span><span>পরিমাণ</span><span>পিস</span><span>দ.মূল্য</span><span>মূল্য</span></div>';
- for(var i=1;i<=91;i++){
-  if(SEC[i]){var bg=i===1?'#E6F2ED':i===28?'#DCFCE7':'#FFEDD5',fg=i===83?'#C2410C':'#065F46';
+ for(var i=1;i<=94;i++){
+  if(SEC[i]){var bg=i===1?'#E6F2ED':i===30?'#DCFCE7':i===92?'#E2E8F0':'#FFEDD5',fg=i===84?'#C2410C':'#065F46';
     h+='<div class="bl-sec" data-bl-sec="'+i+'" style="background:'+bg+';color:'+fg+'">'+SEC[i]+'</div>';}
   var r=d.rows[i],name=ITEMS[i-1]||r.name||'';
   h+='<div class="bl-row'+(r.hl?' hl':'')+'" data-bl-row="'+i+'" data-bl-name="'+esc(name)+'">'
@@ -153,7 +153,7 @@ function renderPage(){
    +'</div></div>';
  h+='<button type="button" onclick="BAZARLIST.save()" style="width:100%;height:48px;border:none;border-radius:14px;background:#16A34A;color:#fff;font-size:16px;font-weight:800;cursor:pointer">সেভ করুন</button>';
  h+='<button type="button" onclick="BAZARLIST.goPdf()" style="width:100%;height:48px;border:none;border-radius:14px;background:#0F172A;color:#fff;font-size:16px;font-weight:800;cursor:pointer">🖨 PDF ডাউনলোড</button>';
- h+='<div style="text-align:center;font-size:12px;color:#64748B">PDF আসবে ১২ নম্বর নমুনার মতো এক পেজে (লিগ্যাল সাইজ)</div>';
+ h+='<div style="text-align:center;font-size:12px;color:#64748B">PDF আসবে ৩১ নম্বর নমুনার মতো এক পেজে (লিগ্যাল সাইজ)</div>';
  h+='</div>';
  return h;
 }
@@ -173,7 +173,7 @@ function sheetRows(from,to,d){
  return h;
 }
 function sheetTable(from,to,d){
- return '<table><colgroup><col style="width:9%"><col style="width:37%"><col style="width:16%"><col style="width:12%"><col style="width:13%"><col style="width:13%"></colgroup>'
+ return '<table><colgroup><col style="width:8.9%"><col style="width:31.9%"><col style="width:15.7%"><col style="width:15.4%"><col style="width:13.9%"><col style="width:14.2%"></colgroup>'
  +'<tr><th>নং</th><th>দ্রব্যের নাম</th><th>পরিমাণ</th><th>পিস</th><th>দ.মূল্য</th><th>মূল্য</th></tr>'
  +sheetRows(from,to,d)+'</table>';
 }
@@ -184,32 +184,32 @@ function renderSheet(date){
  var budget=num(d.budget),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
  var rem=hasSpent?Math.max(budget-spent,0):null,extra=hasSpent?Math.max(spent-budget,0):null;
  var mess=(B.state&&B.state.messName)||'আল-রশিদ ছাত্রাবাস';
- var h='<div class="bl-sheet" id="bl-sheet"><div style="display:flex;gap:14px;align-items:flex-start">';
- h+='<div style="flex:1;min-width:0">'
-   +'<div style="font-size:15px;font-weight:800">'+esc(mess)+', মালোপাড়া, রাজশাহী</div>'
-   +'<table style="margin-top:4px"><tr><td style="font-weight:800;background:#E5E7EB">বাজার তালিকা</td><td>'+monthLabel(date)+'</td></tr></table>'
-   +'<div style="display:flex;gap:6px;margin-top:5px;font-size:10.5px;font-weight:700">'
-   +'<span style="border:1px solid #444;padding:2px 6px;white-space:nowrap">তারিখ: '+dateBn(date)+'</span>'
-   +'<span style="border:1px solid #444;padding:2px 6px;white-space:nowrap">বার: '+weekday(date)+'</span>'
-   +'<span style="border:1px solid #444;padding:2px 6px;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">বাজারকারী: '+esc(d.who||'')+'</span></div>'
-   +'<div style="text-align:right;font-size:10px;font-weight:700;margin:2px 0">PAGE NO : '+bn('01')+'</div>'
-   +sheetTable(1,48,d)+'</div>';
- h+='<div style="flex:1;min-width:0">'
-   +'<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:800;margin:0 auto">বাজার তালিকা</span><span style="font-size:10px;font-weight:700">PAGE NO : '+bn('02')+'</span></div>'
-   +'<div style="height:47px"></div>'
-   +sheetTable(49,91,d)
-   +'<table><tr><td style="text-align:left;font-weight:800">**</td><td style="text-align:right;font-weight:800">মোট মূল্য: '+fmt(gt)+'</td></tr></table>'
-   +'<div style="height:14px"></div>'
-   +'<table><tr><td rowspan="3" style="font-weight:800;width:26%">মিল সংখ্যা</td><td style="font-weight:700">বেলা</td><td style="font-weight:700">দুপুর</td><td style="font-weight:700">রাত</td><td style="font-weight:700">সকাল</td></tr>'
-   +'<tr><td>সদস্য মিল</td><td>'+bn(mc.total.lunch||0)+'</td><td>'+bn(mc.total.dinner||0)+'</td><td>'+bn(mc.total.morning||0)+'</td></tr>'
-   +'<tr><td style="font-weight:700">সর্বমোট মিল</td><td style="font-weight:700">'+bn(mc.grand.lunch||0)+'</td><td style="font-weight:700">'+bn(mc.grand.dinner||0)+'</td><td style="font-weight:700">'+bn(mc.grand.morning||0)+'</td></tr></table>'
-   +'<div style="height:14px"></div>'
-   +'<table><tr><td rowspan="2" style="width:46%">বাজারকারীর স্বাক্ষর</td><td style="text-align:left">মোট বাজেট : '+(d.budget!==''?fmt(budget):'')+'</td></tr>'
-   +'<tr><td style="text-align:left">মোট প্রদান : '+(d.budget!==''?fmt(budget):'')+'</td></tr>'
-   +'<tr><td rowspan="3">অনুমোদনকারীর স্বাক্ষর</td><td style="text-align:left">মোট খরচ : '+(hasSpent?fmt(spent):'')+'</td></tr>'
-   +'<tr><td style="text-align:left;font-weight:800">অবশিষ্ট : '+(rem==null?'':fmt(rem))+'</td></tr>'
-   +'<tr><td style="text-align:left;font-weight:800">বাড়তি : '+(extra==null?'':fmt(extra))+'</td></tr></table>'
-   +'</div></div></div>';
+ function infoBox(label,val,flex){
+  return '<span style="display:flex;flex:'+flex+';border:1px solid #444;border-radius:8px;overflow:hidden;font-size:10.5px;font-weight:700;white-space:nowrap">'
+   +'<span style="background:#E5E7EB;padding:3px 7px;print-color-adjust:exact;-webkit-print-color-adjust:exact">'+label+'</span>'
+   +'<span style="flex:1;text-align:center;padding:3px 4px;overflow:hidden;text-overflow:ellipsis">'+val+'</span></span>';
+ }
+ var h='<div class="bl-sheet" id="bl-sheet">'
+  +'<div style="text-align:center;font-size:17px;font-weight:800;line-height:1.3">'+esc(mess)+', মালোপাড়া, রাজশাহী</div>'
+  +'<div style="text-align:center;font-size:11.5px;font-weight:700;margin:1px 0 5px">বাজার তালিকা - '+monthLabel(date).replace(' - ',' ')+'</div>'
+  +'<div style="display:flex;gap:6px;margin-bottom:5px">'
+  +infoBox('তারিখ:',dateBn(date),'1.15')+infoBox('বার:',weekday(date),'1')+infoBox('বাজারকারী:',esc(d.who||''),'1.9')
+  +'</div>'
+  +'<div style="display:flex;gap:10px;align-items:flex-start">'
+  +'<div style="flex:1;min-width:0">'+sheetTable(1,52,d)+'</div>'
+  +'<div style="flex:1;min-width:0">'+sheetTable(53,94,d)
+  +'<table><tr><td colspan="5" style="font-weight:800;background:#E5E7EB;print-color-adjust:exact;-webkit-print-color-adjust:exact">সর্বমোট মূল্য</td><td style="font-weight:800">'+fmt(gt)+'</td></tr></table>'
+  +'<div style="height:12px"></div>'
+  +'<table><tr><td rowspan="3" style="font-weight:800;width:26%">মিল সংখ্যা</td><td style="font-weight:700">বেলা</td><td style="font-weight:700">দুপুর</td><td style="font-weight:700">রাত</td><td style="font-weight:700">সকাল</td></tr>'
+  +'<tr><td>সদস্য মিল</td><td>'+bn(mc.total.lunch||0)+'</td><td>'+bn(mc.total.dinner||0)+'</td><td>'+bn(mc.total.morning||0)+'</td></tr>'
+  +'<tr><td style="font-weight:700">সর্বমোট মিল</td><td style="font-weight:700">'+bn(mc.grand.lunch||0)+'</td><td style="font-weight:700">'+bn(mc.grand.dinner||0)+'</td><td style="font-weight:700">'+bn(mc.grand.morning||0)+'</td></tr></table>'
+  +'<div style="height:12px"></div>'
+  +'<table><tr><td rowspan="2" style="width:46%">বাজারকারীর স্বাক্ষর</td><td style="text-align:left">মোট বাজেট : '+(d.budget!==''?fmt(budget):'')+'</td></tr>'
+  +'<tr><td style="text-align:left">মোট প্রদান : '+(d.budget!==''?fmt(budget):'')+'</td></tr>'
+  +'<tr><td rowspan="3">অনুমোদনকারীর স্বাক্ষর</td><td style="text-align:left">মোট খরচ : '+(hasSpent?fmt(spent):'')+'</td></tr>'
+  +'<tr><td style="text-align:left;font-weight:800">অবশিষ্ট : '+(rem==null?'':fmt(rem))+'</td></tr>'
+  +'<tr><td style="text-align:left;font-weight:800">বাড়তি : '+(extra==null?'':fmt(extra))+'</td></tr></table>'
+  +'</div></div></div>';
  return h;
 }
 function renderPdfPage(){
@@ -258,7 +258,7 @@ window.BAZARLIST={
  back:function(){if(B.goTab)B.goTab('bazarlist')},
  print:function(){
    var st=document.createElement('style');st.id='bl-print-style';
-   st.textContent='@page{size:legal portrait;margin:5mm}@media print{body *{visibility:hidden}.bl-sheet,.bl-sheet *{visibility:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}.bl-sheet{position:absolute;left:0;top:0;width:100%;min-width:0;margin:0;padding:0}.meal-pdf-screen-only{display:none!important}}';
+   st.textContent='@page{size:legal portrait;margin:4mm 5mm}@media print{body *{visibility:hidden}.bl-sheet,.bl-sheet *{visibility:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}.bl-sheet{position:absolute;left:0;top:0;width:100%;min-width:0;margin:0;padding:0}.meal-pdf-screen-only{display:none!important}}';
    document.head.appendChild(st);
    var clean=function(){var e=document.getElementById('bl-print-style');if(e)e.remove();window.removeEventListener('afterprint',clean)};
    window.addEventListener('afterprint',clean);setTimeout(clean,4000);
