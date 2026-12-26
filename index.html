@@ -27764,7 +27764,7 @@ width: 2rem;
     }
 
 
-    // নামাজ আর রমজান (fix536): রাজশাহীর ওয়াক্ত নিজে হিসাব (Karachi 18°,
+    // নামাজ আর রমজান (fix536, রমজান রঙ fix537): রাজশাহীর ওয়াক্ত নিজে হিসাব (Karachi 18°,
     // হানাফি আসর), হিজরি তারিখ নিজে হিসাব — ইন্টারনেট লাগে না
     function prayerTimes(date) {
         const rad = Math.PI / 180, lat = 24.3745, lon = 88.6042;
@@ -27807,6 +27807,7 @@ width: 2rem;
         const nowH = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
         const fmt = v => { const mins = Math.round(v * 60) % 1440, h24 = Math.floor(mins / 60); return (h24 % 12 || 12) + ':' + pad2(mins % 60) + ' ' + (h24 < 12 ? 'AM' : 'PM'); };
         const bn = n => digitsToBn(String(n));
+        const fmtS = v => fmt(v).replace(/ (AM|PM)$/, ' <span style="font-size:16px">$1</span>');
         const isFriday = now.getDay() === 5;
         const ic = (color, path) => `<svg width="18" height="18" fill="none" stroke="${color}" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0">${path}</svg>`;
         const sunPath = '<circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
@@ -27871,19 +27872,19 @@ width: 2rem;
             else { cdLabel = 'আগামীকাল সেহরির বাকি'; cdMins = Math.round((24 + tm.fajr - nowH) * 60); }
             const cdText = cdMins >= 60 ? `${bn(Math.floor(cdMins / 60))} ঘণ্টা ${bn(cdMins % 60)} মিনিট` : `${bn(cdMins)} মিনিট`;
             ramBody = `<div style="padding:12px">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><span style="display:inline-block;background:#D1FAE5;color:#065F46;font-size:13px;font-weight:800;border-radius:999px;padding:4px 16px">${bn(diffDays + 1)}${diffDays === 0 ? 'ম' : 'তম'} রোজা</span><span style="font-size:11px;font-weight:800;color:#D97706">সম্ভাব্য তারিখ</span></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><span style="display:inline-block;background:#FFFFFF;border:1.5px solid #0D9488;color:#0D9488;font-size:13px;font-weight:800;border-radius:999px;padding:4px 16px;text-align:center;line-height:1.5">${bn(diffDays + 1)}${diffDays === 0 ? 'ম' : 'তম'} রোজা</span><span style="font-size:11px;font-weight:800;color:#D97706">সম্ভাব্য তারিখ</span></div>
                 <div style="display:flex;gap:10px">
-                    <div style="flex:1;border:1px solid #D1D5DB;border-radius:14px;padding:10px 6px;text-align:center;box-sizing:border-box"><div style="font-size:12px;color:#64748B;font-weight:700">সেহরির শেষ সময়</div><div style="font-size:26px;font-weight:800;color:#111827;margin-top:3px">${fmt(t.fajr)}</div></div>
-                    <div style="flex:1;border:1px solid #D1D5DB;border-radius:14px;padding:10px 6px;text-align:center;box-sizing:border-box"><div style="font-size:12px;color:#64748B;font-weight:700">ইফতারের সময়</div><div style="font-size:26px;font-weight:800;color:#6B7280;margin-top:3px">${fmt(t.maghrib)}</div></div>
+                    <div style="flex:1;background:#D1FAE5;border:1px solid #6EE7B7;border-radius:14px;padding:10px 6px;text-align:center;box-sizing:border-box"><div style="font-size:12px;color:#6B7280;font-weight:700">সেহরির শেষ সময়</div><div style="font-size:26px;font-weight:800;color:#047857;margin-top:3px">${fmtS(t.fajr)}</div></div>
+                    <div style="flex:1;background:#DBEAFE;border:1px solid #93C5FD;border-radius:14px;padding:10px 6px;text-align:center;box-sizing:border-box"><div style="font-size:12px;color:#6B7280;font-weight:700">ইফতারের সময়</div><div style="font-size:26px;font-weight:800;color:#1D4ED8;margin-top:3px">${fmtS(t.maghrib)}</div></div>
                 </div>
-                <div style="margin-top:10px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;padding:9px;text-align:center;font-size:15px;font-weight:800;color:#065F46">${cdLabel} ${cdText}</div>
+                <div style="margin-top:10px;background:#F3F4F6;border:1px solid #D1D5DB;border-radius:14px;padding:9px;text-align:center;font-size:15px;font-weight:800;color:#6B7280">${cdLabel} ${cdText}</div>
             </div>`;
         } else {
             const startStr = start.getFullYear() + '-' + pad2(start.getMonth() + 1) + '-' + pad2(start.getDate());
             ramBody = `<div style="padding:18px 12px 16px;text-align:center">
                 <div style="font-size:13px;color:#64748B;font-weight:700">রমজান আসতে বাকি</div>
                 <div style="font-size:44px;font-weight:800;color:#065F46;line-height:1.25">${bn(-diffDays)} দিন</div>
-                <div style="font-size:14px;font-weight:800;color:#0F172A;margin-top:6px">সম্ভাব্য প্রথম রোজা: ${formatDateBN(startStr).replace(',', '')}</div>
+                <div style="margin-top:6px"><span style="display:inline-block;background:#FFFFFF;border:1.5px solid #0D9488;color:#0D9488;font-size:14px;font-weight:800;border-radius:999px;padding:5px 18px;text-align:center;line-height:1.5">সম্ভাব্য প্রথম রোজা: ${formatDateBN(startStr).replace(',', '')}</span></div>
                 <div style="font-size:11px;color:#64748B;margin-top:4px">(চাঁদ দেখার উপর নির্ভর করবে)</div>
             </div>`;
         }
