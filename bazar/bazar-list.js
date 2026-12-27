@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix634: PDF প্রিভিউ ফুল-পেজ ফিট, হালকা বর্ডার+ফাঁকে দুই পেজ আলাদা, শুধু পেজে পিঞ্চ/ডাবল-ট্যাপ জুম — অ্যাপ+লিংক, মিলশিট+বাজার; প্রিন্ট/PDF অপরিবর্তিত। fix630: PDF হাব থেকে এলে ← ফিরুন, প্রিন্ট/সেভ আলাদা বাটন; fix629: নমুনা ৯ — মাছ/মাংস থেকে ২টা ও অন্যান্য থেকে ১টা কম (মোট ১১০), সর্বমোট মূল্য টেবিলের নিচে লাগানো, মোট বাজেট/প্রদান/খরচ/অবশিষ্ট পাশাপাশি দুইটা দুইটা বড় বক্স, মিল সংখ্যার পাশে দৈনিক খাবার মেনু (শুধু কনফার্ম করা মেনু); fix612 — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix635: হিসাব শিট প্রিভিউও একই জুমে; fix634: PDF প্রিভিউ ফুল-পেজ ফিট, হালকা বর্ডার+ফাঁকে দুই পেজ আলাদা, শুধু পেজে পিঞ্চ/ডাবল-ট্যাপ জুম — অ্যাপ+লিংক, মিলশিট+বাজার; প্রিন্ট/PDF অপরিবর্তিত। fix630: PDF হাব থেকে এলে ← ফিরুন, প্রিন্ট/সেভ আলাদা বাটন; fix629: নমুনা ৯ — মাছ/মাংস থেকে ২টা ও অন্যান্য থেকে ১টা কম (মোট ১১০), সর্বমোট মূল্য টেবিলের নিচে লাগানো, মোট বাজেট/প্রদান/খরচ/অবশিষ্ট পাশাপাশি দুইটা দুইটা বড় বক্স, মিল সংখ্যার পাশে দৈনিক খাবার মেনু (শুধু কনফার্ম করা মেনু); fix612 — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -187,16 +187,17 @@ function pdfPreviewCss(){
 function enhancePdfPreview(wrap){
  if(!wrap||wrap.getAttribute('data-pdfz'))return;
  var bazar=!!wrap.querySelector('.bl-sheet');
- var sel=bazar?'.bl-page':'.meal-pdf-sheet,.fm-pdf-sheet';
+ var hisab=!!wrap.querySelector('.hs-sheet');
+ var sel=hisab?'.hs-page':bazar?'.bl-page':'.meal-pdf-sheet,.fm-pdf-sheet';
  if(!wrap.querySelector(sel))return;
  pdfPreviewCss();injectCss();
  wrap.setAttribute('data-pdfz','1');wrap.classList.add('pdfz');
- var natural=bazar?794:900;
+ var natural=hisab?1123:bazar?794:900;
  var stage=document.createElement('div');stage.className='pdfz-stage';stage.style.width=natural+'px';
  while(wrap.firstChild)stage.appendChild(wrap.firstChild);
  wrap.appendChild(stage);
  stage.querySelectorAll(sel).forEach(function(p){p.classList.add('pdfz-page');p.style.width=natural+'px';p.style.minWidth=natural+'px'});
- if(bazar){var sh=stage.querySelector('.bl-sheet');if(sh){sh.style.width=natural+'px';sh.style.minWidth=natural+'px';sh.style.margin='0'}}
+ if(bazar||hisab){var sh=stage.querySelector(bazar?'.bl-sheet':'.hs-sheet');if(sh){sh.style.width=natural+'px';sh.style.minWidth=natural+'px';sh.style.margin='0'}}
  var zoom=1,fit=1,pointers={},pinch=null,drag=null,moved=false,lastTap=0;
  function apply(){
   fit=wrap.clientWidth?wrap.clientWidth/natural:1;
