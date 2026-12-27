@@ -1,4 +1,4 @@
-/* খাবার মেনু (fix624: মেম্বার মেনু পেন্ডিং সিস্টেম নমুনা ৩৫-৩৯ (মেম্বার মেনু করে পাঠাবে, সাব-এডমিন পেন্ডিং বক্স থেকে সেট করে কনফার্ম, বাকিরা ক্যানসেল) + মেনু সেট না হলে হালকা কনফার্ম বাটন + চিকন হলুদ লেখা; fix623: কনফার্ম বাটন (সেভে মিলশীট নয়, কনফার্মে আপডেট) + আগের দিন রাত ৮টার নিয়ম + হিস্ট্রি নমুনা ৩৪; fix622: নমুনা ২৬ — মেনু করার জায়গায় ফিরুন হেডলাইনের ভিতরে বামে ছোট; fix621) — lazy-loaded module; bridge: window.__FM
+/* খাবার মেনু (fix625: নমুনা ৪৪-৪৭ — পেন্ডিং ব্যাজে শুধু ✓ কনফার্ম/✕ বাতিল (ক্যানসেল নয়), মেম্বারের আপনার মেনু কনফার্ম হয়েছে/বাতিল হয়ে গেছে + আজকে আর মেনু পাঠানো যাবে না, কনফার্ম হয়ে গেলে মেম্বার আর পাঠাতে পারবে না, মেম্বার হাতে লিখতে পারবে (হাতে লেখা ব্যাজ, তালিকায় তখনই নয়), পেন্ডিং সিলেক্টে নতুন খাবার থাকলে পপআপ — কনফার্মে মেনু+তালিকায় অ্যাড, বাতিলে দুটোতেই নয়, হিস্ট্রি অপরিবর্তিত; fix624: মেম্বার মেনু পেন্ডিং সিস্টেম নমুনা ৩৫-৩৯ (মেম্বার মেনু করে পাঠাবে, সাব-এডমিন পেন্ডিং বক্স থেকে সেট করে কনফার্ম, বাকিরা ক্যানসেল) + মেনু সেট না হলে হালকা কনফার্ম বাটন + চিকন হলুদ লেখা; fix623: কনফার্ম বাটন (সেভে মিলশীট নয়, কনফার্মে আপডেট) + আগের দিন রাত ৮টার নিয়ম + হিস্ট্রি নমুনা ৩৪; fix622: নমুনা ২৬ — মেনু করার জায়গায় ফিরুন হেডলাইনের ভিতরে বামে ছোট; fix621) — lazy-loaded module; bridge: window.__FM
    সাব-এডমিন: খাবার মেনু সিলেক্ট + খাবার মেনুর হিস্ট্রি (শুধু নিজের মাস)
    মেইন এডমিন: খাবার অ্যাড / এডিট + খাবার মেনুর হিস্ট্রি (মেম্বারের রিকোয়েস্ট কনফার্ম/ডিলিট)
    মেম্বার: খাবার মেনুর হিস্ট্রি + মেনু করুন (মেনু পাঠালে পেন্ডিং, সাব-এডমিন কনফার্ম করলেই মিলশীটে; কে কে পাঠিয়েছে মেম্বার দেখবে না) + খাবার রিকোয়েস্ট
@@ -16,7 +16,7 @@ var MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি'
 var SEED = ['মুরগি ভুনা', 'মুরগি আলু ঝোল', 'মুরগি আলু দেশি ঝোল', 'গরুর মাংস ভুনা', 'খাসির মাংস ভুনা', 'রুই মাছ ভুনা', 'ডিম ভুনা', 'ডাল', 'ভাত', 'সবজি', 'খিচুড়ি', 'রুটি', 'আলু ভর্তা'];
 var store = null, loaded = false, loading = false;
 var tab = null, date = null, fmYear = null, fmMonth = null, editSlot = null, draftSel = [], viewOnly = false;
-var editItemIdx = -1, delItemIdx = -1, delReqIdx = -1, lastRole = null;
+var editItemIdx = -1, delItemIdx = -1, delReqIdx = -1, lastRole = null, newFoodPopup = null; /* নমুনা ৪৭: নতুন খাবারের পপআপ */
 
 function esc(s) { return B.esc ? B.esc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function bn(v) { return B.bn ? B.bn(String(v)) : String(v); }
@@ -39,6 +39,9 @@ function hasMenu(m) { return !!m && SLOTS.some(function (x) { return ((m[x[0]]) 
 function isConfirmedEntry(m) { return hasMenu(m) && m.confirmed !== false; } /* পুরনো সেভ করা মেনু কনফার্ম ধরেই ছিল */
 function me() { return B.user ? B.user() : null; }
 function myEntry(st, d) { var u = me(); if (!u) return null; return ((st || store).memberMenus[d] || []).filter(function (e) { return e.uid === u.id; })[0] || null; }
+function dayConfirmed(d) { return isConfirmedEntry((store || {}).menus ? store.menus[d] : null); }
+function newItemsIn(menu) { var out = []; SLOTS.forEach(function (x) { ((menu || {})[x[0]] || []).forEach(function (n) { if (store.items.indexOf(n) === -1 && out.indexOf(n) === -1) out.push(n); }); }); return out; }
+function menuTextHtml(list) { return (list || []).filter(Boolean).map(function (x) { return store.items.indexOf(x) === -1 ? '<span style="color:#2563EB;font-weight:800">(' + esc(x) + ')</span>' : '(' + esc(x) + ')'; }).join(' + '); }
 function timeBn(at) { var dt = new Date(at || Date.now()); var h = dt.getHours(); var per = h < 4 ? 'রাত' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকাল' : h < 20 ? 'সন্ধ্যা' : 'রাত'; var h12 = h % 12 || 12; return per + ' ' + bn(h12) + ':' + bn(String(dt.getMinutes()).padStart(2, '0')); }
 
 function cacheRead() { try { return JSON.parse(localStorage.getItem('foodMenuStore') || 'null'); } catch (e) { return null; } }
@@ -147,11 +150,11 @@ function syncRoleState() {
     }
 }
 function open() { /* হোম বাটন থেকে ঢুকলে আজকের তারিখ অটোমেটিক */
-    date = null; editSlot = null; viewOnly = false; editItemIdx = -1; delItemIdx = -1; delReqIdx = -1; initState();
+    date = null; editSlot = null; viewOnly = false; newFoodPopup = null; editItemIdx = -1; delItemIdx = -1; delReqIdx = -1; initState();
     if (B.ensureMonth) B.ensureMonth(date);
     ensureStore();
 }
-function setTab(t) { tab = t; editSlot = null; viewOnly = false; render(); }
+function setTab(t) { tab = t; editSlot = null; viewOnly = false; newFoodPopup = null; render(); }
 function setMonth(y, m) {
     var key = y + '-' + String(m + 1).padStart(2, '0');
     var am = allowedMonths();
@@ -177,6 +180,7 @@ function openSlot(slot) {
     if (role() === 'member') {
         if (tab !== 'makemenu') return;
         if (timeLocked(date)) { toast('এখনো সময় আসেনি', 'error'); return; }
+        if (dayConfirmed(date)) { toast('আজকে আর মেনু পাঠানো যাবে না', 'error'); return; }
         var mine = myEntry(store, date);
         if (mine && mine.status !== 'draft') return; /* পাঠানোর পর এডিট বাটন দিয়েই খুলবে */
         editSlot = slot;
@@ -209,6 +213,7 @@ function saveSlot() {
     if (role() === 'member') {
         if (tab !== 'makemenu') return;
         if (timeLocked(date)) { toast('এখনো সময় আসেনি', 'error'); return; }
+        if (dayConfirmed(date)) { toast('আজকে আর মেনু পাঠানো যাবে না', 'error'); return; }
         var u = me(); if (!u) return;
         var md = date, mslot = editSlot, msel = draftSel.slice();
         editSlot = null;
@@ -216,7 +221,7 @@ function saveSlot() {
             if (!st.memberMenus[md]) st.memberMenus[md] = [];
             var e = st.memberMenus[md].filter(function (x) { return x.uid === u.id; })[0];
             if (!e) { e = { uid: u.id, name: u.name || '', room: u.room || '', at: 0, menu: {}, status: 'draft' }; st.memberMenus[md].push(e); }
-            if (e.status !== 'draft') return;
+            if (e.status !== 'draft' || isConfirmedEntry(st.menus[md])) return;
             e.name = u.name || e.name; e.room = u.room || e.room;
             e.menu[mslot] = msel; /* নিজে লেখা নতুন খাবার এখনই তালিকায় যাবে না — কনফার্ম হলে যাবে */
         }, 'মেনু সেভ হয়েছে।');
@@ -269,23 +274,25 @@ function sendMemberMenu() {
     if (role() !== 'member' || tab !== 'makemenu') return;
     if (timeLocked(date)) { toast('এখনো সময় আসেনি', 'error'); return; }
     var u = me(); if (!u) return;
+    if (dayConfirmed(date)) { toast('আজকে আর মেনু পাঠানো যাবে না', 'error'); return; }
     var mine = myEntry(store, date);
     if (!mine || mine.status !== 'draft' || !hasMenu(mine.menu)) { toast('আগে মেনু সিলেক্ট করুন।', 'error'); return; }
     var d = date;
     saveChange(function (st) {
         var e = (st.memberMenus[d] || []).filter(function (x) { return x.uid === u.id; })[0];
-        if (!e || e.status !== 'draft') return;
+        if (!e || e.status !== 'draft' || isConfirmedEntry(st.menus[d])) return;
         e.status = 'pending'; e.at = Date.now(); e.name = u.name || e.name; e.room = u.room || e.room;
     }, 'মেনু পাঠানো হয়েছে।');
 }
 function editMemberMenu() {
     if (role() !== 'member' || tab !== 'makemenu') return;
     if (timeLocked(date)) { toast('এখনো সময় আসেনি', 'error'); return; }
+    if (dayConfirmed(date)) { toast('আজকে আর মেনু পাঠানো যাবে না', 'error'); return; }
     var u = me(); if (!u) return;
     var d = date;
     saveChange(function (st) {
         var e = (st.memberMenus[d] || []).filter(function (x) { return x.uid === u.id; })[0];
-        if (e && e.status === 'pending') e.status = 'draft'; /* আবার পাঠানো পর্যন্ত সাব-এডমিনের পেন্ডিং বক্সে থাকবে না */
+        if (e && e.status === 'pending' && !isConfirmedEntry(st.menus[d])) e.status = 'draft'; /* আবার পাঠানো পর্যন্ত সাব-এডমিনের পেন্ডিং বক্সে থাকবে না */
     });
 }
 function pickMemberMenu(uid) {
@@ -294,6 +301,7 @@ function pickMemberMenu(uid) {
     if (timeLocked(date)) { toast('এখনো সময় আসেনি', 'error'); return; }
     if (isConfirmedEntry(store.menus[date])) { toast('আগে এডিট করুন চাপুন।', 'error'); return; }
     var d = date;
+    var picked = (store.memberMenus[d] || []).filter(function (x) { return x.uid === uid; })[0];
     saveChange(function (st) {
         var e = (st.memberMenus[d] || []).filter(function (x) { return x.uid === uid; })[0];
         if (!e || e.status !== 'pending') return;
@@ -302,6 +310,40 @@ function pickMemberMenu(uid) {
         st.menus[d].confirmed = false;
         st.menus[d].fromUid = uid; /* কনফার্ম হলে এই মেম্বারেরটাই কনফার্ম দেখাবে */
     }, 'মেনুটা উপরে সেট হয়েছে।');
+    /* নমুনা ৪৭: হাতে লেখা নতুন খাবার থাকলে পপআপ; না থাকলে পপআপ আসবে না */
+    var fresh = picked ? newItemsIn(picked.menu) : [];
+    newFoodPopup = fresh.length ? { uid: uid, name: picked.name || '', room: picked.room || '', items: fresh, date: d } : null;
+    render();
+}
+function confirmNewFood() {
+    /* নমুনা ৪৭: কনফার্ম করলে মেনুতেও থাকবে, খাবারের তালিকাতেও অ্যাড হয়ে যাবে */
+    if (role() !== 'sub' || !newFoodPopup) return;
+    var items = newFoodPopup.items.slice(); newFoodPopup = null;
+    saveChange(function (st) { items.forEach(function (n) { addItemTo(st, n); }); }, 'নতুন খাবার তালিকায় অ্যাড হয়েছে।');
+}
+function cancelNewFood() {
+    /* নমুনা ৪৭: বাতিল করলে মেনুতেও অ্যাড হবে না, তালিকাতেও না — শুধু নতুন খাবারটাই বাদ, বাকি মেনু উপরে সেট থাকবে */
+    if (role() !== 'sub' || !newFoodPopup) return;
+    var items = newFoodPopup.items.slice(), d = newFoodPopup.date; newFoodPopup = null;
+    saveChange(function (st) {
+        if (!st.menus[d]) return;
+        SLOTS.forEach(function (s) { st.menus[d][s[0]] = (st.menus[d][s[0]] || []).filter(function (n) { return items.indexOf(n) === -1; }); });
+    }, 'নতুন খাবার বাতিল হয়েছে।');
+}
+function newFoodPopupHtml() {
+    if (!newFoodPopup || role() !== 'sub') return '';
+    var names = newFoodPopup.items.map(function (n) {
+        return '<span style="display:inline-block;background:#EFF6FF;color:#2563EB;border:1.5px solid #93C5FD;border-radius:12px;padding:5px 20px;font-size:17px;font-weight:800;margin:3px">' + esc(n) + '</span>';
+    }).join('');
+    return '<div style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">' +
+        '<div style="background:#fff;border-radius:24px;padding:26px 22px 22px;max-width:340px;width:100%;text-align:center;box-sizing:border-box">' +
+        '<div style="width:62px;height:62px;border-radius:50%;background:#FEF3C7;border:2px solid #F59E0B;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:26px">✨</div>' +
+        '<div style="font-size:19px;font-weight:800;color:#0F172A;margin-top:14px">নতুন খাবার অ্যাড হয়েছে</div>' +
+        '<div style="margin-top:12px">' + names + '</div>' +
+        '<div style="font-size:12.5px;color:#475569;line-height:1.7;margin-top:12px">' + esc(newFoodPopup.name) + ' • রুম ' + esc(newFoodPopup.room) + ' হাতে লিখে এই নতুন খাবারটা দিয়েছেন।<br>এই খাবারটা এখনো খাবারের তালিকায় নেই।</div>' +
+        '<div style="display:flex;gap:10px;margin-top:20px">' +
+        '<button onclick="FOODMENU.cancelNewFood()" style="flex:1;height:46px;background:#fff;color:#DC2626;border:2px solid #FCA5A5;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer">বাতিল করুন</button>' +
+        '<button onclick="FOODMENU.confirmNewFood()" style="flex:1;height:46px;background:#059669;color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer">কনফার্ম করুন</button></div></div></div>';
 }
 function addItemMain() {
     if (!isMain()) return;
@@ -375,32 +417,34 @@ function pendingBoxHtml() {
     var top = store.menus[date] || {};
     var rows = list.map(function (e) {
         var badge = e.status === 'confirmed'
-            ? '<span style="background:#fff;color:#059669;border:1.5px solid #059669;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800;white-space:nowrap">✓ কনফার্ম করা হয়েছে</span>'
+            ? '<span style="background:#fff;color:#059669;border:1.5px solid #059669;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800;white-space:nowrap">✓ কনফার্ম</span>'
             : e.status === 'cancelled'
-            ? '<span style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800;white-space:nowrap">✕ ক্যানসেল</span>'
+            ? '<span style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800;white-space:nowrap">✕ বাতিল</span>'
             : '<span style="background:#FFFBEB;color:#B45309;border:1px solid #FDE68A;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800;white-space:nowrap">অপেক্ষমাণ</span>';
         var sel = e.status === 'pending' && top.fromUid === e.uid && top.confirmed === false;
         var lines = SLOTS.map(function (x) {
             var l = (e.menu || {})[x[0]] || [];
-            return '<div style="font-size:11.5px;color:#334155;line-height:1.6"><b style="color:#047857">' + x[1] + ':</b> ' + (l.length ? esc(menuText(l)) : 'মেনু সিলেক্ট করা হয়নি') + '</div>';
+            return '<div style="font-size:11.5px;color:#334155;line-height:1.6"><b style="color:#047857">' + x[1] + ':</b> ' + (l.length ? menuTextHtml(l) : 'মেনু সিলেক্ট করা হয়নি') + '</div>';
         }).join('');
         return '<div' + (e.status === 'pending' ? ' onclick="FOODMENU.pickMemberMenu(\'' + esc(e.uid).replace(/'/g, "\\'") + '\')" style="cursor:pointer;' : ' style="') +
             'border:1.5px solid ' + (sel ? '#059669' : '#E2E8F0') + ';background:' + (sel ? '#F0FDF4' : '#fff') + ';border-radius:14px;padding:11px 14px;margin-top:8px">' +
-            '<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0;font-size:14px;font-weight:800;color:#0F172A">' + esc(e.name || '') + ' <span style="font-size:11px;font-weight:600;color:#94A3B8">• রুম ' + esc(e.room || '') + '</span></span>' + badge + '</div>' +
-            '<div style="font-size:11px;color:#94A3B8;margin:2px 0 4px">পাঠিয়েছেন ' + timeBn(e.at) + '</div>' + lines +
+            '<div style="display:flex;align-items:center;gap:9px"><span style="width:34px;height:34px;border-radius:50%;background:#CCFBF1;color:#0F766E;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0">' + esc(String(e.name || '?').trim().charAt(0) || '?') + '</span><span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:800;color:#0F172A">' + esc(e.name || '') + ' <span style="font-size:11px;font-weight:600;color:#94A3B8">• রুম ' + esc(e.room || '') + '</span></span>' +
+            '<span style="display:block;font-size:11px;color:#94A3B8;margin-top:1px">' + (e.status === 'confirmed' ? 'তার মেনুটা কনফার্ম হয়েছে' : e.status === 'cancelled' ? 'তার মেনুটা নেওয়া হয়নি' : timeBn(e.at) + '-তে পাঠিয়েছেন') + '</span></span>' + badge + '</div>' +
+            '<div style="margin-top:5px">' + lines + '</div>' +
             (sel ? '<div style="font-size:11px;font-weight:800;color:#059669;margin-top:5px">✓ এই মেনুটাই এখন উপরে সেট করা আছে</div>' : '') + '</div>';
     }).join('');
     return '<div class="bg-white shadow-sm" style="border:2px solid #F59E0B !important;border-radius:24px;overflow:hidden">' +
         '<div style="background:#F59E0B;color:#fff;text-align:center;height:60px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px;border-radius:22px 22px 0 0">' +
         '<div style="font-size:16px;font-weight:800;line-height:1.35">পেন্ডিং মেনু</div>' +
-        '<div style="font-size:11px;opacity:.95;margin-top:1px;line-height:1.4">মেম্বারদের পাঠানো মেনু — যারটায় ক্লিক করবেন সেটাই উপরে সেট হবে</div></div>' +
+        '<div style="font-size:11px;opacity:.95;margin-top:1px;line-height:1.4">' + bn(list.filter(function (e) { return e.status === 'pending'; }).length || list.length) + ' জন মেম্বার মেনু পাঠিয়েছেন — যারটায় ক্লিক করবেন, সেটাই উপরে সেট হবে</div></div>' +
         '<div style="padding:16px;padding-top:8px">' + rows + '</div></div>';
 }
 function menuTabHtml() {
     var off = mealOffDay(date);
     var memberMake = role() === 'member' && tab === 'makemenu';
     var mine = memberMake ? myEntry(store, date) : null;
-    var menu = memberMake ? ((mine && mine.menu) || {}) : (store.menus[date] || {});
+    var dayConf = memberMake && dayConfirmed(date);
+    var menu = memberMake ? ((mine && mine.status === 'confirmed') ? (mine.menu || {}) : (dayConf || (mine && mine.status === 'cancelled')) ? (store.confirmedMenus[date] || store.menus[date] || {}) : ((mine && mine.menu) || {})) : (store.menus[date] || {});
     var dateBox = '<div style="display:flex;gap:8px">' +
         '<label style="flex:1;min-width:0;height:42px;box-sizing:border-box;background:#fff;border:1px solid #D1D5DB;border-radius:16px;padding:0 12px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative">' +
         '<span style="font-size:14px;font-weight:700;color:#DC2626;white-space:nowrap">📅 ' + dateBn(date) + ' ▾</span>' +
@@ -434,12 +478,13 @@ function menuTabHtml() {
         body = '<div style="margin-top:4px"></div>' + SLOTS.map(function (s) {
             var list = menu[s[0]] || [];
             var txt = slotOff(date, s[0]) ? '<span style="color:#DC2626;font-weight:800">মিল OFF</span>' : (list.length ? esc(menuText(list)) : '<span style="color:#94A3B8">মেনু সিলেক্ট করুন</span>');
-            var canEditSlot = memberMake ? (!mine || mine.status === 'draft') : (!viewOnly && !isMain() && !confirmed);
+            var canEditSlot = memberMake ? (!dayConf && (!mine || mine.status === 'draft')) : (!viewOnly && !isMain() && !confirmed);
             var click = canEditSlot ? ' onclick="FOODMENU.openSlot(\'' + s[0] + '\')" style="cursor:pointer;' : ' style="';
             return '<div' + click + 'display:flex;align-items:center;gap:12px;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 14px;min-height:46px;box-sizing:border-box;margin-top:8px;background:#fff">' +
                 '<span style="width:34px;height:34px;border-radius:50%;background:' + s[2] + ';display:flex;align-items:center;justify-content:center;flex-shrink:0">' + SLOT_ICON[s[0]] + '</span>' +
-                '<span style="min-width:0"><span style="display:block;font-size:14px;font-weight:800;color:#0F172A">' + s[1] + '</span>' +
-                '<span style="display:block;font-size:12.5px;color:#475569;margin-top:1px">' + txt + '</span></span></div>';
+                '<span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:800;color:#0F172A">' + s[1] + '</span>' +
+                '<span style="display:block;font-size:12.5px;color:#475569;margin-top:1px">' + txt + '</span></span>' +
+                (memberMake && dayConf ? '<span style="font-size:13px;flex-shrink:0">🔒</span>' : '') + '</div>';
         }).join('');
         if (memberMake) {
             /* নমুনা ৩৮/৩৯: মেম্বারের দিক — কে কে পাঠিয়েছে দেখা যাবে না, শুধু নিজেরটা */
@@ -450,9 +495,17 @@ function menuTabHtml() {
                     '<div style="flex:1.5;height:38px;box-sizing:border-box;background:#FFFBEB;border:2px solid #F59E0B;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800;color:#B45309;white-space:nowrap">পাঠানো হয়েছে • অপেক্ষমাণ ' + dots + '</div>' +
                     '<button onclick="FOODMENU.editMemberMenu()" style="flex:1;height:38px;background:#1E40AF;color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap">✎ এডিট করুন</button></div>';
             } else if (mine && mine.status === 'confirmed') {
-                body += '<div style="height:38px;box-sizing:border-box;background:#fff;border:2px solid #059669;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#059669;margin-top:12px">✓ কনফার্ম করা হয়েছে</div>';
+                /* নমুনা ৪৪: আপনার মেনু কনফার্ম হয়েছে + আজকে আর মেনু পাঠানো যাবে না */
+                body += '<div style="height:38px;box-sizing:border-box;background:#fff;border:2px solid #059669;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#059669;margin-top:12px">✓ আপনার মেনু কনফার্ম হয়েছে</div>' +
+                    '<button disabled style="width:100%;height:38px;background:#E5E7EB;color:#6B7280;border:none;border-radius:12px;font-size:14px;font-weight:800;margin-top:8px;cursor:not-allowed">🔒 আজকে আর মেনু পাঠানো যাবে না</button>';
             } else if (mine && mine.status === 'cancelled') {
-                body += '<div style="height:38px;box-sizing:border-box;background:#FEF2F2;border:2px solid #FCA5A5;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#DC2626;margin-top:12px">✕ ক্যানসেল</div>';
+                /* নমুনা ৪৪: ক্যানসেল নয় — আপনার মেনু বাতিল হয়ে গেছে */
+                body += '<div style="height:38px;box-sizing:border-box;background:#fff;border:2px solid #FCA5A5;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#DC2626;margin-top:12px">✕ আপনার মেনু বাতিল হয়ে গেছে</div>' +
+                    '<button disabled style="width:100%;height:38px;background:#E5E7EB;color:#6B7280;border:none;border-radius:12px;font-size:14px;font-weight:800;margin-top:8px;cursor:not-allowed">🔒 আজকে আর মেনু পাঠানো যাবে না</button>';
+            } else if (dayConf) {
+                /* কনফার্ম হয়ে গেলে পরে ঢুকলেও আর মেনু পাঠানো যাবে না */
+                body += '<div style="height:38px;box-sizing:border-box;background:#fff;border:2px solid #059669;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#059669;margin-top:12px">✓ আজকের মেনু কনফার্ম করা হয়েছে</div>' +
+                    '<button disabled style="width:100%;height:38px;background:#E5E7EB;color:#6B7280;border:none;border-radius:12px;font-size:14px;font-weight:800;margin-top:8px;cursor:not-allowed">🔒 আজকে আর মেনু পাঠানো যাবে না</button>';
             } else if (hasMenu(menu)) {
                 body += '<button onclick="FOODMENU.sendMemberMenu()" style="width:100%;height:38px;background:#059669;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:12px">মেনু পাঠান</button>';
             } else {
@@ -475,7 +528,7 @@ function menuTabHtml() {
             }
         }
     }
-    var card = boxWrap(boxHead('খাবার মেনু', memberMake ? 'দুপুর, রাত ও সকালের মেনু করে পাঠান' : 'দুপুর, রাত ও সকালের মেনু সিলেক্ট করুন'), dateBox + body);
+    var card = boxWrap(boxHead('খাবার মেনু', memberMake ? (dayConf ? 'দুপুর, রাত ও সকালের মেনু' : 'দুপুর, রাত ও সকালের মেনু করে পাঠান') : 'দুপুর, রাত ও সকালের মেনু সিলেক্ট করুন'), dateBox + body);
     var pend = pendingBoxHtml();
     return pend ? card + pend : card;
 }
@@ -493,17 +546,19 @@ function slotEditorHtml() {
         }).join('');
         return '<button onclick="FOODMENU.toggleItem(\'' + esc(name).replace(/'/g, "\\'") + '\')" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid ' + (on ? '#059669' : '#E2E8F0') + ';background:' + (on ? '#ECFDF5' : '#fff') + ';border-radius:14px;padding:11px 14px;min-height:46px;box-sizing:border-box;margin-top:8px;cursor:pointer">' +
             '<span style="width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;' + (on ? 'background:#059669;color:#fff' : 'border:2px solid #CBD5E1;color:transparent') + '">✓</span>' +
-            '<span style="flex:1;min-width:0;font-size:14px;font-weight:' + (on ? '800' : '600') + ';color:#0F172A">' + esc(name) + '</span>' + badges + '</button>';
+            '<span style="flex:1;min-width:0;font-size:14px;font-weight:' + (on ? '800' : '600') + ';color:#0F172A">' + esc(name) + '</span>' + badges +
+            (role() === 'member' && store.items.indexOf(name) === -1 ? '<span style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:800;white-space:nowrap;flex-shrink:0">হাতে লেখা</span>' : '') + '</button>';
     }).join('');
     var body = '<div style="font-size:12px;color:#64748B;font-weight:700">' + dateBn(date) + ' · ' + weekday(date) + '</div>' + rows +
         '<div style="display:flex;align-items:center;gap:10px;margin:16px 0 4px"><span style="flex:1;border-top:1px solid #E2E8F0"></span><span style="font-size:11px;color:#94A3B8;font-weight:700">অথবা নিজে লিখুন</span><span style="flex:1;border-top:1px solid #E2E8F0"></span></div>' +
         '<div style="display:flex;gap:8px"><input id="fm-manual" type="text" placeholder="নতুন খাবারের নাম লিখুন" style="flex:1;min-width:0;height:46px;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 12px;font-size:14px;outline:none">' +
         '<button onclick="FOODMENU.addManual()" style="height:46px;background:#059669;color:#fff;border:none;border-radius:14px;padding:0 16px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap">যোগ করুন</button></div>' +
+        (role() === 'member' ? '<div style="text-align:center;font-size:11.5px;color:#047857;margin-top:10px;line-height:1.7">হাতে লেখা খাবার এখনই খাবারের তালিকায় অ্যাড হবে না।<br>অ্যাডমিন মেনু কনফার্ম করলেই অ্যাড হবে।</div>' : '') +
         '<div style="border:1.5px dashed #6EE7B7;background:#F0FDF4;border-radius:14px;text-align:center;padding:12px;margin-top:14px">' +
         '<div style="font-size:10px;color:#94A3B8;font-weight:700">PDF-এ এভাবে আসবে</div>' +
         '<div style="font-size:15px;font-weight:800;color:#0F172A;margin-top:3px">' + (draftSel.length ? esc(menuText(draftSel)) : '—') + '</div></div>' +
         '<button onclick="FOODMENU.saveSlot()" style="width:100%;height:46px;background:#059669;color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;margin-top:14px">সেভ করুন</button>';
-    return boxWrap(boxHead(s[1] + 'র মেনু', 'সেভ করা খাবার থেকে সিলেক্ট করুন', true), body);
+    return boxWrap(boxHead(s[1] + 'র মেনু', role() === 'member' ? 'সেভ করা খাবার থেকে সিলেক্ট করুন, অথবা নিজে লিখুন' : 'সেভ করা খাবার থেকে সিলেক্ট করুন', true), body);
 }
 function requestTabHtml() {
     var row = function (inner) {
@@ -623,7 +678,7 @@ function renderPage() {
     else if (tab === 'add' && isMain()) html += addTabHtml();
     else if (tab === 'request' && role() === 'member') html += requestTabHtml();
     else html += menuTabHtml();
-    html += '</div>';
+    html += '</div>' + newFoodPopupHtml();
     setTimeout(function () { try {
         var key = fmYear + '-' + String(fmMonth + 1).padStart(2, '0');
         if (tab === 'history') {
@@ -662,7 +717,7 @@ window.FOODMENU = {
     renderPage: renderPage, pdfPageHtml: pdfPageHtml, open: open,
     setTab: setTab, setMonth: setMonth, setDate: setDate,
     openSlot: openSlot, toggleItem: toggleItem, addManual: addManual, saveSlot: saveSlot, confirmMenu: confirmMenu, editMenu: editMenu,
-    sendMemberMenu: sendMemberMenu, editMemberMenu: editMemberMenu, pickMemberMenu: pickMemberMenu,
+    sendMemberMenu: sendMemberMenu, editMemberMenu: editMemberMenu, pickMemberMenu: pickMemberMenu, confirmNewFood: confirmNewFood, cancelNewFood: cancelNewFood,
     backSlot: function () { editSlot = null; render(); },
     addItemMain: addItemMain, editItemMain: editItemMain, saveEditItemMain: saveEditItemMain,
     requestItem: requestItem, confirmRequest: confirmRequest, delRequest: delRequest, confirmDelRequest: confirmDelRequest,
