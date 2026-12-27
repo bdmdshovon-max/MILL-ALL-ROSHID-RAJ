@@ -1,9 +1,9 @@
-/* বাজার তালিকা (fix612) — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix629: নমুনা ৯ — মাছ/মাংস থেকে ২টা ও অন্যান্য থেকে ১টা কম (মোট ১১০), সর্বমোট মূল্য টেবিলের নিচে লাগানো, মোট বাজেট/প্রদান/খরচ/অবশিষ্ট পাশাপাশি দুইটা দুইটা বড় বক্স, মিল সংখ্যার পাশে দৈনিক খাবার মেনু (শুধু কনফার্ম করা মেনু); fix612 — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
-var ITEMS=["চাল (দুপুর)", "চাল (রাত)", "চাল (সকাল)", "চাল (তামরি)", "চাল (আতব)", "তেল", "সরিষা তেল", "জিরা", "গরম মসলা", "হলুদ গুঁড়া", "মরিচ গুঁড়া", "লবণ", "শুকনা মরিচ", "ডাল (মসুর)", "ডাল (মুগ)", "(মসুর + মুগ) ডাল", "বুটের ডাল", "ছোলা", "মাংসের মসলা", "পাঁচ ফোড়ন", "ধুনিয়া গুঁড়া", "জিরা গুঁড়া", "তেজপাতা", "হুইল / সাবান", "রোস্ট মসলা", "বিরিয়ানির মসলা", "কুমড়ো বড়ি", "", "", "", "", "", "", "", "আলু", "দেশি আলু", "ছোট আলু", "পেঁয়াজ", "আদা", "রসুন", "কাঁচা মরিচ", "বেগুন", "পটল", "ঢেঁড়স", "করলা", "কাঁকরোল", "মিষ্টি কুমড়া", "চাল কুমড়া", "লাউ", "ওল", "পেঁপে", "শাক (লাল)", "শাক (সবুজ)", "শাক (কলমি)", "শাক (পুঁই)", "শাক (পালং)", "মূলা (শাক)", "বরবটি", "সিম", "ডুমুর", "কাঁচা কলা", "কচু", "কচু (শাক)", "কচু (লতি)", "মূলা", "সাজনা", "সজনে ডাঁটা", "ডাঁটা", "কপি (ফুল)", "কপি (বাঁধা)", "ব্রকলি", "ধুন্দুল", "ঝিঙা", "চিচিঙ্গা", "ধনিয়া পাতা", "কলার (মোচা)", "কলার (থোর)", "কাঁচা কাঁঠাল", "মটরশুঁটি", "পেঁয়াজের পাতা", "পুঁই শাকের ফুল", "শসা / ফিরা", "গাজর", "টমেটো", "লেবু", "", "", "", "", "", "", "", "", "মাংস - (মুরগি)", "মাংস - (হাঁস)", "মাংস - (খাসি)", "মাংস - (গরু)", "মাছ - (বড়)", "মাছ - (ছোট)", "ডিম - (সাদা)", "ডিম - (লাল)", "", "", "", "", "", "কুলি", "", "", "", "", "", ""];
-var SEC={1:'মুদি বাজার',35:'কাঁচা বাজার',94:'মাছ / মাংস / ডিম বাজার',107:'অন্যান্য'};
+var ITEMS=["চাল (দুপুর)", "চাল (রাত)", "চাল (সকাল)", "চাল (তামরি)", "চাল (আতব)", "তেল", "সরিষা তেল", "জিরা", "গরম মসলা", "হলুদ গুঁড়া", "মরিচ গুঁড়া", "লবণ", "শুকনা মরিচ", "ডাল (মসুর)", "ডাল (মুগ)", "(মসুর + মুগ) ডাল", "বুটের ডাল", "ছোলা", "মাংসের মসলা", "পাঁচ ফোড়ন", "ধুনিয়া গুঁড়া", "জিরা গুঁড়া", "তেজপাতা", "হুইল / সাবান", "রোস্ট মসলা", "বিরিয়ানির মসলা", "কুমড়ো বড়ি", "", "", "", "", "", "", "", "আলু", "দেশি আলু", "ছোট আলু", "পেঁয়াজ", "আদা", "রসুন", "কাঁচা মরিচ", "বেগুন", "পটল", "ঢেঁড়স", "করলা", "কাঁকরোল", "মিষ্টি কুমড়া", "চাল কুমড়া", "লাউ", "ওল", "পেঁপে", "শাক (লাল)", "শাক (সবুজ)", "শাক (কলমি)", "শাক (পুঁই)", "শাক (পালং)", "মূলা (শাক)", "বরবটি", "সিম", "ডুমুর", "কাঁচা কলা", "কচু", "কচু (শাক)", "কচু (লতি)", "মূলা", "সাজনা", "সজনে ডাঁটা", "ডাঁটা", "কপি (ফুল)", "কপি (বাঁধা)", "ব্রকলি", "ধুন্দুল", "ঝিঙা", "চিচিঙ্গা", "ধনিয়া পাতা", "কলার (মোচা)", "কলার (থোর)", "কাঁচা কাঁঠাল", "মটরশুঁটি", "পেঁয়াজের পাতা", "পুঁই শাকের ফুল", "শসা / ফিরা", "গাজর", "টমেটো", "লেবু", "", "", "", "", "", "", "", "", "মাংস - (মুরগি)", "মাংস - (হাঁস)", "মাংস - (খাসি)", "মাংস - (গরু)", "মাছ - (বড়)", "মাছ - (ছোট)", "ডিম - (সাদা)", "ডিম - (লাল)", "", "", "", "কুলি", "", "", "", "", ""];
+var SEC={1:'মুদি বাজার',35:'কাঁচা বাজার',94:'মাছ / মাংস / ডিম বাজার',105:'অন্যান্য'};
 var store=null,loading=false,loaded=false,draft=null,searchQ='',view='list',pdfReturn='list',scrollTotals=false;
 function esc(s){return B.esc?B.esc(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function bn(v){return B.bn?B.bn(String(v)):String(v)}
@@ -17,7 +17,21 @@ function cacheRead(){try{return JSON.parse(localStorage.getItem('bazarListStore'
 function cacheWrite(){try{localStorage.setItem('bazarListStore',JSON.stringify(store))}catch(e){}}
 
 function mapOld(i){i=+i;if(i<=29)return i;if(i<=83)return i+5;if(i===84)return 94;if(i===85)return 95;if(i===86)return 96;if(i===87)return 98;if(i===88)return 99;if(i===89)return 100;if(i<=91)return i+12;if(i===92)return 107;return i+15}
+function remap110(rows){
+ var out={},extra=[];
+ Object.keys(rows||{}).forEach(function(k){var i=+k,r=rows[k];
+  if(i<=104)out[i]=r;
+  else if(i===107)out[105]=r;
+  else if(r&&(r.name||r.qty!==''&&r.qty!=null||r.ps!==''&&r.ps!=null||r.hl||r.ov))extra.push(r);});
+ [102,103,104,106,107,108,109,110].forEach(function(i){if(extra.length&&!out[i])out[i]=extra.shift()});
+ return out;
+}
 function migrateStore(st){
+ if(st&&st.v2&&!st.v3){
+  Object.keys(st.lists||{}).forEach(function(d){var rec=st.lists[d];if(rec&&rec.rows)rec.rows=remap110(rec.rows);if(rec)rec.v3=1});
+  var pr={};Object.keys(st.prices||{}).forEach(function(k){var i=+k;if(i<=104)pr[i]=st.prices[k];else if(i===107)pr[105]=st.prices[k]});
+  st.prices=pr;st.v3=1;return st;
+ }
  if(!st||st.v2)return st;
  var lists={};
  Object.keys(st.lists||{}).forEach(function(d){var rec=st.lists[d];if(!rec||rec.v2){lists[d]=rec;return}
@@ -28,11 +42,11 @@ function migrateStore(st){
   rec.rows=rows;rec.v2=1;lists[d]=rec});
  st.lists=lists;
  var prices={};Object.keys(st.prices||{}).forEach(function(k){prices[mapOld(k)]=st.prices[k]});
- st.prices=prices;st.v2=1;return st;
+ st.prices=prices;st.v2=1;return migrateStore(st);
 }
 function ensureStore(cb){
  if(loaded){cb&&cb();return}
- if(!store)store=migrateStore(cacheRead())||{lists:{},prices:{},v2:1};
+ if(!store)store=migrateStore(cacheRead())||{lists:{},prices:{},v2:1,v3:1};
  if(loading)return; loading=true;
  var done=function(){loading=false;loaded=true;cacheWrite();if(B.render)B.render();cb&&cb()};
  if(!B.cloudRef){setTimeout(function(){if(B.cloudRef){loading=false;ensureStore(cb)}else done()},2500);return}
@@ -55,7 +69,7 @@ function grandTotal(d){var t=0;Object.keys(d.rows||{}).forEach(function(k){t+=ro
 function newDraft(date){
  var saved=store&&store.lists?store.lists[date]:null;
  var rows={};
- for(var i=1;i<=113;i++){
+ for(var i=1;i<=110;i++){
    var s=saved&&saved.rows?saved.rows[i]:null;
    rows[i]=s?{name:s.name||'',qty:s.qty==null?'':s.qty,unit:s.unit||'KG',ps:s.ps==null?'':s.ps,rate:s.rate==null?'':s.rate,total:s.total==null?'':s.total,ov:!!s.ov,hl:!!s.hl}
      :{name:'',qty:'',unit:'KG',ps:'',rate:(store&&store.prices&&store.prices[i]!=null?store.prices[i]:''),total:'',ov:false,hl:false};
@@ -77,7 +91,7 @@ function serialize(){
    if(r.name||r.qty!==''||r.ps!==''||r.hl||r.ov)rows[k]={name:r.name,qty:r.qty,unit:r.unit,ps:r.ps,rate:r.rate,total:r.ov?r.total:'',ov:!!r.ov,hl:!!r.hl};
    else if(r.rate!==''&&store&&store.prices&&String(store.prices[k])!==String(r.rate))rows[k]={name:'',qty:'',unit:r.unit,ps:'',rate:r.rate,total:'',ov:false,hl:false};
  });
- return {v2:1,date:draft.date,who:draft.who,budget:effBudget(draft,draft.date),budgetAuto:!!draft.budgetAuto,paid:draft.paid,spent:draft.spent,rows:rows,total:Math.round(grandTotal(draft)*100)/100,updatedAt:Date.now()};
+ return {v2:1,v3:1,date:draft.date,who:draft.who,budget:effBudget(draft,draft.date),budgetAuto:!!draft.budgetAuto,paid:draft.paid,spent:draft.spent,rows:rows,total:Math.round(grandTotal(draft)*100)/100,updatedAt:Date.now()};
 }
 function save(){
  if(B.canDate&&draft&&!B.canDate(draft.date)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');return}
@@ -92,7 +106,7 @@ function save(){
    var ref=B.cloudRef('bazarlist');
    return tx.get(ref).then(function(snap){
      var raw=snap&&snap.exists?snap.data():null;
-     var parsed=raw&&typeof raw.data==='string'?migrateStore(JSON.parse(raw.data)):{lists:{},prices:{},v2:1};
+     var parsed=raw&&typeof raw.data==='string'?migrateStore(JSON.parse(raw.data)):{lists:{},prices:{},v2:1,v3:1};
      if(!parsed.lists)parsed.lists={}; if(!parsed.prices)parsed.prices={};
      parsed.lists[date]=rec;
      Object.keys(prices).forEach(function(k){parsed.prices[k]=prices[k]});
@@ -122,8 +136,8 @@ var CSS='.bl-in{height:32px;border:1px solid #CBD5E1;border-radius:10px;padding:
 +'.bl-pageno{text-align:right;font-size:11px;margin-top:5px}.bl-pageno b{font-weight:800}'
 +'.bl-tables{display:flex;gap:10px;margin-top:4px;align-items:flex-start}'
 +'.bl-sheet table{border-collapse:collapse;table-layout:fixed;width:380.67px}'
-+'.bl-sheet td{border:1px solid #333;height:26px;font-size:14.5px;line-height:26px;text-align:center;vertical-align:middle;padding:2px 2px 0;white-space:nowrap;overflow:hidden}'
-+'.bl-p2l td{height:26.2px;line-height:26.2px}.bl-p2r td{height:27.9px;line-height:27.9px}'
++'.bl-sheet td{border:1px solid #333;height:26px;font-size:14.5px;line-height:22px;text-align:center;vertical-align:middle;padding:2px 2px 0;white-space:nowrap;overflow:hidden}'
++'.bl-p2l td{height:26.2px;line-height:22px}.bl-p2r td{height:27.9px;line-height:23px}'
 +'.bl-sheet td.bl-nm{text-align:left;padding-left:6px}'
 +'.bl-sheet td.bl-sno{background:#E5E7EB;font-weight:700;font-size:13px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
 +'.bl-sheet tr.bl-hd td{background:#E5E7EB;font-weight:700;font-size:13.5px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
@@ -132,27 +146,59 @@ var CSS='.bl-in{height:32px;border:1px solid #CBD5E1;border-radius:10px;padding:
 +'.bl-sheet small{font-size:9px}.bl-next{text-align:right;color:#64748B;font-size:12px;margin-top:10px}'
 +'.bl-p2head{text-align:center;font-size:15px;font-weight:700;line-height:20px}.bl-p2sub{text-align:center;font-size:12px;line-height:16px}'
 +'.bl-p2no{position:absolute;top:15px;right:11.34px;font-size:11px}.bl-p2no b{font-weight:800}'
-+'.bl-total{display:flex;border:1.2px solid #333;border-radius:9px;overflow:hidden;height:38px;width:357.67px;margin:16px 0 0 23px;font-size:14px;background:#fff}'
++'.bl-total{display:flex;border:1.2px solid #333;border-top:none;border-radius:0 0 9px 9px;overflow:hidden;height:38px;width:380.67px;margin:0;font-size:14px;background:#fff}'
 +'.bl-total .lb{background:#E5E7EB;width:200px;flex:none;font-weight:700;display:flex;align-items:center;justify-content:center;padding-top:4px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
 +'.bl-total .vl{flex:1;display:flex;align-items:center;justify-content:center;font-weight:800;padding-top:4px}'
-+'.bl-mid{display:flex;gap:33px;margin-top:30px;align-items:flex-start}'
-+'.bl-meal{width:380.67px;border:1.2px solid #333;border-radius:10px;overflow:hidden}.bl-meal table{width:100%}.bl-meal td{border-color:#555;height:31px;line-height:31px;font-size:13.5px}'
++'.bl-mid{display:flex;gap:13px;margin-top:44px;align-items:flex-start}'
++'.bl-meal{width:380.67px;border:1.2px solid #333;border-radius:10px;overflow:hidden}.bl-meal table{width:100%}.bl-meal td{border-color:#555;height:32.75px;line-height:28px;font-size:13.5px}'
 +'.bl-meal .ash{background:#E5E7EB;print-color-adjust:exact;-webkit-print-color-adjust:exact}.bl-meal .big{font-weight:800;font-size:15px}'
-+'.bl-buds{width:357.67px;display:flex;flex-direction:column;gap:4px}'
-+'.bl-bud{display:flex;border:1.2px solid #333;border-radius:9px;overflow:hidden;height:28.3px;font-size:13px;background:#fff}'
-+'.bl-bud .lb{background:#E5E7EB;width:160px;flex:none;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1.2;padding-top:4px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
++'.bl-buds{width:380.67px;display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:17px}'
++'.bl-bud{display:flex;border:1.2px solid #333;border-radius:9px;overflow:hidden;height:37px;font-size:13px;background:#fff}'
++'.bl-bud .lb{background:#E5E7EB;width:95px;flex:none;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1.2;padding-top:4px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
 +'.bl-bud .vl{flex:1;display:flex;align-items:center;justify-content:center;line-height:1.2;padding-top:4px}'
-+'.bl-note-line{text-align:center;font-size:14.5px;margin-top:21px}'
-+'.bl-end{display:flex;gap:10px;margin-top:15px;align-items:stretch}'
-+'.bl-notebox{width:529.34px;height:134px;border:1.2px solid #CBD5E1;border-radius:10px;overflow:hidden;display:flex;background:#fff}'
++'.bl-menu{width:377.66px;margin-top:-11px;border:1.2px solid #333;border-radius:10px;overflow:hidden;background:#fff}'
++'.bl-menu .hd{background:#E5E7EB;height:19px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;padding-top:3px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
++'.bl-menu .rw{display:flex;border-top:1px solid #333;height:41.33px}'
++'.bl-menu .lb{background:#E5E7EB;width:42.5px;flex:none;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;padding-top:3px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
++'.bl-menu .vl{flex:1;display:flex;align-items:center;padding:2px 8px 0;font-size:13px;line-height:1.35;overflow:hidden}'
++'.bl-note-line{text-align:center;font-size:14.5px;margin-top:18px}'
++'.bl-end{display:flex;gap:10px;margin-top:8px;align-items:stretch}'
++'.bl-notebox{width:529.34px;height:115px;border:1.2px solid #CBD5E1;border-radius:10px;overflow:hidden;display:flex;background:#fff}'
 +'.bl-notebox .lb{background:#F1F5F9;width:114px;flex:none;color:#94A3B8;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
-+'.bl-sigs{width:232px;display:flex;flex-direction:column;gap:6px}'
-+'.bl-sig{border:1.2px solid #333;border-radius:10px;overflow:hidden;height:64px;display:flex;background:#fff}'
++'.bl-sigs{width:232px;display:flex;flex-direction:column;gap:5px}'
++'.bl-sig{border:1.2px solid #333;border-radius:10px;overflow:hidden;height:55px;display:flex;background:#fff}'
 +'.bl-sig .lb{background:#E5E7EB;width:94px;flex:none;font-weight:700;font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
 +'.bl-sig .sp{flex:1}'
 +'@media(max-width:430px){.bl-row{grid-template-columns:28px 1fr 68px 46px 46px 50px;gap:4px;padding:5px 4px}.bl-name{font-size:12.5px}}';
 function injectCss(){if(document.getElementById('bl-css'))return;var s=document.createElement('style');s.id='bl-css';s.textContent=CSS;document.head.appendChild(s)}
 function mealCounts(date){return B.mealTotals?B.mealTotals(date):{total:{lunch:0,dinner:0,morning:0},extra:{lunch:0,dinner:0,morning:0},grand:{lunch:0,dinner:0,morning:0}}}
+var menuStore=null,menuLoaded=false,menuLoading=false,menuCbs=[];
+function ensureMenu(cb){
+ if(menuLoaded){cb&&cb();return}
+ if(cb)menuCbs.push(cb);
+ if(!menuStore){try{menuStore=JSON.parse(localStorage.getItem('foodMenuStore')||'null')}catch(e){menuStore=null}}
+ if(menuLoading)return;menuLoading=true;
+ var done=function(){menuLoading=false;menuLoaded=true;var c=menuCbs;menuCbs=[];c.forEach(function(f){f()});
+  if(document.getElementById('bl-sheet')&&B.render)B.render()};
+ if(!B.cloudRef){setTimeout(done,300);return}
+ try{B.cloudRef('foodmenu').get().then(function(snap){
+   var raw=snap&&snap.exists?snap.data():null;
+   var parsed=raw&&typeof raw.data==='string'?JSON.parse(raw.data):null;
+   if(parsed){menuStore=parsed;try{localStorage.setItem('foodMenuStore',JSON.stringify(parsed))}catch(e){}}
+   done();
+ }).catch(done)}catch(e){done()}
+}
+function menuFor(date){
+ var st=menuStore||{};
+ var entry=(st.menus||{})[date]||{};
+ var menu=(st.confirmedMenus||{})[date]||(entry.confirmed===false?{}:entry);
+ var mc=mealCounts(date),out={};
+ [['lunch','দুপুর'],['dinner','রাত'],['morning','সকাল']].forEach(function(sl){
+  var list=(menu[sl[0]]||[]).filter(Boolean);
+  out[sl[0]]=(mc.hasEntry&&!(mc.grand&&mc.grand[sl[0]]))?'মিল OFF':(list.length?list.map(function(x){return '('+x+')'}).join(' + '):'মেনু সিলেক্ট করা হয়নি');
+ });
+ return out;
+}
 function effBudget(d,date){var mc=mealCounts(date);if(d.budgetAuto&&mc.budgetAuto!=null)return mc.budgetAuto;if(d.budget!==''&&d.budget!=null)return num(d.budget);return mc.budgetAuto||0}
 function isMealOff(date){var mc=mealCounts(date);return !!mc.mealOff}
 
@@ -234,7 +280,7 @@ function renderPage(){
  h+='<input value="'+esc(searchQ)+'" placeholder="জিনিসের নাম দিয়ে খুঁজুন" oninput="BAZARLIST.search(this.value)" style="width:100%;height:40px;border:1px solid #CBD5E1;border-radius:99px;padding:0 16px;font-size:13px;box-sizing:border-box;background:#fff;outline:none">';
  h+='<div style="background:#fff;border-radius:18px;overflow:hidden;border:1px solid #E2E8F0">';
  h+='<div class="bl-row" style="background:#064E3B;color:#fff;font-size:12px;font-weight:800;text-align:center"><span>নং</span><span style="text-align:left">দ্রব্যের নাম</span><span>পরিমাণ</span><span>পিস</span><span>দ.মূল্য</span><span>মূল্য</span></div>';
- for(var i=1;i<=113;i++){
+ for(var i=1;i<=110;i++){
   if(SEC[i]){var bg=i===1?'#E6F2ED':i===30?'#DCFCE7':i===92?'#E2E8F0':'#FFEDD5',fg=i===84?'#C2410C':'#065F46';
     h+='<div class="bl-sec" data-bl-sec="'+i+'" style="background:'+bg+';color:'+fg+'">'+SEC[i]+'</div>';}
   var r=d.rows[i],name=ITEMS[i-1]||r.name||'';
@@ -325,7 +371,7 @@ function renderMemberView(date){
  }
  h+='<div style="background:#fff;border-radius:18px;overflow:hidden;border:1px solid #E2E8F0">';
  h+='<div class="bl-row" style="background:#064E3B;color:#fff;font-size:12px;font-weight:800;text-align:center"><span>নং</span><span style="text-align:left">দ্রব্যের নাম</span><span>পরিমাণ</span><span>পিস</span><span>দ.মূল্য</span><span>মূল্য</span></div>';
- for(var i=1;i<=113;i++){
+ for(var i=1;i<=110;i++){
   if(SEC[i]){var bg=i===1?'#E6F2ED':i===30?'#DCFCE7':i===92?'#E2E8F0':'#FFEDD5',fg=i===84?'#C2410C':'#065F46';
     h+='<div class="bl-sec" style="background:'+bg+';color:'+fg+'">'+SEC[i]+'</div>';}
   var r=d.rows[i],t=rowTotal(r);
@@ -354,12 +400,12 @@ function renderMemberView(date){
  return h;
 }
 function renderSheet(date){
- injectCss();ensureStore();
+ injectCss();ensureStore();ensureMenu();
  var d=(draft&&draft.date===date)?draft:newDraft(date);
  var mc=mealCounts(date),gt=grandTotal(d);
  var budget=effBudget(d,date),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
  var paid=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
- var remLabel=hasSpent&&spent>paid?'সর্বমোট বাড়তি':'সর্বমোট অবশিষ্ট';
+ var remLabel=hasSpent&&spent>paid?'মোট বাড়তি':'মোট অবশিষ্ট';
  var remVal=hasSpent?Math.abs(paid-spent):null;
  var mess=(B.state&&B.state.messName)||'আল-রশিদ ছাত্রাবাস';
  var whoPdf=d.who||'',bwPdf=B.who?B.who(date):'';
@@ -389,9 +435,14 @@ function renderSheet(date){
   +'<div class="bl-p2head">'+title+'</div>'
   +'<div class="bl-p2sub">পরবর্তী অংশ</div>'
   +'<div class="bl-tables"><div class="bl-p2l">'+sheetTable(69,93,d)+'</div>'
-  +'<div class="bl-p2r">'+sheetTable(94,113,d)
+  +'<div class="bl-p2r">'+sheetTable(94,110,d)
   +'<div class="bl-total"><div class="lb">সর্বমোট মূল্য</div><div class="vl">'+fmt(gt)+'</div></div>'
-  +'</div></div>'
+  +'<div class="bl-buds">'
+  +bud('মোট বাজেট:',mc.mealOff?'মিল OFF':fmt(budget))
+  +bud('মোট প্রদান:',mc.mealOff?'মিল OFF':fmt(paid))
+  +bud('মোট খরচ:',hasSpent?fmt(spent):'')
+  +bud(remLabel+':',remVal==null?'':fmt(remVal))
+  +'</div></div></div>'
   +'<div class="bl-mid"><div class="bl-meal"><table>'
   +'<colgroup><col style="width:110.22px"><col style="width:83.69px"><col><col><col></colgroup>'
   +'<tr><td rowspan="4" class="big">মিল সংখ্যা</td><td class="ash" style="font-weight:700">বেলা</td><td class="ash" style="font-weight:700">দুপুর</td><td class="ash" style="font-weight:700">রাত</td><td class="ash" style="font-weight:700">সকাল</td></tr>'
@@ -399,12 +450,10 @@ function renderSheet(date){
   +'<tr><td class="ash">অতিরিক্ত</td><td>'+bn(mc.extra.lunch||0)+'</td><td>'+bn(mc.extra.dinner||0)+'</td><td>'+bn(mc.extra.morning||0)+'</td></tr>'
   +'<tr><td class="ash" style="font-weight:700">সর্বমোট মিল</td><td style="font-weight:700">'+bn(mc.grand.lunch||0)+'</td><td style="font-weight:700">'+bn(mc.grand.dinner||0)+'</td><td style="font-weight:700">'+bn(mc.grand.morning||0)+'</td></tr>'
   +'</table></div>'
-  +'<div class="bl-buds">'
-  +bud('সর্বমোট বাজেট:',mc.mealOff?'মিল OFF':fmt(budget))
-  +bud('সর্বমোট প্রদান:',mc.mealOff?'মিল OFF':fmt(paid))
-  +bud('সর্বমোট খরচ:',hasSpent?fmt(spent):'')
-  +bud(remLabel+':',remVal==null?'':fmt(remVal))
-  +'</div></div>'
+  +(function(){var mn=menuFor(date);function mr(label,val){var fs=val.length>110?10:val.length>70?11:13;
+     return '<div class="bl-menu-rw rw"><div class="lb">'+label+'</div><div class="vl" style="font-size:'+fs+'px">'+esc(val)+'</div></div>'}
+    return '<div class="bl-menu"><div class="hd">দৈনিক খাবার মেনু</div>'+mr('দুপুর',mn.lunch)+mr('রাত',mn.dinner)+mr('সকাল',mn.morning)+'</div>'})()
+  +'</div>'
   +'<div class="bl-note-line">নির্দেশনা: দৈনিক বাজার করার পরে বাজারকারীকে অনুমোদনকারীর নিকট হইতে স্বাক্ষর গ্রহণ করিতে হইবে।</div>'
   +'<div class="bl-end">'
   +'<div class="bl-notebox"><div class="lb"><span>অনুমোদনকারীর</span><span>নোট</span></div><div style="flex:1"></div></div>'
@@ -460,7 +509,7 @@ function blDrawPage(date,pageNo,bcImg){
  var mc=mealCounts(date),gt=grandTotal(d);
  var budget=effBudget(d,date),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
  var paid=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
- var remLabel=hasSpent&&spent>paid?'সর্বমোট বাড়তি':'সর্বমোট অবশিষ্ট';
+ var remLabel=hasSpent&&spent>paid?'মোট বাড়তি':'মোট অবশিষ্ট';
  var remVal=hasSpent?Math.abs(paid-spent):null;
  var mess=(B.state&&B.state.messName)||'আল-রশিদ ছাত্রাবাস';
  var who=d.who||'',bw=B.who?B.who(date):'';
@@ -535,11 +584,20 @@ function blDrawPage(date,pageNo,bcImg){
   txt(title,397,15+10,700,15);
   txt('পরবর্তী অংশ',397,35+8,400,12);
   var ly=table(69,93,X,55,26.2);
-  var ry=table(94,113,X+TW+10,55,27.9);
-  labelBox(X+TW+10+23,ry+16,357.66,38,9,'সর্বমোট মূল্য',200,fmt(gt),14,true);
-  var my=ly+30;
+  var ry=table(94,110,X+TW+10,55,27.9);
+  labelBox(X+TW+10,ry,TW,38,9,'সর্বমোট মূল্য',200,fmt(gt),14,true);
+  x.fillStyle='#fff';x.fillRect(X+TW+10,ry-2,TW,4);
+  x.lineWidth=1.2;x.strokeStyle='#333';x.beginPath();x.moveTo(X+TW+10,ry);x.lineTo(X+TW+10,ry+9);x.moveTo(X+TW+10+TW,ry);x.lineTo(X+TW+10+TW,ry+9);x.stroke();
+  var buds=[
+   ['মোট বাজেট:',mc.mealOff?'মিল OFF':fmt(budget)],
+   ['মোট প্রদান:',mc.mealOff?'মিল OFF':fmt(paid)],
+   ['মোট খরচ:',hasSpent?fmt(spent):''],
+   [remLabel+':',remVal==null?'':fmt(remVal)]
+  ];
+  buds.forEach(function(b,i){labelBox(X+TW+10+(i%2)*(182.33+16),ry+38+17+Math.floor(i/2)*(37+16),182.33,37,9,b[0],95,b[1],13,false)});
+  var my=ly+44;
   // মিল সংখ্যা
-  box(X,my,TW,124,10,1.2,'#fff');
+  box(X,my,TW,131,10,1.2,'#fff');
   var MC=[110.22,83.69,62.25,62.25,62.25],mx=X;
   var mealRows=[
    [null,'বেলা','দুপুর','রাত','সকাল'],
@@ -547,40 +605,55 @@ function blDrawPage(date,pageNo,bcImg){
    [null,'অতিরিক্ত',bn(mc.extra.lunch||0),bn(mc.extra.dinner||0),bn(mc.extra.morning||0)],
    [null,'সর্বমোট মিল',bn(mc.grand.lunch||0),bn(mc.grand.dinner||0),bn(mc.grand.morning||0)]
   ];
-  x.save();rr(X,my,TW,124,10);x.clip();
+  x.save();rr(X,my,TW,131,10);x.clip();
   mealRows.forEach(function(rw,ri){
    var cx=X+MC[0];
    for(var ci=1;ci<5;ci++){
-    if(ci===1||ri===0){x.fillStyle='#E5E7EB';x.fillRect(cx,my+ri*31,MC[ci],31)}
-    x.lineWidth=1;x.strokeStyle='#555';x.strokeRect(cx+.5,my+ri*31+.5,MC[ci]-1,30);
-    txt(rw[ci],cx+MC[ci]/2,my+ri*31+15.5,(ri===0||ri===3&&ci>1)?700:400,13.5);
+    if(ci===1||ri===0){x.fillStyle='#E5E7EB';x.fillRect(cx,my+ri*32.75,MC[ci],32.75)}
+    x.lineWidth=1;x.strokeStyle='#555';x.strokeRect(cx+.5,my+ri*32.75+.5,MC[ci]-1,31.75);
+    txt(rw[ci],cx+MC[ci]/2,my+ri*32.75+16.4,(ri===0||ri===3&&ci>1)?700:400,13.5);
     cx+=MC[ci];
    }
   });
-  x.lineWidth=1;x.strokeStyle='#555';x.beginPath();x.moveTo(X+MC[0],my);x.lineTo(X+MC[0],my+124);x.stroke();
-  x.restore();box(X,my,TW,124,10,1.2,null);
-  txt('মিল সংখ্যা',X+MC[0]/2,my+62,800,15);
-  var buds=[
-   ['সর্বমোট বাজেট:',mc.mealOff?'মিল OFF':fmt(budget)],
-   ['সর্বমোট প্রদান:',mc.mealOff?'মিল OFF':fmt(paid)],
-   ['সর্বমোট খরচ:',hasSpent?fmt(spent):''],
-   [remLabel+':',remVal==null?'':fmt(remVal)]
-  ];
-  buds.forEach(function(b,i){labelBox(X+TW+33,my+i*(28.3+4),357.66,28.3,9,b[0],160,b[1],13,false)});
-  var ny=my+124+21;
+  x.lineWidth=1;x.strokeStyle='#555';x.beginPath();x.moveTo(X+MC[0],my);x.lineTo(X+MC[0],my+131);x.stroke();
+  x.restore();box(X,my,TW,131,10,1.2,null);
+  txt('মিল সংখ্যা',X+MC[0]/2,my+65.5,800,15);
+  // দৈনিক খাবার মেনু (মিল সংখ্যার পাশে, নমুনা ৯)
+  var mn=menuFor(date),menuX=X+TW+13,menuY=my-11,menuW=377.66;
+  box(menuX,menuY,menuW,145,10,1.2,'#fff');
+  x.save();rr(menuX,menuY,menuW,145,10);x.clip();
+  x.fillStyle='#E5E7EB';x.fillRect(menuX,menuY,menuW,20);
+  [['দুপুর',mn.lunch],['রাত',mn.dinner],['সকাল',mn.morning]].forEach(function(rw,ri){
+   var ry2=menuY+20+ri*41.67;
+   x.fillStyle='#E5E7EB';x.fillRect(menuX,ry2,42.5,41.67);
+   x.lineWidth=1;x.strokeStyle='#333';
+   x.beginPath();x.moveTo(menuX,ry2);x.lineTo(menuX+menuW,ry2);x.stroke();
+   x.beginPath();x.moveTo(menuX+42.5,ry2);x.lineTo(menuX+42.5,ry2+41.67);x.stroke();
+   txt(rw[0],menuX+21.25,ry2+20.8,800,13);
+   var fs=rw[1].length>110?10:rw[1].length>70?11:13;
+   x.font=F(400,fs);x.fillStyle='#000';x.textAlign='left';
+   var words=String(rw[1]).split(' '),lines=[],cur='';
+   words.forEach(function(w){var t=cur?cur+' '+w:w;if(x.measureText(t).width>menuW-42.5-16&&cur){lines.push(cur);cur=w}else cur=t});
+   if(cur)lines.push(cur);
+   var lh=fs*1.35,sy=ry2+41.67/2-(lines.length-1)*lh/2;
+   lines.slice(0,3).forEach(function(ln,li){x.fillText(ln,menuX+42.5+8,sy+li*lh+1)});
+  });
+  x.restore();box(menuX,menuY,menuW,145,10,1.2,null);
+  txt('দৈনিক খাবার মেনু',menuX+menuW/2,menuY+10,800,13);
+  var ny=menuY+145+18;
   txt('নির্দেশনা: দৈনিক বাজার করার পরে বাজারকারীকে অনুমোদনকারীর নিকট হইতে স্বাক্ষর গ্রহণ করিতে হইবে।',397,ny+7,400,14.5);
-  var ey=ny+21+15;
-  box(X,ey,529.34,134,10,1.2,'#fff','#CBD5E1');
-  x.save();rr(X,ey,529.34,134,10);x.clip();x.fillStyle='#F1F5F9';x.fillRect(X,ey,114,134);x.restore();
-  box(X,ey,529.34,134,10,1.2,null,'#CBD5E1');
-  txt('অনুমোদনকারীর',X+57,ey+60,400,13,'center','#94A3B8');
-  txt('নোট',X+57,ey+78,400,13,'center','#94A3B8');
+  var ey=ny+18+8;
+  box(X,ey,529.34,115,10,1.2,'#fff','#CBD5E1');
+  x.save();rr(X,ey,529.34,115,10);x.clip();x.fillStyle='#F1F5F9';x.fillRect(X,ey,114,115);x.restore();
+  box(X,ey,529.34,115,10,1.2,null,'#CBD5E1');
+  txt('অনুমোদনকারীর',X+57,ey+50,400,13,'center','#94A3B8');
+  txt('নোট',X+57,ey+68,400,13,'center','#94A3B8');
   [['বাজারকারী','স্বাক্ষর'],['অনুমোদনকারী','স্বাক্ষর']].forEach(function(sg,i){
-   var sy=ey+i*(64+6),sx=X+529.34+10;
-   box(sx,sy,232,64,10,1.2,'#fff');
-   x.save();rr(sx,sy,232,64,10);x.clip();x.fillStyle='#E5E7EB';x.fillRect(sx,sy,94,64);x.restore();
-   box(sx,sy,232,64,10,1.2,null);
-   txt(sg[0],sx+47,sy+25,700,12.5);txt(sg[1],sx+47,sy+41,700,12.5);
+   var sy=ey+i*(55+5),sx=X+529.34+10;
+   box(sx,sy,232,55,10,1.2,'#fff');
+   x.save();rr(sx,sy,232,55,10);x.clip();x.fillStyle='#E5E7EB';x.fillRect(sx,sy,94,55);x.restore();
+   box(sx,sy,232,55,10,1.2,null);
+   txt(sg[0],sx+47,sy+21,700,12.5);txt(sg[1],sx+47,sy+37,700,12.5);
   });
  }
  return c;
@@ -616,7 +689,8 @@ function downloadPdf(){
    } else done(null);
   }catch(e){window.BAZARLIST.printFallback()}
  };
- if(document.fonts&&document.fonts.ready)document.fonts.ready.then(start).catch(start);else start();
+ var go=function(){if(document.fonts&&document.fonts.ready)document.fonts.ready.then(start).catch(start);else start()};
+ ensureMenu(go);
 }
 window.BAZARLIST={
  renderPage:renderPage,renderPdfPage:renderPdfPage,renderSheet:renderSheet,renderDateList:renderDateList,renderMemberView:renderMemberView,
