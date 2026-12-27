@@ -1,4 +1,4 @@
-/* খাবার মেনু (fix618) — lazy-loaded module; bridge: window.__FM
+/* খাবার মেনু (fix619) — lazy-loaded module; bridge: window.__FM
    সাব-এডমিন: খাবার মেনু সিলেক্ট + খাবার মেনুর হিস্ট্রি (শুধু নিজের মাস)
    মেইন এডমিন: খাবার অ্যাড / এডিট + খাবার মেনুর হিস্ট্রি (মেম্বারের রিকোয়েস্ট কনফার্ম/ডিলিট)
    মেম্বার: খাবার মেনুর হিস্ট্রি + খাবার মেনু রিকোয়েস্ট (পেন্ডিং, অটোমেটিক অ্যাড হয় না)
@@ -6,7 +6,12 @@
 (function () {
 'use strict';
 var B = window.__FM || {};
-var SLOTS = [['lunch', 'দুপুর', '🍲', '#FEF3C7'], ['dinner', 'রাত', '🌙', '#DBEAFE'], ['morning', 'সকাল', '🌅', '#FFEDD5']];
+var SLOT_ICON = {
+    lunch: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="#F59E0B" stroke="none"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dinner: '<svg width="19" height="19" viewBox="0 0 24 24"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z" fill="#2563EB"/></svg>',
+    morning: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2" stroke-linecap="round"><path d="M5 18a7 7 0 0 1 14 0" fill="#FDBA74" stroke="none"/><path d="M12 5V3M5.6 7.6L4.2 6.2M18.4 7.6l1.4-1.4M3 21h18M6 18h12"/></svg>'
+};
+var SLOTS = [['lunch', 'দুপুর', '#FEF3C7'], ['dinner', 'রাত', '#DBEAFE'], ['morning', 'সকাল', '#FFEDD5']];
 var MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 var SEED = ['মুরগি ভুনা', 'মুরগি আলু ঝোল', 'মুরগি আলু দেশি ঝোল', 'গরুর মাংস ভুনা', 'খাসির মাংস ভুনা', 'রুই মাছ ভুনা', 'ডিম ভুনা', 'ডাল', 'ভাত', 'সবজি', 'খিচুড়ি', 'রুটি', 'আলু ভর্তা'];
 var store = null, loaded = false, loading = false;
@@ -152,6 +157,7 @@ function setDate(d) {
     if (!d) { render(); return; }
     if (!canDate(d)) { toast('এই মাসে আপনার অ্যাক্সেস নেই', 'error'); render(); return; }
     date = d; var p = d.split('-').map(Number); fmYear = p[0]; fmMonth = p[1] - 1;
+    if (B.state) { B.state.selectedYear = fmYear; B.state.selectedMonth = fmMonth; }
     if (B.ensureMonth) B.ensureMonth(d);
     render();
 }
@@ -219,6 +225,7 @@ function openHistoryDay(d) {
     if (role() === 'member') return;
     if (!canDate(d)) { toast('এই মাসে আপনার অ্যাক্সেস নেই', 'error'); return; }
     date = d; var p = d.split('-').map(Number); fmYear = p[0]; fmMonth = p[1] - 1;
+    if (B.state) { B.state.selectedYear = fmYear; B.state.selectedMonth = fmMonth; }
     if (B.ensureMonth) B.ensureMonth(d);
     if (isMain()) { tab = 'menu'; viewOnly = true; } else { tab = 'menu'; viewOnly = false; }
     editSlot = null;
@@ -231,36 +238,17 @@ function tabsHtml() {
         : [['menu', 'খাবার মেনু'], ['history', 'খাবার মেনুর হিস্ট্রি']];
     var btn = function (t, label) {
         var on = tab === t || (t === 'add' && tab === 'menu' && viewOnly);
-        return '<button onclick="FOODMENU.setTab(\'' + t + '\')" style="flex:1;height:42px;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer;border:1.5px solid #059669;' +
-            (on ? 'background:#059669;color:#fff' : 'background:#fff;color:#047857') + '">' + label + '</button>';
+        return '<button onclick="FOODMENU.setTab(\'' + t + '\')" style="flex:1;height:38px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;box-sizing:border-box;border:1.5px solid ' + (on ? '#0F766E' : '#D1D5DB') + ';' +
+            (on ? 'background:#0F766E;color:#fff' : 'background:#fff;color:#0F766E') + '">' + label + '</button>';
     };
-    return '<div style="display:flex;gap:10px">' + btn(pair[0][0], pair[0][1]) + btn(pair[1][0], pair[1][1]) + '</div>';
-}
-function monthScrollHtml() {
-    var am = allowedMonths();
-    var years = [];
-    if (am && am.length) { am.forEach(function (k) { var y = +k.slice(0, 4); if (years.indexOf(y) === -1) years.push(y); }); }
-    else { var cy = new Date().getFullYear(); for (var y = cy - 2; y <= cy + 2; y++) years.push(y); }
-    if (years.indexOf(fmYear) === -1) years.push(fmYear);
-    years.sort();
-    var chips = '';
-    years.forEach(function (y) {
-        for (var m = 0; m < 12; m++) {
-            var key = y + '-' + String(m + 1).padStart(2, '0');
-            if (am && am.indexOf(key) === -1) continue;
-            var on = y === fmYear && m === fmMonth;
-            chips += '<button data-fm-month="' + key + '" onclick="FOODMENU.setMonth(' + y + ',' + m + ')" style="flex-shrink:0;height:38px;padding:0 18px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid ' +
-                (on ? '#059669;background:#059669;color:#fff' : '#E2E8F0;background:#fff;color:#334155') + '">' + MONTHS[m] + (y !== new Date().getFullYear() ? ' ' + bn(y) : '') + '</button>';
-        }
-    });
-    return '<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm" style="padding:10px"><div id="fm-month-scroll" class="no-scrollbar" style="display:flex;gap:8px;overflow-x:auto;touch-action:pan-x;padding-bottom:2px">' + chips + '</div></div>';
+    return '<div style="display:flex;gap:8px">' + btn(pair[0][0], pair[0][1]) + btn(pair[1][0], pair[1][1]) + '</div>';
 }
 function boxHead(title, sub) {
-    return '<div style="background:#059669;color:#fff;text-align:center;padding:14px 12px;border-radius:24px 24px 0 0"><div style="font-size:17px;font-weight:800">' + title + '</div>' +
-        (sub ? '<div style="font-size:11px;opacity:.9;margin-top:2px">' + sub + '</div>' : '') + '</div>';
+    return '<div style="background:#059669;color:#fff;text-align:center;height:60px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px;border-radius:24px 24px 0 0"><div style="font-size:16px;font-weight:800;line-height:1.35">' + title + '</div>' +
+        (sub ? '<div style="font-size:11px;opacity:.9;margin-top:1px;line-height:1.4">' + sub + '</div>' : '') + '</div>';
 }
 function boxWrap(head, body) {
-    return '<div class="bg-white shadow-sm" style="border:2px solid #059669 !important;border-radius:24px;overflow:hidden">' + head + '<div style="padding:14px">' + body + '</div></div>';
+    return '<div class="bg-white shadow-sm" style="border:2px solid #059669 !important;border-radius:24px;overflow:hidden">' + head + '<div style="padding:16px">' + body + '</div></div>';
 }
 function mealOffDay(d) { return B.mealOff ? B.mealOff(d) : false; }
 function slotOff(d, slot) { return B.slotOff ? B.slotOff(d, slot) : mealOffDay(d); }
@@ -268,33 +256,31 @@ function slotOff(d, slot) { return B.slotOff ? B.slotOff(d, slot) : mealOffDay(d
 function menuTabHtml() {
     var off = mealOffDay(date);
     var menu = store.menus[date] || {};
-    var dateBox = '<div style="display:flex;gap:10px">' +
-        '<label style="flex:1.25;background:#F0FDF4;border:1.5px solid #059669;border-radius:14px;padding:8px 12px;text-align:center;cursor:pointer;position:relative">' +
-        '<span style="display:block;font-size:10px;color:#94A3B8;font-weight:700">তারিখ</span>' +
-        '<span style="font-size:15px;font-weight:800;color:#0F172A">📅 ' + dateBn(date) + ' ▾</span>' +
+    var dateBox = '<div style="display:flex;gap:8px">' +
+        '<label style="flex:1;min-width:0;height:42px;box-sizing:border-box;background:#fff;border:1px solid #D1D5DB;border-radius:16px;padding:0 12px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative">' +
+        '<span style="font-size:14px;font-weight:700;color:#DC2626;white-space:nowrap">📅 ' + dateBn(date) + ' ▾</span>' +
         '<input type="date" value="' + date + '" onchange="FOODMENU.setDate(this.value)" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%"></label>' +
-        '<div style="flex:1;background:#EEF2F7;border-radius:14px;padding:8px 12px;text-align:center">' +
-        '<span style="display:block;font-size:10px;color:#94A3B8;font-weight:700">বার</span>' +
-        '<span style="font-size:15px;font-weight:800;color:#0F172A">' + weekday(date) + '</span></div></div>' +
-        '<div style="text-align:center;font-size:11px;color:#059669;font-weight:700;margin-top:6px">তারিখের বক্সে ক্লিক করলেই তারিখ সিলেক্ট করা যাবে</div>';
+        '<div style="width:128px;flex-shrink:0;height:42px;box-sizing:border-box;background:#fff;border:1px solid #D1D5DB;border-radius:16px;display:flex;align-items:center;justify-content:center">' +
+        '<span style="font-size:14px;font-weight:800;color:#1F2937">' + weekday(date) + '</span></div></div>';
     var body;
-    if (off) {
-        body = '<div style="background:#FEE2E2;border:1.5px solid #FCA5A5;border-radius:18px;text-align:center;padding:34px 12px;margin-top:12px">' +
-            '<div style="font-size:24px;font-weight:800;color:#DC2626">মিল OFF</div>' +
-            '<div style="font-size:12px;color:#B91C1C;margin-top:4px">এই দিন সারাদিনের মিল অফ ছিল</div></div>' +
-            '<div style="text-align:center;font-size:11px;color:#64748B;margin-top:10px">মিল OFF দিনে মেনু সিলেক্ট করতে হবে না</div>';
+    if (!canDate(date)) {
+        body = '<div style="background:#F1F5F9;border:1.5px solid #E2E8F0;border-radius:16px;text-align:center;padding:12px 10px;min-height:71px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;margin-top:12px;font-size:14px;font-weight:800;color:#64748B">এই মাসে আপনার অ্যাক্সেস নেই</div>';
+    } else if (off) {
+        body = '<div style="background:#FEE2E2;border:1.5px solid #FCA5A5;border-radius:16px;text-align:center;padding:12px 10px;min-height:71px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:12px">' +
+            '<div style="font-size:15px;font-weight:800;color:#DC2626">মিল OFF</div>' +
+            '<div style="font-size:10.5px;color:#B91C1C;margin-top:2px">এই দিন সারাদিনের মিল অফ ছিল</div></div>';
     } else {
-        body = SLOTS.map(function (s) {
+        body = '<div style="margin-top:4px"></div>' + SLOTS.map(function (s) {
             var list = menu[s[0]] || [];
             var txt = slotOff(date, s[0]) ? '<span style="color:#DC2626;font-weight:800">মিল OFF</span>' : (list.length ? esc(menuText(list)) : '<span style="color:#94A3B8">মেনু সিলেক্ট করুন</span>');
             var click = (!viewOnly && !isMain()) ? ' onclick="FOODMENU.openSlot(\'' + s[0] + '\')" style="cursor:pointer;' : ' style="';
-            return '<div' + click + 'display:flex;align-items:center;gap:12px;border:1.5px solid #E2E8F0;border-radius:16px;padding:12px 14px;margin-top:12px;background:#fff">' +
-                '<span style="width:38px;height:38px;border-radius:50%;background:' + s[3] + ';display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">' + s[2] + '</span>' +
-                '<span style="min-width:0"><span style="display:block;font-size:15px;font-weight:800;color:#0F172A">' + s[1] + '</span>' +
-                '<span style="display:block;font-size:13px;color:#475569;margin-top:2px">' + txt + '</span></span></div>';
+            return '<div' + click + 'display:flex;align-items:center;gap:12px;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 14px;min-height:46px;box-sizing:border-box;margin-top:8px;background:#fff">' +
+                '<span style="width:34px;height:34px;border-radius:50%;background:' + s[2] + ';display:flex;align-items:center;justify-content:center;flex-shrink:0">' + SLOT_ICON[s[0]] + '</span>' +
+                '<span style="min-width:0"><span style="display:block;font-size:14px;font-weight:800;color:#0F172A">' + s[1] + '</span>' +
+                '<span style="display:block;font-size:12.5px;color:#475569;margin-top:1px">' + txt + '</span></span></div>';
         }).join('');
     }
-    return boxWrap(boxHead('খাবার মেনু'), dateBox + body);
+    return boxWrap(boxHead('খাবার মেনু', 'দুপুর, রাত ও সকালের মেনু সিলেক্ট করুন'), dateBox + body);
 }
 function slotEditorHtml() {
     var s = SLOTS.filter(function (x) { return x[0] === editSlot; })[0];
@@ -302,24 +288,24 @@ function slotEditorHtml() {
     draftSel.forEach(function (n) { if (all.indexOf(n) === -1) all.push(n); });
     var rows = all.map(function (name) {
         var on = draftSel.indexOf(name) !== -1;
-        return '<button onclick="FOODMENU.toggleItem(\'' + esc(name).replace(/'/g, "\\'") + '\')" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid ' + (on ? '#059669' : '#E2E8F0') + ';background:' + (on ? '#ECFDF5' : '#fff') + ';border-radius:14px;padding:11px 14px;margin-top:8px;cursor:pointer">' +
+        return '<button onclick="FOODMENU.toggleItem(\'' + esc(name).replace(/'/g, "\\'") + '\')" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid ' + (on ? '#059669' : '#E2E8F0') + ';background:' + (on ? '#ECFDF5' : '#fff') + ';border-radius:14px;padding:11px 14px;min-height:46px;box-sizing:border-box;margin-top:8px;cursor:pointer">' +
             '<span style="width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;' + (on ? 'background:#059669;color:#fff' : 'border:2px solid #CBD5E1;color:transparent') + '">✓</span>' +
             '<span style="font-size:14px;font-weight:' + (on ? '800' : '600') + ';color:#0F172A">' + esc(name) + '</span></button>';
     }).join('');
-    var body = '<button onclick="FOODMENU.backSlot()" style="background:#0F172A;color:#fff;border:none;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer">← ফিরুন</button>' +
+    var body = '<button onclick="FOODMENU.backSlot()" style="height:34px;background:#0F172A;color:#fff;border:none;border-radius:999px;padding:0 16px;font-size:12px;font-weight:800;cursor:pointer">← ফিরুন</button>' +
         '<div style="font-size:12px;color:#64748B;font-weight:700;margin-top:10px">' + dateBn(date) + ' · ' + weekday(date) + '</div>' + rows +
         '<div style="display:flex;align-items:center;gap:10px;margin:16px 0 4px"><span style="flex:1;border-top:1px solid #E2E8F0"></span><span style="font-size:11px;color:#94A3B8;font-weight:700">অথবা নিজে লিখুন</span><span style="flex:1;border-top:1px solid #E2E8F0"></span></div>' +
-        '<div style="display:flex;gap:8px"><input id="fm-manual" type="text" placeholder="নতুন খাবারের নাম লিখুন" style="flex:1;min-width:0;border:1.5px solid #CBD5E1;border-radius:12px;padding:11px 12px;font-size:14px;outline:none">' +
-        '<button onclick="FOODMENU.addManual()" style="background:#059669;color:#fff;border:none;border-radius:12px;padding:0 18px;font-size:13px;font-weight:800;cursor:pointer">যোগ করুন</button></div>' +
+        '<div style="display:flex;gap:8px"><input id="fm-manual" type="text" placeholder="নতুন খাবারের নাম লিখুন" style="flex:1;min-width:0;height:46px;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 12px;font-size:14px;outline:none">' +
+        '<button onclick="FOODMENU.addManual()" style="height:46px;background:#059669;color:#fff;border:none;border-radius:14px;padding:0 16px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap">যোগ করুন</button></div>' +
         '<div style="border:1.5px dashed #6EE7B7;background:#F0FDF4;border-radius:14px;text-align:center;padding:12px;margin-top:14px">' +
         '<div style="font-size:10px;color:#94A3B8;font-weight:700">PDF-এ এভাবে আসবে</div>' +
         '<div style="font-size:15px;font-weight:800;color:#0F172A;margin-top:3px">' + (draftSel.length ? esc(menuText(draftSel)) : '—') + '</div></div>' +
-        '<button onclick="FOODMENU.saveSlot()" style="width:100%;height:46px;background:#059669;color:#fff;border:none;border-radius:999px;font-size:15px;font-weight:800;cursor:pointer;margin-top:14px">সেভ করুন</button>';
+        '<button onclick="FOODMENU.saveSlot()" style="width:100%;height:46px;background:#059669;color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;margin-top:14px">সেভ করুন</button>';
     return boxWrap(boxHead(s[1] + 'র মেনু', 'সেভ করা খাবার থেকে সিলেক্ট করুন'), body);
 }
 function requestTabHtml() {
     var row = function (inner) {
-        return '<div style="display:flex;align-items:center;gap:8px;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 14px;margin-top:8px;background:#fff">' + inner + '</div>';
+        return '<div style="display:flex;align-items:center;gap:8px;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 14px;min-height:46px;box-sizing:border-box;margin-top:8px;background:#fff">' + inner + '</div>';
     };
     var saved = store.items.map(function (name) {
         return row('<span style="flex:1;font-size:14px;font-weight:600;color:#0F172A">' + esc(name) + '</span>');
@@ -334,47 +320,47 @@ function requestTabHtml() {
         '<div style="border-top:1.5px solid #A7F3D0;margin:16px 0 12px"></div>' +
         '<div style="font-size:13px;font-weight:800;color:#D97706">পেন্ডিং খাবার</div>' + pending +
         '<div style="font-size:13px;font-weight:800;color:#065F46;margin-top:16px">অ্যাড খাবার</div>' +
-        '<div style="display:flex;gap:8px;margin-top:8px"><input id="fm-request-item" type="text" placeholder="নতুন খাবারের নাম লিখুন — যেমন: ইলিশ মাছ ভুনা" style="flex:1;min-width:0;border:1.5px solid #CBD5E1;border-radius:12px;padding:11px 12px;font-size:14px;outline:none">' +
-        '<button onclick="FOODMENU.requestItem()" style="background:#059669;color:#fff;border:none;border-radius:12px;padding:0 16px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap">রিকোয়েস্ট পাঠান</button></div>' +
+        '<div style="display:flex;gap:8px;margin-top:8px"><input id="fm-request-item" type="text" placeholder="নতুন খাবারের নাম লিখুন" style="flex:1;min-width:0;height:46px;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 12px;font-size:14px;outline:none">' +
+        '<button onclick="FOODMENU.requestItem()" style="height:46px;background:#059669;color:#fff;border:none;border-radius:14px;padding:0 16px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap">রিকোয়েস্ট পাঠান</button></div>' +
         '<div style="text-align:center;font-size:11.5px;color:#047857;margin-top:12px;line-height:1.7">রিকোয়েস্ট পাঠালেই খাবারটা অটোমেটিক অ্যাড হয়ে যাবে না।<br>কনফার্ম হলেই তালিকায় যোগ হবে।</div>';
     return boxWrap(boxHead('খাবার মেনু রিকোয়েস্ট', 'কি কি খাবার আছে দেখুন, নতুন খাবার রিকোয়েস্ট করুন'), body);
 }
 function addTabHtml() {
     var rows = store.items.map(function (name, idx) {
         if (editItemIdx === idx) {
-            return '<div style="display:flex;gap:8px;border:1.5px solid #059669;border-radius:14px;padding:8px;margin-top:8px;background:#F0FDF4">' +
-                '<input id="fm-edit-item" type="text" value="' + esc(name) + '" style="flex:1;min-width:0;border:1.5px solid #CBD5E1;border-radius:10px;padding:9px 10px;font-size:14px;outline:none">' +
-                '<button onclick="FOODMENU.saveEditItemMain(' + idx + ')" style="background:#059669;color:#fff;border:none;border-radius:10px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer">সেভ</button>' +
-                '<button onclick="FOODMENU.cancelEdit()" style="background:#E5E7EB;color:#334155;border:none;border-radius:10px;padding:0 12px;font-size:12px;font-weight:800;cursor:pointer">বাতিল</button></div>';
+            return '<div style="display:flex;gap:8px;border:1.5px solid #059669;border-radius:14px;padding:8px 10px;margin-top:8px;background:#F0FDF4;align-items:center">' +
+                '<input id="fm-edit-item" type="text" value="' + esc(name) + '" style="flex:1;min-width:0;height:34px;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:12px;padding:0 10px;font-size:14px;outline:none">' +
+                '<button onclick="FOODMENU.saveEditItemMain(' + idx + ')" style="background:#059669;color:#fff;border:none;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer">সেভ</button>' +
+                '<button onclick="FOODMENU.cancelEdit()" style="background:#E5E7EB;color:#334155;border:none;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer">বাতিল</button></div>';
         }
         if (delItemIdx === idx) {
             return '<div style="display:flex;align-items:center;gap:8px;border:1.5px solid #FCA5A5;background:#FEF2F2;border-radius:14px;padding:11px 14px;margin-top:8px">' +
                 '<span style="flex:1;font-size:13px;font-weight:700;color:#B91C1C">“' + esc(name) + '” ডিলিট করবেন?</span>' +
-                '<button onclick="FOODMENU.confirmDelItemMain(' + idx + ')" style="background:#DC2626;color:#fff;border:none;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:800;cursor:pointer">হ্যাঁ, ডিলিট</button>' +
-                '<button onclick="FOODMENU.cancelEdit()" style="background:#E5E7EB;color:#334155;border:none;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer">বাতিল</button></div>';
+                '<button onclick="FOODMENU.confirmDelItemMain(' + idx + ')" style="background:#DC2626;color:#fff;border:none;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer">হ্যাঁ, ডিলিট</button>' +
+                '<button onclick="FOODMENU.cancelEdit()" style="background:#E5E7EB;color:#334155;border:none;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer">বাতিল</button></div>';
         }
-        return '<div style="display:flex;align-items:center;gap:8px;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 14px;margin-top:8px;background:#fff">' +
+        return '<div style="display:flex;align-items:center;gap:8px;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 14px;min-height:46px;box-sizing:border-box;margin-top:8px;background:#fff">' +
             '<span style="flex:1;font-size:14px;font-weight:600;color:#0F172A">' + esc(name) + '</span>' +
-            '<button onclick="FOODMENU.editItemMain(' + idx + ')" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:800;cursor:pointer">এডিট</button>' +
-            '<button onclick="FOODMENU.delItemMain(' + idx + ')" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:800;cursor:pointer">ডিলিট</button></div>';
+            '<button onclick="FOODMENU.editItemMain(' + idx + ')" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer">এডিট</button>' +
+            '<button onclick="FOODMENU.delItemMain(' + idx + ')" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer">ডিলিট</button></div>';
     }).join('');
     var reqRows = (store.requests || []).map(function (r, idx) {
         if (delReqIdx === idx) {
             return '<div style="display:flex;align-items:center;gap:8px;border:1.5px solid #FCA5A5;background:#FEF2F2;border-radius:14px;padding:11px 14px;margin-top:8px">' +
                 '<span style="flex:1;font-size:13px;font-weight:700;color:#B91C1C">“' + esc(r.name) + '” রিকোয়েস্ট ডিলিট করবেন?</span>' +
-                '<button onclick="FOODMENU.confirmDelRequest(' + idx + ')" style="background:#DC2626;color:#fff;border:none;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:800;cursor:pointer">হ্যাঁ, ডিলিট</button>' +
-                '<button onclick="FOODMENU.cancelEdit()" style="background:#E5E7EB;color:#334155;border:none;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer">বাতিল</button></div>';
+                '<button onclick="FOODMENU.confirmDelRequest(' + idx + ')" style="background:#DC2626;color:#fff;border:none;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer">হ্যাঁ, ডিলিট</button>' +
+                '<button onclick="FOODMENU.cancelEdit()" style="background:#E5E7EB;color:#334155;border:none;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer">বাতিল</button></div>';
         }
-        return '<div style="display:flex;align-items:center;gap:6px;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 10px;margin-top:8px;background:#fff">' +
-            '<span style="flex:1;min-width:0;font-size:13.5px;font-weight:600;color:#0F172A">' + esc(r.name) + '</span>' +
-            '<span style="background:#FFFBEB;color:#B45309;border:1px solid #FDE68A;border-radius:999px;padding:4px 8px;font-size:9.5px;font-weight:800;white-space:nowrap">মেম্বারের রিকোয়েস্ট</span>' +
-            '<button onclick="FOODMENU.confirmRequest(' + idx + ')" style="background:#059669;color:#fff;border:none;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap">কনফার্ম করুন</button>' +
-            '<button onclick="FOODMENU.delRequest(' + idx + ')" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer">ডিলিট</button></div>';
+        return '<div style="display:flex;align-items:center;gap:8px;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 14px;min-height:46px;box-sizing:border-box;margin-top:8px;background:#fff">' +
+            '<span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:600;color:#0F172A">' + esc(r.name) + '</span>' +
+            '<span style="display:inline-block;background:#FFFBEB;color:#B45309;border:1px solid #FDE68A;border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;white-space:nowrap;margin-top:2px">মেম্বারের রিকোয়েস্ট</span></span>' +
+            '<button onclick="FOODMENU.confirmRequest(' + idx + ')" style="background:#059669;color:#fff;border:none;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">কনফার্ম করুন</button>' +
+            '<button onclick="FOODMENU.delRequest(' + idx + ')" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer">ডিলিট</button></div>';
     }).join('');
-    var head = '<div style="background:#059669;color:#fff;text-align:center;padding:14px 12px;border-radius:24px 24px 0 0"><div style="font-size:17px;font-weight:800">খাবার অ্যাড / এডিট</div>' +
-        '<span style="display:inline-block;background:#FACC15;color:#713F12;font-size:10px;font-weight:800;border-radius:999px;padding:2px 12px;margin-top:5px">শুধু মেইন এডমিন</span></div>';
-    var body = '<div style="display:flex;gap:8px"><input id="fm-new-item" type="text" placeholder="নতুন খাবারের নাম লিখুন" style="flex:1;min-width:0;border:1.5px solid #CBD5E1;border-radius:12px;padding:11px 12px;font-size:14px;outline:none">' +
-        '<button onclick="FOODMENU.addItemMain()" style="background:#059669;color:#fff;border:none;border-radius:12px;padding:0 18px;font-size:13px;font-weight:800;cursor:pointer">অ্যাড করুন</button></div>' + rows + reqRows +
+    var head = '<div style="background:#059669;color:#fff;text-align:center;height:60px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px;border-radius:24px 24px 0 0"><div style="font-size:16px;font-weight:800;line-height:1.35">খাবার অ্যাড / এডিট</div>' +
+        '<span style="display:inline-block;background:#FACC15;color:#713F12;font-size:10px;font-weight:800;border-radius:999px;padding:1px 12px;margin-top:2px;line-height:1.4">শুধু মেইন এডমিন</span></div>';
+    var body = '<div style="display:flex;gap:8px"><input id="fm-new-item" type="text" placeholder="নতুন খাবারের নাম লিখুন" style="flex:1;min-width:0;height:46px;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 12px;font-size:14px;outline:none">' +
+        '<button onclick="FOODMENU.addItemMain()" style="height:46px;background:#059669;color:#fff;border:none;border-radius:14px;padding:0 16px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap">অ্যাড করুন</button></div>' + rows + reqRows +
         ((store.requests || []).length ? '<div style="text-align:center;font-size:11px;color:#047857;margin-top:12px;line-height:1.7">রিকোয়েস্টের খাবারের পাশে এডিটের বদলে কনফার্ম করুন অপশন থাকবে।<br>কনফার্মে ক্লিক করলেই খাবারটা অ্যাড হয়ে যাবে।</div>' : '') +
         '<div style="text-align:center;font-size:11px;color:#64748B;margin-top:12px;line-height:1.7">মেইন এডমিন যেকোনো সময় খাবার অ্যাড / এডিট / ডিলিট করতে পারবেন।<br>সাব-এডমিন নতুন খাবার লিখে সেভ করলে সেটাও এই তালিকায় অটোমেটিক যোগ হয়ে যাবে।</div>';
     return boxWrap(head, body);
@@ -399,24 +385,33 @@ function historyHtml() {
                 return '<div style="font-size:11.5px;color:#334155;line-height:1.6"><b style="color:#047857">' + s[1] + ':</b> ' + txt + '</div>';
             }).join('') + '</div>';
         }
-        cards += '<div data-fm-day="' + ds + '"' + (role() === 'member' ? '' : ' onclick="FOODMENU.openHistoryDay(\'' + ds + '\')"') + ' style="' + (role() === 'member' ? '' : 'cursor:pointer;') + 'border:' + (isToday ? '2px solid #059669' : '1.5px solid #E2E8F0') + ';border-radius:18px;overflow:hidden;margin-top:8px;background:#fff">' +
-            '<div style="background:#EEF2F7;display:flex;align-items:center;gap:7px;padding:5px 12px">' +
-            '<span style="font-size:12.5px;font-weight:800;color:#0F172A">📅 ' + bn(d) + ' ' + MONTHS[fmMonth] + '</span>' +
+        var hasMenu = SLOTS.some(function (x) { return (menu[x[0]] || []).length; });
+        var dateColor = mealOffDay(ds) ? '#DC2626' : hasMenu ? '#059669' : (ds > t ? '#94A3B8' : '#000000');
+        cards += '<div data-fm-day="' + ds + '"' + (role() === 'member' ? '' : ' onclick="FOODMENU.openHistoryDay(\'' + ds + '\')"') + ' style="' + (role() === 'member' ? '' : 'cursor:pointer;') + 'border:2px solid ' + (isToday ? '#059669' : '#E5E7EB') + ';border-radius:16px;overflow:hidden;margin-top:12px;background:#fff">' +
+            '<div style="background:#F1F5F9;display:flex;align-items:center;gap:7px;padding:5px 12px;font-size:12px">' +
+            '<span style="font-weight:700;color:' + dateColor + '">📅 ' + bn(d) + ' ' + MONTHS[fmMonth] + ', ' + bn(fmYear) + '</span>' +
             (isToday ? '<span style="background:#059669;color:#fff;font-size:9.5px;font-weight:800;border-radius:999px;padding:1px 9px">আজ</span>' : '') +
-            '<span style="margin-left:auto;font-size:11px;color:#64748B;font-weight:700">' + weekday(ds) + ' ›</span></div>' + inner + '</div>';
+            '<span style="margin-left:auto;color:#64748B">' + weekday(ds) + '</span></div>' + inner + '</div>';
     }
-    /* fix618: নমুনা ২২ — পেছনে বড় পেজ/বক্স নেই, হেডিংয়ে বক্স নেই; হেডলাইন ও সাবলেখা ছোট */
-    return '<div><div style="padding:2px 2px 0"><div style="font-size:20px;font-weight:800;color:#0F172A;line-height:1.3">খাবার মেনুর হিস্ট্রি</div>' +
+    /* fix619: হিস্ট্রি কার্ড মিল-এন্ট্রি কার্ডের মাপে; fix618: নমুনা ২২ — পেছনে বড় পেজ/বক্স নেই, হেডিংয়ে বক্স নেই; হেডলাইন ও সাবলেখা ছোট */
+    return '<div><div style="padding:2px 2px 0"><div style="font-size:16px;font-weight:800;color:#0F172A;line-height:1.35">খাবার মেনুর হিস্ট্রি</div>' +
         '<div style="font-size:12px;color:#64748B;margin-top:1px">কোন দিন কোন মেনু ছিল</div></div>' + cards + '</div>';
 }
 function renderPage() {
     syncRoleState(); initState(); ensureStore();
-    /* fix616: হিস্ট্রিতে নিচের মাস স্ক্রল নেই — উপরের বছর/মাস সিলেক্টরই হিস্ট্রির মাস ঠিক করবে */
-    if (tab === 'history' && B.state && typeof B.state.selectedYear === 'number' && typeof B.state.selectedMonth === 'number') {
-        fmYear = B.state.selectedYear; fmMonth = B.state.selectedMonth;
+    /* fix619: নিচে আলাদা মাস বক্স নেই — উপরের বছর/মাস সিলেক্টরই মেনু ও হিস্ট্রির মাস ঠিক করবে */
+    if (B.state && typeof B.state.selectedYear === 'number' && typeof B.state.selectedMonth === 'number' && (tab === 'history' || tab === 'menu')) {
+        if (fmYear !== B.state.selectedYear || fmMonth !== B.state.selectedMonth) {
+            fmYear = B.state.selectedYear; fmMonth = B.state.selectedMonth;
+            if (tab === 'menu' && !viewOnly) {
+                var key0 = fmYear + '-' + String(fmMonth + 1).padStart(2, '0');
+                var t0 = today();
+                date = t0.slice(0, 7) === key0 ? t0 : key0 + '-01';
+                if (B.ensureMonth) B.ensureMonth(date);
+            }
+        }
     }
     var html = '<div style="display:flex;flex-direction:column;gap:12px">' + tabsHtml();
-    if (tab === 'menu') html += monthScrollHtml();
     if (editSlot) html += slotEditorHtml();
     else if (tab === 'history') html += historyHtml();
     else if (tab === 'add' && isMain()) html += addTabHtml();
@@ -425,11 +420,6 @@ function renderPage() {
     html += '</div>';
     setTimeout(function () { try {
         var key = fmYear + '-' + String(fmMonth + 1).padStart(2, '0');
-        var sc = document.getElementById('fm-month-scroll');
-        if (sc) {
-            var btn = sc.querySelector('[data-fm-month="' + key + '"]');
-            if (btn) sc.scrollLeft = Math.max(0, btn.offsetLeft - sc.clientWidth / 2 + btn.clientWidth / 2);
-        }
         if (tab === 'history') {
             var t = today();
             if (t.slice(0, 7) === key) {
