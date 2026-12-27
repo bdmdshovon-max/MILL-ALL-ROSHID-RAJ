@@ -13383,7 +13383,12 @@ width: 2rem;
         const totalDeducted = -totalDelta;
         const billTxt = totalDeducted > 0 ? `মিল বিল ৳${totalDeducted}` : totalDeducted < 0 ? `চার্জ কমল ৳${-totalDeducted}` : 'কোনো পরিবর্তন হয়নি';
         if (totalOn === 0 && totalGuests === 0) {
-
+            const _today = getTodayStr();
+            const _isToday = date === _today;
+            gcPostNotice((_isToday ? 'আজ সারাদিনের মিল OFF' : formatDateBN(date) + ' সারাদিনের মিল OFF'),
+                { k: 'allday-off', key: 'allday-off:' + date,
+                  title: _isToday ? 'আজ সারাদিনের মিল OFF' : 'সারাদিনের মিল OFF',
+                  body: (_isToday ? 'আজ সারাদিনের মিল OFF।' : formatDateBN(date) + ' সারাদিনের মিল OFF।') + '\nদুপুর, রাত ও সকাল — কোনো বেলারই মিল হবে না।' });
             showToast(
             anyChanged
                 ? 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে। কাটা চার্জ সরানো হলো।'
@@ -14074,7 +14079,7 @@ width: 2rem;
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=601';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=602';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
         sc.onerror = () => { window.__gcLoading = 0; showToast('গ্রুপ চ্যাট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -18953,11 +18958,11 @@ width: 2rem;
         if (kind === 'mealoff') {
             const slotBox = (label) => `<div class="flex-1 rounded-2xl py-3" style="background:#FFF7F7;border:1px solid #FECDD3"><div class="text-sm font-extrabold text-slate-800">${label}</div><div class="text-sm font-extrabold" style="color:#E11D48">OFF</div></div>`;
             return `<div data-entry-popup="mealoff" class="text-center space-y-4" style="padding:28px 22px">
-                ${iconCircle('🚫', '#FFF1F2', '#FECDD3')}
-                <h3 class="font-extrabold" style="font-size:25px;color:#BE123C">আজ সারাদিনের মিল OFF</h3>
-                <div>${datePill(today, '#BE123C', '#FFF1F2', '#FECDD3')}</div>
+                <div class="mx-auto flex items-center justify-center rounded-full" style="width:84px;height:84px;background:#FEF2F2;border:1.5px solid #DC2626;color:#DC2626"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="7.5" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></div>
+                <h3 class="font-extrabold" style="font-size:25px;color:#DC2626">আজ সারাদিনের মিল OFF</h3>
+                <div>${datePill(today, '#DC2626', '#FEF2F2', '#FECACA')}</div>
                 <div class="flex gap-2.5">${slotBox('দুপুর')}${slotBox('রাত')}${slotBox('সকাল')}</div>
-                <p class="font-bold text-slate-900" style="font-size:15px">আজ কোনো বেলার মিল চলবে না।</p>
+                <p class="font-bold text-slate-900" style="font-size:15px;line-height:1.6">আজ সারাদিনের মিল OFF।<br>দুপুর, রাত ও সকাল — কোনো বেলারই মিল হবে না।</p>
                 ${popupTimerHtml()}
                 ${okBtn}
             </div>`;
