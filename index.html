@@ -3992,7 +3992,7 @@ width: 2rem;
     const SAVED_TAB_KEY = 'mess_tab_v1';
     const SESSION_FLAG_KEY = 'mess_session_v1';
 
-    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting', 'balanceaddminus', 'bazarlist', 'bazarlistpdf', 'pdfhub', 'groupchat', 'foodmenu'];
+    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting', 'balanceaddminus', 'bazarlist', 'bazarlistpdf', 'pdfhub', 'hisabpdf', 'groupchat', 'foodmenu'];
     const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory', 'idcards', 'membercardscan'];
     const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome', 'myidcard', 'newspaper', 'prayer', 'groupchat', 'foodmenu'];
     const GUEST_MEAL_EXTRA_FEE = 10;
@@ -10406,7 +10406,6 @@ width: 2rem;
             if (toast && toast.parentElement) toast.remove();
         }, 3800);
     }
-    // fix496: ম্যানুয়াল পপ-আপে ১০ সেকেন্ডের টাইমার — কিছু না করলে নিজে বন্ধ
     let popupAutoCloseInterval = null;
     function popupTimerHtml() {
         return `<div class="flex justify-center"><span class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold" style="background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412">⏱ কিছু না করলে <span data-popup-timer-count style="color:#EA580C">১০</span> সেকেন্ডে নিজে বন্ধ হবে</span></div>`;
@@ -13797,7 +13796,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=634';
+        sc.src = 'bazar/bazar-list.js?v=635';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -13811,14 +13810,18 @@ width: 2rem;
 function menuGoPdfHub() { sideMenuOpen = false; setActiveTab('pdfhub'); }
 function pdfHubGoMeal() { openMealPdfSheet(getTodayStr(), 'pdfhub'); }
 function pdfHubGoBazar() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarPdfReturn = 'hub'; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); loadBazarListModule(); setActiveTab('bazarlistpdf'); }
+function loadHisabModule(){loadBazarListModule();if(window.HISABSHEET||window.__hsLoading)return;window.__hsLoading=1;window.__HS={get state(){return state;},render:render,esc:escapeHtml,barcode:idCardBarcodeSvg,today:getTodayStr,toast:showToast,ensureMonth:ensureCollectMonthLoaded,canDate:d=>!subAdminDateBlocked(d,1),safeDate:d=>subAdminDateBlocked(d,1)?getDefaultDateForMonth(state.selectedYear,state.selectedMonth):d,goTab:t=>setActiveTab(t),sheetHub:()=>setSheetTab('hub'),members:()=>sortMembersBySerial(getApprovedMembers()),serial:getMemberSerial,summary:getMemberMonthSummary,slice:monthArraysOrEmpty,logo:()=>renderMessLogo('w-12 h-12','rounded-2xl')};const sc=document.createElement('script');sc.src='hisab/hisab-sheet.js?v=635';sc.onload=()=>{window.__hsLoading=0;render();};sc.onerror=()=>{window.__hsLoading=0;showToast('হিসাব শিট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};document.head.appendChild(sc);}
+function pdfHubGoHisab(){sideMenuOpen=false;state.hisabReturn='hub';if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getDefaultDateForMonth(state.selectedYear,state.selectedMonth);loadHisabModule();setActiveTab('hisabpdf');}
+function menuGoHisabPdf(){sideMenuOpen=false;state.hisabReturn='home';if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getTodayStr();loadHisabModule();setActiveTab('hisabpdf');}
+function renderHisabTab(link){if(!window.HISABSHEET){loadHisabModule();return '<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">হিসাব শিট লোড হচ্ছে…</div>';}return window.HISABSHEET.renderPage(link,state.hisabReturn);}
 function renderPdfHub(link) {
     const ic = c => `<span style="width:56px;height:56px;border-radius:50%;background:${c};color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg></span>`;
-    const card = (at, c, t, sub) => `<button ${at} style="flex:1;background:#fff;border:2px solid ${c};border-radius:16px;padding:20px 10px;cursor:pointer;text-align:center">${ic(c)}<div style="font-size:19px;font-weight:800;color:#0F172A;margin-top:12px">${t}</div><div style="font-size:12px;color:#64748B;margin-top:5px;line-height:1.5">${sub}</div></button>`;
+    const card = (at, c, t, sub) => `<button ${at} style="flex:1;background:#fff;border:2px solid ${c};border-radius:16px;padding:20px 10px;cursor:pointer;text-align:center;min-height:154px;box-sizing:border-box">${ic(c)}<div style="font-size:19px;font-weight:800;color:#0F172A;margin-top:12px">${t}</div><div style="font-size:12px;color:#64748B;margin-top:5px;line-height:1.5">${sub}</div></button>`;
     return `<div class="space-y-4 animate-fade-up">
 ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← হোমে ফিরুন</button>'}
 <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:14px;box-shadow:0 1px 3px rgba(15,23,42,.06)">
-<div style="background:#059669;color:#fff;text-align:center;font-size:20px;font-weight:800;border-radius:12px;padding:14px 10px">মিলশিট ও বাজার PDF</div>
-<div style="display:flex;gap:12px;margin-top:14px">${card(link?'data-fn-click="setSheetTab" data-args-click="s:meal"':'data-fn-click="pdfHubGoMeal"', '#059669', 'মিলশিট PDF', 'যেকোনো তারিখের মিলশিট দেখুন ও PDF নিন')}${card(link?'data-fn-click="setSheetTab" data-args-click="s:bazar"':'data-fn-click="pdfHubGoBazar"', '#EA580C', 'বাজার PDF', 'বাজার তালিকার PDF দেখুন ও ডাউনলোড করুন')}</div>
+<div style="background:#059669;color:#fff;text-align:center;font-size:20px;font-weight:800;border-radius:12px;padding:14px 10px">মিলশিট, বাজার ও হিসাব PDF</div>
+<div style="display:flex;gap:12px;margin-top:14px">${card(link?'data-fn-click="setSheetTab" data-args-click="s:meal"':'data-fn-click="pdfHubGoMeal"', '#059669', 'মিলশিট PDF', 'যেকোনো তারিখের মিলশিট দেখুন ও PDF নিন')}${card(link?'data-fn-click="setSheetTab" data-args-click="s:bazar"':'data-fn-click="pdfHubGoBazar"', '#EA580C', 'বাজার PDF', 'বাজার তালিকার PDF দেখুন ও ডাউনলোড করুন')}</div><div style="display:flex;gap:12px;margin-top:12px">${card(link?'data-fn-click="setSheetTab" data-args-click="s:hisab"':'data-fn-click="pdfHubGoHisab"', '#2563EB', 'হিসাব শিট PDF', 'সকল মেম্বারের মাসের হিসাব দেখুন ও PDF ডাউনলোড করুন')}<div style="flex:1"></div></div>
 </div>
     </div>`;
 }
@@ -13870,7 +13873,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         }
         saveData();
     }
-    function setSheetTab(tab) { sheetTab = tab === 'bazar' ? 'bazar' : tab === 'meal' ? 'meal' : 'hub'; if (sheetTab === 'bazar') { state.bazarListDate = state.mealPdfDate || getTodayStr(); loadBazarListModule(); } render(); }
+    function setSheetTab(tab) { sheetTab = ['bazar','meal','hisab'].includes(tab) ? tab : 'hub'; if (sheetTab === 'bazar') { state.bazarListDate = state.mealPdfDate || getTodayStr(); loadBazarListModule(); } if (sheetTab === 'hisab') loadHisabModule(); render(); }
     function renderAdminMealPdf() { loadBazarListModule();
         const dateStr = subAdminDateBlocked(state.mealPdfDate, 1) ? getDefaultDateForMonth(state.selectedYear, state.selectedMonth) : state.mealPdfDate;
         if (!dateStr) return renderAdminMealHistory();
@@ -14066,6 +14069,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const psB=(bg,at,d,t)=>`<button ${at} style="width:118px;height:34px;border:none;border-radius:999px;background:${bg};color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>${t}</button>`;
         const pI='M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z',sI='M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2';
         if(sheetTab==='hub')return `<div class="min-h-screen bg-stone-100"><div class="mx-auto px-4 py-5 space-y-5" style="max-width:412px"><div class="meal-pdf-screen-only text-center space-y-1"><div class="flex justify-center">${renderMessLogo('w-12 h-12','rounded-2xl')}</div><h1 class="font-extrabold text-slate-900 text-lg">${escapeHtml(state.messName)}</h1><p class="text-xs text-slate-500">${escapeHtml(state.messSubtitle)}</p></div>${renderPdfHub(1)}</div></div>`;
+        if(sheetTab==='hisab')return `<div class="min-h-screen bg-stone-100"><div class="max-w-5xl mx-auto px-4 py-5">${renderHisabTab(1)}</div></div>`;
         return `
                 <div class="min-h-screen bg-stone-100">
                     <div class="max-w-5xl mx-auto px-4 py-5 space-y-5">
@@ -16867,7 +16871,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             { fn: 'menuGoAdminMemberAccounts', label: 'মেম্বার হিসাব', icon: ICONS.wallet, color: '#0D9488' },
             { fn: 'menuGoAdminMemberInfo', label: 'মেম্বার মোবাইল নাম্বার', icon: ICONS.users, color: '#7C3AED' },
             { fn: 'menuGoAdminBalanceAddMinus', label: 'মেম্বার ব্যালেন্স অ্যাড/মাইনাস', icon: ICONS.wallet, color: '#059669', wide: true },
-            { fn: 'menuGoPdfHub', label: 'মিলশিট ও বাজার PDF', icon: printerIcon, color: '#059669' },
+            { fn: 'menuGoPdfHub', label: 'মিলশিট, বাজার ও হিসাব PDF', icon: printerIcon, color: '#059669' },
             { fn: 'menuGoMealSheetScan', label: 'মিলশীট ও বাজার স্ক্যান', icon: barcodeIcon, color: '#4F46E5' },
             { fn: 'menuGoAdminFoodQuality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
             { fn: 'menuGoFoodMenu', label: 'খাবার মেনু', icon: ICONS.utensils, color: '#059669' },
@@ -17234,7 +17238,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
     // কার্ডের মাপ হুবহু ATM/CR80: 85.60mm × 53.98mm (অনুপাত 85.6/53.98),
     // প্রিভিউ/PNG/প্রিন্ট/PDF সব জায়গায় একই অনুপাত, ছোট-বড় নয়।
     // বারকোড: Code 128 (subset B), বাইরের লাইব্রেরি ছাড়া নিজস্ব এনকোডার।
-    // কোডের ফরম্যাট: AR-<রুমের সংখ্যা>-<সিরিয়াল ২ অঙ্ক>-<user id হ্যাশ ৪ অক্ষর>
     // যেমন AR-110-05-K7X2। হ্যাশ থাকায় পরে অন্য মেম্বার একই রুম+সিরিয়াল
     // পেলেও পুরনো কার্ড তার সঙ্গে মিলবে না। রুম/সিরিয়াল বদলালে নতুন
     // কার্ড ডাউনলোড করতে হবে (পুরনো কার্ড আর মিলবে না)।
@@ -17305,7 +17308,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         return '<svg viewBox="0 0 ' + total + ' ' + height + '" preserveAspectRatio="none" style="display:block;width:100%;height:' + cssHeight + '" aria-hidden="true"><rect width="' + total + '" height="' + height + '" fill="#FFFFFF"/><path d="' + path + '" fill="#111827"/></svg>';
     }
 
-    // নতুন ডিজাইনের গ্রাফিক্স: বামে হালকা ঢেউ, ডানে বৃত্ত+ডট, নিচে ঢেউ।
     function idCardGraphicsSvg(opacity) {
         let dots = '';
         for (let gx = 78.4; gx < 97; gx += 3.14)
@@ -21547,7 +21549,6 @@ ${adminPanel ? '' : `
             `;
     }
     // মেম্বার অনলাইন অবস্থা (শুধুমাত্র মেইন অ্যাডমিন দেখতে পাবেন):
-    // ও সামনে থাকলে প্রতি ৬০ সেকেন্ডে নিজের উপস্থিতি পাঠায়। সংকেতটি
     // আলাদা Firestore ডকুমেন্ট messApp/presence-এ যায় (userId -> epoch
     // ms ম্যাপ), merge দিয়ে শুধু নিজের ফিল্ডটাই বদলায় — মূল ডকুমেন্ট
     // (messApp/main) প্রতি মিনিটে আবার সেভ হয় না। SDK না থাকলে বা
@@ -21690,7 +21691,6 @@ ${adminPanel ? '' : `
             }
         } catch (e) { /* ignore */ }
     }
-    // শেষ সংকেত থেকে অবস্থা ও ডানদিকের দুই লাইনের লেখা (বাংলা সংখ্যায়)
     function presenceStatus(lastSeen, now) {
         const ts = Number(lastSeen) || 0;
         if (ts <= 0) return { online: false, line1: 'কখনো', line2: 'অনলাইন হয়নি' };
@@ -21939,6 +21939,7 @@ ${adminPanel ? '' : `
         else if (state.activeTab === 'bazarlist') content = renderBazarListTab(false);
         else if (state.activeTab === 'bazarlistpdf') content = renderBazarListTab(true);
         else if (state.activeTab === 'pdfhub') content = renderPdfHub();
+        else if (state.activeTab === 'hisabpdf') content = renderHisabTab();
         else if (state.activeTab === 'foodmenu') content = renderFoodMenuTab();
         else if (state.activeTab === 'groupchat') content = renderGroupChatTab();
         else if (state.activeTab === 'bazar') content = renderAdminBazar();
@@ -21962,7 +21963,6 @@ ${adminPanel ? '' : `
         else if (state.activeTab === 'smshistory') content = renderAdminSmsHistory();
         else content = renderAdminUsers();
         // মাস-স্কোপ (2026-12-11, সুরক্ষা): বরাদ্দের বাইরের মাসে সাব-অ্যাডমিন
-        // কোনো পেজের কনটেন্টই দেখতে পাবেন না — মাসের বার উপরে থাকায় সেখান
         // থেকে বরাদ্দ মাসে ফিরতে পারবেন (বারে শুধু বরাদ্দ মাসই দেখায়)
         if (subAdmin && state.activeTab !== 'announcement' && state.activeTab !== 'meeting' && state.activeTab !== 'balanceaddminus' && state.activeTab !== 'groupchat' && !isMonthAllocatedForUser(user, state.selectedYear, state.selectedMonth)) {
             const _noAccessMonths = formatSubAdminMonths(user);
@@ -22275,7 +22275,6 @@ ${adminPanel ? '' : `
         showMemberMealUpdatedPopup(user, savedDraft);
     }
     // এডিট: অপেক্ষমাণ পছন্দ থাকা তারিখের এডিটর আবার এডিটযোগ্য করা —
-    // লক/সুইচ নিজে যাচাই করে (বোতাম শুধু ব্যবহারযোগ্য অবস্থায় দেখায়,
     // তবুও প্রতিরক্ষা হিসেবে)। খসড়া বদলায় না, শুধু ওই তারিখের
     function editMemberMealChoice() {
         const draft = state.memberMealDraft;
@@ -22345,7 +22344,6 @@ ${adminPanel ? '' : `
         }
         rec.collected = collected === true;
         // collectedAt প্রতিবার সংগৃহীত হওয়ার সময় বদলায় — বেল/পুশের
-        // id এটা দিয়েই অনন্য (ফিরিয়ে এনে আবার সংগ্রহ করলে নতুন নোটিফিকেশন)
         rec.collectedAt = rec.collected ? Date.now() : 0;
         saveData({ months: [key], shared: false });
         if (done) done(true);
@@ -24879,7 +24877,6 @@ ${adminPanel ? '' : `
     // মেম্বার হোম, মেম্বার ট্যাব পেজ, অ্যাডমিন পেজ —
     // সব লেআউটের একদম শেষে (</main>-এর পরে) বসে। #app flex কলাম
     // (উপরের CSS) হওয়ায় ছোট পেজেও ফুটার ভিউপোর্টের একদম নিচে থাকে।
-    // অ্যাডমিনে মোবাইলে নিচের ফিক্সড নেভিগেশন বারের জন্য নিচে বাড়তি
     // ফাঁকা দিতে হয় — তাই সেখানে 'pb-20 md:pb-4' দেওয়া হয়।
     function renderPoweredByFooter(extraClass = 'pb-4') {
         return `<footer class="powered-by-footer w-full text-center pt-3 ${extraClass}">
@@ -25325,7 +25322,6 @@ ${adminPanel ? '' : `
             });
         };
         sendSoundCmds();
-        // লাইভ না থাকলে (unavailable) শেষ আপডেট ভিডিও খুলবে, LIVE ব্যাজ উঠে যাবে (fix520)।
         let livePlaying = false;
         const switchToLast = function () {
             if (showingLast) return;
@@ -25450,7 +25446,6 @@ ${adminPanel ? '' : `
         </div>`;
     }
 
-    // নামাজ আর রমজান (fix536, রমজান রঙ fix537): রাজশাহীর ওয়াক্ত নিজে হিসাব (Karachi 18°,
     // হানাফি আসর), হিজরি তারিখ নিজে হিসাব — ইন্টারনেট লাগে না
     let prayerTab = 'prayer', prayerLoc = null, prayerLocBusy = false, prayerLocAt = 0;
     try { const _pt = localStorage.getItem('prayerTab'); prayerTab = (_pt === 'ramadan' || _pt === 'quran') ? _pt : 'prayer'; prayerLoc = JSON.parse(localStorage.getItem('prayerLocV1') || 'null'); } catch (e) {}
@@ -25531,7 +25526,6 @@ ${adminPanel ? '' : `
         quranAudio.play().catch(() => { quranPlaying = ''; quranNow = 0; render(); });
         render();
     }
-    // fix590: সূরা খুললেই আয়াতের সময় আগেভাগে এনে রাখা — ক্লিকের মুহূর্তে
     // সরাসরি play() হবে, fetch-এর পর play() হলে ফোন শব্দ আটকে দিত
     function preloadQuranTs(n) {
         if (quranTsMem[n]) return Promise.resolve(quranTsMem[n]);
@@ -25847,7 +25841,6 @@ ${adminPanel ? '' : `
         ];
         const unreadNotifCount = getUnreadNotifCount();
         // মেম্বার হোম (activeTab 'home' — ঢোকার সময় এটাই থাকে): শুধু
-        // মেনু দেখায়, নিচে কোনো হিস্ট্রি/কনটেন্ট দেখায় না — মিল হিস্ট্রি
         // সবসময় নিচে খোলা থাকত বলে এটাই বদলানো হলো। মেনুর কোনো বাটনে
         // টিপ দিলে সেই আইটেমের আলাদা পেজ খোলে (মেনু গ্রিড আর থাকে না);
         // ফিরতে পেজের উপরের "← হোমে ফিরুন" বাটন।
@@ -25992,7 +25985,6 @@ ${adminPanel ? '' : `
     }
     const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
     /* */
-    // মেম্বার হেডারে শুধু সাব-অ্যাডমিন বাটন আর মেনু বাটন থাকে; প্রোফাইল,
     // লগআউট মেনু খুললে ডান দিক থেকে স্লাইড করে আসা ড্রয়ারে থাকে।
     // এটা শুধু দেখার অবস্থা (state-এ নয়, ডেটা নয়) — তাই আলাদা ভেরিয়েবল।
     let sideMenuOpen = false;
@@ -26187,9 +26179,6 @@ ${adminPanel ? '' : `
         showToast('অ্যাডমিন প্যানেলের পাসওয়ার্ড সেট করা হয়েছে।', 'success');
         render();
     }
-    // অ্যাডমিন প্যানেলের পাসওয়ার্ড বদলানো — শুধুমাত্র মেইন অ্যাডমিন,
-    // প্যানেলের ভেতরে (মিল এক্সেস পেজ)। বর্তমান পাসওয়ার্ড দিতেই হয়,
-    // তবে এই ডিভাইসে আনলক মনে রাখা থাকলে (বিশ্বস্ত ডিভাইস — ব্যবহারকারী
     // ইতিমধ্যে প্যানেলের ভেতরে) সেটা লাগে না; ডিভাইসটিই প্রমাণ।
     function changeAdminPassword(ev) {
         if (ev && ev.preventDefault) ev.preventDefault();
@@ -26458,6 +26447,7 @@ ${!viewerIsMain || drawerShowSub ? `
                     </div>
                 </div>
             </button>
+<button data-fn-click="menuGoHisabPdf" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealhistory"><div class="flex items-center gap-2.5"><span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg></span><div class="min-w-0"><div class="font-bold text-sm" style="color:#2563EB">হিসাব শিট PDF</div><div class="text-[11px] opacity-85 mt-0.5">সকল মেম্বারের মাসের হিসাব ও PDF</div></div></div></button>
 <button data-fn-click="menuGoMealSheetScan" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealsheetscan">
                 <div class="flex items-center gap-2.5">
                     <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 8v8M11 8v8M15 8v8"/></svg></span>
@@ -26790,7 +26780,6 @@ ${drawerShowMain ? `
             return;
         }
         // ব্লক করা ব্যক্তি (সাধারণ মেম্বার, সাব-অ্যাডমিন, এমনকি মেইন
-        // অ্যাডমিনও) প্যানেলের বদলে শুধু ব্লক স্ক্রিন দেখবেন। লাইসেন্সের
         // মেয়াদ শেষ হলেও একই স্ক্রিন দেখায়।
         if (isAccessBlocked(user)) {
             perfSetAppHtml(root, renderBlockedScreen(user));
@@ -26799,7 +26788,6 @@ ${drawerShowMain ? `
         // অ্যাডমিন লিংকে ইতিমধ্যে ঢুকে থাকা মেইন অ্যাডমিনের রেকর্ড আর
         // ব্লক করা রেকর্ডটি আলাদা হয়ে গেলেও (যেমন এই ডিভাইসে আলাদা
         // করে তৈরি হওয়া অ্যাডমিন রেকর্ড) ব্লকটি কার্যকর থাকবে —
-        // মেইন অ্যাডমিনের যেকোনো রেকর্ড ব্লক/মেয়াদ-শেষ থাকলেই অ্যাডমিন
         // লিংকে প্যানেলের বদলে সেই রেকর্ডের ব্লক স্ক্রিন দেখাবে।
         // (মেম্বার/পূর্ণ লিংকে এই অতিরিক্ত যাচাই চলে না।)
         if (isAdminEntry() && isMainAdmin(user)) {
@@ -26820,7 +26808,6 @@ ${drawerShowMain ? `
         let _appChanged = true;
         if (isMainAdmin(user)) {
             // মেইন অ্যাডমিন মেম্বার লিংকে ঢুকতেই পারেন না (লগইন/সেশনেই
-            // আটকানো হয়) — বাকি সব ক্ষেত্রে তিনি অ্যাডমিন প্যানেলেই থাকবেন
             _appChanged = perfSetAppHtml(root, renderAdminLayout(user));
         } else if (isSubAdminActive(user) || (isMasterAdmin(user) && state.panelMode === 'admin')) {
             // সক্রিয় সাব-অ্যাডমিন যেকোনো লিংকেই নিজের বেছে নেওয়া ভিউ
@@ -26986,7 +26973,7 @@ ${drawerShowMain ? `
         menuGoBazarListPdf: menuGoBazarListPdf,
         menuGoPdfHub: menuGoPdfHub,
         pdfHubGoMeal: pdfHubGoMeal,
-        pdfHubGoBazar: pdfHubGoBazar,
+        pdfHubGoBazar: pdfHubGoBazar, pdfHubGoHisab: pdfHubGoHisab, menuGoHisabPdf: menuGoHisabPdf,
         menuGoFoodMenu: menuGoFoodMenu,
         setSheetTab: setSheetTab,
         menuGoAdminDueMembers: menuGoAdminDueMembers,
@@ -27238,7 +27225,6 @@ ${drawerShowMain ? `
         }
     }
     document.addEventListener('click', function (ev) { if (ledgerRowClickAfterLongPress(ev)) return; dispatchDelegated('click', ev); });
-    // মেম্বার মেনু বাটনে আঙুল ছোঁয়ার সাথে সাথেই (ক্লিক/রেন্ডারের আগেই)
     // তাৎক্ষণিক বোঝা যায়; রেন্ডারের পরও শেষ টিপ দেওয়া বাটনটাই
     // ওই রঙেই থাকে, যতক্ষণ না অন্য বাটনে টিপ দেওয়া হয়
     document.addEventListener('pointerdown', function (ev) {
