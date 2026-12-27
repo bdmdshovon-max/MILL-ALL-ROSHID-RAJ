@@ -3991,9 +3991,9 @@ width: 2rem;
     const SESSION_FLAG_KEY = 'mess_session_v1';
 
 
-    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting', 'balanceaddminus', 'bazarlist', 'bazarlistpdf', 'groupchat'];
+    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting', 'balanceaddminus', 'bazarlist', 'bazarlistpdf', 'groupchat', 'foodmenu'];
     const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory', 'idcards', 'membercardscan'];
-    const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome', 'myidcard', 'newspaper', 'prayer', 'groupchat'];
+    const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome', 'myidcard', 'newspaper', 'prayer', 'groupchat', 'foodmenu'];
     const GUEST_MEAL_EXTRA_FEE = 10;
 
 
@@ -4261,9 +4261,9 @@ width: 2rem;
             const saved = JSON.parse(raw);
             if (saved && saved.userId === user.id) {
                 localStorage.setItem(key, JSON.stringify({
-                    userId: user.id,
-                    mobile: user.mobile,
-                    password: user.password
+                userId: user.id,
+                mobile: user.mobile,
+                password: user.password
                 }));
             }
             } catch (e) {   }
@@ -6343,10 +6343,10 @@ width: 2rem;
     const _fc = normalizeLinkCodes(_cloudShared.linkCodes);
     if (_fc.member || _fc.admin || _fc.sheet) state.linkCodes = _fc;
     }
-                        _fetchedSheetHash = (typeof _cloudShared.mealSheetPasswordHash === 'string') ? _cloudShared.mealSheetPasswordHash : '';
-                        _fetchedAdminHash = (typeof _cloudShared.adminPasswordHash === 'string') ? _cloudShared.adminPasswordHash : '';
-                        _fetchedAdminRecoveryHash = (typeof _cloudShared.adminRecoveryCodeHash === 'string') ? _cloudShared.adminRecoveryCodeHash : '';
-                        _fetchedLinkCodes = normalizeLinkCodes(_cloudShared.linkCodes);
+                _fetchedSheetHash = (typeof _cloudShared.mealSheetPasswordHash === 'string') ? _cloudShared.mealSheetPasswordHash : '';
+                _fetchedAdminHash = (typeof _cloudShared.adminPasswordHash === 'string') ? _cloudShared.adminPasswordHash : '';
+                _fetchedAdminRecoveryHash = (typeof _cloudShared.adminRecoveryCodeHash === 'string') ? _cloudShared.adminRecoveryCodeHash : '';
+                _fetchedLinkCodes = normalizeLinkCodes(_cloudShared.linkCodes);
     }
                 } catch (e) {   }
             }
@@ -6519,7 +6519,7 @@ width: 2rem;
             if (me && isMainAdmin(me) && !isMemberEntry()) {
             getPendingMembers().forEach(u => {
                 if (!prevPendingIds[u.id]) {
-                    appSound('pending'); showToast(`নতুন রেজিস্ট্রেশন আবেদন এসেছে: ${u.name} (${u.mobile}) — অ্যাপ্রুভের জন্য অপেক্ষা করছে।`, 'info');
+                appSound('pending'); showToast(`নতুন রেজিস্ট্রেশন আবেদন এসেছে: ${u.name} (${u.mobile}) — অ্যাপ্রুভের জন্য অপেক্ষা করছে।`, 'info');
                 }
             });
             }
@@ -7139,8 +7139,8 @@ width: 2rem;
             const raw = snap.data();
             if (raw && typeof raw.data === 'string' && raw.schemaVersion !== 2) {
                 try {
-                    legacyMainPayloadCache = JSON.parse(raw.data);
-                    legacyMainPayloadLoaded = true;
+                legacyMainPayloadCache = JSON.parse(raw.data);
+                legacyMainPayloadLoaded = true;
     return legacyMainPayloadCache;
                 } catch (e) {   }
             }
@@ -7230,9 +7230,9 @@ width: 2rem;
                 const [y, m] = parseMonthKey(k);
                 const mJson = JSON.stringify(monthPayloadFromObject(parsed, y, m));
                 return monthDocRef(y, m).set(cloudDocDataFor(k, mJson)).then(() => {
-                    storeCloudJsonFor(k, mJson);
-                    localDirtyByDoc[k] = false;
-                    pendingLocalPushByDoc[k] = false;
+                storeCloudJsonFor(k, mJson);
+                localDirtyByDoc[k] = false;
+                pendingLocalPushByDoc[k] = false;
                 });
             });
             });
@@ -8192,7 +8192,7 @@ width: 2rem;
             for (let attempt = 0; attempt < 3 && !written; attempt++) {
                 try {
     await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).set(cloudDocDataFor(CLEANUP_MONTH_KEY, monthJson));
-                    written = true;
+                written = true;
                 } catch (e) { writeErr = e; }
             }
             if (!written) throw writeErr || new Error('month doc write failed');
@@ -8406,8 +8406,8 @@ width: 2rem;
             : info && info.stage === 'balances'
                 ? 'ব্যালেন্স যাচাই মেলেনি — চিহ্ন দেওয়া হয়নি।'
                 : info && info.stage === 'post-marker-balances'
-                    ? 'চিহ্ন লেখার পর ব্যালেন্স যাচাই মেলেনি — পরের বার আবার যাচাই হবে।'
-                    : 'ক্লাউডে লেখা/যাচাইয়ের সময় সমস্যা হয়েছে — চিহ্ন দেওয়া হয়নি।';
+                ? 'চিহ্ন লেখার পর ব্যালেন্স যাচাই মেলেনি — পরের বার আবার যাচাই হবে।'
+                : 'ক্লাউডে লেখা/যাচাইয়ের সময় সমস্যা হয়েছে — চিহ্ন দেওয়া হয়নি।';
         return `
                 <div class="p-5 sm:p-6 space-y-4">
                     <div class="flex items-start justify-between gap-3">
@@ -8562,7 +8562,7 @@ width: 2rem;
             for (let attempt = 0; attempt < 3 && !written; attempt++) {
                 try {
     await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).set(cloudDocDataFor(CLEANUP_MONTH_KEY, monthJson));
-                    written = true;
+                written = true;
                 } catch (e) { writeErr = e; }
             }
             if (!written) throw writeErr || new Error('month doc write failed');
@@ -8618,9 +8618,9 @@ width: 2rem;
                 const preRaw = preMain.data();
                 const preShared = preRaw && typeof preRaw.data === 'string' ? JSON.parse(preRaw.data) : null;
                 if (preShared && preShared.dataCleanupV3 && preShared.dataCleanupV3.done
-                    && Number(preShared.dataCleanupV3.doneAt || 0) > Number((state.dataCleanupV3 && state.dataCleanupV3.doneAt) || 0)
-                    && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
-                    cleanupV3NoteGen('main', preRaw.cleanupGen);
+                && Number(preShared.dataCleanupV3.doneAt || 0) > Number((state.dataCleanupV3 && state.dataCleanupV3.doneAt) || 0)
+                && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
+                cleanupV3NoteGen('main', preRaw.cleanupGen);
     return { status: 'already-newer', readback };
                 }
             }
@@ -9005,7 +9005,7 @@ width: 2rem;
                 const payload = JSON.parse(json);
                 (payload.transactions || []).forEach(tx => {
     if (!tx || !tx.userId) return;
-                    txSum[tx.userId] = (txSum[tx.userId] || 0) + (Number(tx.amount) || 0);
+                txSum[tx.userId] = (txSum[tx.userId] || 0) + (Number(tx.amount) || 0);
                 });
             } catch (e) {   }
             }
@@ -9176,7 +9176,7 @@ width: 2rem;
             const parts = parseMonthKey(k);
             const expected = {
                 deletedIds: plan.gasPurchaseDeleteIds.filter(d => d.monthKey === k).map(d => d.id)
-                    .concat(plan.refundDeleteIds.filter(d => d.monthKey === k).map(d => d.id))
+                .concat(plan.refundDeleteIds.filter(d => d.monthKey === k).map(d => d.id))
             };
             const res = await writeCleanupV3bMonthDoc(parts[0], parts[1], expected);
             if (!res.ok) {
@@ -9215,9 +9215,9 @@ width: 2rem;
                 const preRaw = preMain.data();
                 const preShared = preRaw && typeof preRaw.data === 'string' ? JSON.parse(preRaw.data) : null;
                 if (preShared && preShared.dataCleanupV3b && preShared.dataCleanupV3b.done
-                    && Number(preShared.dataCleanupV3b.doneAt || 0) > Number((state.dataCleanupV3b && state.dataCleanupV3b.doneAt) || 0)
-                    && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
-                    cleanupV3NoteGen('main', preRaw.cleanupGen);
+                && Number(preShared.dataCleanupV3b.doneAt || 0) > Number((state.dataCleanupV3b && state.dataCleanupV3b.doneAt) || 0)
+                && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
+                cleanupV3NoteGen('main', preRaw.cleanupGen);
     return { status: 'already-newer', readback: readbacks };
                 }
             }
@@ -9419,10 +9419,10 @@ width: 2rem;
             : info.stage === 'readback'
                 ? 'ক্লাউডে লেখার পর আবার পড়ে যাচাই মেলেনি — চিহ্ন দেওয়া হয়নি।'
                 : info.stage === 'balances'
-                    ? 'ব্যালেন্স যাচাই মেলেনি — চিহ্ন দেওয়া হয়নি।'
-                    : info.stage === 'post-marker-balances'
-                        ? 'চিহ্ন লেখার পর ব্যালেন্স যাচাই মেলেনি — পরের বার আবার যাচাই হবে।'
-                        : 'ক্লাউডে লেখা/যাচাইয়ের সময় সমস্যা হয়েছে — চিহ্ন দেওয়া হয়নি।';
+                ? 'ব্যালেন্স যাচাই মেলেনি — চিহ্ন দেওয়া হয়নি।'
+                : info.stage === 'post-marker-balances'
+                ? 'চিহ্ন লেখার পর ব্যালেন্স যাচাই মেলেনি — পরের বার আবার যাচাই হবে।'
+                : 'ক্লাউডে লেখা/যাচাইয়ের সময় সমস্যা হয়েছে — চিহ্ন দেওয়া হয়নি।';
         const diffsHtml = (info.diffs || []).map(t => `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800">${escapeHtml(t)}</div>`).join('');
         return `
                 <div class="p-5 sm:p-6 space-y-4">
@@ -9548,9 +9548,9 @@ width: 2rem;
                 const preRaw = preMain.data();
                 const preShared = preRaw && typeof preRaw.data === 'string' ? JSON.parse(preRaw.data) : null;
                 if (preShared && preShared.dataCleanupV3c && preShared.dataCleanupV3c.done
-                    && Number(preShared.dataCleanupV3c.doneAt || 0) > Number((state.dataCleanupV3c && state.dataCleanupV3c.doneAt) || 0)
-                    && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
-                    cleanupV3NoteGen('main', preRaw.cleanupGen);
+                && Number(preShared.dataCleanupV3c.doneAt || 0) > Number((state.dataCleanupV3c && state.dataCleanupV3c.doneAt) || 0)
+                && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
+                cleanupV3NoteGen('main', preRaw.cleanupGen);
     return { status: 'already-newer', readback: readbacks };
                 }
             }
@@ -9768,8 +9768,8 @@ width: 2rem;
             : info.stage === 'readback'
                 ? 'ক্লাউডে লেখার পর আবার পড়ে যাচাই মেলেনি — চিহ্ন দেওয়া হয়নি।'
                 : info.stage === 'balances'
-                    ? 'মেম্বারদের লেনদেনের যোগফল বদলে গেছে — চিহ্ন দেওয়া হয়নি।'
-                    : 'ক্লাউডে লেখা/যাচাইয়ের সময় সমস্যা হয়েছে — চিহ্ন দেওয়া হয়নি।';
+                ? 'মেম্বারদের লেনদেনের যোগফল বদলে গেছে — চিহ্ন দেওয়া হয়নি।'
+                : 'ক্লাউডে লেখা/যাচাইয়ের সময় সমস্যা হয়েছে — চিহ্ন দেওয়া হয়নি।';
         const diffsHtml = (info.diffs || []).map(t => `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800">${escapeHtml(t)}</div>`).join('');
         return `
                 <div class="p-5 sm:p-6 space-y-4">
@@ -9885,9 +9885,9 @@ width: 2rem;
                 const preRaw = preMain.data();
                 const preShared = preRaw && typeof preRaw.data === 'string' ? JSON.parse(preRaw.data) : null;
                 if (preShared && preShared.dataCleanupV3d && preShared.dataCleanupV3d.done
-                    && Number(preShared.dataCleanupV3d.doneAt || 0) > Number((state.dataCleanupV3d && state.dataCleanupV3d.doneAt) || 0)
-                    && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
-                    cleanupV3NoteGen('main', preRaw.cleanupGen);
+                && Number(preShared.dataCleanupV3d.doneAt || 0) > Number((state.dataCleanupV3d && state.dataCleanupV3d.doneAt) || 0)
+                && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
+                cleanupV3NoteGen('main', preRaw.cleanupGen);
     return { status: 'already-newer', readback: readbacks };
                 }
             }
@@ -10314,9 +10314,9 @@ width: 2rem;
             if (Array.isArray(parsed.users) && parsed.users.length > 0) {
                 if (parsed.schemaVersion === 2 && !Array.isArray(parsed.meals)) {
 
-                    assignSharedToState(parsed);
-                    migrateLegacyCloudJsonKeys();
-                    loadSelectedMonthFromLocal();
+                assignSharedToState(parsed);
+                migrateLegacyCloudJsonKeys();
+                loadSelectedMonthFromLocal();
     return;
                 }
 
@@ -10330,8 +10330,8 @@ width: 2rem;
     try { localStorage.setItem(monthLocalKey(key), JSON.stringify(monthPayloadFromObject(parsed, y, m))); } catch (e) {   }
                 });
                 try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSharedPayload()));
-                    localStorage.setItem(STORAGE_KEY + '_legacy_v1', raw);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSharedPayload()));
+                localStorage.setItem(STORAGE_KEY + '_legacy_v1', raw);
                 } catch (e) {   }
                 migrateLegacyCloudJsonKeys();
                 return;
@@ -11125,8 +11125,8 @@ width: 2rem;
                     <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
                         <div class="w-20 h-20 rounded-3xl overflow-hidden border-4 border-white shadow bg-emerald-600 flex items-center justify-center shrink-0">
                             ${draft.logo
-                        ? `<img src="${draft.logo}" alt="ছাত্রাবাসের লোগো" class="w-full h-full object-contain bg-white">`
-                        : `<span class="text-white">${ICONS.building}</span>`
+                ? `<img src="${draft.logo}" alt="ছাত্রাবাসের লোগো" class="w-full h-full object-contain bg-white">`
+                : `<span class="text-white">${ICONS.building}</span>`
     }
                         </div>
                         <div class="flex-1 text-center sm:text-left space-y-2">
@@ -11243,8 +11243,8 @@ width: 2rem;
                     <div class="member-profile-banner flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl border border-slate-200">
                         <div class="w-20 h-20 ${draft.avatar ? 'rounded-full bg-emerald-600' : 'avatar-fallback rounded-full'} overflow-hidden shadow flex items-center justify-center shrink-0" style="border:1px solid #059669">
                             ${draft.avatar
-                        ? `<img src="${draft.avatar}" alt="প্রোফাইল ছবি" class="w-full h-full object-cover">`
-                        : `<span class="text-white flex items-center justify-center w-full h-full">${AVATAR_SILHOUETTE}</span>`
+                ? `<img src="${draft.avatar}" alt="প্রোফাইল ছবি" class="w-full h-full object-cover">`
+                : `<span class="text-white flex items-center justify-center w-full h-full">${AVATAR_SILHOUETTE}</span>`
     }
                         </div>
                         <div class="flex-1 text-center sm:text-left space-y-2">
@@ -11781,8 +11781,8 @@ width: 2rem;
             state.ownerMessages = (state.ownerMessages || []).filter(m => m && m.userId !== userId);
             ['lunch', 'dinner', 'morning'].forEach(sk => {
                 if (state.mealDraft.slots[sk]) {
-                    delete state.mealDraft.slots[sk].toggles[userId];
-                    delete state.mealDraft.slots[sk].guests[userId];
+                delete state.mealDraft.slots[sk].toggles[userId];
+                delete state.mealDraft.slots[sk].guests[userId];
                 }
             });
             if (state.billDraft.memberToggles) delete state.billDraft.memberToggles[userId];
@@ -12643,6 +12643,7 @@ width: 2rem;
         saveSavedTab();
         clearLedgerSelection();
         if (tab === 'meal') syncMealDraftWithExisting();
+        if (tab === 'foodmenu') loadFoodMenuModule(()=>window.FOODMENU.open());
         if (tab === 'mealcollect') { ensureCollectMonthLoaded(state.memberCollectDate || getTodayStr()); ensureCollectMonthLoaded(state.adminCollectDate || getTodayStr()); }
         if (tab === 'bazar') {
             if (!state.dailyBazarDraft.editId && !state.dailyBazarDraft.userId && !(state.dailyBazarDraft.userIds && state.dailyBazarDraft.userIds.length)) {
@@ -13297,19 +13298,19 @@ width: 2rem;
                 balanceDelta -= mealCost;
                 let desc = `${MEAL_SLOTS[slot].label} মিল (${formatDateBN(dateStr)})`;
                 if (isOn && gCount > 0) {
-                    desc = `${MEAL_SLOTS[slot].label} মিল + ${gCount} গেস্ট মিল (${formatDateBN(dateStr)})`;
+                desc = `${MEAL_SLOTS[slot].label} মিল + ${gCount} গেস্ট মিল (${formatDateBN(dateStr)})`;
                 } else if (!isOn && gCount > 0) {
-                    desc = `${MEAL_SLOTS[slot].label} শুধু গেস্ট মিল (${gCount}টি) — ${formatDateBN(dateStr)}`;
+                desc = `${MEAL_SLOTS[slot].label} শুধু গেস্ট মিল (${gCount}টি) — ${formatDateBN(dateStr)}`;
                 }
                 state.transactions.unshift({
-                    id: generateId('tx'),
-                    userId: u.id,
-                    year,
-                    month,
-                    date: dateStr,
-                    type: 'meal',
-                    amount: -mealCost,
-                    description: desc
+                id: generateId('tx'),
+                userId: u.id,
+                year,
+                month,
+                date: dateStr,
+                type: 'meal',
+                amount: -mealCost,
+                description: desc
                 });
             }
             const newFeeCount = getUserGuestFeeCount(dateStr, u.id);
@@ -13320,14 +13321,14 @@ width: 2rem;
                 u.balance -= extraCharge;
                 balanceDelta -= extraCharge;
                 state.transactions.unshift({
-                    id: generateId('tx'),
-                    userId: u.id,
-                    year,
-                    month,
-                    date: dateStr,
-                    type: 'guest_fee',
-                    amount: -extraCharge,
-                    description: `গেস্ট মিল অতিরিক্ত চার্জ (দৈনিক — প্রতি গেস্ট প্রতিদিন একবার) (${addedFeeGuests} জন × ৳${GUEST_MEAL_EXTRA_FEE}) — ${formatDateBN(dateStr)}`
+                id: generateId('tx'),
+                userId: u.id,
+                year,
+                month,
+                date: dateStr,
+                type: 'guest_fee',
+                amount: -extraCharge,
+                description: `গেস্ট মিল অতিরিক্ত চার্জ (দৈনিক — প্রতি গেস্ট প্রতিদিন একবার) (${addedFeeGuests} জন × ৳${GUEST_MEAL_EXTRA_FEE}) — ${formatDateBN(dateStr)}`
                 });
             }
             });
@@ -13392,8 +13393,8 @@ width: 2rem;
             const _isToday = date === _today;
             gcPostNotice((_isToday ? 'আজ সারাদিনের মিল OFF' : formatDateBN(date) + ' সারাদিনের মিল OFF'),
                 { k: 'allday-off', key: 'allday-off:' + date,
-                  title: _isToday ? 'আজ সারাদিনের মিল OFF' : 'সারাদিনের মিল OFF',
-                  body: (_isToday ? 'আজ সারাদিনের মিল OFF।' : formatDateBN(date) + ' সারাদিনের মিল OFF।') + '\nদুপুর, রাত ও সকাল — কোনো বেলারই মিল হবে না।' });
+                title: _isToday ? 'আজ সারাদিনের মিল OFF' : 'সারাদিনের মিল OFF',
+                body: (_isToday ? 'আজ সারাদিনের মিল OFF।' : formatDateBN(date) + ' সারাদিনের মিল OFF।') + '\nদুপুর, রাত ও সকাল — কোনো বেলারই মিল হবে না।' });
             showToast(
             anyChanged
                 ? 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে। কাটা চার্জ সরানো হলো।'
@@ -13790,9 +13791,9 @@ width: 2rem;
     return `
                                     <button data-fn-click="openMealHistoryDetail" data-args-click="s:${draft.date}|s:${sk}|b:false"
                                         class="py-2.5 px-2 rounded-2xl border-2 text-center transition ${
-                                    active
-                                    ? 'border-emerald-700 bg-emerald-600 text-white shadow-md shadow-emerald-600/40'
-                                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                active
+                ? 'border-emerald-700 bg-emerald-600 text-white shadow-md shadow-emerald-600/40'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
     }">
                                         <div class="text-xs font-extrabold">${MEAL_SLOTS[sk].label}</div>
                                         <div class="text-[11px] mt-0.5 ${active ? (hasSlot ? 'text-emerald-100 font-bold' : 'text-emerald-100/80') : (hasSlot ? 'text-emerald-700 font-bold' : 'text-slate-400')}">
@@ -13843,7 +13844,7 @@ width: 2rem;
     const th = 'border:1px solid #E5E7EB;padding:5px 2px;text-align:center';
     const td = th;
     let rows = `<tr><th style="${th};background:#F1F5F9;color:#475569">বেলা</th><th style="${th};background:#F8FAFC;color:#000000">রেট</th><th style="${th};background:#F8FAFC;color:#000000">ON</th><th style="${th};background:#F8FAFC;color:#000000">গেস্ট</th><th style="${th};background:#F8FAFC;color:#000000">অতি</th><th style="${th};background:#ECFDF5;color:#059669">সর্বমোট</th><th style="${th};background:#FEE2E2;color:#000000">বিল</th></tr>`;
-                                rows += ['lunch', 'dinner', 'morning'].map(sk => {
+                rows += ['lunch', 'dinner', 'morning'].map(sk => {
     const sl = dayTotals.slots[sk] || { rate: 0, on: 0, guests: 0, bill: 0 };
     const extra = sanitizeExtraMealCount(ex[sk]);
     return `<tr><td style="${td};background:#F1F5F9;color:#065F46;font-weight:800">${MEAL_SLOTS[sk].label}</td><td style="${td};color:#059669;font-weight:800">৳${sl.rate}</td><td style="${td};color:#000000;font-weight:800">${sl.on}</td><td style="${td};color:#D97706;font-weight:800">${sl.guests}</td><td style="${td};color:#2563EB;font-weight:800">${extra}</td><td style="${td};background:#ECFDF5;color:#059669;font-weight:800">${sl.on + sl.guests + extra}</td><td style="${td};color:#DC2626;font-weight:800">৳${sl.bill}</td></tr>`;
@@ -13863,7 +13864,7 @@ width: 2rem;
     return `
                                             <div role="button" tabindex="0" ${memberSearchAttr(u,'histdetail')} data-fn-click="openHistoryMemberPopup" data-args-click="s:${u.id}"
                                                 class="cursor-pointer flex items-center justify-between gap-2 p-3 rounded-2xl border ${
-                                            day.anyOn ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/40 border-rose-200/70'
+                day.anyOn ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/40 border-rose-200/70'
     }">
                                                 <div class="min-w-0">
                                                     <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
@@ -13874,7 +13875,7 @@ width: 2rem;
                                                 </div>
                                                 <div class="flex flex-col items-end gap-1 shrink-0">
                                                     <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${
-                                                day.anyOn ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-700'
+                day.anyOn ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-700'
     }">
                                                         ${day.anyOn ? `${day.slotsOn} বেলা ON (-৳${day.dayCharge})` : 'সব OFF'}
                                                     </span>
@@ -14132,7 +14133,7 @@ width: 2rem;
     const m = (all.meals || []).find(r => r && r.date === dateStr && r.slot === sk);
     if (!m) return;
     const g = sanitizeGuestCount(m.guestRecords ? m.guestRecords[u.id] : 0);
-                    guest[sk] += g;
+                guest[sk] += g;
     if (m.records && m.records[u.id]) { total[sk] += 1 + g; member[sk] += 1; }
     else if (g > 0) total[sk] += g;
                 });
@@ -14156,7 +14157,7 @@ width: 2rem;
     }
     function menuGoBazarList() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarScrollTotals = false; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); setActiveTab('bazarlist'); }
     function menuGoBazarListPdf() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); setActiveTab('bazarlistpdf'); }
-    /* fix613: খাবার মেনু — lazy module menu/food-menu.js, ডাটা messApp/foodmenu */
+    /* fix614: খাবার মেনু — lazy module menu/food-menu.js, ডাটা messApp/foodmenu */
     function fmSlotOff(d,slot){const all=collectAllMonthRecordsCached();const m=(all.meals||[]).find(r=>r&&r.date===d&&r.slot===slot);if(!m)return false;const rec=(all.extraMeals||[]).find(r=>r&&r.date===d);const extra=rec?sanitizeExtraMealCount(rec[slot]):0;const anyOn=m.records&&Object.values(m.records).some(Boolean);return !anyOn&&extra===0;}
     function fmMealOff(d){const all=collectAllMonthRecordsCached();const has=MEAL_PDF_SLOTS.some(sk=>(all.meals||[]).some(r=>r&&r.date===d&&r.slot===sk));return has&&MEAL_PDF_SLOTS.every(sk=>fmSlotOff(d,sk));}
     function loadFoodMenuModule(cb){if(window.FOODMENU){if(cb)cb();return;}
@@ -14166,12 +14167,12 @@ width: 2rem;
         allowedMonths:function(){const u=getCurrentUser();return(u&&!isMainAdmin(u)&&isSubAdminActive(u)&&!isMasterAdmin(u))?getSubAdminMonths(u):null;},
         mealOff:fmMealOff,slotOff:fmSlotOff};
         if(window.__fmLoading){if(cb)(window.__fmCbs=window.__fmCbs||[]).push(cb);return;}
-        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=613';
+        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=614';
         sc.onload=()=>{window.__fmLoading=0;render();if(cb)cb();(window.__fmCbs||[]).forEach(f=>f());window.__fmCbs=[];};
         sc.onerror=()=>{window.__fmLoading=0;showToast('খাবার মেনু লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};
         document.head.appendChild(sc);}
     function renderFoodMenuTab(){if(!window.FOODMENU){loadFoodMenuModule();return'<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">খাবার মেনু লোড হচ্ছে…</div>';}return window.FOODMENU.renderPage();}
-    function menuGoFoodMenu(){sideMenuOpen=false;loadFoodMenuModule(()=>window.FOODMENU.open());setActiveTab('foodmenu');}
+    function menuGoFoodMenu(){sideMenuOpen=false;setActiveTab('foodmenu');}
     function fmPdfPageHtml(d){if(!window.FOODMENU){loadFoodMenuModule();return'';}return window.FOODMENU.pdfPageHtml(d);}
     /* fix567: bazar date writable from previous day 20:00 */
     function bazarDateLocked(d) { const p = String(d).split('-').map(Number); return new Date() < new Date(p[0], p[1] - 1, p[2] - 1, 20, 0, 0); }
@@ -15012,11 +15013,11 @@ width: 2rem;
             const origDate = item.date;
             state.dailyBazarLogs.forEach(b => {
                 if (b.date === origDate) {
-                    b.date = date;
-                    b.year = year;
-                    b.month = month;
-                    b.budget = numBudget;
-                    b.spent = numSpent;
+                b.date = date;
+                b.year = year;
+                b.month = month;
+                b.budget = numBudget;
+                b.spent = numSpent;
                 }
             });
             item.userId = ids[0] || '';
@@ -15980,9 +15981,9 @@ width: 2rem;
                         <div class="space-y-3">
                             ${stats.logs.map(item => {
     const gasPrice = Number(item.gasPrice) || 0;
-                        const transport = Number(item.transportCost) || 0;
-                        const total = Number(item.total) || (gasPrice + transport);
-                        return `
+                const transport = Number(item.transportCost) || 0;
+                const total = Number(item.total) || (gasPrice + transport);
+                return `
                                     <div ${isAdmin?`data-gas-item="${item.id}" data-fn-click="toggleGasSelect" data-args-click="s:${item.id}"`:``} class="rounded-2xl bg-white border border-slate-200/90 overflow-hidden">
                                         <div class="flex items-center justify-between gap-2" style="background:#F1F5F9;padding:3px 10px">
                                             <div class="font-extrabold text-slate-900 text-sm flex items-center gap-1.5 min-w-0"><span>${formatDateBN(item.date)}</span><span class="inline-flex items-center gap-1 text-xs font-bold" style="color:#6B7280"><span style="width:5px;height:5px;border-radius:9999px;background:#9CA3AF;display:inline-block"></span>${getWeekdayBN(item.date)}</span></div>
@@ -16009,7 +16010,7 @@ width: 2rem;
                                         </div>
                                     </div>
                                 `;
-                    }).join('')}
+                }).join('')}
                         </div>
                     `}
                 </div>
@@ -16757,17 +16758,17 @@ width: 2rem;
                         </div>
                         <p class="text-[11px] text-slate-500 leading-relaxed">মেম্বার রেজিস্ট্রেশনের সময় যা যা দিয়েছিলেন — প্রতিটি তথ্যের পাশের "কপি" বাটনে চাপ দিলেই সেটি কপি হয়ে যাবে, আর "এডিট" বাটনে চাপ দিয়ে যেকোনো তথ্য বদলে সেভ করতে পারবেন। এই তথ্য শুধু আপনিই (মেইন অ্যাডমিন) দেখতে ও বদলাতে পারবেন।</p>
                         ${[
-                    ['name', 'নাম', user.name],
-                    ['mobile', 'মোবাইল নাম্বার', user.mobile],
-                    ['room', 'রুম নাম্বার', user.room],
-                    ['password', 'পাসওয়ার্ড', user.password],
-                    ['joinedAt', 'রেজিস্ট্রেশনের তারিখ', user.joinedAt ? formatDateBN(user.joinedAt) : '']
+                ['name', 'নাম', user.name],
+                ['mobile', 'মোবাইল নাম্বার', user.mobile],
+                ['room', 'রুম নাম্বার', user.room],
+                ['password', 'পাসওয়ার্ড', user.password],
+                ['joinedAt', 'রেজিস্ট্রেশনের তারিখ', user.joinedAt ? formatDateBN(user.joinedAt) : '']
                 ].map(([field, label, value]) => {
                 const isEditing = modal.editField === field;
                 if (isEditing) {
-                    const inputType = field === 'joinedAt' ? 'date' : (field === 'mobile' ? 'tel' : 'text');
-                    const inputVal = field === 'joinedAt' ? (user.joinedAt || '') : String(value || '');
-                    return `
+                const inputType = field === 'joinedAt' ? 'date' : (field === 'mobile' ? 'tel' : 'text');
+                const inputVal = field === 'joinedAt' ? (user.joinedAt || '') : String(value || '');
+                return `
                         <div class="p-2.5 rounded-xl bg-white border border-emerald-300 ring-1 ring-emerald-200 space-y-2">
                             <div class="text-[10px] font-bold text-slate-500">${label} এডিট করুন</div>
                             <input id="member-detail-edit-input" type="${inputType}" ${field === 'mobile' ? 'inputmode="tel"' : ''} value="${escapeHtml(inputVal)}"
@@ -16913,8 +16914,8 @@ width: 2rem;
                             ${MONTHS_BN.map((mName, idx) => `
                                 <button data-fn-click="setMemberDetailPeriod" data-args-click="n:${modal.year}|n:${idx}"
                                     class="shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${
-                                idx === modal.month ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                            }">
+                idx === modal.month ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }">
                                     ${mName}
                                 </button>
                             `).join('')}
@@ -17061,9 +17062,9 @@ width: 2rem;
                                     <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-200">
                                         <div id="reg-avatar-preview" class="w-14 h-14 rounded-full bg-white overflow-hidden flex items-center justify-center shrink-0" style="border:1px solid #059669">
                                             ${state.regAvatarData
-                                        ? `<img src="${state.regAvatarData}" alt="প্রিভিউ" class="w-full h-full object-cover">`
-                                        : `<span class="text-slate-400">${ICONS.camera}</span>`
-                                    }
+                ? `<img src="${state.regAvatarData}" alt="প্রিভিউ" class="w-full h-full object-cover">`
+                : `<span class="text-slate-400">${ICONS.camera}</span>`
+                }
                                         </div>
                                         <div class="flex-1 min-w-0">
                                             <div class="text-xs font-bold text-slate-700">প্রোফাইল ছবি (ঐচ্ছিক)</div>
@@ -17161,15 +17162,15 @@ width: 2rem;
                     </div>
                     <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" style="touch-action: pan-x">
                         ${monthIndices.map((idx) => {
-                    const mName = MONTHS_BN[idx];
-                    const active = idx === state.selectedMonth;
-                    return `
+                const mName = MONTHS_BN[idx];
+                const active = idx === state.selectedMonth;
+                return `
                                 <button data-fn-click="selectMonth" data-args-click="n:${idx}"
                                     class="month-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold transition ${!monthBarAnimPlayed ? 'month-btn-enter' : ''} ${
-                                active
-                                ? 'month-btn-active bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
-                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                            }"${!monthBarAnimPlayed ? ' style="animation-delay: ' + (idx * 60) + 'ms"' : ''}>
+                active
+                ? 'month-btn-active bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }"${!monthBarAnimPlayed ? ' style="animation-delay: ' + (idx * 60) + 'ms"' : ''}>
                                     ${mName}
                                 </button>
                             `;
@@ -17810,8 +17811,8 @@ width: 2rem;
         const idNo = code.slice(3);
         const mobile = digitsToEn(user.mobile || '').trim() || '—';
         const rows = [['আইডি', escapeHtml(code)],
-                  ['মোবাইল', escapeHtml(mobile)],
-                  ['জয়েন', escapeHtml(idCardJoinDate(user))]];
+                ['মোবাইল', escapeHtml(mobile)],
+                ['জয়েন', escapeHtml(idCardJoinDate(user))]];
         const rowsHtml = rows.map((r, i) =>
             '<div class="idcard-row" style="position:absolute;left:32.35cqw;top:' + (32 + i * 5.29).toFixed(2) + 'cqw;width:43.5cqw;height:4.7cqw;background:#FFFFFF;border:0.2cqw solid #CCFBF1;border-radius:0.98cqw;box-sizing:border-box;overflow:hidden">' +
             '<span style="position:absolute;left:0;top:0;bottom:0;width:19cqw;background:#F0FDFA"></span>' +
@@ -17838,7 +17839,7 @@ width: 2rem;
     function idCardBackHtml(user) {
         const code = memberIdCardCode(user);
         const lines = ['বারকোড স্ক্যান করে মিল সংগ্রহ/ON-OFF করতে পারবেন।',
-                   'মিল সংগ্রহের সময় এই কার্ডটি সঙ্গে রাখুন।'];
+                'মিল সংগ্রহের সময় এই কার্ডটি সঙ্গে রাখুন।'];
         return '<div class="idcard-cr80" style="' + IDCARD_BOX.replace('background:#FFFFFF', 'background:#0D9488') + '">' +
             idCardGraphicsSvg(0.35) +
             idCardHeadlineHtml('মেম্বার আইডি কার্ড', escapeHtml(state.messName || 'আল-রশিদ ছাত্রাবাস') + ', ' + escapeHtml(state.messSubtitle || 'মালোপাড়া, রাজশাহী'), true) +
@@ -18133,8 +18134,8 @@ width: 2rem;
             ctx.beginPath(); ctx.arc(585, 303, 7, 0, Math.PI * 2); ctx.fill();
             // তথ্যের বক্স, ফোঁটা এক লাইনে, মান বোল্ড নয়
             const rows = [['আইডি', code],
-                      ['মোবাইল', mobile],
-                      ['জয়েন', idCardJoinDate(user)]];
+                ['মোবাইল', mobile],
+                ['জয়েন', idCardJoinDate(user)]];
             rows.forEach((r, idx) => {
             const ry = 338 + idx * 54;
             idCardRoundRect(ctx, 330, ry - 4, 445, 48, 10);
@@ -18412,7 +18413,7 @@ width: 2rem;
     // A4 শিট: 210×297mm পেজে ২ কলাম × ৫ সারি = ১০ কার্ড,
     // প্রতিটি কার্ড হুবহু ATM 85.60×53.98mm (242.65×153.01pt)।
     const IDCARD_A4 = { w: 595.28, h: 841.89, cardW: 242.65, cardH: 153.01,
-                    gapX: 14.17, gapY: 7.09 };
+                gapX: 14.17, gapY: 7.09 };
     IDCARD_A4.marginX = (IDCARD_A4.w - IDCARD_A4.cardW * 2 - IDCARD_A4.gapX) / 2;
     IDCARD_A4.marginY = (IDCARD_A4.h - IDCARD_A4.cardH * 5 - IDCARD_A4.gapY * 4) / 2;
     function idCardSheetPdfBytes(pages) {
@@ -18454,7 +18455,7 @@ width: 2rem;
             items.forEach((it, i) => {
             obj(rec.images[i], () => {
                 push('<< /Type /XObject /Subtype /Image /Width ' + it.jpeg.width + ' /Height ' + it.jpeg.height +
-                    ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + it.jpeg.bytes.length + ' >>\nstream\n');
+                ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + it.jpeg.bytes.length + ' >>\nstream\n');
                 push(it.jpeg.bytes);
                 push('\nendstream');
             });
@@ -18543,20 +18544,20 @@ width: 2rem;
             const name = enc.encode(f.name);
             const crc = crc32(f.bytes);
             const local = [u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
-                       u32(crc), u32(f.bytes.length), u32(f.bytes.length),
-                       u16(name.length), u16(0), name, f.bytes];
+                u32(crc), u32(f.bytes.length), u32(f.bytes.length),
+                u16(name.length), u16(0), name, f.bytes];
             local.forEach(p => { parts.push(p); offset += p.length; });
             central.push({ name, crc, size: f.bytes.length, offset: offset - local.reduce((s, p) => s + p.length, 0) });
         });
         const centralStart = offset;
         central.forEach(c => {
             const rec = [u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
-                     u32(c.crc), u32(c.size), u32(c.size), u16(c.name.length),
-                     u16(0), u16(0), u16(0), u16(0), u32(0), u32(c.offset), c.name];
+                u32(c.crc), u32(c.size), u32(c.size), u16(c.name.length),
+                u16(0), u16(0), u16(0), u16(0), u32(0), u32(c.offset), c.name];
             rec.forEach(p => { parts.push(p); offset += p.length; });
         });
         const end = [u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length),
-                 u32(offset - centralStart), u32(centralStart), u16(0)];
+                u32(offset - centralStart), u32(centralStart), u16(0)];
         end.forEach(p => { parts.push(p); offset += p.length; });
         const out = new Uint8Array(offset);
         let at = 0;
@@ -18597,8 +18598,8 @@ width: 2rem;
             ctx.fillRect(0, 0, sheetW, sheetH);
             batch.forEach((combined, row) => {
                 [0, Math.round((539.8 + 30) * 2.5)].forEach((top, col) => {
-                    ctx.drawImage(combined, 0, top, combined.width, sideH,
-                        marginX + col * (cardW + gapX), marginY + row * (cardH + gapY), cardW, cardH);
+                ctx.drawImage(combined, 0, top, combined.width, sideH,
+                marginX + col * (cardW + gapX), marginY + row * (cardH + gapY), cardW, cardH);
                 });
             });
             const b64 = c.toDataURL('image/png').split(',')[1];
@@ -18662,9 +18663,9 @@ width: 2rem;
                         </div>
                         <div>
                             ${getMonthDeleteCategoryMeta().map(cat => {
-                        const count = catCounts[cat.key] || 0;
-                        const ci = catIcon[cat.key] || [ICONS.wallet, '#475569'];
-                        return `
+                const count = catCounts[cat.key] || 0;
+                const ci = catIcon[cat.key] || [ICONS.wallet, '#475569'];
+                return `
                             <div class="flex items-center gap-2.5 py-2" style="border-bottom:1px solid #F1F5F9">
                                 <span class="delete-cat-icon w-6 h-6 rounded-full flex items-center justify-center shrink-0" style="background:${ci[1]};color:#FFFFFF">${ci[0]}</span>
                                 <div class="min-w-0 flex-1">
@@ -18675,7 +18676,7 @@ width: 2rem;
                                 <button type="button" data-fn-click="askDeleteMonthCategory" data-args-click="s:${cat.key}|n:${state.selectedYear}|n:${state.selectedMonth}" class="px-4 py-1.5 rounded-full text-xs font-extrabold shrink-0 shadow transition" style="background:#DC2626;color:#FFFFFF">ডিলিট</button>
                                 ` : `<span class="text-[11px] font-bold shrink-0 px-2" style="color:#94A3B8">নেই</span>`}
                             </div>`;
-                    }).join('')}
+                }).join('')}
                         </div>
                         <p class="text-[11px] font-semibold leading-snug" style="color:#C2410C">সতর্কতা: ডিলিট হয়ে গেলে ওই হিসাব আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
                     </div>
@@ -19722,8 +19723,8 @@ ${adminPanel ? '' : `
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-bold text-slate-900 text-sm">সংরক্ষিত যোগাযোগ (${contacts.length}টি)</h3>
                         ${contacts.length ? contacts.map(c => {
-                    const tel = String(c.mobile || '').replace(/[^0-9+]/g, '');
-                    return `
+                const tel = String(c.mobile || '').replace(/[^0-9+]/g, '');
+                return `
                             <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
                                 <div class="min-w-0 flex-1">
                                     <div class="font-bold text-sm text-slate-900">${escapeHtml(c.name || '')}</div>
@@ -20597,34 +20598,34 @@ ${adminPanel ? '' : `
     }
     function renderMealDraftCard(u) {
         const { date, slots: mealSlots } = state.mealDraft;
-                                const anyOn = ['lunch', 'dinner', 'morning'].some(sk => mealSlots[sk].toggles[u.id]);
-                                const mealMonthSummary = getMemberMonthSummary(u.id, state.selectedYear, state.selectedMonth);
-                                const mealMonthBalance = mealMonthSummary.monthNet;
-                                const lunchG = sanitizeGuestCount(mealSlots.lunch.guests[u.id]);
-                                const dinnerG = sanitizeGuestCount(mealSlots.dinner.guests[u.id]);
-                                const morningG = sanitizeGuestCount(mealSlots.morning.guests[u.id]);
-                                const totalG = lunchG + dinnerG + morningG;
-                                const oldFeeCount = getUserGuestFeeCount(date, u.id);
-                                const newFeeCount = Math.max(lunchG, dinnerG);
-                                const extraDelta = (newFeeCount - oldFeeCount) * GUEST_MEAL_EXTRA_FEE;
-                                let guestStatusNote = '';
-                                if (extraDelta > 0) {
-                                    guestStatusNote = `<span class="text-[11px] font-bold text-amber-800">+৳${extraDelta} গেস্ট চার্জ কাটবে</span>`;
-                                } else if (extraDelta < 0) {
-                                    guestStatusNote = `<span class="text-[11px] font-bold text-emerald-700">গেস্ট চার্জ কমবে: +৳${Math.abs(extraDelta)}</span>`;
-                                } else if (totalG > 0) {
-                                    if (newFeeCount === 0) {
-                                        guestStatusNote = `<span class="text-[11px] font-semibold text-slate-500">সকালের গেস্ট মিলে অতিরিক্ত চার্জ নেই</span>`;
-                                    } else {
-                                        guestStatusNote = `<span class="text-[11px] font-semibold text-emerald-700">দৈনিক গেস্ট চার্জ আগেই ধরা আছে: ৳${newFeeCount * GUEST_MEAL_EXTRA_FEE} (প্রতি গেস্ট প্রতিদিন একবার)</span>`;
-                                    }
-                                }
-                                return `
+                const anyOn = ['lunch', 'dinner', 'morning'].some(sk => mealSlots[sk].toggles[u.id]);
+                const mealMonthSummary = getMemberMonthSummary(u.id, state.selectedYear, state.selectedMonth);
+                const mealMonthBalance = mealMonthSummary.monthNet;
+                const lunchG = sanitizeGuestCount(mealSlots.lunch.guests[u.id]);
+                const dinnerG = sanitizeGuestCount(mealSlots.dinner.guests[u.id]);
+                const morningG = sanitizeGuestCount(mealSlots.morning.guests[u.id]);
+                const totalG = lunchG + dinnerG + morningG;
+                const oldFeeCount = getUserGuestFeeCount(date, u.id);
+                const newFeeCount = Math.max(lunchG, dinnerG);
+                const extraDelta = (newFeeCount - oldFeeCount) * GUEST_MEAL_EXTRA_FEE;
+                let guestStatusNote = '';
+                if (extraDelta > 0) {
+                guestStatusNote = `<span class="text-[11px] font-bold text-amber-800">+৳${extraDelta} গেস্ট চার্জ কাটবে</span>`;
+                } else if (extraDelta < 0) {
+                guestStatusNote = `<span class="text-[11px] font-bold text-emerald-700">গেস্ট চার্জ কমবে: +৳${Math.abs(extraDelta)}</span>`;
+                } else if (totalG > 0) {
+                if (newFeeCount === 0) {
+                guestStatusNote = `<span class="text-[11px] font-semibold text-slate-500">সকালের গেস্ট মিলে অতিরিক্ত চার্জ নেই</span>`;
+                } else {
+                guestStatusNote = `<span class="text-[11px] font-semibold text-emerald-700">দৈনিক গেস্ট চার্জ আগেই ধরা আছে: ৳${newFeeCount * GUEST_MEAL_EXTRA_FEE} (প্রতি গেস্ট প্রতিদিন একবার)</span>`;
+                }
+                }
+                return `
                                             <div data-meal-card="${u.id}" ${memberSearchAttr(u,'meal')} class="cv cvt px-3 pb-3 pt-2 rounded-2xl border-2 transition space-y-2.5 ${
-                                        anyOn
-                                        ? 'border-emerald-500 bg-emerald-50/40'
-                                        : (totalG > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50/60')
-                                    }" style="position:relative;overflow:hidden">
+                anyOn
+                ? 'border-emerald-500 bg-emerald-50/40'
+                : (totalG > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50/60')
+                }" style="position:relative;overflow:hidden">
                                                 <div class="flex items-start justify-between gap-2">
                                                     <div class="flex items-center gap-2 min-w-0">
                                                         ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
@@ -20643,25 +20644,25 @@ ${adminPanel ? '' : `
 
                                                 <div class="grid grid-cols-3 gap-1.5">
                                                     ${['lunch', 'dinner', 'morning'].map(sk => {
-                                                const on = Boolean(mealSlots[sk].toggles[u.id]);
-                                                return `
+                const on = Boolean(mealSlots[sk].toggles[u.id]);
+                return `
                                                             <button type="button" data-fn-click="toggleMealDraftSlotMember" data-args-click="s:${u.id}|s:${sk}"
                                                                 class="py-1.5 px-1 rounded-lg border-2 text-center transition ${
-                                                            on
-                                                            ? 'border-emerald-700 bg-emerald-600 text-white shadow-sm shadow-emerald-600/40'
-                                                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                                                        }">
+                on
+                ? 'border-emerald-700 bg-emerald-600 text-white shadow-sm shadow-emerald-600/40'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }">
                                                                 <div class="font-extrabold text-sm leading-tight">${MEAL_SLOTS[sk].label}</div>
                                                             </button>
                                                         `;
-                                            }).join('')}
+                }).join('')}
                                                 </div>
 
                                                 <div class="pt-2 border-t border-slate-200/80 space-y-2">
                                                     ${anyOn ? `
                                                         ${['lunch', 'dinner', 'morning'].filter(sk => mealSlots[sk].toggles[u.id]).map(sk => {
-                                                    const sg = sanitizeGuestCount(mealSlots[sk].guests[u.id]);
-                                                    return `
+                const sg = sanitizeGuestCount(mealSlots[sk].guests[u.id]);
+                return `
                                                                 <div class="flex items-center justify-between gap-2">
                                                                     <div class="flex items-center gap-1.5 text-xs font-bold ${sg > 0 ? 'text-amber-800' : 'text-slate-600'} min-w-0">
                                                                         ${ICONS.guest}
@@ -20681,7 +20682,7 @@ ${adminPanel ? '' : `
                                                                     </div>
                                                                 </div>
                                                             `;
-                                                }).join('')}
+                }).join('')}
                                                         ${guestStatusNote ? `<div>${guestStatusNote}</div>` : ''}
                                                     ` : `
                                                         <div class="text-[11px] font-semibold text-slate-400">কোনো বেলা ON নেই — গেস্ট দিতে একটি বেলা ON করুন</div>
@@ -20717,8 +20718,8 @@ ${adminPanel ? '' : `
             const btn = futureLocked ? `<span style="width:118px;height:26px;flex:none;padding:0;border-radius:9999px;border:1px solid #E5E7EB;background:#E5E7EB;color:#64748B;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">এখনো ডেট আসেনি</span>` : !hasEntry
                 ? `<button data-fn-click="openMealEntryDate" data-args-click="s:${dateStr}" style="width:118px;height:26px;flex:none;padding:0;border-radius:9999px;border:1px solid #F59E0B;background:#F59E0B;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল এন্ট্রি দিন</button>`
                 : dayAllOff ? (state.mealEntryMenuDate === dateStr ? `<span style="width:120px;flex:none;box-sizing:border-box;background:#FFFFFF;border:1.5px solid #DC2626;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px"><button data-fn-click="toggleMealEntryMenu" data-args-click="s:${dateStr}" style="background:none;border:none;padding:0;color:#DC2626;font-size:11px;font-weight:700;text-align:center;white-space:nowrap;cursor:pointer">মিল OFF ▾</button><button data-fn-click="openMealEntryDate" data-args-click="s:${dateStr}" style="width:100%;height:28px;flex:none;padding:0;border-radius:9999px;border:1px solid #2563EB;background:#2563EB;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">এডিট করুন</button></span>` : `<button data-fn-click="toggleMealEntryMenu" data-args-click="s:${dateStr}" style="width:118px;height:26px;flex:none;padding:0;border-radius:9999px;border:1px solid #DC2626;background:#DC2626;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল OFF ▾</button>`) : (state.mealEntryMenuDate === dateStr
-                    ? `<span style="width:120px;flex:none;box-sizing:border-box;background:#FFFFFF;border:1.5px solid #059669;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px"><button data-fn-click="toggleMealEntryMenu" data-args-click="s:${dateStr}" style="background:none;border:none;padding:0;color:#059669;font-size:11px;font-weight:700;text-align:center;white-space:nowrap;cursor:pointer">মিল এন্ট্রি হয়েছে ▾</button><button data-fn-click="openMealEntryDate" data-args-click="s:${dateStr}" style="width:100%;height:28px;flex:none;padding:0;border-radius:9999px;border:1px solid #2563EB;background:#2563EB;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">এডিট করুন</button></span>`
-                    : `<button data-fn-click="toggleMealEntryMenu" data-args-click="s:${dateStr}" style="width:118px;height:26px;flex:none;padding:0;border-radius:9999px;border:1px solid #059669;background:#059669;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল এন্ট্রি হয়েছে</button>`);
+                ? `<span style="width:120px;flex:none;box-sizing:border-box;background:#FFFFFF;border:1.5px solid #059669;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px"><button data-fn-click="toggleMealEntryMenu" data-args-click="s:${dateStr}" style="background:none;border:none;padding:0;color:#059669;font-size:11px;font-weight:700;text-align:center;white-space:nowrap;cursor:pointer">মিল এন্ট্রি হয়েছে ▾</button><button data-fn-click="openMealEntryDate" data-args-click="s:${dateStr}" style="width:100%;height:28px;flex:none;padding:0;border-radius:9999px;border:1px solid #2563EB;background:#2563EB;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">এডিট করুন</button></span>`
+                : `<button data-fn-click="toggleMealEntryMenu" data-args-click="s:${dateStr}" style="width:118px;height:26px;flex:none;padding:0;border-radius:9999px;border:1px solid #059669;background:#059669;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল এন্ট্রি হয়েছে</button>`);
             cards += `<div style="border:2px solid ${dateStr===todayStr?'#059669':'#E5E7EB'};border-radius:16px;overflow:hidden;background:#FFFFFF"><div style="background:#F1F5F9;padding:5px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center"><span style="color:${futureLocked ? '#94A3B8' : dayAllOff ? '#DC2626' : hasEntry ? '#059669' : '#000000'};font-weight:700">📅 ${formatDateBN(dateStr)}${todayBadge(dateStr)}</span><span style="color:${futureLocked ? '#94A3B8' : '#64748B'}">${weekday}</span></div><div style="padding:8px 12px;background:#FFFFFF;display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;display:inline-block;${futureLocked ? 'color:#94A3B8' : '' }"><table style="border-collapse:collapse;font-size:9px;text-align:center;line-height:1.1;font-weight:400"><tr><th style="${th}">দুপুর</th><th style="${th}">রাত</th><th style="${th}">সকাল</th><th style="border:1px solid #E5E7EB;padding:2px 6px;background:${futureLocked ? '#F1F5F9' : '#FEE2E2'};font-weight:400">সর্বমোট টাকা</th></tr><tr><td style="${td}">${bn(totals.lunch)}</td><td style="${td}">${bn(totals.dinner)}</td><td style="${td}">${bn(totals.morning)}</td><td style="${td}"><b style="color:${futureLocked ? '#94A3B8' : '#DC2626'}">৳${money}</b></td></tr></table></span>${btn}</div></div>`;
             }
             return `<div class="space-y-5 animate-fade-up"><div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5"><h2 class="font-extrabold text-slate-900 text-base">মিল ও গেস্ট মিল এন্ট্রি</h2><p class="text-xs text-slate-500">তারিখ অনুযায়ী মিল এন্ট্রি দিন বা এডিট করুন</p></div><div style="display:flex;flex-direction:column;gap:12px">${cards}</div></div>`;
@@ -21357,20 +21358,20 @@ ${adminPanel ? '' : `
                         ` : `
                             <div class="space-y-3">
                                 ${historyDates.map(dateKey => {
-                            const slots = historyByDate[dateKey] || {};
-                            const hasEntry = Object.keys(slots).length > 0;
-                            const isFuture = dateKey > todayKey;
-                            const firstSlot = slots.lunch ? 'lunch' : (slots.dinner ? 'dinner' : 'morning');
-                            const dayTotalFeeCount = approved.reduce((s, u) => s + ((guestFeeByDate[dateKey] || {})[u.id] || 0), 0);
-                            const dayAllOff = ['lunch', 'dinner', 'morning'].every(sk => {
-                                const m = slots[sk];
-                                if (!m) return false;
-                                const on = Object.values(m.records || {}).filter(Boolean).length;
-                                const g = Object.values(m.guestRecords || {}).reduce((s, v) => s + sanitizeGuestCount(v), 0);
-                                return on === 0 && g === 0;
-                            });
-                            const dateColor = isFuture && !hasEntry ? '#94A3B8' : !hasEntry ? '#000000' : dayAllOff ? '#DC2626' : '#059669';
-                            return `
+                const slots = historyByDate[dateKey] || {};
+                const hasEntry = Object.keys(slots).length > 0;
+                const isFuture = dateKey > todayKey;
+                const firstSlot = slots.lunch ? 'lunch' : (slots.dinner ? 'dinner' : 'morning');
+                const dayTotalFeeCount = approved.reduce((s, u) => s + ((guestFeeByDate[dateKey] || {})[u.id] || 0), 0);
+                const dayAllOff = ['lunch', 'dinner', 'morning'].every(sk => {
+                const m = slots[sk];
+                if (!m) return false;
+                const on = Object.values(m.records || {}).filter(Boolean).length;
+                const g = Object.values(m.guestRecords || {}).reduce((s, v) => s + sanitizeGuestCount(v), 0);
+                return on === 0 && g === 0;
+                });
+                const dateColor = isFuture && !hasEntry ? '#94A3B8' : !hasEntry ? '#000000' : dayAllOff ? '#DC2626' : '#059669';
+                return `
                                         <div ${hasEntry ? `role="button" tabindex="0" data-fn-click="openMealHistoryDetail" data-args-click="s:${dateKey}|s:${firstSlot}|b:false"` : ''}
                                             class="cv cvm ${hasEntry ? 'cursor-pointer' : ''} group p-4 rounded-2xl border border-slate-200 ${hasEntry ? 'hover:border-emerald-500 hover:bg-emerald-50/30' : ''} transition space-y-3"${dateKey===todayKey?' style="border:2px solid #059669 !important"':''}>
                                             <div class="flex items-center justify-between gap-2">
@@ -21382,18 +21383,18 @@ ${adminPanel ? '' : `
                                             </div>
                                             ${!hasEntry ? '' : dayAllOff ? `<div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:12px;padding:10px;text-align:center"><div style="color:#E11D48;font-size:14px;font-weight:800">মিল OFF</div><div style="font-size:11px;color:#64748B;margin-top:3px">এই তারিখে সারাদিনের মিল অফ ছিল</div></div>` : `<div class="grid grid-cols-3 gap-2">
                                                 ${['lunch', 'dinner', 'morning'].map(sk => {
-                                            const m = slots[sk];
-                                            if (!m) {
-                                                return `
+                const m = slots[sk];
+                if (!m) {
+                return `
                                                             <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/70 text-center">
                                                                 <div class="text-[11px] font-bold text-slate-400">${MEAL_SLOTS[sk].label}</div>
                                                                 <div class="text-[11px] text-slate-400 mt-0.5">নেই</div>
                                                             </div>
                                                         `;
-                                            }
-                                            const onCnt = Object.values(m.records || {}).filter(Boolean).length;
-                                            const gCnt = Object.values(m.guestRecords || {}).reduce((s, v) => s + sanitizeGuestCount(v), 0);
-                                            return `
+                }
+                const onCnt = Object.values(m.records || {}).filter(Boolean).length;
+                const gCnt = Object.values(m.guestRecords || {}).reduce((s, v) => s + sanitizeGuestCount(v), 0);
+                return `
                                                         <div class="p-2 rounded-xl ${dayAllOff ? 'bg-rose-50 border border-rose-200' : 'bg-emerald-50/70 border border-emerald-200/80'} text-center">
                                                             <div class="text-[11px] font-bold ${dayAllOff ? 'text-rose-900' : 'text-emerald-900'}">${MEAL_SLOTS[sk].label} • ৳${m.rate}</div>
                                                             <div class="text-[11px] ${dayAllOff ? 'text-rose-700' : 'text-emerald-700'} font-semibold" style="line-height:1.1">
@@ -21401,11 +21402,11 @@ ${adminPanel ? '' : `
                                                             </div>
                                                         </div>
                                                     `;
-                                        }).join('')}
+                }).join('')}
                                             </div>`}
                                         </div>
                                     `;
-                        }).join('')}
+                }).join('')}
                             </div>
                         `}
                     </div>
@@ -21455,12 +21456,12 @@ ${adminPanel ? '' : `
                         </button>
                         <button type="button" data-fn-click="setAdminBazarSubTab" data-args-click="s:daily"
                             class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition whitespace-nowrap ${
-                        isDaily ? 'text-white shadow-sm' : 'hover:bg-slate-100'}" style="${isDaily?'background:#059669;color:#fff':'background:#ECFDF5;color:#047857;border:1px solid #A7F3D0'}">
+                isDaily ? 'text-white shadow-sm' : 'hover:bg-slate-100'}" style="${isDaily?'background:#059669;color:#fff':'background:#ECFDF5;color:#047857;border:1px solid #A7F3D0'}">
                             ${ICONS.bazar} <span>বাজার হিসাব</span>
                         </button>
                         <button type="button" data-fn-click="setAdminBazarSubTab" data-args-click="s:schedule"
                             class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition whitespace-nowrap ${
-                        !isDaily ? 'text-white shadow-sm' : 'hover:bg-slate-100'}" style="${!isDaily?'background:#2563EB;color:#fff':'background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE'}">
+                !isDaily ? 'text-white shadow-sm' : 'hover:bg-slate-100'}" style="${!isDaily?'background:#2563EB;color:#fff':'background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE'}">
                             ${ICONS.calendar} <span>বাজার ডেট</span>
                         </button>
                     </div>
@@ -21479,12 +21480,12 @@ ${adminPanel ? '' : `
                             <div class="space-y-3" style="padding:12px">
                             <div class="space-y-2.5">
                                 ${bazarMonthDays.map(day => {
-                            const entries = bazarEntriesByDay[day] || [];
-                            const dateStr = `${state.selectedYear}-${pad2(state.selectedMonth + 1)}-${pad2(day)}`;
-                            const isPast = isPastBazarDate(dateStr);
-                            const wdTop = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'][new Date(dateStr+'T00:00:00').getDay()];
-                            if (!entries.length) {
-                                return `
+                const entries = bazarEntriesByDay[day] || [];
+                const dateStr = `${state.selectedYear}-${pad2(state.selectedMonth + 1)}-${pad2(day)}`;
+                const isPast = isPastBazarDate(dateStr);
+                const wdTop = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'][new Date(dateStr+'T00:00:00').getDay()];
+                if (!entries.length) {
+                return `
                                             <div data-search-scope="abazar" data-search="" class="cv bg-white border border-slate-200/80 overflow-hidden" style="border-radius:20px${dateStr===getTodayStr()?';border:2px solid #059669 !important':''}">
                                                 <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB;">
                                                     <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#DC2626;align-self:center">📅</span>
@@ -21500,11 +21501,11 @@ ${adminPanel ? '' : `
                                                 </div>
                                             </div>
                                         `;
-                            }
-                            return entries.map((b,bi) => {
-                                const member = getUserById(b.userId);
-                                const off = b.mealOff || isAllDayMealOff(dateStr);
-                                return `
+                }
+                return entries.map((b,bi) => {
+                const member = getUserById(b.userId);
+                const off = b.mealOff || isAllDayMealOff(dateStr);
+                return `
                                             <div ${memberSearchAttr(member,'abazar')} data-bazar-item="${b.id}" data-fn-click="toggleBazarSelect" data-args-click="s:${b.id}|e" class="cv bg-white border border-slate-200/80 overflow-hidden" style="border-radius:20px${bazarSelectedIds.includes(b.id)?';border:1.5px solid #DC2626 !important':dateStr===getTodayStr()?';border:2px solid #059669 !important':''}">
                                                 <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB">
                                                     <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#047857;align-self:center">📅</span>
@@ -21527,8 +21528,8 @@ ${adminPanel ? '' : `
                                                 </div>
                                             </div>
                                         `;
-                            }).join('');
-                        }).join('')}
+                }).join('');
+                }).join('')}
                             </div>
                             </div>
                         </div>
@@ -21660,13 +21661,13 @@ ${adminPanel ? '' : `
                             ` : `
                                 ${memberSearchBar('bill')}
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${withSerialGaps(approved).map(u => {
-                                if(u.__gap) return gapBox(u.__gap);
-                                const isOn = Boolean(billToggles[u.id]);
-                                return `
+                if(u.__gap) return gapBox(u.__gap);
+                const isOn = Boolean(billToggles[u.id]);
+                return `
                                             <div role="button" tabindex="0" ${memberSearchAttr(u,'bill')} data-fn-click="toggleBillDraftMember" data-args-click="s:${u.id}"
                                                 class="cursor-pointer select-none rounded-2xl border-2 transition ${
-                                            isOn ? '' : 'border-slate-200 bg-slate-50/60'
-                                        }" style="${isOn ? 'border-color:#10B981;background-color:#ECFDF5;' : ''}position:relative;overflow:hidden;padding:8px 10px;min-height:58px">
+                isOn ? '' : 'border-slate-200 bg-slate-50/60'
+                }" style="${isOn ? 'border-color:#10B981;background-color:#ECFDF5;' : ''}position:relative;overflow:hidden;padding:8px 10px;min-height:58px">
                                                 <div class="flex items-center justify-between gap-2">
                                                 <div class="flex items-center gap-2.5 min-w-0">
                                                     <span class="bill-avatar-thin">${renderAvatar(u, 'w-10 h-10', 'text-xs')}</span>
@@ -21688,7 +21689,7 @@ ${adminPanel ? '' : `
                                                 </div>
                                             </div>
                                         `;
-                            }).join('')}
+                }).join('')}
                                 </div>
                             `}
                         </div>
@@ -21761,13 +21762,13 @@ ${adminPanel ? '' : `
                             ` : `
                                 ${memberSearchBar('fine')}
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${sortMembersBySerial(approved).map(u => {
-                                const isOn = Boolean(fineToggles[u.id]);
-                                const bal = getDerivedBalance(u.id);
-                                return `
+                const isOn = Boolean(fineToggles[u.id]);
+                const bal = getDerivedBalance(u.id);
+                return `
                                             <div role="button" tabindex="0" ${memberSearchAttr(u,'fine')} data-fn-click="toggleFineDraftMember" data-args-click="s:${u.id}"
                                                 class="cursor-pointer select-none rounded-2xl border-2 transition ${
-                                            isOn ? '' : 'border-slate-200 bg-slate-50/60'
-                                        }" style="${isOn ? fc.card + ';' : ''}position:relative;overflow:hidden;padding:8px 10px;min-height:58px">
+                isOn ? '' : 'border-slate-200 bg-slate-50/60'
+                }" style="${isOn ? fc.card + ';' : ''}position:relative;overflow:hidden;padding:8px 10px;min-height:58px">
                                                 <div class="flex items-center justify-between gap-2">
                                                     <div class="flex items-center gap-2.5 min-w-0">
                                                         <span class="bill-avatar-thin">${renderAvatar(u, 'w-10 h-10', 'text-xs')}</span>
@@ -21787,7 +21788,7 @@ ${adminPanel ? '' : `
                                                 </div>
                                             </div>
                                         `;
-                            }).join('')}
+                }).join('')}
                                 </div>
                             `}
                         </div>
@@ -21977,7 +21978,7 @@ ${adminPanel ? '' : `
                         ` : `
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
                                 ${approved.map(u => {
-                            return `
+                return `
                                     <div role="button" tabindex="0" data-fn-click="openMemberDetailModal" data-args-click="s:${u.id}"
                                         class="member-card cursor-pointer group p-1 rounded-lg border ${isSubAdminActive(u) ? 'border-violet-300 bg-violet-50/40' : 'border-slate-200'} hover:border-emerald-500 hover:bg-emerald-50/30 transition" style="position:relative;overflow:hidden">
                                         <div class="flex items-start justify-between gap-1">
@@ -21995,7 +21996,7 @@ ${adminPanel ? '' : `
                                         </div>
                                     </div>
                                     `;
-                        }).join('')}
+                }).join('')}
                             </div>
                         `}
                     </div>
@@ -22115,7 +22116,7 @@ ${adminPanel ? '' : `
             setTimeout(function () {
                 presenceFetchInFlight = false;
                 if (state.activeTab === 'memberonline' && isMainAdmin(getCurrentUser())) {
-                    if (!fetchPresenceMap() && presenceMap === null) { presenceMap = {}; presenceLoadError = true; render(); }
+                if (!fetchPresenceMap() && presenceMap === null) { presenceMap = {}; presenceLoadError = true; render(); }
                 }
             }, 2000);
             return true;
@@ -22140,9 +22141,9 @@ ${adminPanel ? '' : `
                 clearTimeout(timeoutId);
                 presenceFetchInFlight = false;
                 try {
-                    presenceMap = (snap && snap.exists && snap.data()) || {};
-                    presenceLoadError = false;
-                    if (state.activeTab === 'memberonline' && isMainAdmin(getCurrentUser())) render();
+                presenceMap = (snap && snap.exists && snap.data()) || {};
+                presenceLoadError = false;
+                if (state.activeTab === 'memberonline' && isMainAdmin(getCurrentUser())) render();
                 } catch (e) { /* ignore */ }
             }).catch(function () {
                 settled = true;
@@ -22484,8 +22485,8 @@ ${adminPanel ? '' : `
                             ${navItems.map(item => `
                                 <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"
                                     class="relative px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
-                                state.activeTab === item.id ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                            }">
+                state.activeTab === item.id ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }">
                                     ${item.icon}
                                     <span>${item.label}</span>
                                     ${item.badge ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">${item.badge}</span>` : ''}
@@ -22540,8 +22541,8 @@ ${adminPanel ? '' : `
                         ${navItems.map(item => `
                             <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"
                                 class="bottom-nav-btn bottom-nav-btn--${item.id} relative py-1.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${
-                            state.activeTab === item.id ? 'is-active bg-emerald-600 text-white shadow-md shadow-emerald-600/40' : 'text-slate-500'
-                        }">
+                state.activeTab === item.id ? 'is-active bg-emerald-600 text-white shadow-md shadow-emerald-600/40' : 'text-slate-500'
+                }">
                                 ${item.icon}
                                 <span>${item.label}</span>
                                 ${item.badge ? `<span class="absolute top-1 right-2 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] flex items-center justify-center">${item.badge}</span>` : ''}
@@ -22628,14 +22629,14 @@ ${adminPanel ? '' : `
                     </div>
                     <div class="grid grid-cols-3 gap-1.5">
                         ${['lunch', 'dinner', 'morning'].map(sk => {
-                    const on = Boolean(draft.slots[sk] && draft.slots[sk].on);
-                    return `
+                const on = Boolean(draft.slots[sk] && draft.slots[sk].on);
+                return `
                                 <button type="button" ${dis} data-fn-click="toggleMemberMealEditorSlot" data-args-click="s:${sk}"
                                     class="py-1.5 px-1 rounded-lg border-2 text-center transition${disCls} ${
-                                on
-                                ? 'border-emerald-700 bg-emerald-600 text-white shadow-sm shadow-emerald-600/40'
-                                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                            }">
+                on
+                ? 'border-emerald-700 bg-emerald-600 text-white shadow-sm shadow-emerald-600/40'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }">
                                     <div class="font-extrabold text-sm leading-tight">${MEAL_SLOTS[sk].label}</div>
                                 </button>
                             `;
@@ -22644,8 +22645,8 @@ ${adminPanel ? '' : `
                     <div class="pt-2 border-t border-slate-200/80 space-y-2">
                         ${['lunch', 'dinner', 'morning'].some(sk => draft.slots[sk] && draft.slots[sk].on) ? `
                             ${['lunch', 'dinner', 'morning'].filter(sk => draft.slots[sk] && draft.slots[sk].on).map(sk => {
-                        const sg = sanitizeGuestCount(draft.slots[sk].guests);
-                        return `
+                const sg = sanitizeGuestCount(draft.slots[sk].guests);
+                return `
                                     <div class="flex items-center justify-between gap-2">
                                         <div class="flex items-center gap-1.5 text-xs font-bold ${sg > 0 ? 'text-amber-800' : 'text-slate-600'} min-w-0">
                                             ${ICONS.guest}
@@ -22661,7 +22662,7 @@ ${adminPanel ? '' : `
                                         </div>
                                     </div>
                                 `;
-                    }).join('')}
+                }).join('')}
                         ` : `
                             <div class="text-[11px] font-semibold text-slate-400">কোনো বেলা ON নেই — গেস্ট দিতে একটি বেলা ON করুন</div>
                         `}
@@ -23145,21 +23146,21 @@ ${adminPanel ? '' : `
                     </div>`}
                     ${isAllDayMealOff(dateStr) ? `<div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:14px;padding:14px;text-align:center"><div style="color:#E11D48;font-size:15px;font-weight:800">মিল OFF</div><div style="font-size:11px;color:#64748B;margin-top:3px">এই তারিখে সারাদিনের মিল অফ ছিল</div></div>` : `<div class="space-y-2">
                         ${COLLECT_SLOTS.map(sk => {
-                        const status = mealCollectStatus(dateStr, sk, user.id);
-                        const winState = collectWindowState(dateStr, sk);
-                        const btn = status === 'pending' && winState !== 'open'
-                            ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280;min-width:128px">${winState === 'before' ? 'এখনো সময় হয়নি' : 'সময় শেষ'}</button>`
-                            : status === 'collected'
-                            ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#FACC15;color:#713F12;min-width:128px">সংগৃহীত ✓</button>`
-                            : status === 'pending'
-                            ? `<button type="button" ${off ? 'disabled' : ''} data-fn-click="${manualScan ? 'scanManualCollect' : 'memberCollectMeal'}" data-args-click="s:${sk}" class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap${off ? ' opacity-50' : ''}" style="background:#059669;min-width:128px">সংগ্রহ করুন${guestCountFor(dateStr, sk, user.id) > 0 ? ' (' + digitsToBn(String(1 + guestCountFor(dateStr, sk, user.id))) + 'টি)' : ''}</button>`
-                            : !mealSlotHasEntry(dateStr, sk) ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280;min-width:128px">${winState === 'before' ? 'এখনো সময় হয়নি' : 'মিল এন্ট্রি হয়নি'}</button>`
-                            : `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap" style="background:#9CA3AF;min-width:128px">মিল OFF</button>`;
-                        return `<div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white" style="border:1px solid #FDE68A">
+                const status = mealCollectStatus(dateStr, sk, user.id);
+                const winState = collectWindowState(dateStr, sk);
+                const btn = status === 'pending' && winState !== 'open'
+                ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280;min-width:128px">${winState === 'before' ? 'এখনো সময় হয়নি' : 'সময় শেষ'}</button>`
+                : status === 'collected'
+                ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#FACC15;color:#713F12;min-width:128px">সংগৃহীত ✓</button>`
+                : status === 'pending'
+                ? `<button type="button" ${off ? 'disabled' : ''} data-fn-click="${manualScan ? 'scanManualCollect' : 'memberCollectMeal'}" data-args-click="s:${sk}" class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap${off ? ' opacity-50' : ''}" style="background:#059669;min-width:128px">সংগ্রহ করুন${guestCountFor(dateStr, sk, user.id) > 0 ? ' (' + digitsToBn(String(1 + guestCountFor(dateStr, sk, user.id))) + 'টি)' : ''}</button>`
+                : !mealSlotHasEntry(dateStr, sk) ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280;min-width:128px">${winState === 'before' ? 'এখনো সময় হয়নি' : 'মিল এন্ট্রি হয়নি'}</button>`
+                : `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap" style="background:#9CA3AF;min-width:128px">মিল OFF</button>`;
+                return `<div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white" style="border:1px solid #FDE68A">
                                 <div class="font-extrabold text-slate-900 text-sm">${sk==='lunch'?'🍚':sk==='dinner'?'🍽️':'🍳'} ${MEAL_SLOTS[sk].label}${guestCountFor(dateStr, sk, user.id) > 0 ? ` <span style="background:#FEF3C7;color:#92400E;border-radius:999px;padding:2px 7px;font-size:10px;font-weight:800">গেস্ট ${digitsToBn(String(guestCountFor(dateStr, sk, user.id)))}</span>` : ''}</div>
                                 ${btn}
                             </div>`;
-                    }).join('')}
+                }).join('')}
                     </div>`}
                 </div>`;
     }
@@ -23189,9 +23190,9 @@ ${adminPanel ? '' : `
                 <div class="space-y-4 animate-fade-up">
                     <div class="grid grid-cols-3 gap-2">
                         ${tabs.map(t => {
-                        const sel = t.id === tab;
-                        return `<button type="button" data-fn-click="setMemberBillsTab" data-args-click="s:${t.id}" class="px-2 py-2.5 rounded-full text-sm font-extrabold transition" style="background:${sel ? t.color : '#FFFFFF'};color:${sel ? '#FFFFFF' : t.color};border:1.5px solid ${t.color}">${t.label}</button>`;
-                    }).join('')}
+                const sel = t.id === tab;
+                return `<button type="button" data-fn-click="setMemberBillsTab" data-args-click="s:${t.id}" class="px-2 py-2.5 rounded-full text-sm font-extrabold transition" style="background:${sel ? t.color : '#FFFFFF'};color:${sel ? '#FFFFFF' : t.color};border:1.5px solid ${t.color}">${t.label}</button>`;
+                }).join('')}
                     </div>
                     ${section}
                 </div>`;
@@ -24238,14 +24239,14 @@ ${adminPanel ? '' : `
                     </div>
                     <div class="grid grid-cols-3 gap-1.5">
                         ${['lunch', 'dinner', 'morning'].map(sk => {
-                    const on = Boolean(draft.slots[sk] && draft.slots[sk].on);
-                    return `
+                const on = Boolean(draft.slots[sk] && draft.slots[sk].on);
+                return `
                                 <button type="button" ${dis} data-fn-click="toggleScanMealSlot" data-args-click="s:${sk}"
                                     class="py-1.5 px-1 rounded-lg border-2 text-center transition${disCls} ${
-                                on
-                                ? 'border-emerald-700 bg-emerald-600 text-white shadow-sm shadow-emerald-600/40'
-                                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                            }">
+                on
+                ? 'border-emerald-700 bg-emerald-600 text-white shadow-sm shadow-emerald-600/40'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }">
                                     <div class="font-extrabold text-sm leading-tight">${MEAL_SLOTS[sk].label}</div>
                                 </button>
                             `;
@@ -24254,8 +24255,8 @@ ${adminPanel ? '' : `
                     <div class="pt-2 border-t border-slate-200/80 space-y-2">
                         ${['lunch', 'dinner', 'morning'].some(sk => draft.slots[sk] && draft.slots[sk].on) ? `
                             ${['lunch', 'dinner', 'morning'].filter(sk => draft.slots[sk] && draft.slots[sk].on).map(sk => {
-                        const sg = sanitizeGuestCount(draft.slots[sk].guests);
-                        return `
+                const sg = sanitizeGuestCount(draft.slots[sk].guests);
+                return `
                                     <div class="flex items-center justify-between gap-2">
                                         <div class="flex items-center gap-1.5 text-xs font-bold ${sg > 0 ? 'text-amber-800' : 'text-slate-600'} min-w-0">
                                             ${ICONS.guest}
@@ -24271,14 +24272,14 @@ ${adminPanel ? '' : `
                                         </div>
                                     </div>
                                 `;
-                    }).join('')}
+                }).join('')}
                         ` : `
                             <div class="text-[11px] font-semibold text-slate-400">কোনো বেলা ON নেই — গেস্ট দিতে একটি বেলা ON করুন</div>
                         `}
                     </div>
                     ${showPending
-                    ? `<p class="text-xs font-semibold text-slate-500">অ্যাডমিনের কনফার্মের জন্য অপেক্ষমাণ।</p>`
-                    : `<p class="text-xs text-slate-500 font-semibold">যেকোনো তারিখের মিল তার আগের দিন রাত ১২টা থেকে রাত ১১টা পর্যন্ত বদলানো যাবে।</p>`}
+                ? `<p class="text-xs font-semibold text-slate-500">অ্যাডমিনের কনফার্মের জন্য অপেক্ষমাণ।</p>`
+                : `<p class="text-xs text-slate-500 font-semibold">যেকোনো তারিখের মিল তার আগের দিন রাত ১২টা থেকে রাত ১১টা পর্যন্ত বদলানো যাবে।</p>`}
                     ${locked ? `<p class="text-xs font-bold text-rose-600">এই তারিখের মিল বদলানোর সময় শেষ হয়ে গেছে।</p>` : ''}
                     ${showPending ? `
                     <div class="flex gap-2 w-full">
@@ -24905,10 +24906,10 @@ ${adminPanel ? '' : `
                         ` : `
                             <div class="space-y-3">
                                 ${dates.map(dateKey => {
-                            const slots = byDate[dateKey] || {};
-                            const dayFeeCount = getUserGuestFeeCount(dateKey, user.id);
-                            const dayAllOff = ['lunch', 'dinner', 'morning'].every(sk => { const m = slots[sk]; if (!m) return false; const on = Object.values(m.records || {}).filter(Boolean).length; const g = Object.values(m.guestRecords || {}).reduce((s2, v) => s2 + sanitizeGuestCount(v), 0); return on === 0 && g === 0 && !getMemberMealChoice(dateKey, sk, user.id); });
-                            return `
+                const slots = byDate[dateKey] || {};
+                const dayFeeCount = getUserGuestFeeCount(dateKey, user.id);
+                const dayAllOff = ['lunch', 'dinner', 'morning'].every(sk => { const m = slots[sk]; if (!m) return false; const on = Object.values(m.records || {}).filter(Boolean).length; const g = Object.values(m.guestRecords || {}).reduce((s2, v) => s2 + sanitizeGuestCount(v), 0); return on === 0 && g === 0 && !getMemberMealChoice(dateKey, sk, user.id); });
+                return `
                                         <div class="cv cvm p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 space-y-2.5">
                                             <div class="flex flex-wrap items-center justify-between gap-2">
                                                 <div class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:#059669"><svg style="width:14px;height:14px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span>${formatDateBN(dateKey)} <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color:#9CA3AF;vertical-align:middle"><span style="width:5px;height:5px;border-radius:9999px;background:#9CA3AF;display:inline-block"></span>${getWeekdayBN(dateKey)}</span></span></div>
@@ -24920,26 +24921,26 @@ ${adminPanel ? '' : `
                                             </div>
                                             <div class="grid grid-cols-3 gap-2">
                                                 ${['lunch', 'dinner', 'morning'].map(sk => {
-                                            const m = slots[sk];
-                                            const pendingChoice = getMemberMealChoice(dateKey, sk, user.id);
-                                            if (dayAllOff) return sk === 'lunch' ? `<div style="grid-column:1/-1;background:#FFF1F2;border:1px solid #FECDD3;border-radius:12px;padding:10px;text-align:center"><div style="color:#E11D48;font-size:14px;font-weight:800">মিল OFF</div><div style="font-size:11px;color:#64748B;margin-top:3px">এই তারিখে সারাদিনের মিল অফ ছিল</div></div>` : '';
-                                            if (!m) {
-                                                return `
+                const m = slots[sk];
+                const pendingChoice = getMemberMealChoice(dateKey, sk, user.id);
+                if (dayAllOff) return sk === 'lunch' ? `<div style="grid-column:1/-1;background:#FFF1F2;border:1px solid #FECDD3;border-radius:12px;padding:10px;text-align:center"><div style="color:#E11D48;font-size:14px;font-weight:800">মিল OFF</div><div style="font-size:11px;color:#64748B;margin-top:3px">এই তারিখে সারাদিনের মিল অফ ছিল</div></div>` : '';
+                if (!m) {
+                return `
                                                             <div class="p-2 rounded-xl border text-center" style="position:relative;overflow:hidden;${pendingChoice ? 'background:#FFFBEB;border-color:#FEF3C7' : 'background:#FFFFFF;border-color:rgba(226,232,240,.6)'}">
                                                                 ${pendingChoice ? '<span style="position:absolute;left:0;top:0;bottom:0;width:18px;background:#FDE68A"><span style="position:absolute;left:50%;top:50%;width:44px;text-align:center;transform:translate(-50%,-50%) rotate(-90deg);font-size:5.5px;line-height:1;font-weight:800;color:#92400E;white-space:nowrap">অপেক্ষমাণ<span class="pending-seq-dot" style="display:inline-block;width:1.5px;height:1.5px;border-radius:9999px;background:#92400E;margin-left:3px;vertical-align:middle"></span><span class="pending-seq-dot" style="display:inline-block;width:1.5px;height:1.5px;border-radius:9999px;background:#92400E;margin-left:2px;vertical-align:middle;animation-delay:0.7s"></span><span class="pending-seq-dot" style="display:inline-block;width:1.5px;height:1.5px;border-radius:9999px;background:#92400E;margin-left:2px;vertical-align:middle;animation-delay:1.4s"></span></span></span>' : ''}
                                                                 <div style="${pendingChoice ? 'margin-left:18px' : ''}"><div class="text-[10px] font-bold text-slate-400">${MEAL_SLOTS[sk].label}</div>
                                                                 ${pendingChoice ? `<div class="text-[11px] font-extrabold mt-0.5 ${pendingChoice.on ? 'text-emerald-700' : 'text-rose-600'}">${pendingChoice.on ? 'ON' : 'OFF'}</div>${sanitizeGuestCount(pendingChoice.guests) > 0 ? `<div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold inline-block">+${sanitizeGuestCount(pendingChoice.guests)} গেস্ট</div>` : '' }` : `<div class="text-[11px] text-slate-400 mt-0.5">—</div>`}</div>
                                                             </div>
                                                         `;
-                                            }
-                                            const isOn = Boolean(m.records && m.records[user.id]);
-                                            const gCount = m.guestRecords ? sanitizeGuestCount(m.guestRecords[user.id]) : 0;
-                                            const pendingOn = pendingChoice ? Boolean(pendingChoice.on) : null;
-                                            const pendingGuests = pendingChoice ? sanitizeGuestCount(pendingChoice.guests) : null;
-                                            const hasPendingDiff = !!pendingChoice && (pendingOn !== isOn || pendingGuests !== gCount);
-                                            const dispOn = hasPendingDiff ? pendingOn : isOn;
-                                            const dispGuests = hasPendingDiff ? pendingGuests : gCount;
-                                            return `
+                }
+                const isOn = Boolean(m.records && m.records[user.id]);
+                const gCount = m.guestRecords ? sanitizeGuestCount(m.guestRecords[user.id]) : 0;
+                const pendingOn = pendingChoice ? Boolean(pendingChoice.on) : null;
+                const pendingGuests = pendingChoice ? sanitizeGuestCount(pendingChoice.guests) : null;
+                const hasPendingDiff = !!pendingChoice && (pendingOn !== isOn || pendingGuests !== gCount);
+                const dispOn = hasPendingDiff ? pendingOn : isOn;
+                const dispGuests = hasPendingDiff ? pendingGuests : gCount;
+                return `
                                                         <div class="p-2 rounded-xl border text-center" style="position:relative;overflow:hidden;${mealCollectStatus(dateKey, sk, user.id) === 'collected' ? 'border-top-right-radius:0;' : ''}${hasPendingDiff ? 'background:#FFFBEB;border-color:#FEF3C7' : (dispOn ? 'background:#ECFDF5;border-color:#A7F3D0' : (dispGuests > 0 ? 'background:#FFFBEB;border-color:#FDE68A' : 'background:rgba(255,241,242,.7);border-color:#FECDD3'))}">
                                                             ${mealCollectStatus(dateKey, sk, user.id) === 'collected' ? `<span style="position:absolute;right:0;top:0;width:22px;height:22px;background:#FACC15;clip-path:polygon(100% 0,0 0,100% 100%)"><span style="position:absolute;right:1px;top:1px;line-height:0">${ICONS.basket.replace('width:20px;height:20px','width:13px;height:13px')}</span></span>` : ''}
                                                             ${hasPendingDiff ? '<span style="position:absolute;left:0;top:0;bottom:0;width:18px;background:#FDE68A"><span style="position:absolute;left:50%;top:50%;width:44px;text-align:center;transform:translate(-50%,-50%) rotate(-90deg);font-size:5.5px;line-height:1;font-weight:800;color:#92400E;white-space:nowrap">অপেক্ষমাণ<span class="pending-seq-dot" style="display:inline-block;width:1.5px;height:1.5px;border-radius:9999px;background:#92400E;margin-left:3px;vertical-align:middle"></span><span class="pending-seq-dot" style="display:inline-block;width:1.5px;height:1.5px;border-radius:9999px;background:#92400E;margin-left:2px;vertical-align:middle;animation-delay:0.7s"></span><span class="pending-seq-dot" style="display:inline-block;width:1.5px;height:1.5px;border-radius:9999px;background:#92400E;margin-left:2px;vertical-align:middle;animation-delay:1.4s"></span></span></span>' : ''}
@@ -24956,11 +24957,11 @@ ${adminPanel ? '' : `
                                                             </div>
                                                         </div>
                                                     `;
-                                        }).join('')}
+                }).join('')}
                                             </div>
                                         </div>
                                     `;
-                        }).join('')}
+                }).join('')}
                             </div>
                         `}
                     </div>
@@ -25003,12 +25004,12 @@ ${adminPanel ? '' : `
                         <h3 class="font-bold text-slate-900 text-base">পুরো ছাত্রাবাসের বাজার সিডিউল (${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</h3>${memberSearchBar('mbazar')}
                         <div class="space-y-2.5">
                             ${memberBazarDays.map(day => {
-                        const entries = memberBazarEntriesByDay[day] || [];
-                        const dateStr = `${state.selectedYear}-${pad2(state.selectedMonth + 1)}-${pad2(day)}`;
-                            const isPast = isPastBazarDate(dateStr);
-                        const wdTopM = getWeekdayBN(dateStr);
-                        if (!entries.length) {
-                            return `
+                const entries = memberBazarEntriesByDay[day] || [];
+                const dateStr = `${state.selectedYear}-${pad2(state.selectedMonth + 1)}-${pad2(day)}`;
+                const isPast = isPastBazarDate(dateStr);
+                const wdTopM = getWeekdayBN(dateStr);
+                if (!entries.length) {
+                return `
                                         <div data-search-scope="mbazar" data-search="" class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden ${isPast ? 'opacity-70' : ''}">
                                             <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB">
                                                 <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#DC2626;align-self:center">📅</span>
@@ -25025,11 +25026,11 @@ ${adminPanel ? '' : `
                                             </div>
                                         </div>
                                     `;
-                        }
-                        return entries.map((b,bi) => {
-                            const member = getUserById(b.userId);
-                            const isMe = b.userId === user.id;
-                            return `
+                }
+                return entries.map((b,bi) => {
+                const member = getUserById(b.userId);
+                const isMe = b.userId === user.id;
+                return `
                                         <div ${memberSearchAttr(member,'mbazar')} class="cv rounded-2xl bg-white border border-slate-200/80 overflow-hidden" style="${bi>0?'margin-top:-9px;border-top:none;border-top-left-radius:0;border-top-right-radius:0':''}${bi<entries.length-1?'border-bottom-left-radius:0;border-bottom-right-radius:0':''}">
                                             <div class="flex items-center gap-1 px-3 py-1.5" style="background:#E5E7EB;position:relative;${bi>0?'display:none':''}">
                                                 <span class="flex items-center justify-center shrink-0" style="width:14px;height:14px;color:#047857;align-self:center">📅</span>
@@ -25049,8 +25050,8 @@ ${adminPanel ? '' : `
                                             </div>
                                         </div>
                                     `;
-                        }).join('');
-                    }).join('')}
+                }).join('');
+                }).join('')}
                         </div>
                     </div>
                 </div>
@@ -25471,8 +25472,8 @@ ${adminPanel ? '' : `
                         ${days.length === 0 ? `<div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে এখনো কোনো ভোট পড়েনি।</div>` : `
                         <div class="space-y-2">
                             ${days.map(d => {
-                        const bandColor = foodQualityBandColor(d.avg);
-                        return `
+                const bandColor = foodQualityBandColor(d.avg);
+                return `
                                 <div class="cv p-3 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-2">
                                     <div class="flex items-center justify-between gap-2">
                                         <div class="font-extrabold text-slate-900 text-sm">${formatDateBN(d.date)}</div>
@@ -25481,7 +25482,7 @@ ${adminPanel ? '' : `
                                     <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full" style="background:${bandColor};width: ${d.avg}%"></div></div>
                                     <div class="text-[11px] text-slate-500">${d.count} জন ভোট দিয়েছেন${myVotes[d.date] !== undefined ? ` • আপনার ভোট: ${myVotes[d.date]}%` : ''}</div>
                                 </div>`;
-                    }).join('')}
+                }).join('')}
                         </div>`}
                     </div>
             `;
@@ -25712,7 +25713,7 @@ ${adminPanel ? '' : `
                 liveTvTimes = parsed;
                 try { localStorage.setItem('liveTvTimes', JSON.stringify(parsed)); } catch (e) {}
                 if (Date.now() - Number(parsed._at || 0) < 1800000) {
-                    Object.keys(liveTvState).forEach(k => delete liveTvState[k]);
+                Object.keys(liveTvState).forEach(k => delete liveTvState[k]);
                 }
                 if (newspaperTab === 'tv') render();
                 again(60000);
@@ -25807,13 +25808,13 @@ ${adminPanel ? '' : `
             [600, 1500, 3000, 5000].forEach(function (delay) {
             setTimeout(function () {
                 try {
-                    const frame = document.getElementById('live-tv-frame');
-                    if (!frame || !frame.contentWindow) return;
-                    frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'live-tv-frame' }), '*');
-                    ['unMute', 'playVideo'].forEach(function (func) {
-                        frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: [] }), '*');
-                    });
-                    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [100] }), '*');
+                const frame = document.getElementById('live-tv-frame');
+                if (!frame || !frame.contentWindow) return;
+                frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'live-tv-frame' }), '*');
+                ['unMute', 'playVideo'].forEach(function (func) {
+                frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: [] }), '*');
+                });
+                frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [100] }), '*');
                 } catch (e) {}
             }, delay);
             });
@@ -25842,9 +25843,9 @@ ${adminPanel ? '' : `
             if (d.event === 'infoDelivery' || d.event === 'onStateChange') {
                 if (playerState === 0) { switchToLast(); return; }
                 if ([1, 2, 3, 5].includes(playerState)) {
-                    livePlaying = true;
-                    if (liveTvFallbackTimer) { clearTimeout(liveTvFallbackTimer); liveTvFallbackTimer = null; }
-                    if (liveTvState[channel.id] !== 'live') { liveTvState[channel.id] = 'live'; liveTvStateChanged = true; }
+                livePlaying = true;
+                if (liveTvFallbackTimer) { clearTimeout(liveTvFallbackTimer); liveTvFallbackTimer = null; }
+                if (liveTvState[channel.id] !== 'live') { liveTvState[channel.id] = 'live'; liveTvStateChanged = true; }
                 }
             }
             } catch (err) {}
@@ -26324,6 +26325,7 @@ ${adminPanel ? '' : `
         const navItems = [
             { id: 'mealcollect', label: 'মিল ON/OFF / মিল সংগ্রহ', icon: ICONS.utensils, color: '#DC2626' },
             { id: 'foodquality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
+            { id: 'foodmenu', label: 'খাবার মেনু', icon: ICONS.utensils, color: '#059669' },
             { id: 'meals', label: 'মিল হিস্ট্রি', icon: ICONS.clock, color: '#DB2777' },
             { id: 'bazar', label: 'বাজারের ডেট', icon: ICONS.calendar, color: '#059669' },
             { id: 'bazar_log', label: 'বাজার হিসাব', icon: ICONS.bazar, color: '#2563EB' },
@@ -26364,6 +26366,7 @@ ${adminPanel ? '' : `
             else if (activeMemberTab === 'newspaper') content = renderMemberNewspaper();
             else if (activeMemberTab === 'prayer') content = renderMemberPrayer();
             else if (activeMemberTab === 'groupchat') content = renderGroupChatTab();
+            else if (activeMemberTab === 'foodmenu') content = renderFoodMenuTab();
             else content = renderMemberMeals(user);
         }
         const heroMonthSummary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
@@ -26428,8 +26431,8 @@ ${adminPanel ? '' : `
                         <div class="member-balance-amount text-[44px] leading-none font-extrabold mt-[22px]${!heroIsSettled && !memberHomeAnimPlayed ? ' hero-count-anim' : ''}"${!heroIsSettled && !memberHomeAnimPlayed ? ' data-amount="' + Math.abs(heroMonthNet) + '"' : ''}>${heroIsSettled ? 'পরিশোধ' : (!memberHomeAnimPlayed ? '৳0' : '৳' + Math.abs(heroMonthNet))}</div>
                         <p class="text-[11px] leading-snug opacity-95" style="margin-top:14px">
                             ${heroIsSettled ? 'আপনার সব বকেয়া পরিশোধ হয়েছে।' : (isPositive
-                        ? 'এই মাসে আপনার হিসাবে জমা আছে।<br>টাকা শেষের আগে টাকা জমা দিন'
-                        : 'এই মাসে আপনার হিসাবে বাকি আছে<br>মিল ম্যানেজারের কাছে টাকা জমা দিন')}
+                ? 'এই মাসে আপনার হিসাবে জমা আছে।<br>টাকা শেষের আগে টাকা জমা দিন'
+                : 'এই মাসে আপনার হিসাবে বাকি আছে<br>মিল ম্যানেজারের কাছে টাকা জমা দিন')}
                         </p>
                         <div style="display:flex;gap:20px;margin-top:auto;padding-top:12px">
                             <div class="hero-total-box hero-total-box--added${!memberHomeAnimPlayed ? ' hero-total-box-anim' : ''} bg-white text-center whitespace-nowrap" style="flex:1;min-width:0;height:34px;display:flex;align-items:center;justify-content:center;padding:0 8px;border-radius:999px;box-sizing:border-box">
@@ -26457,8 +26460,8 @@ ${adminPanel ? '' : `
                         ${navItems.filter(item => item.id !== 'memberinfo' && item.id !== 'emergencycontacts' && item.id !== 'ledger' && item.id !== 'newspaper' && item.id !== 'prayer' && item.id !== 'groupchat').map((item, idx) => `
                             <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"${!memberHomeAnimPlayed ? ' style="animation-delay: ' + (idx * 60) + 'ms"' : ''}
                                 class="member-nav-btn member-nav-btn--${item.id}${!memberHomeAnimPlayed ? ' member-menu-anim' : ''} py-2.5 px-2 rounded-xl text-xs font-bold flex items-center ${item.id === 'mealcollect' ? 'justify-center col-span-2 sm:col-span-3' : 'justify-start'} gap-1.5 transition ${
-                            activeMemberTab === item.id ? 'is-active' : 'text-slate-600 hover:bg-slate-100'
-                        }">
+                activeMemberTab === item.id ? 'is-active' : 'text-slate-600 hover:bg-slate-100'
+                }">
                                 <span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.label}</span>
                             </button>
                         `).join('')}
@@ -26466,7 +26469,7 @@ ${adminPanel ? '' : `
                     ${renderEmergencyContactsButton()}` : ''}
                     ${isMemberHome ? '' : `
                     <section id="member-tab-content" class="member-tab-content${activeMemberTab === 'meals' ? ' member-tab-content--meals' : ''}" tabindex="-1">
-                        ${activeMemberTab === 'mealcollect' || activeMemberTab === 'newspaper' || activeMemberTab === 'prayer' || activeMemberTab === 'groupchat' ? '' : activeMemberTab === 'myidcard' ? `<div class="member-tab-title">
+                        ${activeMemberTab === 'mealcollect' || activeMemberTab === 'newspaper' || activeMemberTab === 'prayer' || activeMemberTab === 'groupchat' || activeMemberTab === 'foodmenu' ? '' : activeMemberTab === 'myidcard' ? `<div class="member-tab-title">
                             ${ICONS.download}
                             <span>আমার আইডি কার্ড</span>
                         </div>` : `<div class="member-tab-title">
@@ -26823,6 +26826,9 @@ ${adminPanel ? '' : `
                             </button>
                             <button data-fn-click="menuGoGroupChat" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
                                 <span class="drawer-circle-icon" style="background:#059669">${ICONS.sms}</span> গ্রুপ চ্যাট ${gcBadgeHtml()}
+                            </button>
+                            <button data-fn-click="menuGoFoodMenu" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
+                                <span class="drawer-circle-icon" style="background:#059669">${ICONS.utensils}</span> খাবার মেনু
                             </button>
                             <div class="drawer-logout-divider border-t border-blue-100"></div>
                             <button data-fn-click="menuLogout" class="w-full flex items-center justify-center gap-2 mt-2 px-3 py-1.5 rounded-full bg-white border border-rose-300 text-rose-600 text-xs font-bold shadow-sm hover:bg-rose-50 transition">
@@ -27706,16 +27712,16 @@ ${drawerShowMain ? `
             if (fnName) {
                 const fn = HANDLER_MAP[fnName];
                 if (typeof fn === 'function') {
-                    if (isSubAdminMonthActionBlocked(fnName)) {
-                        showToast('এই মাসে আপনার অ্যাক্সেস নেই', 'error');
-                        return;
-                    }
-                    const raw = node.getAttribute('data-args-' + type);
-                    const args = raw ? raw.split('|').map(tok => resolveDelegatedArg(tok, node, ev)) : [ev];
-                    fn.apply(node, args);
-                    if (ev.cancelBubble) return;
+                if (isSubAdminMonthActionBlocked(fnName)) {
+                showToast('এই মাসে আপনার অ্যাক্সেস নেই', 'error');
+                return;
+                }
+                const raw = node.getAttribute('data-args-' + type);
+                const args = raw ? raw.split('|').map(tok => resolveDelegatedArg(tok, node, ev)) : [ev];
+                fn.apply(node, args);
+                if (ev.cancelBubble) return;
                 } else {
-                    console.warn('অজানা হ্যান্ডলার:', fnName);
+                console.warn('অজানা হ্যান্ডলার:', fnName);
                 }
             }
             }
