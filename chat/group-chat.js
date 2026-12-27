@@ -11,7 +11,7 @@ var draft = '', sending = false;
 var selectMode = false, selected = {}, showDelPopup = false;
 var unseenIds = null;     // এই ভিজিটে নতুন মেসেজের id সেট (দাগ/ডট)
 var needCapture = true;
-var onlineCount = null, presenceTimer = null;
+var onlineCount = null, presenceTimer = null, presenceMap = {}, presenceKey = '';
 var lastScrollBottom = true;
 
 function esc(s) { return B.esc ? B.esc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -78,10 +78,12 @@ function fetchPresence() {
   if (!B.cloudRef) return;
   try {
     B.cloudRef('presence').get().then(function (snap) {
-      var map = (snap && snap.exists && snap.data()) || {};
+      presenceMap = (snap && snap.exists && snap.data()) || {};
       var now = Date.now(), n = 0;
-      users().forEach(function (u) { if (u.role === 'member' && map[u.id] && now - Number(map[u.id]) < 150000) n++; });
+      users().forEach(function (u) { if (u.role === 'member' && presenceMap[u.id] && now - Number(presenceMap[u.id]) < 150000) n++; });
       onlineCount = n; paintHeader();
+      var key = Object.keys(presenceMap).filter(function (id) { return now - Number(presenceMap[id]) < 150000; }).sort().join(',');
+      if (key !== presenceKey) { presenceKey = key; if (document.getElementById('gc-root')) paint(); }
     }).catch(function () {});
   } catch (e) {}
 }
@@ -171,13 +173,24 @@ function selectAll() {
 /* ---------- রেন্ডার ---------- */
 var NAME_COLORS = ['#2563EB', '#EA580C', '#DB2777', '#059669', '#7C3AED', '#D97706', '#0891B2', '#DC2626'];
 function nameColor(uid) { var h = 0; for (var i = 0; i < uid.length; i++) h = (h * 31 + uid.charCodeAt(i)) >>> 0; return NAME_COLORS[h % NAME_COLORS.length]; }
+function isOnline(uid) {
+  var m = me();
+  if (m && uid === m.id) return true;
+  return !!(presenceMap[uid] && Date.now() - Number(presenceMap[uid]) < 150000);
+}
 function avatarHtml(msg, size) {
   var u = userById(msg.uid);
   var src = u && typeof u.avatar === 'string' ? u.avatar.trim() : '';
   var st = 'width:' + size + 'px;height:' + size + 'px;border-radius:50%;flex-shrink:0;object-fit:cover;border:1.5px solid #A7F3D0';
-  if (src) return '<img src="' + esc(src) + '" alt="" style="' + st + '" onerror="this.style.display=\'none\'">';
-  var ch = msg.role === 'main' ? 'মে' : esc(String(msg.name || '?').trim().slice(0, 2));
-  return '<div style="' + st + ';background:' + (msg.role === 'main' ? '#B45309' : nameColor(msg.uid)) + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:' + Math.round(size * 0.42) + 'px;font-weight:800">' + ch + '</div>';
+  var inner;
+  if (src) inner = '<img src="' + esc(src) + '" alt="" style="' + st + ';display:block" onerror="this.style.display=\'none\'">';
+  else {
+    var ch = msg.role === 'main' ? 'মে' : esc(String(msg.name || '?').trim().slice(0, 2));
+    inner = '<div style="' + st + ';background:' + (msg.role === 'main' ? '#B45309' : nameColor(msg.uid)) + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:' + Math.round(size * 0.42) + 'px;font-weight:800">' + ch + '</div>';
+  }
+  var dot = isOnline(msg.uid)
+    ? '<span style="position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22C55E;border:2px solid #fff;z-index:2"></span>' : '';
+  return '<span style="position:relative;display:inline-block;flex-shrink:0;line-height:0">' + inner + dot + '</span>';
 }
 function shieldSvg(sz, color) {
   return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="' + color + '"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M9 12l2 2 4-4" stroke="#7C3AED" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
