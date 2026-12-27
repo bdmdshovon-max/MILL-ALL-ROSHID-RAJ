@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix603) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix604) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -127,14 +127,22 @@ function postAsMain(text, pop) {
     var msg = newMsg(text, who); if (pop) msg.pop = pop; d.msgs.push(msg);
   }).catch(function () {});
 }
+function canDeleteForAll(m, ids) {
+  if (!m || !ids.length || !data) return false;
+  if (m.role === 'main') return true;
+  return ids.every(function (id) {
+    var x = data.msgs.filter(function (y) { return y.id === id; })[0];
+    return x && x.uid === m.id;
+  });
+}
 function doDelete(forAll) {
   var m = me(); if (!m) return;
   var ids = Object.keys(selected);
   if (!ids.length) return;
-  if (forAll && m.role !== 'main') { toast('সবার জন্য ডিলিট শুধু মেইন এডমিন পারবেন।', 'error'); return; }
+  if (forAll && !canDeleteForAll(m, ids)) { toast('অন্যের মেসেজ সবার জন্য ডিলিট শুধু মেইন এডমিন পারবেন।', 'error'); return; }
   showDelPopup = false; selectMode = false; selected = {};
   transact(function (d) {
-    if (forAll) { d.msgs = d.msgs.filter(function (x) { return ids.indexOf(x.id) === -1; }); }
+    if (forAll) { d.msgs = d.msgs.filter(function (x) { return ids.indexOf(x.id) === -1 || (m.role !== 'main' && x.uid !== m.id); }); }
     else d.msgs.forEach(function (x) {
       if (ids.indexOf(x.id) !== -1) { x.delFor = x.delFor || []; if (x.delFor.indexOf(m.id) === -1) x.delFor.push(m.id); }
     });
@@ -332,15 +340,15 @@ function paintHeader() {
 }
 function delPopupHtml() {
   if (!showDelPopup) return '';
-  var m = me(), n = Object.keys(selected).length, isMain = m && m.role === 'main';
-  return '<div style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:22px" onclick="if(event.target===this)GROUPCHAT.closeDel()">' +
+  var m = me(), n = Object.keys(selected).length, canAll = canDeleteForAll(m, Object.keys(selected));
+  return '<div style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px" onclick="if(event.target===this)GROUPCHAT.closeDel()">' +
     '<div style="background:#fff;border-radius:22px;padding:20px;width:100%;max-width:340px;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
     '<div style="font-weight:800;font-size:16.5px;color:#0F172A;text-align:center">মেসেজ ডিলিট করুন</div>' +
     '<div style="font-size:12px;color:#64748B;text-align:center;margin:4px 0 14px">' + bn(n) + 'টা মেসেজ সিলেক্ট করা হয়েছে</div>' +
     '<button type="button" onclick="GROUPCHAT.doDelete(false)" style="width:100%;text-align:left;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 14px;cursor:pointer;margin-bottom:9px">' +
     '<div style="font-weight:800;font-size:14px;color:#0F172A">শুধু আমার জন্য ডিলিট</div><div style="font-size:11px;color:#64748B">শুধু আপনার ফোন থেকে মুছবে</div></button>' +
-    '<button type="button" ' + (isMain ? 'onclick="GROUPCHAT.doDelete(true)"' : 'disabled') + ' style="width:100%;text-align:left;background:' + (isMain ? '#FEF2F2' : '#F8FAFC') + ';border:1.5px solid ' + (isMain ? '#FECACA' : '#E2E8F0') + ';border-radius:14px;padding:11px 14px;cursor:' + (isMain ? 'pointer' : 'not-allowed') + ';opacity:' + (isMain ? '1' : '.55') + ';margin-bottom:9px">' +
-    '<div style="font-weight:800;font-size:14px;color:#DC2626">সবার জন্য ডিলিট</div><div style="font-size:11px;color:#64748B">সবার কাছ থেকে মুছে যাবে · শুধু এডমিন</div></button>' +
+    '<button type="button" ' + (canAll ? 'onclick="GROUPCHAT.doDelete(true)"' : 'disabled') + ' style="width:100%;text-align:left;background:' + (canAll ? '#FEF2F2' : '#F8FAFC') + ';border:1.5px solid ' + (canAll ? '#FECACA' : '#E2E8F0') + ';border-radius:14px;padding:11px 14px;cursor:' + (canAll ? 'pointer' : 'not-allowed') + ';opacity:' + (canAll ? '1' : '.55') + ';margin-bottom:9px">' +
+    '<div style="font-weight:800;font-size:14px;color:#DC2626">সবার জন্য ডিলিট</div><div style="font-size:11px;color:#64748B">' + (canAll ? 'সবার কাছ থেকে মুছে যাবে' : 'অন্যের মেসেজ সবার জন্য শুধু এডমিন পারবেন') + '</div></button>' +
     '<button type="button" onclick="GROUPCHAT.closeDel()" style="width:100%;background:#0F172A;color:#fff;border:none;border-radius:14px;padding:11px;font-size:13.5px;font-weight:800;cursor:pointer">বাতিল</button>' +
     '</div></div>';
 }
