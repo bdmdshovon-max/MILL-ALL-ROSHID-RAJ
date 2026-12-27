@@ -1,4 +1,4 @@
-/* হিসাব শিট PDF (fix637): সকল মেম্বারের মাসের হিসাব, A4 আড়াআড়ি, চারি সাইডে ৪ মিমি মার্জিন।
+/* হিসাব শিট PDF (fix639): সকল মেম্বারের মাসের হিসাব, A4 আড়াআড়ি, চারি সাইডে ৪ মিমি মার্জিন।
    তারিখ সিলেক্ট করলেই ওই মাসের হিসাব; বারকোড HS-তারিখ শুধু প্রথম পেজে। lazy module; bridge: window.__HS */
 (function(){
 'use strict';
@@ -276,7 +276,7 @@ function downloadPdf(){
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(start).catch(start);else start();
 }
 
-/* PDF বারকোড স্ক্যান (fix637): MS/BZ/HS-তারিখ স্ক্যানে পপ-আপ (৩ সেকেন্ড) তারপর ওই তারিখের PDF খোলে */
+/* PDF বারকোড স্ক্যান (fix639): MS/BZ/HS-তারিখ স্ক্যানে পপ-আপ (২ সেকেন্ড) তারপর ওই তারিখের PDF খোলে */
 var SCAN_POP={meal:{c:'#059669',t:'মিলশিট PDF খুলেছে'},bazar:{c:'#EA580C',t:'বাজার PDF খুলেছে'},hisab:{c:'#2563EB',t:'হিসাব শিট PDF খুলেছে'}};
 function scanPopup(kind,date,code,done){
  var p=SCAN_POP[kind]||SCAN_POP.hisab;
@@ -291,13 +291,13 @@ function scanPopup(kind,date,code,done){
   +'<div style="border-top:1px solid #E2E8F0;margin:16px 0 12px"></div>'
   +'<div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;color:#475569">'
   +'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="'+p.c+'" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>'
-  +'<span>৩ সেকেন্ড পরে নিজে নিজে কেটে যাবে</span></div>'
+  +'<span>২ সেকেন্ড পরে নিজে নিজে কেটে যাবে</span></div>'
   +'<div style="height:5px;border-radius:999px;background:#E2E8F0;margin-top:12px;overflow:hidden"><div id="pdf-scan-pop-bar" style="height:100%;width:100%;border-radius:999px;background:'+p.c+'"></div></div>'
   +'</div>';
  document.body.appendChild(ov);
  var bar=document.getElementById('pdf-scan-pop-bar');
- setTimeout(function(){if(bar){bar.style.transition='width 3s linear';bar.style.width='0%'}},30);
- setTimeout(function(){var e=document.getElementById('pdf-scan-popup');if(e)e.remove();if(done)done()},3000);
+ setTimeout(function(){if(bar){bar.style.transition='width 2s linear';bar.style.width='0%'}},30);
+ setTimeout(function(){var e=document.getElementById('pdf-scan-popup');if(e)e.remove();if(done)done()},2000);
 }
 var scanLink=false,scanStream=null,scanTimer=null,scanStarting=false,scanBusy=false,scanLast='',scanLastAt=0;
 function scanStop(){if(scanTimer){clearInterval(scanTimer);scanTimer=null}if(scanStream){try{scanStream.getTracks().forEach(function(t){t.stop()})}catch(e){}scanStream=null}scanStarting=false}
