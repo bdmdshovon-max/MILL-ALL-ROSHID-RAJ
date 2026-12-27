@@ -14074,7 +14074,7 @@ width: 2rem;
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=600';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=601';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
         sc.onerror = () => { window.__gcLoading = 0; showToast('গ্রুপ চ্যাট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -14092,7 +14092,7 @@ width: 2rem;
         showToast(state.groupChatAccess ? 'গ্রুপ চ্যাট এক্সেস চালু করা হয়েছে।' : 'গ্রুপ চ্যাট এক্সেস বন্ধ করা হয়েছে।', 'success');
         render();
     }
-    function gcPostNotice(text) { if (state.groupChatAccess === false || !text) return; loadGroupChatModule(() => window.GROUPCHAT.postAsMain(text)); }
+    function gcPostNotice(text, pop) { if (state.groupChatAccess === false || !text) return; loadGroupChatModule(() => window.GROUPCHAT.postAsMain(text, pop)); }
     function loadBazarListModule() {
         if (window.BAZARLIST || window.__blLoading) return;
         window.__blLoading = 1;
@@ -18770,7 +18770,7 @@ width: 2rem;
         state.urgentAnnouncement = text;
         state.urgentAnnouncementDraft = text;
         saveData();
-        if (text && text !== prevUrgent) gcPostNotice('জরুরি ঘোষণা: ' + text);
+        if (text && text !== prevUrgent) gcPostNotice('জরুরি ঘোষণা: ' + text, { k: 'urgent', title: 'জরুরি ঘোষণা', body: text });
         showToast(text ? 'জরুরি ঘোষণা সেভ হয়েছে — মেম্বারদের হোম পেজে লাল বক্সে দেখাবে।' : 'জরুরি ঘোষণা মুছে ফেলা হয়েছে।', 'success');
         render();
     }
@@ -18850,7 +18850,7 @@ width: 2rem;
         state.meeting = { id: meetingIdFor(date, time, place), date: date, time: time, place: place, updatedAt: Date.now() };
         state.meetingDraft = { date: date, time: time, place: place };
         saveData();
-        if (state.meeting.id !== prevMeetingId) gcPostNotice('মিটিং নোটিশ: ' + meetingDescText(null, state.meeting));
+        if (state.meeting.id !== prevMeetingId) gcPostNotice('মিটিং নোটিশ: ' + meetingDescText(null, state.meeting), { k: 'meeting', title: 'মিটিং নোটিশ', body: meetingDescText(null, state.meeting) });
         showToast(state.smsAccess ? 'মিটিং ডেট সেট হয়েছে — মিটিংয়ের ২ ঘণ্টা আগে সবার কাছে নোটিফিকেশন ও SMS যাবে।' : 'মিটিং ডেট সেট হয়েছে — মিটিংয়ের ২ ঘণ্টা আগে সবার কাছে নোটিফিকেশন যাবে। SMS Access ON থাকলে SMS-ও যাবে।', 'success');
         render();
     }
