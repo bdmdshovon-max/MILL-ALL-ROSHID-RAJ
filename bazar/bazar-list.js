@@ -188,16 +188,17 @@ function enhancePdfPreview(wrap){
  if(!wrap||wrap.getAttribute('data-pdfz'))return;
  var bazar=!!wrap.querySelector('.bl-sheet');
  var hisab=!!wrap.querySelector('.hs-sheet');
- var sel=hisab?'.hs-page':bazar?'.bl-page':'.meal-pdf-sheet,.fm-pdf-sheet';
+ var member=!!wrap.querySelector('.mh-sheet');
+ var sel=member?'.mh-page':hisab?'.hs-page':bazar?'.bl-page':'.meal-pdf-sheet,.fm-pdf-sheet';
  if(!wrap.querySelector(sel))return;
  pdfPreviewCss();injectCss();
  wrap.setAttribute('data-pdfz','1');wrap.classList.add('pdfz');
- var natural=hisab?1123:bazar?794:900;
+ var natural=(hisab||member)?1123:bazar?794:900;
  var stage=document.createElement('div');stage.className='pdfz-stage';stage.style.width=natural+'px';
  while(wrap.firstChild)stage.appendChild(wrap.firstChild);
  wrap.appendChild(stage);
  stage.querySelectorAll(sel).forEach(function(p){p.classList.add('pdfz-page');p.style.width=natural+'px';p.style.minWidth=natural+'px'});
- if(bazar||hisab){var sh=stage.querySelector(bazar?'.bl-sheet':'.hs-sheet');if(sh){sh.style.width=natural+'px';sh.style.minWidth=natural+'px';sh.style.margin='0'}}
+ if(bazar||hisab||member){var sh=stage.querySelector(bazar?'.bl-sheet':member?'.mh-sheet':'.hs-sheet');if(sh){sh.style.width=natural+'px';sh.style.minWidth=natural+'px';sh.style.margin='0'}}
  var zoom=1,fit=1,pointers={},pinch=null,drag=null,moved=false,lastTap=0;
  function apply(){
   fit=wrap.clientWidth?wrap.clientWidth/natural:1;
