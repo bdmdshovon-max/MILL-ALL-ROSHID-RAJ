@@ -1530,6 +1530,8 @@ box-shadow: 0 6px 14px -8px rgba(225, 29, 72, 0.30) !important;
 #app button.admin-menu-card--bazarlist div.font-bold { color:#D97706 !important; }
 #app button.admin-menu-card--bazarlist div.flex > span.shrink-0 { background:#D97706; }
 #app button.admin-menu-card--bazarlistpdf div.font-bold { color:#059669 !important; }
+#app button.admin-menu-card--foodmenu div.font-bold { color:#059669 !important; }
+#app button.admin-menu-card--foodmenu div.flex > span.shrink-0 { background:#059669; }
 #app button.admin-menu-card--bazarlistpdf div.flex > span.shrink-0 { background:#059669; }
 #app button.bg-white.text-rose-600[aria-label="গেস্ট কমান"],
 #app button.bg-white.text-rose-600[aria-label="গেস্ট কমান"]:hover {
@@ -14157,7 +14159,7 @@ width: 2rem;
     }
     function menuGoBazarList() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarScrollTotals = false; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); setActiveTab('bazarlist'); }
     function menuGoBazarListPdf() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); setActiveTab('bazarlistpdf'); }
-    /* fix618: খাবার মেনু হিস্ট্রি নমুনা ২২ (বক্স ছাড়া হেডিং, ছোট কার্ড/লেখা); fix617: এডমিন/সাব-এডমিন খাবার মেনুতে হোমে ফিরুন; fix616: খাবার মেনু — lazy module menu/food-menu.js, ডাটা messApp/foodmenu */
+    /* fix619: খাবার মেনুর ডিজাইন অ্যাপের বাকি পেজের মাপে (ট্যাব/হেডিং/কার্ড/সারি/বাটন), ডাবল মাস বক্স নেই, মেইন ড্রয়ারে খাবার মেনু; fix618: খাবার মেনু হিস্ট্রি নমুনা ২২ (বক্স ছাড়া হেডিং, ছোট কার্ড/লেখা); fix617: এডমিন/সাব-এডমিন খাবার মেনুতে হোমে ফিরুন; fix616: খাবার মেনু — lazy module menu/food-menu.js, ডাটা messApp/foodmenu */
     function fmSlotOff(d,slot){const all=collectAllMonthRecordsCached();const m=(all.meals||[]).find(r=>r&&r.date===d&&r.slot===slot);if(!m)return false;const rec=(all.extraMeals||[]).find(r=>r&&r.date===d);const extra=rec?sanitizeExtraMealCount(rec[slot]):0;const anyOn=m.records&&Object.values(m.records).some(Boolean);return !anyOn&&extra===0;}
     function fmMealOff(d){const all=collectAllMonthRecordsCached();const has=MEAL_PDF_SLOTS.some(sk=>(all.meals||[]).some(r=>r&&r.date===d&&r.slot===sk));return has&&MEAL_PDF_SLOTS.every(sk=>fmSlotOff(d,sk));}
     function loadFoodMenuModule(cb){if(window.FOODMENU){if(cb)cb();return;}
@@ -14167,7 +14169,7 @@ width: 2rem;
         allowedMonths:function(){const u=getCurrentUser();return(u&&state.panelMode==='admin'&&!isMainAdmin(u)&&isSubAdminActive(u)&&!isMasterAdmin(u))?getSubAdminMonths(u):null;},
         mealOff:fmMealOff,slotOff:fmSlotOff};
         if(window.__fmLoading){if(cb)(window.__fmCbs=window.__fmCbs||[]).push(cb);return;}
-        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=618';
+        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=619';
         sc.onload=()=>{window.__fmLoading=0;render();if(cb)cb();(window.__fmCbs||[]).forEach(f=>f());window.__fmCbs=[];};
         sc.onerror=()=>{window.__fmLoading=0;showToast('খাবার মেনু লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};
         document.head.appendChild(sc);}
@@ -26943,7 +26945,7 @@ ${!viewerIsMain || drawerShowSub ? `
                                 </div>
                             </div>
                         </button>
-<button data-fn-click="menuGoFoodMenu" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card"><div class="flex items-center gap-2.5"><span class="shrink-0">${ICONS.utensils}</span><div class="min-w-0"><div class="font-bold text-sm">খাবার মেনু</div><div class="text-[11px] opacity-85 mt-0.5">দৈনিক খাবার মেনু ও হিস্ট্রি</div></div></div></button>
+<button data-fn-click="menuGoFoodMenu" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--foodmenu"><div class="flex items-center gap-2.5"><span class="shrink-0">${ICONS.utensils}</span><div class="min-w-0"><div class="font-bold text-sm">খাবার মেনু</div><div class="text-[11px] opacity-85 mt-0.5">দৈনিক খাবার মেনু ও হিস্ট্রি</div></div></div></button>
 <button data-fn-click="menuGoBazarListPdf" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--bazarlistpdf">
                             <div class="flex items-center gap-2.5">
                                 <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg></span>
@@ -27011,6 +27013,7 @@ ${drawerShowMain ? `
                                 </div>
                             </div>
                         </button>
+<button data-fn-click="menuGoFoodMenu" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--foodmenu"><div class="flex items-center gap-2.5"><span class="shrink-0">${ICONS.utensils}</span><div class="min-w-0"><div class="font-bold text-sm">খাবার মেনু</div><div class="text-[11px] opacity-85 mt-0.5">দৈনিক খাবার মেনু ও হিস্ট্রি</div></div></div></button>
 <button data-fn-click="menuGoMealSheetScan" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealsheetscan">
                             <div class="flex items-center gap-2.5">
                                 <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 8v8M11 8v8M15 8v8"/></svg></span>
