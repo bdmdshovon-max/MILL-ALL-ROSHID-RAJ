@@ -1,4 +1,4 @@
-/* খাবার মেনু (fix616) — lazy-loaded module; bridge: window.__FM
+/* খাবার মেনু (fix618) — lazy-loaded module; bridge: window.__FM
    সাব-এডমিন: খাবার মেনু সিলেক্ট + খাবার মেনুর হিস্ট্রি (শুধু নিজের মাস)
    মেইন এডমিন: খাবার অ্যাড / এডিট + খাবার মেনুর হিস্ট্রি (মেম্বারের রিকোয়েস্ট কনফার্ম/ডিলিট)
    মেম্বার: খাবার মেনুর হিস্ট্রি + খাবার মেনু রিকোয়েস্ট (পেন্ডিং, অটোমেটিক অ্যাড হয় না)
@@ -389,23 +389,25 @@ function historyHtml() {
         var isToday = ds === t;
         var inner;
         if (mealOffDay(ds)) {
-            inner = '<div style="background:#FEE2E2;text-align:center;padding:18px 10px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center">' +
-                '<div style="font-size:17px;font-weight:800;color:#DC2626">মিল OFF</div>' +
-                '<div style="font-size:11px;color:#B91C1C;margin-top:2px">এই দিন সারাদিনের মিল অফ ছিল</div></div>';
+            inner = '<div style="background:#FEE2E2;text-align:center;padding:12px 10px;min-height:71px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center">' +
+                '<div style="font-size:15px;font-weight:800;color:#DC2626">মিল OFF</div>' +
+                '<div style="font-size:10.5px;color:#B91C1C;margin-top:2px">এই দিন সারাদিনের মিল অফ ছিল</div></div>';
         } else {
-            inner = '<div style="padding:10px 14px;min-height:76px;background:' + (isToday ? '#F0FDF4' : '#fff') + '">' + SLOTS.map(function (s) {
+            inner = '<div style="padding:8px 12px;min-height:70px;box-sizing:border-box;background:#fff">' + SLOTS.map(function (s) {
                 var list = menu[s[0]] || [];
                 var txt = slotOff(ds, s[0]) ? '<span style="color:#DC2626;font-weight:800">মিল OFF</span>' : (list.length ? esc(menuText(list)) : 'মেনু সিলেক্ট করা হয়নি');
-                return '<div style="font-size:12.5px;color:#334155;line-height:1.75"><b style="color:#047857">' + s[1] + ':</b> ' + txt + '</div>';
+                return '<div style="font-size:11.5px;color:#334155;line-height:1.6"><b style="color:#047857">' + s[1] + ':</b> ' + txt + '</div>';
             }).join('') + '</div>';
         }
-        cards += '<div data-fm-day="' + ds + '"' + (role() === 'member' ? '' : ' onclick="FOODMENU.openHistoryDay(\'' + ds + '\')"') + ' style="' + (role() === 'member' ? '' : 'cursor:pointer;') + 'border:' + (isToday ? '2px solid #059669' : '1.5px solid #E2E8F0') + ';border-radius:18px;overflow:hidden;margin-top:10px;background:#fff">' +
-            '<div style="background:#EEF2F7;display:flex;align-items:center;gap:8px;padding:8px 14px">' +
-            '<span style="font-size:14px;font-weight:800;color:#0F172A">📅 ' + bn(d) + ' ' + MONTHS[fmMonth] + '</span>' +
-            (isToday ? '<span style="background:#059669;color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:2px 10px">আজ</span>' : '') +
-            '<span style="margin-left:auto;font-size:12px;color:#64748B;font-weight:700">' + weekday(ds) + ' ›</span></div>' + inner + '</div>';
+        cards += '<div data-fm-day="' + ds + '"' + (role() === 'member' ? '' : ' onclick="FOODMENU.openHistoryDay(\'' + ds + '\')"') + ' style="' + (role() === 'member' ? '' : 'cursor:pointer;') + 'border:' + (isToday ? '2px solid #059669' : '1.5px solid #E2E8F0') + ';border-radius:18px;overflow:hidden;margin-top:8px;background:#fff">' +
+            '<div style="background:#EEF2F7;display:flex;align-items:center;gap:7px;padding:5px 12px">' +
+            '<span style="font-size:12.5px;font-weight:800;color:#0F172A">📅 ' + bn(d) + ' ' + MONTHS[fmMonth] + '</span>' +
+            (isToday ? '<span style="background:#059669;color:#fff;font-size:9.5px;font-weight:800;border-radius:999px;padding:1px 9px">আজ</span>' : '') +
+            '<span style="margin-left:auto;font-size:11px;color:#64748B;font-weight:700">' + weekday(ds) + ' ›</span></div>' + inner + '</div>';
     }
-    return boxWrap(boxHead('খাবার মেনুর হিস্ট্রি', 'কোন দিন কোন মেনু ছিল'), cards.replace('margin-top:10px', 'margin-top:0'));
+    /* fix618: নমুনা ২২ — পেছনে বড় পেজ/বক্স নেই, হেডিংয়ে বক্স নেই; হেডলাইন ও সাবলেখা ছোট */
+    return '<div><div style="padding:2px 2px 0"><div style="font-size:20px;font-weight:800;color:#0F172A;line-height:1.3">খাবার মেনুর হিস্ট্রি</div>' +
+        '<div style="font-size:12px;color:#64748B;margin-top:1px">কোন দিন কোন মেনু ছিল</div></div>' + cards + '</div>';
 }
 function renderPage() {
     syncRoleState(); initState(); ensureStore();
