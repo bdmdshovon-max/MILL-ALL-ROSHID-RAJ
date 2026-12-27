@@ -476,7 +476,7 @@ function renderPdfPage(){
   +'<div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap"><span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm">তারিখঃ <input type="date" value="'+date+'" onchange="BAZARLIST.setDate(this.value)" class="outline-none bg-transparent text-xs font-extrabold text-slate-800"></span></div>'
   +'<div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">'
   +psBtn('#0F172A','printFallback','M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z','প্রিন্ট করুন')
-  +psBtn('#059669','save','M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2','সেভ করুন')
+  +psBtn('#059669','savePdf','M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2','সেভ করুন')
   +'</div>'
   +'<div style="overflow-x:auto">'+renderSheet(date)+'</div></div>';
 }
@@ -736,7 +736,7 @@ window.BAZARLIST={
    if(window.__blOldTitle!=null){document.title=window.__blOldTitle;window.__blOldTitle=null}
  },
  print:function(){downloadPdf();},
- save:function(){downloadPdf();},
+ savePdf:function(){downloadPdf();},
  printFallback:function(){
    window.BAZARLIST.closePrint();
    var sheet=document.getElementById('bl-sheet');if(!sheet)return;
