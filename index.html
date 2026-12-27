@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix594-->
+<!--fix595-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -3986,7 +3986,7 @@ width: 2rem;
     const SESSION_FLAG_KEY = 'mess_session_v1';
 
 
-    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting', 'balanceaddminus', 'bazarlist', 'bazarlistpdf', 'groupchat', 'newspaper', 'prayer'];
+    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting', 'balanceaddminus', 'bazarlist', 'bazarlistpdf', 'groupchat'];
     const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory', 'idcards', 'membercardscan'];
     const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome', 'myidcard', 'newspaper', 'prayer'];
     const GUEST_MEAL_EXTRA_FEE = 10;
@@ -17313,7 +17313,7 @@ width: 2rem;
         return `
                     ${viewerIsMain ? section('main', 'মেইন অ্যাডমিন বাটন', mainItems, adminHomeMainShortcutsOpen, '#16A34A', '#E7F6EC', starIcon) : ''}
                     ${section('sub', 'সাব-অ্যাডমিন বাটন', subItems, viewerIsMain ? adminHomeSubShortcutsOpen : true, '#9333EA', '#F4EAFE', shieldIcon, !viewerIsMain)}
-                    ${renderEmergencyContactsButton()}`;
+                    ${renderEmergencyContactsButton(true)}`;
     }
     function renderAdminHome() {
         const viewer = getCurrentUser();
@@ -19573,7 +19573,7 @@ width: 2rem;
                         ${renderFoodQualityAvgBoxInner()}
                     </button>`;
     }
-    function renderEmergencyContactsButton() { ensureGcBadge();
+    function renderEmergencyContactsButton(adminPanel) { ensureGcBadge();
 
 
         return `
@@ -19581,6 +19581,7 @@ width: 2rem;
                         class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
                         <span class="text-rose-600">${ICONS.phone}</span> জরুরি যোগাযোগ
                     </button>
+${adminPanel ? '' : `
                     <button data-fn-click="menuGoNewspaper"
                         class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
                         <span class="text-blue-600">${ICONS.newspaper}</span> দৈনিক খবর
@@ -19588,7 +19589,7 @@ width: 2rem;
                     <button data-fn-click="setActiveTab" data-args-click="s:prayer"
                         class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
                         <span class="text-teal-700"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/><path d="M17.8 3.2l.7 1.7 1.8.2-1.4 1.2.4 1.8-1.5-1-1.6 1 .4-1.8-1.3-1.2 1.8-.2z"/></svg></span> নামাজ ও রমজান
-                    </button>${state.groupChatAccess === false ? '' : `
+                    </button>`}${state.groupChatAccess === false ? '' : `
                     <button data-fn-click="menuGoGroupChat"
                         class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl shadow-sm text-sm font-extrabold text-white transition" style="background:#059669">
                         ${ICONS.sms} গ্রুপ চ্যাট ${gcBadgeHtml()}
@@ -22403,8 +22404,6 @@ width: 2rem;
         else if (state.activeTab === 'bazarlist') content = renderBazarListTab(false);
         else if (state.activeTab === 'bazarlistpdf') content = renderBazarListTab(true);
         else if (state.activeTab === 'groupchat') content = renderGroupChatTab();
-        else if (state.activeTab === 'newspaper') content = renderMemberNewspaper();
-        else if (state.activeTab === 'prayer') content = renderMemberPrayer();
         else if (state.activeTab === 'bazar') content = renderAdminBazar();
         else if (state.activeTab === 'other' || state.activeTab === 'bills') content = renderAdminOther();
         else if (state.activeTab === 'linkbranding') content = renderAdminLinkBranding();
@@ -22428,7 +22427,7 @@ width: 2rem;
         // মাস-স্কোপ (2026-12-11, সুরক্ষা): বরাদ্দের বাইরের মাসে সাব-অ্যাডমিন
         // কোনো পেজের কনটেন্টই দেখতে পাবেন না — মাসের বার উপরে থাকায় সেখান
         // থেকে বরাদ্দ মাসে ফিরতে পারবেন (বারে শুধু বরাদ্দ মাসই দেখায়)
-        if (subAdmin && state.activeTab !== 'announcement' && state.activeTab !== 'meeting' && state.activeTab !== 'balanceaddminus' && state.activeTab !== 'groupchat' && state.activeTab !== 'newspaper' && state.activeTab !== 'prayer' && !isMonthAllocatedForUser(user, state.selectedYear, state.selectedMonth)) {
+        if (subAdmin && state.activeTab !== 'announcement' && state.activeTab !== 'meeting' && state.activeTab !== 'balanceaddminus' && state.activeTab !== 'groupchat' && !isMonthAllocatedForUser(user, state.selectedYear, state.selectedMonth)) {
             const _noAccessMonths = formatSubAdminMonths(user);
             content = `
                     <div class="bg-white rounded-3xl border p-6 sm:p-8 text-center space-y-3" style="border-color:#DDD6FE">
