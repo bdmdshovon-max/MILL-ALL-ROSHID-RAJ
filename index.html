@@ -13797,7 +13797,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=633';
+        sc.src = 'bazar/bazar-list.js?v=634';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -13822,7 +13822,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
 </div>
     </div>`;
 }
-    /* fix633 */
+    /* fix634 */
     function fmSlotOff(d,slot){const all=collectAllMonthRecordsCached();const m=(all.meals||[]).find(r=>r&&r.date===d&&r.slot===slot);if(!m)return false;const rec=(all.extraMeals||[]).find(r=>r&&r.date===d);const extra=rec?sanitizeExtraMealCount(rec[slot]):0;const anyOn=m.records&&Object.values(m.records).some(Boolean);return !anyOn&&extra===0;}
     function fmMealOff(d){const all=collectAllMonthRecordsCached();const has=MEAL_PDF_SLOTS.some(sk=>(all.meals||[]).some(r=>r&&r.date===d&&r.slot===sk));return has&&MEAL_PDF_SLOTS.every(sk=>fmSlotOff(d,sk));}
     function loadFoodMenuModule(cb){if(window.FOODMENU){if(cb)cb();return;}
@@ -13871,7 +13871,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         saveData();
     }
     function setSheetTab(tab) { sheetTab = tab === 'bazar' ? 'bazar' : tab === 'meal' ? 'meal' : 'hub'; if (sheetTab === 'bazar') { state.bazarListDate = state.mealPdfDate || getTodayStr(); loadBazarListModule(); } render(); }
-    function renderAdminMealPdf() {
+    function renderAdminMealPdf() { loadBazarListModule();
         const dateStr = subAdminDateBlocked(state.mealPdfDate, 1) ? getDefaultDateForMonth(state.selectedYear, state.selectedMonth) : state.mealPdfDate;
         if (!dateStr) return renderAdminMealHistory();
         const backLabel = state.mealPdfReturnTo === 'meal' ? '← মিল এন্ট্রিতে ফিরুন' : state.mealPdfReturnTo === 'pdfhub' ? '← ফিরুন' : '← হোমে ফিরুন';
@@ -14062,7 +14062,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                 </div>`;
         }
         if (!isMealSheetUnlocked()) return renderMealSheetGate();
-        const dateStr = state.mealPdfDate || getTodayStr();
+        const dateStr = state.mealPdfDate || getTodayStr(); loadBazarListModule();
         const psB=(bg,at,d,t)=>`<button ${at} style="width:118px;height:34px;border:none;border-radius:999px;background:${bg};color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>${t}</button>`;
         const pI='M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z',sI='M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2';
         if(sheetTab==='hub')return `<div class="min-h-screen bg-stone-100"><div class="mx-auto px-4 py-5 space-y-5" style="max-width:412px"><div class="meal-pdf-screen-only text-center space-y-1"><div class="flex justify-center">${renderMessLogo('w-12 h-12','rounded-2xl')}</div><h1 class="font-extrabold text-slate-900 text-lg">${escapeHtml(state.messName)}</h1><p class="text-xs text-slate-500">${escapeHtml(state.messSubtitle)}</p></div>${renderPdfHub(1)}</div></div>`;
@@ -14087,7 +14087,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                         <div class="meal-pdf-screen-only flex items-center justify-center gap-2.5 flex-wrap">
                             ${psB('#0F172A','onclick="window.BAZARLIST&&BAZARLIST.printFallback()"',pI,'প্রিন্ট করুন')}${psB('#059669','onclick="window.BAZARLIST&&BAZARLIST.savePdf()"',sI,'সেভ করুন')}
                         </div>
-                        <div style="overflow-x:auto">${window.BAZARLIST ? window.BAZARLIST.renderSheet(dateStr) : (loadBazarListModule(), '<div class="text-center text-sm font-bold text-slate-600 py-8">বাজার তালিকা লোড হচ্ছে…</div>')}</div>
+                        <div class="meal-pdf-screen-wrap">${window.BAZARLIST ? window.BAZARLIST.renderSheet(dateStr) : (loadBazarListModule(), '<div class="text-center text-sm font-bold text-slate-600 py-8">বাজার তালিকা লোড হচ্ছে…</div>')}</div>
                         ` : `
                         <div class="meal-pdf-screen-only flex items-center justify-center gap-2.5 flex-wrap">
                             ${psB('#0F172A','data-fn-click="printMealPdfSheet"',pI,'প্রিন্ট করুন')}${psB('#059669','data-fn-click="printMealPdfSheet"',sI,'সেভ করুন')}
