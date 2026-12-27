@@ -1,4 +1,4 @@
-/* হিসাব শিট PDF (fix636): সকল মেম্বারের মাসের হিসাব, A4 আড়াআড়ি, চারি সাইডে ৪ মিমি মার্জিন।
+/* হিসাব শিট PDF (fix637): সকল মেম্বারের মাসের হিসাব, A4 আড়াআড়ি, চারি সাইডে ৪ মিমি মার্জিন।
    তারিখ সিলেক্ট করলেই ওই মাসের হিসাব; বারকোড HS-তারিখ শুধু প্রথম পেজে। lazy module; bridge: window.__HS */
 (function(){
 'use strict';
@@ -276,7 +276,29 @@ function downloadPdf(){
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(start).catch(start);else start();
 }
 
-/* PDF বারকোড স্ক্যান (fix636): MS/BZ/HS-তারিখ স্ক্যানে ওই তারিখের PDF খোলে */
+/* PDF বারকোড স্ক্যান (fix637): MS/BZ/HS-তারিখ স্ক্যানে পপ-আপ (৩ সেকেন্ড) তারপর ওই তারিখের PDF খোলে */
+var SCAN_POP={meal:{c:'#059669',t:'মিলশিট PDF খুলেছে'},bazar:{c:'#EA580C',t:'বাজার PDF খুলেছে'},hisab:{c:'#2563EB',t:'হিসাব শিট PDF খুলেছে'}};
+function scanPopup(kind,date,code,done){
+ var p=SCAN_POP[kind]||SCAN_POP.hisab;
+ var old=document.getElementById('pdf-scan-popup');if(old)old.remove();
+ var ov=document.createElement('div');ov.id='pdf-scan-popup';
+ ov.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box';
+ ov.innerHTML='<div style="background:#fff;width:100%;max-width:380px;border-radius:20px;border-top:5px solid '+p.c+';box-shadow:0 18px 44px rgba(0,0,0,.28);padding:24px 22px 20px;text-align:center;box-sizing:border-box">'
+  +'<div style="width:52px;height:52px;margin:0 auto;border-radius:50%;background:'+p.c+';color:#fff;font-size:26px;font-weight:800;line-height:52px">✓</div>'
+  +'<div style="font-size:24px;font-weight:800;color:#0F172A;margin-top:12px">'+p.t+'</div>'
+  +'<div style="font-size:15px;color:#334155;margin-top:8px">তারিখঃ '+dateEn(date)+' • '+weekday(date)+'</div>'
+  +'<div style="font-size:14px;font-weight:700;color:#64748B;margin-top:4px">কোডঃ '+esc(code)+'</div>'
+  +'<div style="border-top:1px solid #E2E8F0;margin:16px 0 12px"></div>'
+  +'<div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;color:#475569">'
+  +'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="'+p.c+'" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>'
+  +'<span>৩ সেকেন্ড পরে নিজে নিজে কেটে যাবে</span></div>'
+  +'<div style="height:5px;border-radius:999px;background:#E2E8F0;margin-top:12px;overflow:hidden"><div id="pdf-scan-pop-bar" style="height:100%;width:100%;border-radius:999px;background:'+p.c+'"></div></div>'
+  +'</div>';
+ document.body.appendChild(ov);
+ var bar=document.getElementById('pdf-scan-pop-bar');
+ setTimeout(function(){if(bar){bar.style.transition='width 3s linear';bar.style.width='0%'}},30);
+ setTimeout(function(){var e=document.getElementById('pdf-scan-popup');if(e)e.remove();if(done)done()},3000);
+}
 var scanLink=false,scanStream=null,scanTimer=null,scanStarting=false,scanBusy=false,scanLast='',scanLastAt=0;
 function scanStop(){if(scanTimer){clearInterval(scanTimer);scanTimer=null}if(scanStream){try{scanStream.getTracks().forEach(function(t){t.stop()})}catch(e){}scanStream=null}scanStarting=false}
 function scanUi(running,msg,starting){var m=document.getElementById('pdf-scan-msg');if(m&&msg)m.textContent=msg;var b=document.getElementById('pdf-scan-btn');if(b){b.style.display=running?'none':'';b.disabled=!!starting;b.textContent=starting?'ক্যামেরা চালু হচ্ছে…':'ক্যামেরা চালু করুন';b.style.opacity=starting?'.65':''}}
@@ -305,9 +327,11 @@ function scanHandle(code){
  scanLast=code;scanLastAt=now;
  var r=scanParse(code);
  if(!r){if(B.toast)B.toast('এই বারকোডে PDF খুলবে না — মিলশিট, বাজার বা হিসাব শিটের বারকোড ধরুন','error');return}
+ if(!scanLink&&B.canDate&&!B.canDate(r.date)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');return}
  scanBusy=true;
  var f=document.getElementById('pdf-scan-frame');if(f)f.classList.add('detected');
- setTimeout(function(){scanStop();scanBusy=false;if(!scanOpen(r.kind,r.date)){var f2=document.getElementById('pdf-scan-frame');if(f2)f2.classList.remove('detected');scanStart()}},650);}
+ setTimeout(function(){scanStop();scanPopup(r.kind,r.date,code,function(){scanBusy=false;
+  if(!scanOpen(r.kind,r.date)){var f2=document.getElementById('pdf-scan-frame');if(f2)f2.classList.remove('detected');scanStart()}})},650);}
 function scanLoop(){
  if(scanTimer)clearInterval(scanTimer);
  var detector=null;
@@ -366,7 +390,7 @@ function renderScanPage(link){
   +'</div>';}
 
 window.HISABSHEET={
- renderPage:renderPage,renderScanPage:renderScanPage,sheetHtml:sheetHtml,calc:{rowsData:rowsData,scanParse:scanParse},
+ renderPage:renderPage,renderScanPage:renderScanPage,sheetHtml:sheetHtml,calc:{rowsData:rowsData,scanParse:scanParse,scanPopup:scanPopup},
  setDate:function(v){
   if(!v)return;
   if(!linkMode&&B.canDate&&!B.canDate(v)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');if(B.render)B.render();return}
