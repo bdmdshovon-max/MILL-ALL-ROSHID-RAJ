@@ -14157,7 +14157,7 @@ width: 2rem;
     }
     function menuGoBazarList() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarScrollTotals = false; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); setActiveTab('bazarlist'); }
     function menuGoBazarListPdf() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); setActiveTab('bazarlistpdf'); }
-    /* fix616: খাবার মেনু — lazy module menu/food-menu.js, ডাটা messApp/foodmenu */
+    /* fix617: এডমিন/সাব-এডমিন খাবার মেনুতে হোমে ফিরুন; fix616: খাবার মেনু — lazy module menu/food-menu.js, ডাটা messApp/foodmenu */
     function fmSlotOff(d,slot){const all=collectAllMonthRecordsCached();const m=(all.meals||[]).find(r=>r&&r.date===d&&r.slot===slot);if(!m)return false;const rec=(all.extraMeals||[]).find(r=>r&&r.date===d);const extra=rec?sanitizeExtraMealCount(rec[slot]):0;const anyOn=m.records&&Object.values(m.records).some(Boolean);return !anyOn&&extra===0;}
     function fmMealOff(d){const all=collectAllMonthRecordsCached();const has=MEAL_PDF_SLOTS.some(sk=>(all.meals||[]).some(r=>r&&r.date===d&&r.slot===sk));return has&&MEAL_PDF_SLOTS.every(sk=>fmSlotOff(d,sk));}
     function loadFoodMenuModule(cb){if(window.FOODMENU){if(cb)cb();return;}
@@ -14171,7 +14171,7 @@ width: 2rem;
         sc.onload=()=>{window.__fmLoading=0;render();if(cb)cb();(window.__fmCbs||[]).forEach(f=>f());window.__fmCbs=[];};
         sc.onerror=()=>{window.__fmLoading=0;showToast('খাবার মেনু লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};
         document.head.appendChild(sc);}
-    function renderFoodMenuTab(){if(!window.FOODMENU){loadFoodMenuModule();return'<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">খাবার মেনু লোড হচ্ছে…</div>';}return window.FOODMENU.renderPage();}
+    function renderFoodMenuTab(){const back=state.panelMode==='admin'?'<button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← হোমে ফিরুন</button>':'';if(!window.FOODMENU){loadFoodMenuModule();return'<div class="space-y-4 animate-fade-up">'+back+'<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">খাবার মেনু লোড হচ্ছে…</div></div>';}return back?'<div class="space-y-4 animate-fade-up">'+back+window.FOODMENU.renderPage()+'</div>':window.FOODMENU.renderPage();}
     function menuGoFoodMenu(){sideMenuOpen=false;setActiveTab('foodmenu');}
     function fmPdfPageHtml(d){if(!window.FOODMENU){loadFoodMenuModule();return'';}return window.FOODMENU.pdfPageHtml(d);}
     /* fix567: bazar date writable from previous day 20:00 */
