@@ -3992,16 +3992,10 @@ width: 2rem;
     const SAVED_TAB_KEY = 'mess_tab_v1';
     const SESSION_FLAG_KEY = 'mess_session_v1';
 
-
-    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting', 'balanceaddminus', 'bazarlist', 'bazarlistpdf', 'groupchat', 'foodmenu'];
+    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting', 'balanceaddminus', 'bazarlist', 'bazarlistpdf', 'pdfhub', 'groupchat', 'foodmenu'];
     const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory', 'idcards', 'membercardscan'];
     const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome', 'myidcard', 'newspaper', 'prayer', 'groupchat', 'foodmenu'];
     const GUEST_MEAL_EXTRA_FEE = 10;
-
-
-
-
-
 
     const ENTRY_MODE = (function () {
         try {
@@ -4054,12 +4048,6 @@ width: 2rem;
     function getAppDownloadLink() {
         return HOSTED_APP_URL + 'app.html';
     }
-
-
-
-
-
-
 
     const APP_LATEST_VERSION_MEMBER = '2.8';
     const APP_LATEST_VERSION_ADMIN = '2.0';
@@ -4120,7 +4108,6 @@ width: 2rem;
     }
     function openAppUpdateDownload() {
 
-
         const page = getAppUpdateVariant() === 'admin' ? 'admin-app.html' : 'app.html';
         const url = HOSTED_APP_URL + page;
         try {
@@ -4151,8 +4138,6 @@ width: 2rem;
         }
     }
 
-
-
     function hashMealSheetPassword(pw) {
         let h = 5381;
         const s = String(pw || '');
@@ -4162,9 +4147,6 @@ width: 2rem;
         return 'ms' + h.toString(16);
     }
 
-
-
-
     function hashAdminPassword(pw) {
         let h = 5381;
         const s = String(pw || '');
@@ -4173,7 +4155,6 @@ width: 2rem;
         }
         return 'ap' + h.toString(16);
     }
-
 
     function isMealSheetUnlocked() {
         const saved = state.mealSheetPasswordHash;
@@ -4197,7 +4178,6 @@ width: 2rem;
         try { localStorage.setItem(ADMIN_UNLOCK_KEY, state.adminPasswordHash); } catch (e) {   }
     }
 
-
     function normalizeLinkCodes(value) {
         const out = { member: '', admin: '', sheet: '' };
         if (value && typeof value === 'object') {
@@ -4207,7 +4187,6 @@ width: 2rem;
         }
         return out;
     }
-
 
     function renderLinkCheckLoading() {
         return `
@@ -4230,10 +4209,6 @@ width: 2rem;
                 </div>
             `;
     }
-
-
-
-
 
     const SESSION_KEY_PREFIX = 'mess_hisab_session_v1_';
     function sessionStorageKey() {
@@ -4272,7 +4247,6 @@ width: 2rem;
         });
     }
 
-
     function restoreSession() {
         let saved = null;
         try {
@@ -4301,10 +4275,6 @@ width: 2rem;
         if (isAdminEntry() && !hasAdminAccess(user)) { clearSession(); return null; }
         return user;
     }
-
-
-
-
 
     const MY_REQUEST_KEY = 'mess_hisab_myrequest_v1';
     function saveMyRequest(user) {
@@ -4351,11 +4321,6 @@ width: 2rem;
         render();
     }
 
-
-
-
-
-
     function cancelMyRegistration() {
         const u = getMyRequestUser();
         if (!u || u.status !== 'pending') {
@@ -4381,8 +4346,6 @@ width: 2rem;
         return !!u && u.status === 'approved' && !!u.approvedAt && u.approvedNoticeSeen !== true;
     }
 
-
-
     function findApprovalNoticeUserByMobile(mobile) {
         if (!mobile) return null;
         return state.users.find(u => u.role === 'member' && isSameMobile(u.mobile, mobile) && shouldShowApprovalBanner(u)) || null;
@@ -4399,19 +4362,12 @@ width: 2rem;
             `;
     }
 
-
-
     function renderApprovalBanner() {
         if (isAdminEntry()) return '';
         const u = getMyRequestUser();
         if (!shouldShowApprovalBanner(u)) return '';
         return approvalBannerHtml(u);
     }
-
-
-
-
-
 
     function shouldShowPendingBanner(u) {
         return !!u && u.status === 'pending';
@@ -4455,7 +4411,6 @@ width: 2rem;
         return renderPendingBanner() || renderApprovalBanner();
     }
 
-
     function onLoginMobileInput(input) {
         const slot = document.getElementById('approval-banner-slot');
         if (!slot) return;
@@ -4466,7 +4421,6 @@ width: 2rem;
         }
         if (slot.innerHTML !== html) slot.innerHTML = html;
     }
-
 
     function togglePasswordVisibility(inputId, btn) {
         const input = document.getElementById(inputId);
@@ -4598,7 +4552,6 @@ width: 2rem;
         reset: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-2.64-6.36L21 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 3v5h-5"/></svg>`,
     };
 
-
     function generateId(prefix = 'id') {
         return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     }
@@ -4670,10 +4623,6 @@ width: 2rem;
             .replace(/'/g, '&#39;');
     }
 
-
-
-
-
     function normalizeMobile(raw) {
         let d = String(raw == null ? '' : raw).replace(/[^\d]/g, '');
         if (!d) return '';
@@ -4719,10 +4668,6 @@ width: 2rem;
         }
     }
 
-
-
-
-
     function renderMobileContact(user, hideCopy) {
         if (!user || !user.mobile) return '';
         const display = escapeHtml(user.mobile);
@@ -4736,7 +4681,6 @@ width: 2rem;
                 ${copyBtn}
             </span>`;
     }
-
 
     function copyMemberDetailField(event, userId, field) {
         if (event) { event.stopPropagation(); event.preventDefault(); }
@@ -4757,9 +4701,6 @@ width: 2rem;
             fallbackCopyText(text, done);
         }
     }
-
-
-
 
     function reopenMemberDetailModal() {
         const m = state.memberDetailModal;
@@ -4889,7 +4830,6 @@ width: 2rem;
         reader.readAsDataURL(file);
     }
 
-
     function compressLogoFile(file, callback) {
         if (!file) return;
         if (!file.type || !file.type.startsWith('image/')) {
@@ -4991,11 +4931,6 @@ width: 2rem;
             `;
     }
 
-
-
-
-
-
     function getUserGuestFeeCount(dateStr, userId, overrideSlot = null, overrideCount = null) {
         let feeCount = 0;
         ['lunch', 'dinner'].forEach(sk => {
@@ -5011,9 +4946,7 @@ width: 2rem;
         return feeCount;
     }
 
-
     let CURRENT_DATE = new Date();
-
 
     let headerIntroPlayed = false;
     function headerNameAnimClass() {
@@ -5191,9 +5124,6 @@ width: 2rem;
         });
     }
 
-
-
-
     const BN_DIGIT_MAP = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
     function digitsToEn(str) {
         return String(str ?? '').replace(/[০-৯]/g, d => BN_DIGIT_MAP[d]);
@@ -5214,8 +5144,6 @@ width: 2rem;
         const n = parseSerialInput(user.serialNo);
         return typeof n === 'number' ? n : null;
     }
-
-
 
     function renderSerialBadge(user, extraClass = '', warm = false, oldStyle = false, force = false, triSize = 48) {
         const serial = getMemberSerial(user);
@@ -5291,8 +5219,6 @@ width: 2rem;
         return out;
     }
 
-
-
     function normaliseSubAdminMonths(user) {
         if (!user || user.role !== 'member' || !user.isSubAdmin) return false;
         let changed = false;
@@ -5321,9 +5247,6 @@ width: 2rem;
     }
     let subAdminMonthsMigrated = false;
     let messNameMigrated = false;
-
-
-
 
     function normaliseMessName() {
         let changed = false;
@@ -5373,7 +5296,6 @@ width: 2rem;
         return b;
     }
 
-
     function getSubAdminLandingMonth(user) {
         const months = getSubAdminMonths(user);
         if (months.length === 0) return null;
@@ -5383,7 +5305,6 @@ width: 2rem;
         if (past.length > 0) return parseMonthKey(past[past.length - 1]);
         return parseMonthKey(months[0]);
     }
-
 
     function applySubAdminLandingMonth(user) {
         if (!user || isMasterAdmin(user) || !isSubAdminActive(user)) return false;
@@ -5416,9 +5337,6 @@ width: 2rem;
         return isMainAdmin(user);
     }
 
-
-
-
     function getBlockRecord(userId) {
         if (!userId) return null;
         return (state.blockedUsers || []).find(b => b && b.userId === userId) || null;
@@ -5443,9 +5361,6 @@ width: 2rem;
         return d ? `ব্লক করা হয়েছে: <strong>${d}</strong><br>` : '';
     }
 
-
-
-
     function getLicenseRecord(userId) {
         if (!userId) return null;
         return (state.userLicenses || []).find(l => l && l.userId === userId) || null;
@@ -5462,8 +5377,6 @@ width: 2rem;
         return isUserBlocked(user) || isLicenseExpired(user);
     }
 
-
-
     function getBlockedMainAdminRecord() {
         return state.users.find(u => isMainAdmin(u) && isAccessBlocked(u)) || null;
     }
@@ -5475,10 +5388,6 @@ width: 2rem;
         const dateStr = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
         return `${formatDateBN(dateStr)} \u2022 ${timeBN(t)}`;
     }
-
-
-
-
 
     function getUnseenMessagesFor(userId) {
         if (!userId) return [];
@@ -5518,8 +5427,6 @@ width: 2rem;
             .reduce((s, u) => s + getDerivedBalance(u.id), 0);
         return { ...stats, monthCount: coveredMonths.size, totalBalance };
     }
-
-
 
     const SUBADMIN_MONTH_ALLOWED_HANDLERS = new Set([
         'setActiveTab', 'selectMonth', 'selectYear',
@@ -5576,11 +5483,8 @@ width: 2rem;
     let lastSetSheetPassword = '';
     let lastSetAdminPassword = '';
 
-
-
     const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d'];
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections', 'smsLogs'];
-
 
     const MONTH_STATS_KEY = STORAGE_KEY + '_monthstats';
     function monthKey(year, month) { return year + '-' + pad2(month + 1); }
@@ -5629,13 +5533,9 @@ width: 2rem;
         return p;
     }
 
-
-
     function knownMealSheetPasswordHash() {
         return knownSharedHashField('mealSheetPasswordHash');
     }
-
-
 
     function knownSharedHashField(field) {
         if (state[field]) return state[field];
@@ -5658,7 +5558,6 @@ width: 2rem;
         return knownSharedHashField('adminRecoveryCodeHash');
     }
 
-
     function knownLinkCodes() {
         const _empty = { member: '', admin: '', sheet: '' };
         const _hasAny = (c) => !!(c && (c.member || c.admin || c.sheet));
@@ -5678,7 +5577,6 @@ width: 2rem;
     }
     function buildSharedPayload() {
         const p = sharedPayloadFromObject(state);
-
 
         const _knownHash = knownMealSheetPasswordHash();
         if (_knownHash) p.mealSheetPasswordHash = _knownHash;
@@ -5710,8 +5608,6 @@ width: 2rem;
         if (src && src.ledgerHiddenAll === true) p.ledgerHiddenAll = true;
         return p;
     }
-
-
 
     function deletedIdSet(){const set=new Set();for(let i=0;i<arguments.length;i++){const a=arguments[i];if(Array.isArray(a))a.forEach(id=>{if(id)set.add(String(id));});}return set;}
     function stripDeletedFromMonth(o,set){if(!o||!set||!set.size)return o;MONTH_FIELDS.forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].filter(it=>!(it&&it.id&&set.has(String(it.id))));});['fines','otherBills'].forEach(k=>{(o[k]||[]).forEach(r=>{if(r&&Array.isArray(r.memberIds))r.memberIds=r.memberIds.filter(uid=>!set.has(r.id+'|'+uid));});});return o;}
@@ -5763,7 +5659,6 @@ width: 2rem;
         }
         dedupeMonthArrays(out);
 
-
         const _hidKey = monthKey(year, month);
         let _hidMap = {};
         if (isSelected) {
@@ -5814,14 +5709,11 @@ width: 2rem;
         localDirtyByDoc[docId] = true;
     }
 
-
     function discardSeededPendingPushes() {
         pendingCloudJsonByDoc = {};
         localDirtyByDoc = {};
         pendingLocalPushByDoc = {};
     }
-
-
 
     let _splMetaCache = '';
     function writeSplMeta() {
@@ -5957,7 +5849,6 @@ width: 2rem;
     let deleteHistoryRunning = false;
     let cloudStatus = 'connecting';
 
-
     let localDirtyByDoc = {};
 
     let monthCache = {};
@@ -6051,7 +5942,6 @@ width: 2rem;
         return true;
     }
 
-
     function monthArraysFor(year, month) {
         if (year === state.selectedYear && month === state.selectedMonth) return state;
         const cached = monthCache[monthKey(year, month)];
@@ -6067,9 +5957,6 @@ width: 2rem;
         MONTH_FIELDS.forEach(k => { empty[k] = []; });
         return empty;
     }
-
-
-
 
     let perfDataVersion = 0;
     function bumpPerfDataVersion() { perfDataVersion++; }
@@ -6094,8 +5981,6 @@ width: 2rem;
         });
         return fp;
     }
-
-
 
     function perfBazarFingerprint() {
         let h = 5381;
@@ -6172,11 +6057,6 @@ width: 2rem;
         return out;
     }
 
-
-
-
-
-
     function getDerivedBalance(userId, year, month) {
         if (!userId) return 0;
         const _y = year === undefined ? state.selectedYear : year;
@@ -6193,7 +6073,6 @@ width: 2rem;
         return perfBalanceCache.map[userId + '|' + _y + '-' + _m] || 0;
     }
 
-
     function derivedBalanceMissingKeys() {
         const keys = getMonthsIndex();
         const missing = [];
@@ -6204,9 +6083,6 @@ width: 2rem;
         });
         return missing;
     }
-
-
-
 
     let derivedBalanceLoadPending = false;
     function triggerDerivedBalanceLoad() {
@@ -6221,14 +6097,11 @@ width: 2rem;
         }, () => { derivedBalanceLoadPending = false; });
     }
 
-
     function clearSelectedMonthArrays(prevYear, prevMonth) {
         MONTH_FIELDS.forEach(k => {
             state[k] = (state[k] || []).filter(it => it && (it.year !== prevYear || it.month !== prevMonth) && (it.year !== state.selectedYear || it.month !== state.selectedMonth));
         });
     }
-
-
 
     const LAST_CLOUD_KEY = STORAGE_KEY + '_cloudjson';
     function cloudJsonKeyFor(docId) { return STORAGE_KEY + '_cloudjson_' + docId; }
@@ -6303,8 +6176,6 @@ width: 2rem;
         cloudPushTimerByDoc[docId] = null;
         if (!cloudReady || !cloudDb) { pendingLocalPushByDoc[docId] = true; return; }
 
-
-
         const _knownBefore = (lastKnownCleanupGenByDoc[docId] || 0);
         const _ref0 = docId === 'main' ? sharedDocRef() : monthDocRef(parseMonthKey(docId)[0], parseMonthKey(docId)[1]);
         let _cloudGen = 0;
@@ -6325,8 +6196,6 @@ width: 2rem;
                 return;
             }
             cleanupV3NoteGen(docId, _cloudGen);
-
-
 
             if (docId === 'main') {
                 try {
@@ -6373,7 +6242,6 @@ width: 2rem;
         }
         pendingCloudJsonByDoc[docId] = null;
         if (json === null) { localDirtyByDoc[docId] = false; return; }
-
 
         if (docId === 'main' && (_fetchedSheetHash || _fetchedAdminHash || _fetchedAdminRecoveryHash || (_fetchedLinkCodes && (_fetchedLinkCodes.member || _fetchedLinkCodes.admin || _fetchedLinkCodes.sheet)))) {
             try {
@@ -6442,7 +6310,6 @@ width: 2rem;
         });
     }
 
-
     async function cleanupV3HealFromCloud(docId) {
         if (docId === 'main') {
             const snap = await sharedDocRef().get();
@@ -6466,7 +6333,6 @@ width: 2rem;
         const ids = Object.keys(localDirtyByDoc).filter(k => localDirtyByDoc[k]);
         if (ids.length > 0) scheduleCloudPush(ids);
     }
-
 
     function applySharedPayload(json, opts) {
         if (dataCleanupV2Running || dataCleanupV3Running) return;
@@ -6505,8 +6371,6 @@ width: 2rem;
         } catch (e) {   }
         cloudApplying = false;
 
-
-
         if (!parsed.mealSheetPasswordHash && state.mealSheetPasswordHash) {
             markDocDirty('main', JSON.stringify(buildSharedPayload()));
             scheduleCloudPush(['main']);
@@ -6526,7 +6390,6 @@ width: 2rem;
             });
             }
 
-
             if (!state.currentUserId && !isAdminEntry() && myStatusBefore === 'pending') {
             const myAfter = getMyRequestUser();
             if (myAfter && myAfter.status === 'approved' && myAfter.approvedAt) {
@@ -6536,7 +6399,6 @@ width: 2rem;
         }
         render();
     }
-
 
     function applyMonthPayload(year, month, json, opts) {
         if (dataCleanupV2Running || dataCleanupV3Running) return;
@@ -6617,13 +6479,11 @@ width: 2rem;
         }
     }
 
-
     function isCloudApplySafe(docId) {
 
         if (dataCleanupV2Running || dataCleanupV3Running) return false;
 
         if (deleteHistoryRunning) return false;
-
 
         if (docId) {
             if (localDirtyByDoc[docId]) return false;
@@ -6676,9 +6536,6 @@ width: 2rem;
             if (merged) scheduleCloudPush([docId]);
         });
     }, 1500);
-
-
-
 
     function dedupeMonthArrays(o) {
         if (!o || typeof o !== 'object') return o;
@@ -6779,8 +6636,6 @@ width: 2rem;
         return changed;
     }
 
-
-
     function normalizeFcmTokens(value) {
         if (!Array.isArray(value)) return [];
         const out = [];
@@ -6789,7 +6644,6 @@ width: 2rem;
         });
         return out.slice(-5);
     }
-
 
     function mergeFcmTokensIntoUsers(cloudPayload, localPayload, cloudTokensById) {
         let changed = false;
@@ -6826,7 +6680,6 @@ width: 2rem;
             const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || []));
             if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
             ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
-
 
             if ((key === 'mealSheetPasswordHash' || key === 'adminPasswordHash' || key === 'adminRecoveryCodeHash') && !localPayload[key] && cloudPayload[key]) return;
             const baseVal = basePayload ? basePayload[key] : undefined;
@@ -6908,8 +6761,6 @@ width: 2rem;
         }
     }
 
-
-
     function mergeHiddenLedgerMaps(cloudPayload, localPayload) {
         const cloudMap = (cloudPayload.hiddenLedgerTxIdsByUser && typeof cloudPayload.hiddenLedgerTxIdsByUser === 'object') ? cloudPayload.hiddenLedgerTxIdsByUser : {};
         const localMap = (localPayload.hiddenLedgerTxIdsByUser && typeof localPayload.hiddenLedgerTxIdsByUser === 'object') ? localPayload.hiddenLedgerTxIdsByUser : {};
@@ -6936,7 +6787,6 @@ width: 2rem;
             let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload, MONTH_FIELDS);
             if(_delSet.size){const _b=JSON.stringify(cloudPayload);stripDeletedFromMonth(cloudPayload,_delSet);cloudPayload.deletedIds=Array.from(_delSet);if(JSON.stringify(cloudPayload)!==_b)changed=true;}
             const _beforeDedupe = JSON.stringify(cloudPayload); dedupeMonthArrays(cloudPayload); if (JSON.stringify(cloudPayload) !== _beforeDedupe) changed = true;
-
 
             if (mergeHiddenLedgerMaps(cloudPayload, localPayload)) changed = true;
             if (mergeLedgerHiddenAll(cloudPayload, localPayload)) changed = true;
@@ -6966,7 +6816,6 @@ width: 2rem;
             storeCloudJsonFor('main', raw.data);
             applySharedPayload(raw.data, { notify: true });
             } else {
-
 
             deferredCloudJsonByDoc['main'] = raw.data;
             deferredCleanupGenByDoc['main'] = Number(raw.cleanupGen || 0);
@@ -7203,7 +7052,6 @@ width: 2rem;
         });
     }
 
-
     function uploadFreshCloudToDocs() {
         if (isSheetEntry()) return Promise.resolve('sheet-readonly');
         const sharedJson = JSON.stringify(buildSharedPayload());
@@ -7358,7 +7206,6 @@ width: 2rem;
         return m ? Number(m[1]) : 0;
     }
 
-
     function computeDataCleanup(decSlice, allSlices) {
         const plan = {
             dupMealEntryIds: [],
@@ -7487,7 +7334,6 @@ width: 2rem;
             arr.forEach(t => { if (cleanupIdTimestamp(t.id) < cleanupIdTimestamp(keepTx.id)) keepTx = t; });
             arr.forEach(t => { if (t !== keepTx) plan.dupDepositTxIds.push({ id: t.id, userId: t.userId, amount: Number(t.amount) || 0 }); });
         });
-
 
         const gasBills = (Array.isArray(decSlice.otherBills) ? decSlice.otherBills : []).filter(b => b && typeof b.title === 'string' && b.title.indexOf('গ্যাস') !== -1);
         if (gasBills.length > 0) {
@@ -7805,13 +7651,6 @@ width: 2rem;
     const CLEANUP_V2_GAS_REMOVE_TITLE = 'গ্যাস বিল বাবদ';
     const CLEANUP_V2_GAS_KEEP_TITLE = 'গ্যাস বাবদ';
 
-
-
-
-
-
-
-
     function cleanupV2ExpectedCountsAfterPlan(before, plan, alreadyApplied) {
         const del = alreadyApplied ? 0 : 1;
         return {
@@ -7854,7 +7693,6 @@ width: 2rem;
         return o;
     }
 
-
     function crossCheckDataCleanupV2(plan) {
         const derivedMealIds = plan.dupMealEntryIds || [];
         const derivedDepIds = (plan.dupDepositTxIds || []).map(d => d.id);
@@ -7880,7 +7718,6 @@ width: 2rem;
         if (diffs.length > 0) return { status: 'stop', diffs };
         return { status: 'ok', diffs: [] };
     }
-
 
     function applyDataCleanupV2Deletions(plan, decSlice) {
         const dropMeals = cleanupV2IdSet(plan.dupMealEntryIds);
@@ -7939,8 +7776,6 @@ width: 2rem;
             meals.some(m => m && m.id === id) || txs.some(t => t && t.id === id) || bills.some(b => b && b.id === id))
         };
     }
-
-
 
     function verifyCleanupV2Readback(counts, expected) {
         return !!counts
@@ -8292,7 +8127,6 @@ width: 2rem;
         }
     }
 
-
     function crossCheckDataCleanupV3(plan) {
         return crossCheckDataCleanupV2(plan);
     }
@@ -8427,8 +8261,6 @@ width: 2rem;
                 </div>`;
     }
 
-
-
     function rebuildCleanupV3Balances(allSlices) {
         const slices = allSlices || [];
         let totalTxs = 0;
@@ -8458,10 +8290,6 @@ width: 2rem;
         });
         return { refused: false, fixed };
     }
-
-
-
-
 
     async function runDataCleanupV3(opts) {
         opts = opts || {};
@@ -8498,7 +8326,6 @@ width: 2rem;
 
             const balCheck = verifyCleanupBalances(allSlices);
             const balancesDirty = balCheck.failed.length > 0;
-
 
             if (alreadyApplied && !balancesDirty && !opts.cloudDirty && state.dataCleanupV3 && state.dataCleanupV3.done) {
             return {
@@ -8724,7 +8551,6 @@ width: 2rem;
         }
     }
 
-
     function cleanupV3ScheduleRecheck() {
         if (dataCleanupV3RecheckTimer) { clearTimeout(dataCleanupV3RecheckTimer); dataCleanupV3RecheckTimer = null; }
         dataCleanupV3RecheckTimer = setTimeout(() => {
@@ -8772,7 +8598,6 @@ width: 2rem;
             else balFailed.push(u.id);
             });
 
-
             const dirty = !verifyCleanupV2Readback(readback) || balFailed.length > 0;
             if (!dirty) {
             if (state.dataCleanupV3 && state.dataCleanupV3.done) {
@@ -8787,9 +8612,6 @@ width: 2rem;
             }
             return 'clean';
             }
-
-
-
 
             assignMonthToState(CLEANUP_YEAR, CLEANUP_MONTH, decPayload);
             assignSharedToState(mainPayload);
@@ -8828,7 +8650,6 @@ width: 2rem;
         });
     }
 
-
     function maybeRunDataCleanupV3() {
         if (dataCleanupV3Attempted || dataCleanupV3Running) return;
         if (isSheetEntry()) return;
@@ -8849,14 +8670,6 @@ width: 2rem;
             /*runDataCleanupV3 disabled*/
         });
     }
-
-
-
-
-
-
-
-
 
     let dataCleanupV3bAttempted = false;
     let dataCleanupV3bRunning = false;
@@ -8913,7 +8726,6 @@ width: 2rem;
         return plan;
     }
 
-
     function applyDataCleanupV3bDeletions(plan, allSlices) {
         const dropGas = {};
         (plan.gasPurchaseDeleteIds || []).forEach(d => { dropGas[d.id] = true; });
@@ -8937,7 +8749,6 @@ width: 2rem;
             spliceOut(cached.transactions, dropTx);
         });
     }
-
 
     function countCleanupV3bReadback(monthPayload, expected) {
         const gas = Array.isArray(monthPayload.gasPurchases) ? monthPayload.gasPurchases : [];
@@ -8963,8 +8774,6 @@ width: 2rem;
             && (expected.foodQualityVotes === undefined || readback.foodQualityVotes === expected.foodQualityVotes)
             && readback.deletedIdsPresent.length === 0;
     }
-
-
 
     function verifyCleanupV3bBalancesLocal(affectedUserIds, allSlices) {
         const txSum = {};
@@ -9024,7 +8833,6 @@ width: 2rem;
             return { ok: 0, checked: 0, failed: [{ userId: '', balance: null, txSum: 0 }] };
         }
     }
-
 
     async function writeCleanupV3bMonthDoc(year, month, expected) {
         const key = monthKey(year, month);
@@ -9120,9 +8928,6 @@ width: 2rem;
                     ${skippedRows}
                 </div>`;
     }
-
-
-
 
     async function runDataCleanupV3b(opts) {
         opts = opts || {};
@@ -9302,8 +9107,6 @@ width: 2rem;
         const me = getCurrentUser();
         if (!me || !isMainAdmin(me)) return;
 
-
-
         if (dataCleanupV3Running || !state.dataCleanupV3 || !state.dataCleanupV3.done) {
             if (!dataCleanupV3bRetryScheduled && dataCleanupV3bRetryCount < 20) {
             dataCleanupV3bRetryScheduled = true;
@@ -9324,12 +9127,6 @@ width: 2rem;
             /*disabled*/
         });
     }
-
-
-
-
-
-
 
     const CLEANUP_V3C_SUBIR_USER_ID = 'u_1796719350639_peq0p';
     const CLEANUP_V3C_DATE = '2026-12-10';
@@ -9463,8 +9260,6 @@ width: 2rem;
                     </div>
                 </div>`;
     }
-
-
 
     async function runDataCleanupV3c(opts) {
         opts = opts || {};
@@ -9630,8 +9425,6 @@ width: 2rem;
         const me = getCurrentUser();
         if (!me || !isMainAdmin(me)) return;
 
-
-
         if (dataCleanupV3bRunning || !state.dataCleanupV3b || !state.dataCleanupV3b.done) {
             if (!dataCleanupV3cRetryScheduled && dataCleanupV3cRetryCount < 20) {
             dataCleanupV3cRetryScheduled = true;
@@ -9653,12 +9446,6 @@ width: 2rem;
         });
     }
 
-
-
-
-
-
-
     const CLEANUP_V3D_ORPHAN_USER_IDS = ['u_1796452510840_yv21l', 'u_1796886163043_gkmgj'];
     const CLEANUP_V3D_DELETE_TXS = [
         { id: 'tx_1796668367188_kxxyx', userId: 'u_1796452510840_yv21l', date: '2026-12-08', type: 'meal', amount: -50, descStartsWith: 'দুপুর মিল' },
@@ -9670,7 +9457,6 @@ width: 2rem;
     let dataCleanupV3dRunning = false;
     let dataCleanupV3dRetryCount = 0;
     let dataCleanupV3dRetryScheduled = false;
-
 
     function computeDataCleanupV3dPlan(decSlice) {
         const plan = { deleteTxIds: [], deleteLogIds: [], deleteVoteIds: [], deleteIds: [], diffs: [], foundLog: null, foundVote: null };
@@ -9718,7 +9504,6 @@ width: 2rem;
         plan.deleteIds = plan.deleteTxIds.concat(plan.deleteLogIds, plan.deleteVoteIds);
         return plan;
     }
-
 
     function cleanupV3dMemberTxSums(allSlices) {
         const sums = {};
@@ -9809,8 +9594,6 @@ width: 2rem;
                     </div>
                 </div>`;
     }
-
-
 
     async function runDataCleanupV3d(opts) {
         opts = opts || {};
@@ -9964,8 +9747,6 @@ width: 2rem;
         const me = getCurrentUser();
         if (!me || !isMainAdmin(me)) return;
 
-
-
         if (dataCleanupV3cRunning || !state.dataCleanupV3c || !state.dataCleanupV3c.done) {
             if (!dataCleanupV3dRetryScheduled && dataCleanupV3dRetryCount < 20) {
             dataCleanupV3dRetryScheduled = true;
@@ -10022,12 +9803,10 @@ width: 2rem;
             console.warn('Firestore-এ সংযোগ করা যায়নি (চেষ্টা ' + (attempt + 1) + '):', err);
             setCloudStatus('offline');
 
-
             const delay = Math.min(10000 * (attempt + 1), 30000);
             setTimeout(() => attemptCloudHandshake(attempt + 1), delay);
         });
     }
-
 
     let cloudSdkLoading = false;
     function loadFirebaseSdk(done) {
@@ -10091,7 +9870,6 @@ width: 2rem;
         }
     });
 
-
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible') return;
         refreshTodayConsts();
@@ -10141,7 +9919,6 @@ width: 2rem;
     function syncDocumentTitle() {
         document.title = `${state.messName} — ${state.messSubtitle}`;
     }
-
 
     function assignSharedToState(parsed) {
         bumpPerfDataVersion();
@@ -10195,7 +9972,6 @@ width: 2rem;
 
     let assignMonthExtrasMerged = false;
 
-
     function assignMonthToState(year, month, parsed) {
         bumpPerfDataVersion();
         const key = monthKey(year, month);
@@ -10238,7 +10014,6 @@ width: 2rem;
             }
             });
         });
-
 
         let _hidMap = copyHiddenLedgerMap(parsed && parsed.hiddenLedgerTxIdsByUser);
         const _hidBeforeMerge = JSON.stringify(_hidMap);
@@ -10322,7 +10097,6 @@ width: 2rem;
     return;
                 }
 
-
                 assignSharedToState(sharedPayloadFromObject(parsed));
                 const sel = monthPayloadFromObject(parsed, state.selectedYear, state.selectedMonth);
                 assignMonthToState(state.selectedYear, state.selectedMonth, sel);
@@ -10361,8 +10135,6 @@ width: 2rem;
         state.adminRecoveryCodeHash = '';
         state.linkCodes = { member: '', admin: '', sheet: '' };
         state.memberMealChoices = [];
-
-
 
         state.users = [
             {
@@ -10522,10 +10294,6 @@ width: 2rem;
         pendingResetMonths = [];
     }
 
-
-
-
-
     function askResetDemoData() {
         if (!isMainAdmin(getCurrentUser())) {
             showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -10619,7 +10387,6 @@ width: 2rem;
         render();
     }
 
-
     function showToast(message, type = 'success') {
         const root = document.getElementById('toast-root');
         if (!root) return;
@@ -10703,7 +10470,6 @@ width: 2rem;
         root.className = 'fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60';
         root.innerHTML = '';
 
-
         if (typeof window !== 'undefined') window.__pendingConfirmAction = null;
 
         if (document.body && document.body.dataset && ('prevOverflow' in document.body.dataset)) {
@@ -10752,10 +10518,6 @@ width: 2rem;
         state.authMode = mode;
         render();
     }
-
-
-
-
 
     let fcmTokenSaving = false;
     function saveFcmTokenForCurrentUser(token) {
@@ -10840,17 +10602,13 @@ width: 2rem;
 
         saveSession(user);
 
-
         if (user.approvedAt && user.approvedNoticeSeen !== true) {
             user.approvedNoticeSeen = true;
             saveData();
         }
 
-
-
         const myReqSaved = readMyRequest();
         if (!myReqSaved || myReqSaved.userId === user.id) clearMyRequest();
-
 
         if (isMainAdmin(user) && !isMemberEntry() && !blockedNow) {
             const pendingCountNow = getPendingMembers().length;
@@ -10898,11 +10656,6 @@ width: 2rem;
         return state.users.find(u => u.role === 'admin') || null;
     }
 
-
-
-
-
-
     function tryAdminLinkAutoEnter() {
         if (!isAdminEntry() || state.currentUserId) return false;
         let admin = getMainAdminAccount();
@@ -10924,7 +10677,6 @@ width: 2rem;
         }
         if (!admin) return false;
 
-
         const blockedAdmin = getBlockedMainAdminRecord();
         if (blockedAdmin) {
             state.currentUserId = blockedAdmin.id;
@@ -10933,7 +10685,6 @@ width: 2rem;
         loginUser(admin, { silent: true, skipRender: true });
         return true;
     }
-
 
     function renderAdminEntryLoading() {
         return `
@@ -10965,9 +10716,6 @@ width: 2rem;
                 </div>
             `;
     }
-
-
-
 
     function handleAdminSetup(event) {
         event.preventDefault();
@@ -11036,9 +10784,6 @@ width: 2rem;
             showToast('সঠিক মোবাইল নাম্বার লিখুন।', 'error');
             return;
         }
-
-
-
 
         const replacedApplications = findReplaceableMobileUsers(canonicalMobile);
         if (replacedApplications.length > 0) {
@@ -11441,8 +11186,6 @@ width: 2rem;
         );
     }
 
-
-
     function openSubAdminModal(userId, mode) {
         if (!canManageSubAdmins(getCurrentUser())) {
             showToast('দুঃখিত, সাব-অ্যাডমিন অ্যাক্সেস দেওয়ার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -11565,7 +11308,6 @@ width: 2rem;
         render();
     }
 
-
     function openSubAdminPicker() {
         if (!canManageSubAdmins(getCurrentUser())) {
             showToast('দুঃখিত, সাব-অ্যাডমিন অ্যাক্সেস দেওয়ার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -11639,7 +11381,6 @@ width: 2rem;
         );
     }
 
-
     const shownMessageIdsThisSession = new Set();
     let pendingShownMessageIds = [];
     function maybeShowUserMessages(user) {
@@ -11686,7 +11427,6 @@ width: 2rem;
         if (changed) saveData();
         closeModal();
     }
-
 
     function markBlockedMessagesSeen(userId) {
         let changed = false;
@@ -11770,8 +11510,6 @@ width: 2rem;
             () => {
             state.users = state.users.filter(item => item.id !== userId);
 
-
-
             const affectedMonthKeys = new Set([monthKey(state.selectedYear, state.selectedMonth)]);
             scrubMemberFromArrays(state, userId);
             Object.keys(monthCache).forEach(k => {
@@ -11803,11 +11541,6 @@ width: 2rem;
             }
         );
     }
-
-
-
-
-
 
     function askDeleteAllHistory() {
         if (!canDeleteAllHistory(getCurrentUser())) {
@@ -11884,9 +11617,6 @@ width: 2rem;
         monthStatsCache = {};
         persistMonthStatsCache();
     }
-
-
-
 
     function deleteHistoryBalancesOk() {
         const all = collectAllMonthRecords();
@@ -12087,7 +11817,6 @@ width: 2rem;
             delete deferredCloudJsonByDoc['main'];
         const inMonth = (it) => it && it.year === year && it.month === month;
 
-
         state.users.forEach(u => {
             if (u.role !== 'member') return;
             const monthNet = (state.transactions || [])
@@ -12128,15 +11857,12 @@ width: 2rem;
             let payload = buildMonthPayload(year, month);
             if (!payload) {
 
-
             payload = { updateTime: Date.now() };
             MONTH_FIELDS.forEach(k => { payload[k] = []; });
             const _v3ids = cleanupV3TombstoneIds();
             if (_v3ids.length > 0) payload.cleanupV3DeletedIds = _v3ids.slice();
             }
             const payloadJson = JSON.stringify(payload);
-
-
 
             const afterCounts = getMonthCategoryCounts(year, month);
             const _keptDeposit = 0;
@@ -12162,13 +11888,6 @@ width: 2rem;
             deleteHistoryRunning = false;
         }
     }
-
-
-
-
-
-
-
 
     function getMonthDeleteCategoryMeta() {
         return [
@@ -12311,7 +12030,6 @@ width: 2rem;
         };
         const desc = (tx) => (tx.description || '');
 
-
         const mealTx = (tx) => tx.type === 'meal' || tx.type === 'guest_fee'
             || (tx.type === 'refund' && desc(tx).includes(' মিল')
             && !desc(tx).startsWith('মুছে ফেলা অন্যান্য বিল ফেরত')
@@ -12325,7 +12043,6 @@ width: 2rem;
             || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা জরিমানা ফেরত'))
             || (tx.type === 'refund' && desc(tx) === 'মুছে ফেলা অন্যান্য বিল ফেরত: অন্যান্য বিল');
         const depositTx = (tx) => tx.type === 'deposit' || tx.type === 'deduct';
-
 
         const settleTx = (tx) => isSettleTx(tx);
         const settlementTypeTx = (tx) => tx.type === 'settlement';
@@ -12374,7 +12091,6 @@ width: 2rem;
             state.smsLogs = (state.smsLogs||[]).filter(l => !inMonth(l));
         } else if (catKey === 'history') {
 
-
             setLedgerHiddenAll(year, month, true);
         } else {
             return;
@@ -12387,7 +12103,6 @@ width: 2rem;
         state.historyEditDraft = null;                saveData({ months: [docId], shared: true });
             let payload = buildMonthPayload(year, month);
             if (!payload) {
-
 
             payload = { updateTime: Date.now() };
             MONTH_FIELDS.forEach(k => { payload[k] = []; });
@@ -12423,11 +12138,6 @@ width: 2rem;
             deleteHistoryRunning = false;
         }
     }
-
-
-
-
-
 
     function askToggleMemberBlock(userId) {
         if (!canBlockMembers(getCurrentUser())) {
@@ -12477,10 +12187,6 @@ width: 2rem;
         render();
     }
 
-
-
-
-
     function consumeFreshLaunch() {
         try {
             if (sessionStorage.getItem(SESSION_FLAG_KEY)) return false;
@@ -12500,8 +12206,6 @@ width: 2rem;
             if (saved === 'member' || saved === 'admin') state.panelMode = saved;
         } catch (e) {}
     }
-
-
 
     function getSavedTabPanel() {
         const user = getCurrentUser();
@@ -12614,7 +12318,6 @@ width: 2rem;
         window.scrollTo(0, 0);
     }
 
-
     function renderHeaderPanelSwitchButtons(user) {
         if (!user || isOriginalMainAdmin(user)) return '';
         const master = isMasterAdmin(user);
@@ -12656,7 +12359,6 @@ width: 2rem;
         foodQualityAvgAnimPlayed = false;
         memberHomeAnimPlayed = false;
         render();
-
 
         if (TODAY_TABS.indexOf(tab) !== -1) { scrollTodayCard(); return; }
         const memberContentEl = document.getElementById('member-tab-content');
@@ -12742,13 +12444,6 @@ width: 2rem;
         render();
     }
 
-
-
-
-
-
-
-
     function getCarryForwardEntries(dateStr) {
         const prevDate = memberMealAddDays(dateStr, -1);
         const parts = String(prevDate).split('-').map(Number);
@@ -12815,7 +12510,6 @@ width: 2rem;
             state.mealDraft.extras[sk] = savedExtra ? sanitizeExtraMealCount(savedExtra[sk]) : 3;
         });
 
-
         if (carry && !carry.ready && carry.loadPromise) {
             const snapshot = JSON.stringify(state.mealDraft);
             const draftDate = date;
@@ -12830,9 +12524,6 @@ width: 2rem;
             });
         }
     }
-
-
-
 
     function getMemberMealChoice(dateStr, slot, userId) {
         if (!dateStr || !slot || !userId) return null;
@@ -12849,9 +12540,6 @@ width: 2rem;
         return null;
     }
 
-
-
-
     function getMemberMealDateLockState(dateStr) {
         if (!dateStr) return 'expired';
         const parts = String(dateStr).split('-').map(Number);
@@ -12867,12 +12555,9 @@ width: 2rem;
         return getMemberMealDateLockState(dateStr) !== 'open';
     }
 
-
     function memberMealNotYetText(dateStr) {
         return 'এই তারিখের মিল ' + formatDateBN(memberMealAddDays(dateStr, -1)) + ' রাত ১২টা থেকে করা যাবে।';
     }
-
-
 
     function hasPendingMemberMealChoiceForDate(dateStr, userId) {
         if (!dateStr || !userId) return false;
@@ -12889,11 +12574,6 @@ width: 2rem;
         }
         return false;
     }
-
-
-
-
-
 
     function saveMemberMealChoices(userId, dateStr, slots, _isRetry, _opts) {
         const me = getCurrentUser();
@@ -12957,7 +12637,6 @@ width: 2rem;
         return true;
     }
 
-
     function consumeMemberMealChoices(dateStr) {
         if (!dateStr) return;
         if (Array.isArray(state.memberMealChoices)) {
@@ -13012,8 +12691,6 @@ width: 2rem;
         });
         return { onCount, guestCount, mealBill, guestFeeTotal, slotStats };
     }
-
-
 
     function renderMealDraftSummaryHtml(s) {
         const bn = (n) => digitsToBn(String(n));
@@ -13075,7 +12752,6 @@ width: 2rem;
         render();
     }
 
-
     function stepMealDraftGuest(userId, slot, delta) {
         const d = state.mealDraft.slots[slot];
         if (!d) return;
@@ -13095,12 +12771,10 @@ width: 2rem;
         return Math.min(num, 50);
     }
 
-
     function getExtraMealRecord(date) {
         if (!date) return null;
         return (state.extraMeals || []).find(r => r && r.date === date) || null;
     }
-
 
     function setExtraMealCount(slot, val) {
         if (!['lunch', 'dinner', 'morning'].includes(slot)) return;
@@ -13111,7 +12785,6 @@ width: 2rem;
             previewEl.innerHTML = renderMealDraftSummaryHtml(computeMealDraftSummaryStats());
         }
     }
-
 
     function saveExtraMealsForDate(date) {
         if (!date) return;
@@ -13129,12 +12802,6 @@ width: 2rem;
         const rec = { id: idx >= 0 ? state.extraMeals[idx].id : generateId('exm'), year: parts[0], month: parts[1] - 1, date, lunch, dinner, morning };
         if (idx >= 0) state.extraMeals[idx] = rec; else state.extraMeals.push(rec);
     }
-
-
-
-
-
-
 
     let correctionNoticeBatch = null;
     function beginCorrectionNoticeBatch(year, month, kind) {
@@ -13204,8 +12871,6 @@ width: 2rem;
             return null;
         }
 
-
-
         let existing = state.meals.find(item => item.date === dateStr && item.slot === slot);
         const sameSlotEntries = state.meals.filter(item => item && item.date === dateStr && item.slot === slot);
         if (sameSlotEntries.length > 1) {
@@ -13249,9 +12914,6 @@ width: 2rem;
             const newMealCharge = ((isOn ? 1 : 0) + newG) * numRate;
             const oldFeeCount = oldFeeCountMap[u.id];
             const newFeeCount = getUserGuestFeeCount(dateStr, u.id);
-
-
-
 
             let desc = `${MEAL_SLOTS[slot].label} মিল এডিট সমন্বয় (${formatDateBN(dateStr)})`;
             if (oldG !== newG) {
@@ -13457,7 +13119,6 @@ width: 2rem;
             () => deleteMealSlot(dateStr, slot)
         );
     }
-
 
     function setHistoryView(view) { if (!state.historyEditDraft) return; state.historyEditDraft.view = view; render(); try { window.scrollTo(0, 0); } catch (e) {} }
     function openMealHistoryDetail(dateStr, activeSlot = 'lunch', isEditing = false) {
@@ -13730,7 +13391,6 @@ width: 2rem;
         refreshHistoryMemberPopup();
     }
 
-
     function saveHistoryMemberPopup() {
         const d = state.historyMemberPopupDraft;
         if (!d) return;
@@ -13938,13 +13598,6 @@ width: 2rem;
         }
     }
 
-
-
-
-
-
-
-
     const MEAL_PDF_SLOTS = ['lunch', 'dinner', 'morning'];
 
     function getMealPdfSlotValue(dateStr, userId, slot) {
@@ -13955,7 +13608,6 @@ width: 2rem;
 
         return guests > 0 ? guests : null;
     }
-
 
     function getMealPdfTotals(dateStr) {
         const members = sortMembersBySerial(getApprovedMembers());
@@ -13976,8 +13628,6 @@ width: 2rem;
         MEAL_PDF_SLOTS.forEach(sk => { grand[sk] = total[sk] + extra[sk]; });
         return { total, extra, grand };
     }
-
-
 
     function getMealPdfRoomText(room) {
         const raw = String(room == null ? '' : room).trim();
@@ -14025,7 +13675,6 @@ width: 2rem;
         for (let n = 1; n <= 26; n++) leftSlots.push(slot(n));
         const rightSlots = [];
         for (let n = 27; n <= 50; n++) rightSlots.push(slot(n));
-
 
         let nextExtraNo = 51;
         const usedSerials = new Set(bySerial.keys());
@@ -14148,7 +13797,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=629';
+        sc.src = 'bazar/bazar-list.js?v=630';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -14158,8 +13807,22 @@ width: 2rem;
         return pdf ? window.BAZARLIST.renderPdfPage() : window.BAZARLIST.renderPage();
     }
     function menuGoBazarList() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarScrollTotals = false; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); setActiveTab('bazarlist'); }
-    function menuGoBazarListPdf() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); setActiveTab('bazarlistpdf'); }
-    /* fix629: বাজার PDF নমুনা ৯ (মোট ১১০ বক্স, মোট বাজেটের চার বক্স, দৈনিক খাবার মেনু); fix626: খাবার মেনু নমুনা ৪৮-৫১ (পেন্ডিং খালি বক্স, ছোট খুলুন/বন্ধ বাটন, স্পেস, হেডিং রঙ ব্যাকগ্রাউন্ড সাদা); fix625: খাবার মেনু নমুনা ৪৪-৪৭ (পেন্ডিং ✓ কনফার্ম/✕ বাতিল, মেম্বার হাতে লেখা+নতুন খাবার পপআপ, কনফার্মের পর মেম্বার পাঠাতে পারবে না); fix624: মেম্বার মেনু পেন্ডিং সিস্টেম নমুনা ৩৫-৩৯+হালকা কনফার্ম বাটন+চিকন হলুদ লেখা; fix623: খাবার মেনু কনফার্ম+রাত ৮টার নিয়ম+হিস্ট্রি নমুনা ৩৪; fix621: খাবার মেনু বেলার ব্যাজ নমুনা ২৩; fix620: খাবার মেনু হেডিং কর্নার মেলানো; fix619: খাবার মেনুর ডিজাইন অ্যাপের বাকি পেজের মাপে (ট্যাব/হেডিং/কার্ড/সারি/বাটন), ডাবল মাস বক্স নেই, মেইন ড্রয়ারে খাবার মেনু; fix618: খাবার মেনু হিস্ট্রি নমুনা ২২ (বক্স ছাড়া হেডিং, ছোট কার্ড/লেখা); fix617: এডমিন/সাব-এডমিন খাবার মেনুতে হোমে ফিরুন; fix616: খাবার মেনু — lazy module menu/food-menu.js, ডাটা messApp/foodmenu */
+    function menuGoBazarListPdf() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarPdfReturn = null; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); setActiveTab('bazarlistpdf'); }
+function menuGoPdfHub() { sideMenuOpen = false; setActiveTab('pdfhub'); }
+function pdfHubGoMeal() { openMealPdfSheet(getTodayStr(), 'pdfhub'); }
+function pdfHubGoBazar() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarPdfReturn = 'hub'; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); loadBazarListModule(); setActiveTab('bazarlistpdf'); }
+function renderPdfHub() {
+    const ic = c => `<span style="width:56px;height:56px;border-radius:50%;background:${c};color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg></span>`;
+    const card = (fn, c, t, sub) => `<button data-fn-click="${fn}" style="flex:1;background:#fff;border:2px solid ${c};border-radius:16px;padding:20px 10px;cursor:pointer;text-align:center">${ic(c)}<div style="font-size:19px;font-weight:800;color:#0F172A;margin-top:12px">${t}</div><div style="font-size:12px;color:#64748B;margin-top:5px;line-height:1.5">${sub}</div></button>`;
+    return `<div class="space-y-4 animate-fade-up">
+<button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← হোমে ফিরুন</button>
+<div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:14px;box-shadow:0 1px 3px rgba(15,23,42,.06)">
+<div style="background:#059669;color:#fff;text-align:center;font-size:20px;font-weight:800;border-radius:12px;padding:14px 10px">মিলশিট ও বাজার PDF</div>
+<div style="display:flex;gap:12px;margin-top:14px">${card('pdfHubGoMeal', '#059669', 'মিলশিট PDF', 'যেকোনো তারিখের মিলশিট দেখুন ও PDF নিন')}${card('pdfHubGoBazar', '#EA580C', 'বাজার PDF', 'বাজার তালিকার PDF দেখুন ও ডাউনলোড করুন')}</div>
+</div>
+    </div>`;
+}
+    /* fix630: মিলশিট ও বাজার PDF এক বাটনে, প্রিন্ট/সেভ আলাদা (নমুনা ৮) */
     function fmSlotOff(d,slot){const all=collectAllMonthRecordsCached();const m=(all.meals||[]).find(r=>r&&r.date===d&&r.slot===slot);if(!m)return false;const rec=(all.extraMeals||[]).find(r=>r&&r.date===d);const extra=rec?sanitizeExtraMealCount(rec[slot]):0;const anyOn=m.records&&Object.values(m.records).some(Boolean);return !anyOn&&extra===0;}
     function fmMealOff(d){const all=collectAllMonthRecordsCached();const has=MEAL_PDF_SLOTS.some(sk=>(all.meals||[]).some(r=>r&&r.date===d&&r.slot===sk));return has&&MEAL_PDF_SLOTS.every(sk=>fmSlotOff(d,sk));}
     function loadFoodMenuModule(cb){if(window.FOODMENU){if(cb)cb();return;}
@@ -14211,7 +13874,8 @@ width: 2rem;
     function renderAdminMealPdf() {
         const dateStr = subAdminDateBlocked(state.mealPdfDate, 1) ? getDefaultDateForMonth(state.selectedYear, state.selectedMonth) : state.mealPdfDate;
         if (!dateStr) return renderAdminMealHistory();
-        const backLabel = state.mealPdfReturnTo === 'meal' ? '← মিল এন্ট্রিতে ফিরুন' : '← হোমে ফিরুন';
+        const backLabel = state.mealPdfReturnTo === 'meal' ? '← মিল এন্ট্রিতে ফিরুন' : state.mealPdfReturnTo === 'pdfhub' ? '← ফিরুন' : '← হোমে ফিরুন';
+        const psBtn = (bg, d, t) => `<button data-fn-click="printMealPdfSheet" style="width:118px;height:34px;border:none;border-radius:999px;background:${bg};color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>${t}</button>`;
         return `
                 <div class="space-y-5">
                     <div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">
@@ -14226,10 +13890,7 @@ width: 2rem;
                         </span>
                     </div>
                     <div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">
-                        <button data-fn-click="printMealPdfSheet" class="meal-pdf-print-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-extrabold shadow-sm transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                            প্রিন্ট করুন / PDF সেভ করুন
-                        </button>
+                        ${psBtn('#0F172A', 'M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z', 'প্রিন্ট করুন')}${psBtn('#059669', 'M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2', 'সেভ করুন')}
                     </div>
                     <div class="meal-pdf-screen-wrap">
                         ${buildMealPdfSheetHtml(dateStr)}
@@ -14253,9 +13914,8 @@ width: 2rem;
     }
 
     function goBackFromMealPdf() {
-        setActiveTab(state.mealPdfReturnTo === 'meal' ? 'meal' : 'home');
+        setActiveTab(state.mealPdfReturnTo === 'meal' ? 'meal' : state.mealPdfReturnTo === 'pdfhub' ? 'pdfhub' : 'home');
     }
-
 
     function openMealPdfSheetForEntryDate() {
         openMealPdfSheet(state.mealDraft.date, 'meal');
@@ -14283,7 +13943,6 @@ width: 2rem;
     let mealSheetGateError = '';
     let adminGateError = '';
     let adminGateMode = 'password';
-
 
     function renderSheetLoading() {
         return `
@@ -14330,8 +13989,6 @@ width: 2rem;
                 </div>
             `;
     }
-
-
 
     function renderAdminPasswordGate() {
         const recovery = adminGateMode === 'recovery';
@@ -14392,7 +14049,6 @@ width: 2rem;
                 </div>
             `;
     }
-
 
     function renderSheetView() {
         if (!state.mealSheetPasswordHash) {
@@ -14499,7 +14155,6 @@ width: 2rem;
         render();
     }
 
-
     function recoverAdminPassword(ev) {
         if (ev && ev.preventDefault) ev.preventDefault();
         const code = ((document.getElementById('admin-recovery-code') || {}).value || '').trim();
@@ -14528,12 +14183,6 @@ width: 2rem;
         showToast('নতুন অ্যাডমিন পাসওয়ার্ড সেট করা হয়েছে।', 'success');
         render();
     }
-
-
-
-
-
-
 
     function openBazarMemberPicker(which) {
         state.bazarAssignDirect = false;
@@ -14625,7 +14274,6 @@ width: 2rem;
             `;
     }
 
-
     function setBazarPickerRowSelected(rowEl, selected) {
         if (!rowEl) return;
         rowEl.classList.remove('border-emerald-500', 'bg-emerald-50/60', 'border-slate-200', 'bg-white', 'hover:bg-slate-50');
@@ -14707,8 +14355,6 @@ width: 2rem;
         render();
     }
 
-
-
     function getScheduledBazarUserIdsForDate(dateStr) {
         if (!dateStr) return [];
         const approvedIds = new Set(getApprovedMembers().map(u => u.id));
@@ -14731,7 +14377,6 @@ width: 2rem;
         state.dailyBazarDraft.userId = ids[0];
         return true;
     }
-
 
     function bazarPickerButtonLabel(draft, emptyLabel, showAvatar) {
         const ids = (draft.userIds && draft.userIds.length) ? draft.userIds : (draft.userId ? [draft.userId] : []);
@@ -14957,7 +14602,6 @@ width: 2rem;
         );
     }
 
-
     function setAdminBazarSubTab(subTab) {
         state.adminBazarSubTab = subTab; try{localStorage.setItem('adminBazarSubTab',subTab)}catch(e){}
         render(); scrollTodayCard();
@@ -15010,7 +14654,6 @@ width: 2rem;
         if (editId) {
             const item = state.dailyBazarLogs.find(item => item.id === editId);
             if (item) {
-
 
             const origDate = item.date;
             state.dailyBazarLogs.forEach(b => {
@@ -15169,7 +14812,6 @@ width: 2rem;
             .filter(b => b.year === year && b.month === month)
             .sort((a, b) => a.date.localeCompare(b.date));
 
-
         const seenDates = new Set();
         const dayLogs = logs.filter(b => { if (seenDates.has(b.date)) return false; seenDates.add(b.date); return true; });
         const totalBudget = dayLogs.reduce((s, b) => s + (Number(b.budget) || 0), 0);
@@ -15262,9 +14904,6 @@ width: 2rem;
             `;
     }
 
-
-
-
     function setOtherDraftField(field, value) {
         if (field === 'date' && subAdminDateBlocked(value)) { render(); return; }
         state.otherDraft[field] = value;
@@ -15313,7 +14952,6 @@ width: 2rem;
         render();
     }
 
-
     function toggleAllBillDraft() {
         if (!state.billDraft.memberToggles) state.billDraft.memberToggles = {};
         const members = getApprovedMembers();
@@ -15333,21 +14971,16 @@ width: 2rem;
         }
     }
 
-
-
     function isGasBillRecord(b) {
         if (!b) return false;
         if (b.kind === 'gas') return true;
         return typeof b.title === 'string' && b.title.indexOf('গ্যাস') !== -1;
     }
 
-
     function findGasBillsInMonth(year, month, excludeId) {
         const arrs = monthArraysOrEmpty(year, month);
         return (arrs.otherBills || []).filter(b => b && isGasBillRecord(b) && b.id !== excludeId);
     }
-
-
 
     function findOtherBillChargeTx(bill, userId, usedTxIds) {
         const desc = 'অন্যান্য বিল: ' + bill.title;
@@ -15355,9 +14988,6 @@ width: 2rem;
         if(byRec)return byRec;
         return (state.transactions || []).find(tx => tx && !tx.recId && tx.type === 'other_bill' && tx.userId === userId && tx.date === bill.date && tx.description === desc && Math.abs(Number(tx.amount) || 0) === recMemberAmt(bill,userId) && !(usedTxIds && usedTxIds.has(tx.id)));
     }
-
-
-
 
     function applyOtherBillEdit(oldBill, newDate, newTitle, newAmount, newMemberIds) {
         const oldIds = oldBill.memberIds || [];
@@ -15399,7 +15029,6 @@ width: 2rem;
             tx.date = newDate; tx.year = newYear; tx.month = newMonth;
             tx.description = 'অন্যান্য বিল: ' + newTitle;
             } else {
-
 
             chargeFresh(uid, _tgt);
             }
@@ -15467,7 +15096,6 @@ width: 2rem;
         const year = y;
         const month = m - 1;
 
-
         if (state.billDraft.editId) {
             const oldBill = (state.otherBills || []).find(b => b.id === state.billDraft.editId);
             if (!oldBill) {
@@ -15488,7 +15116,6 @@ width: 2rem;
             render();
             return;
         }
-
 
         if (isGasBillRecord({ title: cleanTitle })) {
             const existing = findGasBillsInMonth(year, month, null);
@@ -15542,8 +15169,6 @@ width: 2rem;
         render();
     }
 
-
-
     function doDeleteOtherBill(billId, opts) {
         opts = opts || {};
         const bill = state.otherBills.find(b => b.id === billId);
@@ -15584,7 +15209,6 @@ width: 2rem;
         }
         return { ok: true, removedAmount };
     }
-
 
     function doDeleteFine(fineId, opts) {
         opts = opts || {};
@@ -15630,7 +15254,6 @@ width: 2rem;
         return { ok: true, removedAmount };
     }
 
-
     function doDeleteGasPurchase(gasId, opts) {
         opts = opts || {};
         const item = (state.gasPurchases || []).find(g => g.id === gasId);
@@ -15645,7 +15268,6 @@ width: 2rem;
         return { ok: true };
     }
 
-
     function doDeleteTxById(txId, opts) {
         opts = opts || {};
         const idx = (state.transactions || []).findIndex(tx => tx && tx.id === txId);
@@ -15658,9 +15280,6 @@ width: 2rem;
         if (!opts.quiet) { saveData(); render(); }
         return { ok: true, amount: Number(tx.amount) || 0, userId: tx.userId };
     }
-
-
-
 
     function doDeleteMealEntryById(entryId, keptEntry, opts) {
         opts = opts || {};
@@ -15689,9 +15308,6 @@ width: 2rem;
         return { ok: true, delta };
     }
 
-
-
-
     function setFineDraftField(field, value) {
         if (field === 'date' && subAdminDateBlocked(value)) { render(); return; }
         state.fineDraft[field] = value;
@@ -15707,19 +15323,15 @@ width: 2rem;
         }
     }
 
-
     function fineRecordKind(fine) {
         return fine && fine.kind === 'other' ? 'other' : 'fine';
     }
-
-
 
     function fineChargeTxInfo(fine) {
         if (fineRecordKind(fine) === 'other') return { type: 'other_bill', desc: 'অন্যান্য বিল' };
         if (fine && fine.kind === 'fine') return { type: 'fine', desc: 'জরিমানা' };
         return { type: 'fine', desc: `জরিমানা: ${fine ? fine.title : ''}` };
     }
-
 
     function getFineSelectedMembers() {
         const toggles = state.fineDraft.memberToggles || {};
@@ -15730,7 +15342,6 @@ width: 2rem;
         state.fineDraft.memberToggles[userId] = !state.fineDraft.memberToggles[userId];
         render();
     }
-
 
     function toggleAllFineDraft() {
         if (!state.fineDraft.memberToggles) state.fineDraft.memberToggles = {};
@@ -15762,7 +15373,6 @@ width: 2rem;
             return;
         }
 
-
         const repeats = findFineRepeats(date, kind, selectedMembers, state.fineDraft.editId);
         if (repeats.length > 0) {
             openFineRepeatWarning(repeats, date, kind);
@@ -15772,8 +15382,6 @@ width: 2rem;
         if (state.fineDraft.editId) { applyFineEdit(date, numAmt, kind, fixedLabel, selectedMembers, y, m - 1); return; }
         applyFineCharge(date, numAmt, kind, fixedLabel, selectedMembers, y, m - 1, false);
     }
-
-
 
     function findFineRepeats(date, kind, selectedMembers, excludeId) {
         const [y, m] = date.split('-').map(Number);
@@ -15789,8 +15397,6 @@ width: 2rem;
         });
         return out;
     }
-
-
 
     function applyFineEdit(date, numAmt, kind, fixedLabel, selectedMembers, year, month) {
         const rec=(state.fines||[]).find(f=>f.id===state.fineDraft.editId);
@@ -15843,8 +15449,6 @@ width: 2rem;
         render();
     }
 
-
-
     function openFineRepeatWarning(repeats, date, kind) {
         const kindLabel = kind === 'other' ? 'অন্যান্য বিল' : 'জরিমানা';
         const rowsHtml = repeats.map(r => '<div class="flex items-center justify-between gap-2 text-sm"><span class="font-bold text-slate-800">' + escapeHtml(r.name) + '</span><span class="font-extrabold" style="color:#92400E">' + kindLabel + ' ৳' + r.amount + '</span></div>').join('');
@@ -15869,7 +15473,6 @@ width: 2rem;
             `);
     }
 
-
     function confirmFineRepeat() {
         const { date, amount } = state.fineDraft;
         const kind = state.fineDraft.kind === 'other' ? 'other' : 'fine';
@@ -15886,8 +15489,6 @@ width: 2rem;
         if (state.fineDraft.editId) { applyFineEdit(date, numAmt, kind, fixedLabel, selectedMembers, y, m - 1); return; }
         applyFineCharge(date, numAmt, kind, fixedLabel, selectedMembers, y, m - 1, true);
     }
-
-
 
     function updateGasDraftPreview() {
         const totalEl = document.getElementById('gas-draft-total');
@@ -16019,7 +15620,6 @@ width: 2rem;
             `;
     }
 
-
     let userSearchTimer = null;
     function onUserSearchInput(val) {
         state.userSearch = val;
@@ -16033,9 +15633,6 @@ width: 2rem;
             }
         }, 250);
     }
-
-
-
 
     function getMessMonthBalance(year, month) {
         const txs = state.transactions.filter(tx => tx.year === year && tx.month === month);
@@ -16070,7 +15667,6 @@ width: 2rem;
         const fineTotal = Math.max(0, fineCharges - fineRefunds);
         return { gasTotal, otherTotal, guestFeeTotal, fineTotal };
     }
-
 
     function getMonthMemberNetTotals(year, month) {
         const netByUser = {};
@@ -16133,15 +15729,11 @@ width: 2rem;
 
         const totalAdded = txs.filter(tx => tx.type === 'deposit').reduce((s, tx) => s + tx.amount, 0);
 
-
         const totalSpentGross = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
         const refundTotal = txs.filter(tx => tx.type === 'refund').reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
         const totalSpent = Math.max(0, totalSpentGross - refundTotal);
         const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
         const monthNet = txs.reduce((s, tx) => s + tx.amount, 0);
-
-
-
 
         const otherFineCharges = txs.filter(tx => tx.type === 'other_bill' && (tx.description || '') === 'অন্যান্য বিল').reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
         const otherFineRefunds = txs.filter(tx => tx.type === 'refund' && (tx.description || '') === 'মুছে ফেলা অন্যান্য বিল ফেরত: অন্যান্য বিল').reduce((sum, tx) => sum + tx.amount, 0);
@@ -16181,7 +15773,6 @@ width: 2rem;
         });
     }
 
-
     let lastBalanceAdjustKey = '';
     let lastBalanceAdjustAt = 0;
     function handleBalanceAdjust(event, direction) {
@@ -16201,7 +15792,6 @@ width: 2rem;
         }
         const signedAmount = direction === 'add' ? amountVal : -amountVal;
 
-
         const modal = state.memberDetailModal;
         const today = getTodayStr();
         const [ty, tm] = today.split('-').map(Number);
@@ -16215,7 +15805,6 @@ width: 2rem;
 
         const adjustKey = `${user.id}|${direction}|${amountVal}|${date}`;
         if (lastBalanceAdjustKey === adjustKey && Date.now() - lastBalanceAdjustAt < 1000) return;
-
 
         const doWrite = () => {
             lastBalanceAdjustKey = adjustKey;
@@ -16242,7 +15831,6 @@ width: 2rem;
             openMemberDetailModal(user.id, modal.year, modal.month);
         };
 
-
         if (direction === 'add') {
             const desc = 'অ্যাডমিন ব্যালেন্স অ্যাড';
             const dupExists = (txSlice.transactions || []).some(tx => tx && tx.type === 'deposit' && !tx.settle && tx.userId === user.id && tx.date === date && (Number(tx.amount) || 0) === amountVal && (tx.description || '') === desc);
@@ -16259,8 +15847,6 @@ width: 2rem;
         }
         doWrite();
     }
-
-
 
     function saveMemberSerial(event, userId) {
         if (event && event.preventDefault) event.preventDefault();
@@ -16308,7 +15894,6 @@ width: 2rem;
         render();
     }
 
-
     function isMealRefundTx(tx) {
         const d = (tx && tx.description) || '';
         return !!tx && tx.type === 'refund' && d.includes(' মিল')
@@ -16329,9 +15914,6 @@ width: 2rem;
         });
         return Math.max(0, paid);
     }
-
-
-
 
     function getSlotMealTxs(dateStr, userId, slot, expectedCharge) {
         const label = MEAL_SLOTS[slot].label;
@@ -16363,11 +15945,6 @@ width: 2rem;
             + partialAmt;
         return { charges, refunds, partialTx, partialAmt, net };
     }
-
-
-
-
-
 
     function adjustSlotMealChargeTx(dateStr, userId, slot, newCharge, expectedCharge, diffDesc, year, month, allowCharge) {
         const found = getSlotMealTxs(dateStr, userId, slot, expectedCharge);
@@ -16428,7 +16005,6 @@ width: 2rem;
         }
         return { delta, changed };
     }
-
 
     function adjustGuestFeeChargeTx(dateStr, userId, newFeeCount, diffDesc, year, month, allowCharge) {
         const target = -Math.max(0, Number(newFeeCount) || 0) * GUEST_MEAL_EXTRA_FEE;
@@ -16597,7 +16173,6 @@ width: 2rem;
             slice.transactions = slice.transactions.filter(tx => !extraIds.has(tx.id));
         }
 
-
         if (kind === 'meal' || kind === 'other_bill' || kind === 'fine' || kind === 'guest_fee') {
             const settleTxs = slice.transactions.filter(tx => tx.userId === userId && (isSettleTx(tx) || tx.type === 'settlement'));
             settleTxs.forEach(tx => { user.balance -= (Number(tx.amount) || 0); });
@@ -16616,8 +16191,6 @@ width: 2rem;
             slice.meals = slice.meals.filter(m => m.date !== date || Object.values(m.records || {}).some(Boolean) || Object.values(m.guestRecords || {}).some(g => (Number(g) || 0) > 0));
         }
         if (kind === 'guest_fee') {
-
-
 
             slice.meals = slice.meals.filter(m => m.date !== date || Object.values(m.records || {}).some(Boolean) || Object.values(m.guestRecords || {}).some(g => (Number(g) || 0) > 0));
         }
@@ -16651,7 +16224,6 @@ width: 2rem;
         state.memberDetailModal = { userId, year: y, month: m };
         openMemberHistoryModal(userId, y, m);
     }
-
 
     function openMemberHistoryModal(userId, year = state.selectedYear, month = state.selectedMonth) {
         state.memberHistoryModal = { userId, year, month };
@@ -16716,7 +16288,6 @@ width: 2rem;
                 </div>
             `;
     }
-
 
     function openMemberRegistrationModal(userId, year = state.selectedYear, month = state.selectedMonth) {
         const user = getUserById(userId);
@@ -16960,7 +16531,6 @@ width: 2rem;
             `;
     }
 
-
     function renderAuthView() {
 
         const isLogin = state.authMode === 'login' || isAdminEntry();
@@ -17121,8 +16691,6 @@ width: 2rem;
             `;
     }
 
-
-
     function restoreMonthBarScroll() {
         const activeBtn = document.querySelector('.month-bar .month-btn-active');
         if (!activeBtn) return;
@@ -17135,7 +16703,6 @@ width: 2rem;
     }
     function renderMonthBar() {
         const viewer = getCurrentUser();
-
 
         const viewerSubAdminInAdminPanel = Boolean(viewer) && !isMainAdmin(viewer) && isSubAdminActive(viewer) && state.panelMode === 'admin';
         let years = [];
@@ -17182,8 +16749,6 @@ width: 2rem;
             `;
     }
 
-
-
     function buildDueMemberRowHtml(u) {
         const tel = escapeHtml(getTelHref(u.mobile || ''));
         return `
@@ -17206,7 +16771,6 @@ width: 2rem;
                                         </div>
                                     </div>`;
     }
-
 
     let homeCardShow = false;
     function toggleHomeCard() { homeCardShow = !homeCardShow; render(); }
@@ -17311,8 +16875,7 @@ width: 2rem;
             { fn: 'menuGoAdminMemberAccounts', label: 'মেম্বার হিসাব', icon: ICONS.wallet, color: '#0D9488' },
             { fn: 'menuGoAdminMemberInfo', label: 'মেম্বার মোবাইল নাম্বার', icon: ICONS.users, color: '#7C3AED' },
             { fn: 'menuGoAdminBalanceAddMinus', label: 'মেম্বার ব্যালেন্স অ্যাড/মাইনাস', icon: ICONS.wallet, color: '#059669', wide: true },
-            { fn: 'openMealPdfSheetToday', label: 'মিলশিট PDF', icon: printerIcon, color: '#059669' },
-            { fn: 'menuGoBazarListPdf', label: 'বাজার PDF', icon: printerIcon, color: '#059669' },
+            { fn: 'menuGoPdfHub', label: 'মিলশিট ও বাজার PDF', icon: printerIcon, color: '#059669' },
             { fn: 'menuGoMealSheetScan', label: 'মিলশীট ও বাজার স্ক্যান', icon: barcodeIcon, color: '#4F46E5' },
             { fn: 'menuGoAdminFoodQuality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
             { fn: 'menuGoFoodMenu', label: 'খাবার মেনু', icon: ICONS.utensils, color: '#059669' },
@@ -17390,8 +16953,6 @@ width: 2rem;
 
                     ${renderMonthlyIncomeExpense(true)}
                     ${renderAdminHomeShortcuts(viewerIsMain)}
-
-
 
                     ${getBlockedMembers().length > 0 ? `
                         <div class="bg-white rounded-3xl border border-slate-300 shadow-sm p-5 space-y-3">
@@ -18820,7 +18381,6 @@ width: 2rem;
         render();
     }
 
-
     // ---- fix490: মিটিং ডেট + অ্যাপে ঢুকলেই বড় পপ-আপ ----
     function meetingIdFor(date, time, place) {
         let h = 5381; const t = date + '|' + time + '|' + place;
@@ -19291,9 +18851,6 @@ width: 2rem;
         } catch (e) {}
     }
 
-
-
-
     function notifDescSuffix(desc, generic) {
         let text = typeof desc === 'string' ? desc.trim() : '';
         if (!text || text === generic) return '';
@@ -19386,7 +18943,6 @@ width: 2rem;
             items.push({ id: 'ntf:refund:' + n.id, kind: 'refund', date: n.date, ts: recTs(n), title: 'টাকা ফেরত', desc });
         });
 
-
         (all.mealCollections || []).forEach(r => {
             if (!r || r.userId !== userId || r.collected !== true || !r.date || !r.id || !MEAL_SLOTS[r.slot]) return;
             items.push({ id: 'ntf:mealcollect:' + r.id + ':' + (Number(r.collectedAt) || 0), kind: 'mealcollect', date: r.date, ts: recTs(r), title: 'মিল সংগ্রহ', desc: `${namePrefix}আপনার ${MEAL_SLOTS[r.slot].label}ের মিল সংগ্রহ হয়েছে — ${formatDateBN(r.date)}` });
@@ -19401,7 +18957,6 @@ width: 2rem;
         if (new Date().getHours() >= 20 && (all.bazarSchedule || []).some(b => b && b.userId === userId && b.date === tomorrow)) {
             items.push({ id: 'ntf:bazarreminder:' + tomorrow, kind: 'bazarreminder', date: today, title: 'বাজার', desc: `${namePrefix}আপনার আগামীকাল (${digitsToBn(String(tomorrowDate.getDate()))} ${MONTHS_BN[tomorrowDate.getMonth()]} ${digitsToBn(String(tomorrowDate.getFullYear()))}) আল-রশিদ ছাত্রাবাসের মাসিক বাজার` });
         }
-
 
         if (state.memberMealAccess && me.role !== 'admin') {
             const hourNow = new Date().getHours();
@@ -19575,8 +19130,6 @@ width: 2rem;
                     </button>`;
     }
 
-
-
     function renderFoodQualityAvgBoxInner() {
         const monthAvg = getFoodQualityMonthAvg(state.selectedYear, state.selectedMonth);
         const bandColor = monthAvg ? foodQualityBandColor(monthAvg.avg) : '#059669';
@@ -19607,7 +19160,6 @@ width: 2rem;
                     </button>`;
     }
     function renderEmergencyContactsButton(adminPanel) { ensureGcBadge();
-
 
         return `
                     <button data-fn-click="setActiveTab" data-args-click="s:emergencycontacts"
@@ -20010,7 +19562,6 @@ ${adminPanel ? '' : `
             `;
     }
 
-
     let nazardariResult = null;
     function computeNazardariScan(year, month) {
         const slice = monthArraysOrEmpty(year, month);
@@ -20046,7 +19597,6 @@ ${adminPanel ? '' : `
             });
             return { groups: rows.length, extraCount, extraTotal, rows };
         };
-
 
         const dupDeposits = dupFromGroups(groupBy(
             txs.filter(tx => tx && tx.type === 'deposit' && !tx.settle && tx.userId && tx.date),
@@ -20100,7 +19650,6 @@ ${adminPanel ? '' : `
             return { userId: first.userId, name: nameOf(first.userId), date: first.date, amount: Number(first.amount) || 0, description: first.description || '', copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0), ids: arr.map(x => x.id) };
             });
 
-
         const gasBillsInMonth = otherBills.filter(b => b && (b.kind === 'gas' || (typeof b.title === 'string' && b.title.indexOf('গ্যাস') !== -1)));
         const monthGasBillCount = gasBillsInMonth.length;
         const extraGasBills = monthGasBillCount > 1 ? {
@@ -20130,9 +19679,6 @@ ${adminPanel ? '' : `
             unknownMap[tx.userId].net += (Number(tx.amount) || 0);
         });
 
-
-
-
         const keptMealByKey = {};
         meals.forEach(m => {
             if (!m || !m.date || !m.slot || !MEAL_SLOTS[m.slot]) return;
@@ -20152,8 +19698,6 @@ ${adminPanel ? '' : `
             const on = (entry.records || {})[uid] ? 1 : 0;
             return (on + sanitizeGuestCount((entry.guestRecords || {})[uid])) * (Number(entry.rate) || 0);
         };
-
-
 
         const mealChargeMismatchRows = [];
         Object.keys(keptMealByKey).forEach(k => {
@@ -20177,7 +19721,6 @@ ${adminPanel ? '' : `
         });
         const mealChargeMismatch = { groups: mealChargeMismatchRows.length, extraCount: mealChargeMismatchRows.length, extraTotal: mealChargeMismatchRows.reduce((s, r) => s + Math.abs(r.diff), 0), rows: mealChargeMismatchRows };
 
-
         const orphanMealRows = [];
         txs.forEach(tx => {
             if (!tx || tx.type !== 'meal' || !tx.date) return;
@@ -20190,7 +19733,6 @@ ${adminPanel ? '' : `
             }
         });
         const orphanMealCharges = { groups: orphanMealRows.length, extraCount: orphanMealRows.length, extraTotal: orphanMealRows.reduce((s, r) => s + r.amount, 0), rows: orphanMealRows };
-
 
         const guestFeeRows = [];
         const feePairs = {};
@@ -20224,8 +19766,6 @@ ${adminPanel ? '' : `
             }
         });
         const guestFeeMismatch = { groups: guestFeeRows.length, extraCount: guestFeeRows.length, extraTotal: guestFeeRows.reduce((s, r) => s + Math.abs(r.diff), 0), rows: guestFeeRows };
-
-
 
         const orphanRefundRows = [];
         txs.forEach(tx => {
@@ -20269,15 +19809,9 @@ ${adminPanel ? '' : `
             mealChargeMismatch, orphanMealCharges, guestFeeMismatch, orphanRefunds,
             balanceMismatch, unknownTx,
 
-
-
             clean: !hasDup && balanceMismatch.length === 0 && mealChargeMismatch.extraCount === 0 && orphanMealCharges.extraCount === 0 && guestFeeMismatch.extraCount === 0 && orphanRefunds.extraCount === 0
         };
     }
-
-
-
-
 
     function buildNazardariDeletePlan(result) {
         const plan = { groups: [], skipped: [], totalExtra: 0, totalAmount: 0, deleteTxIds: [], deleteBillIds: [], deleteFineIds: [], deleteGasIds: [], mealDeletes: [] };
@@ -20365,7 +19899,6 @@ ${adminPanel ? '' : `
         }
         return plan;
     }
-
 
     function buildNazardariDeleteConfirmText(plan) {
         const lines = plan.groups.map(g => {
@@ -20844,17 +20377,12 @@ ${adminPanel ? '' : `
                 </div>`;
     }
 
-
-
-
     function isSettleTx(tx) {
         return !!tx && (tx.settle === true || (tx.description || '') === 'বকেয়া পরিশোধ');
     }
     function hasSettledDue(userId, year, month) {
         return (state.transactions || []).some(tx => tx.userId === userId && tx.year === year && tx.month === month && isSettleTx(tx));
     }
-
-
 
     function renderAdminMemberAccounts() {
         const members = sortMembersBySerial(getApprovedMembers());
@@ -20923,8 +20451,6 @@ ${adminPanel ? '' : `
                                     </div>`;
     }
 
-
-
     function askSettleMemberDue(userId) {
         const u = getUserById(userId);
         if (!u) return;
@@ -20969,7 +20495,6 @@ ${adminPanel ? '' : `
         showToast(`${u.name}-এর ${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} মাসের হিসাব পরিশোধ হয়েছে।`);
     }
 
-
     function renderAdminFoodQuality(user) {
         const days = getFoodQualityDayStats(state.selectedYear, state.selectedMonth);
         const monthAvg = getFoodQualityMonthAvg(state.selectedYear, state.selectedMonth);
@@ -20995,7 +20520,6 @@ ${adminPanel ? '' : `
                 </div>`;
     }
 
-
     function renderAdminMemberInfo() {
         return `
                 <div class="space-y-4 animate-fade-up">
@@ -21010,15 +20534,6 @@ ${adminPanel ? '' : `
                     ${renderMemberInfo()}
                 </div>`;
     }
-
-
-
-
-
-
-
-
-
 
     function copyHiddenLedgerMap(map) {
         const out = {};
@@ -21060,8 +20575,6 @@ ${adminPanel ? '' : `
         state.hiddenLedgerTxIdsByUserByMonth[key] = map;
         if (monthCache[key]) monthCache[key].hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(map);
     }
-
-
 
     function isLedgerHiddenAll(year, month) {
         const key = monthKey(year, month);
@@ -21167,8 +20680,6 @@ ${adminPanel ? '' : `
         showToast(count + 'টি সারি লুকানো হয়েছে। ব্যালেন্সে কোনো পরিবর্তন হয়নি।', 'success');
     }
 
-
-
     function ledgerListSectionHtml(rows, hasAnyTx, emptyText) {
         const selectedKeys = getLedgerSelectedKeys(rows);
         const selectionMode = selectedKeys.length > 0;
@@ -21202,7 +20713,6 @@ ${adminPanel ? '' : `
                 </div>
             `;
     }
-
 
     let ledgerLongPressTimer = null;
     let ledgerLongPressKey = null;
@@ -22436,6 +21946,7 @@ ${adminPanel ? '' : `
         else if (state.activeTab === 'mealpdf') content = renderAdminMealPdf();
         else if (state.activeTab === 'bazarlist') content = renderBazarListTab(false);
         else if (state.activeTab === 'bazarlistpdf') content = renderBazarListTab(true);
+        else if (state.activeTab === 'pdfhub') content = renderPdfHub();
         else if (state.activeTab === 'foodmenu') content = renderFoodMenuTab();
         else if (state.activeTab === 'groupchat') content = renderGroupChatTab();
         else if (state.activeTab === 'bazar') content = renderAdminBazar();
@@ -26910,88 +26421,88 @@ ${adminPanel ? '' : `
 ${!viewerIsMain || drawerShowSub ? `
                     <div class="grid grid-cols-1 gap-2">
 <button data-fn-click="menuGoAdminMealCollect" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealcollect">
-                            <div class="flex items-center gap-2.5">
-                                <span class="shrink-0">${ICONS.basket}</span>
-                                <div class="min-w-0">
-                                    <div class="font-bold text-sm">মিল সংগ্রহ</div>
-                                    <div class="text-[11px] opacity-85 mt-0.5">কে কোন বেলার মিল সংগ্রহ করেছেন দেখুন ও এডিট করুন</div>
-                                </div>
-                            </div>
-                        </button>
+                <div class="flex items-center gap-2.5">
+                    <span class="shrink-0">${ICONS.basket}</span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm">মিল সংগ্রহ</div>
+                        <div class="text-[11px] opacity-85 mt-0.5">কে কোন বেলার মিল সংগ্রহ করেছেন দেখুন ও এডিট করুন</div>
+                    </div>
+                </div>
+            </button>
 <button data-fn-click="menuGoAdminMealHistory" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealhistory">
-                            <div class="flex items-center gap-2.5">
-                                <span class="shrink-0">${ICONS.calendar}</span>
-                                <div class="min-w-0">
-                                    <div class="font-bold text-sm">মিল হিস্ট্রি</div>
-                                    <div class="text-[11px] opacity-85 mt-0.5">তারিখভিত্তিক মিল, গেস্ট ও রেট দেখুন</div>
-                                </div>
-                            </div>
-                        </button>
+                <div class="flex items-center gap-2.5">
+                    <span class="shrink-0">${ICONS.calendar}</span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm">মিল হিস্ট্রি</div>
+                        <div class="text-[11px] opacity-85 mt-0.5">তারিখভিত্তিক মিল, গেস্ট ও রেট দেখুন</div>
+                    </div>
+                </div>
+            </button>
 <button data-fn-click="openMealPdfSheetToday" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealsheetpdf">
-                            <div class="flex items-center gap-2.5">
-                                <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg></span>
-                                <div class="min-w-0">
-                                    <div class="font-bold text-sm">মিলশিট PDF</div>
-                                    <div class="text-[11px] opacity-85 mt-0.5">যেকোনো তারিখের মিল সিট দেখুন ও PDF নিন</div>
-                                </div>
-                            </div>
-                        </button>
+                <div class="flex items-center gap-2.5">
+                    <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg></span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm">মিলশিট PDF</div>
+                        <div class="text-[11px] opacity-85 mt-0.5">যেকোনো তারিখের মিল সিট দেখুন ও PDF নিন</div>
+                    </div>
+                </div>
+            </button>
 <button data-fn-click="menuGoBazarList" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--bazarlist">
-                            <div class="flex items-center gap-2.5">
-                                <span class="shrink-0">${ICONS.bazar}</span>
-                                <div class="min-w-0">
-                                    <div class="font-bold text-sm">বাজার তালিকা</div>
-                                    <div class="text-[11px] opacity-85 mt-0.5">তারিখভিত্তিক বাজার তালিকা তৈরি ও সেভ করুন</div>
-                                </div>
-                            </div>
-                        </button>
+                <div class="flex items-center gap-2.5">
+                    <span class="shrink-0">${ICONS.bazar}</span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm">বাজার তালিকা</div>
+                        <div class="text-[11px] opacity-85 mt-0.5">তারিখভিত্তিক বাজার তালিকা তৈরি ও সেভ করুন</div>
+                    </div>
+                </div>
+            </button>
 <button data-fn-click="menuGoFoodMenu" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--foodmenu"><div class="flex items-center gap-2.5"><span class="shrink-0">${ICONS.utensils}</span><div class="min-w-0"><div class="font-bold text-sm">খাবার মেনু</div><div class="text-[11px] opacity-85 mt-0.5">দৈনিক খাবার মেনু ও হিস্ট্রি</div></div></div></button>
 <button data-fn-click="menuGoBazarListPdf" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--bazarlistpdf">
-                            <div class="flex items-center gap-2.5">
-                                <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg></span>
-                                <div class="min-w-0">
-                                    <div class="font-bold text-sm">বাজার PDF</div>
-                                    <div class="text-[11px] opacity-85 mt-0.5">বাজার তালিকার PDF দেখুন ও ডাউনলোড করুন</div>
-                                </div>
-                            </div>
-                        </button>
+                <div class="flex items-center gap-2.5">
+                    <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg></span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm">বাজার PDF</div>
+                        <div class="text-[11px] opacity-85 mt-0.5">বাজার তালিকার PDF দেখুন ও ডাউনলোড করুন</div>
+                    </div>
+                </div>
+            </button>
 <button data-fn-click="menuGoMealSheetScan" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealsheetscan">
-                            <div class="flex items-center gap-2.5">
-                                <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 8v8M11 8v8M15 8v8"/></svg></span>
-                                <div class="min-w-0">
-                                    <div class="font-bold text-sm">মিলশীট ও বাজার স্ক্যান</div>
-                                    <div class="text-[11px] opacity-85 mt-0.5">মিলশীট / বাজার শীট স্ক্যান — অটোমেটিক ওই পেজ খুলবে</div>
-                                </div>
-                            </div>
-                        </button>
+                <div class="flex items-center gap-2.5">
+                    <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 8v8M11 8v8M15 8v8"/></svg></span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm">মিলশীট ও বাজার স্ক্যান</div>
+                        <div class="text-[11px] opacity-85 mt-0.5">মিলশীট / বাজার শীট স্ক্যান — অটোমেটিক ওই পেজ খুলবে</div>
+                    </div>
+                </div>
+            </button>
 <button data-fn-click="menuGoAdminDueMembers" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--duemembers">
-                            <div class="flex items-center gap-2.5">
-                                <span class="shrink-0">${ICONS.fine}</span>
-                                <div class="min-w-0">
-                                    <div class="font-bold text-sm">বকেয়া থাকা মেম্বারগণ</div>
-                                    <div class="text-[11px] opacity-85 mt-0.5">টাকা বাকি আছে যাদের</div>
-                                </div>
-                            </div>
-                        </button>
+                <div class="flex items-center gap-2.5">
+                    <span class="shrink-0">${ICONS.fine}</span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm">বকেয়া থাকা মেম্বারগণ</div>
+                        <div class="text-[11px] opacity-85 mt-0.5">টাকা বাকি আছে যাদের</div>
+                    </div>
+                </div>
+            </button>
 <button data-fn-click="menuGoAdminMemberAccounts" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--memberaccounts">
-                            <div class="flex items-center gap-2.5">
-                                <span class="shrink-0">${ICONS.wallet}</span>
-                                <div class="min-w-0">
-                                    <div class="font-bold text-sm">মেম্বার হিসাব</div>
-                                    <div class="text-[11px] opacity-85 mt-0.5">সবার মোট জমা, খরচ ও বাকি দেখুন</div>
-                                </div>
-                            </div>
-                        </button>
-                        <button data-fn-click="menuGoAdminFoodQuality" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--foodquality">
-                            <div class="flex items-center gap-2.5">
-                                <span class="shrink-0">${ICONS.percent}</span>
-                                <div class="min-w-0">
-                                    <div class="font-bold text-sm">খাবারের মান</div>
-                                    <div class="text-[11px] opacity-85 mt-0.5">কোন দিন কত মানের খাবার হয়েছে দেখুন</div>
-                                </div>
-                            </div>
-                        </button>
-                        <button data-fn-click="menuGoAdminLedger" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--ledger">
+                <div class="flex items-center gap-2.5">
+                    <span class="shrink-0">${ICONS.wallet}</span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm">মেম্বার হিসাব</div>
+                        <div class="text-[11px] opacity-85 mt-0.5">সবার মোট জমা, খরচ ও বাকি দেখুন</div>
+                    </div>
+                </div>
+            </button>
+            <button data-fn-click="menuGoAdminFoodQuality" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--foodquality">
+                <div class="flex items-center gap-2.5">
+                    <span class="shrink-0">${ICONS.percent}</span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm">খাবারের মান</div>
+                        <div class="text-[11px] opacity-85 mt-0.5">কোন দিন কত মানের খাবার হয়েছে দেখুন</div>
+                    </div>
+                </div>
+            </button>
+            <button data-fn-click="menuGoAdminLedger" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--ledger">
                             <div class="flex items-center gap-2.5">
                                 <span class="shrink-0">${ICONS.wallet}</span>
                                 <div class="min-w-0">
@@ -27481,6 +26992,9 @@ ${drawerShowMain ? `
         menuGoAdminMealHistory: menuGoAdminMealHistory,
         menuGoBazarList: menuGoBazarList,
         menuGoBazarListPdf: menuGoBazarListPdf,
+        menuGoPdfHub: menuGoPdfHub,
+        pdfHubGoMeal: pdfHubGoMeal,
+        pdfHubGoBazar: pdfHubGoBazar,
         menuGoFoodMenu: menuGoFoodMenu,
         setSheetTab: setSheetTab,
         menuGoAdminDueMembers: menuGoAdminDueMembers,
