@@ -476,14 +476,15 @@ window.BAZARLIST={
    window.BAZARLIST.closePrint();
    var sheet=document.getElementById('bl-sheet');if(!sheet)return;
    var st=document.createElement('style');st.id='bl-print-style';
-   var __blFit=(/Android/i.test(navigator.userAgent)&&!(window.MessAppBridge&&window.MessAppBridge.printPagePaperName))?'#bl-print-root .bl-sheet{zoom:.87;margin:0 auto!important}':'';
+   var __blAndroidBrowser=(/Android/i.test(navigator.userAgent)&&!(window.MessAppBridge&&window.MessAppBridge.printPagePaperName));
+   var __blFit=__blAndroidBrowser?'#bl-print-root .bl-sheet{zoom:.87;margin:0 auto!important}':'';
    st.textContent='#bl-print-root{position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto}#bl-print-bar{position:fixed;top:10px;left:10px;z-index:2}@page{size:A4 portrait;margin:0}@media print{html,body{margin:0!important;overflow:visible!important;background:#fff!important}body>*{display:none!important}#app{display:none!important}#bl-print-root{display:block!important;position:static!important;margin:0!important;width:794px;overflow:visible;visibility:visible!important}#bl-print-bar{display:none!important}#bl-print-root .bl-sheet{position:static!important;width:794px;min-width:794px;margin:0;visibility:visible!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}#bl-print-root .bl-page{page-break-after:always;break-after:page}#bl-print-root .bl-sheet *{visibility:visible!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}'+__blFit+'}';
    document.head.appendChild(st);
    var root=document.createElement('div');root.id='bl-print-root';
    root.innerHTML='<div id="bl-print-bar"><button onclick="BAZARLIST.closePrint()" style="background:#0F172A;color:#fff;border:none;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:800;cursor:pointer">← ফিরুন</button></div>';
    root.appendChild(sheet.cloneNode(true));document.body.appendChild(root);
    var app=document.getElementById('app');if(app)app.style.setProperty('display','none','important');
-   window.addEventListener('afterprint',window.BAZARLIST.closePrint);
+   if(!__blAndroidBrowser)window.addEventListener('afterprint',window.BAZARLIST.closePrint);
    void root.offsetHeight;
    requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(function(){
      if(!document.getElementById('bl-print-root'))return;
