@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix630: PDF হাব থেকে এলে ← ফিরুন, প্রিন্ট/সেভ আলাদা বাটন; fix629: নমুনা ৯ — মাছ/মাংস থেকে ২টা ও অন্যান্য থেকে ১টা কম (মোট ১১০), সর্বমোট মূল্য টেবিলের নিচে লাগানো, মোট বাজেট/প্রদান/খরচ/অবশিষ্ট পাশাপাশি দুইটা দুইটা বড় বক্স, মিল সংখ্যার পাশে দৈনিক খাবার মেনু (শুধু কনফার্ম করা মেনু); fix612 — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix634: PDF প্রিভিউ ফুল-পেজ ফিট, হালকা বর্ডার+ফাঁকে দুই পেজ আলাদা, শুধু পেজে পিঞ্চ/ডাবল-ট্যাপ জুম — অ্যাপ+লিংক, মিলশিট+বাজার; প্রিন্ট/PDF অপরিবর্তিত। fix630: PDF হাব থেকে এলে ← ফিরুন, প্রিন্ট/সেভ আলাদা বাটন; fix629: নমুনা ৯ — মাছ/মাংস থেকে ২টা ও অন্যান্য থেকে ১টা কম (মোট ১১০), সর্বমোট মূল্য টেবিলের নিচে লাগানো, মোট বাজেট/প্রদান/খরচ/অবশিষ্ট পাশাপাশি দুইটা দুইটা বড় বক্স, মিল সংখ্যার পাশে দৈনিক খাবার মেনু (শুধু কনফার্ম করা মেনু); fix612 — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -171,6 +171,115 @@ var CSS='.bl-in{height:32px;border:1px solid #CBD5E1;border-radius:10px;padding:
 +'.bl-sig .sp{flex:1}'
 +'@media(max-width:430px){.bl-row{grid-template-columns:28px 1fr 68px 46px 46px 50px;gap:4px;padding:5px 4px}.bl-name{font-size:12.5px}}';
 function injectCss(){if(document.getElementById('bl-css'))return;var s=document.createElement('style');s.id='bl-css';s.textContent=CSS;document.head.appendChild(s)}
+
+/* fix634: PDF preview — full-page fit, white bg, light border+gap between pages, page-only zoom.
+   Applies to meal + bazar previews in app and ?sheet=1 link. Print/save output unchanged (print CSS resets). */
+function pdfPreviewCss(){
+ if(document.getElementById('pdfz-css'))return;
+ var s=document.createElement('style');s.id='pdfz-css';
+ s.textContent='.pdfz{background:#fff!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}'
+ +'.pdfz::-webkit-scrollbar{display:none}'
+ +'.pdfz-stage{touch-action:none}'
+ +'.pdfz-page{border:1px solid #D1D5DB!important;box-shadow:0 2px 10px rgba(15,23,42,.08)!important;margin:0 auto 18px!important;background:#fff!important;box-sizing:border-box!important}'
+ +'@media print{.pdfz{overflow:visible!important}.pdfz-stage{zoom:1!important}.pdfz-page{border:none!important;box-shadow:none!important;margin:0!important}}';
+ document.head.appendChild(s);
+}
+function enhancePdfPreview(wrap){
+ if(!wrap||wrap.getAttribute('data-pdfz'))return;
+ var bazar=!!wrap.querySelector('.bl-sheet');
+ var sel=bazar?'.bl-page':'.meal-pdf-sheet,.fm-pdf-sheet';
+ if(!wrap.querySelector(sel))return;
+ pdfPreviewCss();injectCss();
+ wrap.setAttribute('data-pdfz','1');wrap.classList.add('pdfz');
+ var natural=bazar?794:900;
+ var stage=document.createElement('div');stage.className='pdfz-stage';stage.style.width=natural+'px';
+ while(wrap.firstChild)stage.appendChild(wrap.firstChild);
+ wrap.appendChild(stage);
+ stage.querySelectorAll(sel).forEach(function(p){p.classList.add('pdfz-page');p.style.width=natural+'px';p.style.minWidth=natural+'px'});
+ if(bazar){var sh=stage.querySelector('.bl-sheet');if(sh){sh.style.width=natural+'px';sh.style.minWidth=natural+'px';sh.style.margin='0'}}
+ var zoom=1,fit=1,pointers={},pinch=null,drag=null,moved=false,lastTap=0;
+ function apply(){
+  fit=wrap.clientWidth?wrap.clientWidth/natural:1;
+  stage.style.zoom=String(fit*zoom);
+  wrap.setAttribute('data-pdfz-fit',fit.toFixed(4));
+  wrap.setAttribute('data-pdfz-zoom',zoom.toFixed(3));
+ }
+ function setZoom(nz,cx,cy){
+  nz=Math.max(1,Math.min(4,nz));
+  if(Math.abs(nz-zoom)<0.001){apply();return}
+  var r0=stage.getBoundingClientRect(),oldScale=fit*zoom;
+  var px=(cx==null?wrap.getBoundingClientRect().left+wrap.clientWidth/2:cx);
+  var py=(cy==null?Math.min(window.innerHeight/2,r0.bottom):cy);
+  var contentX=(px-r0.left)/oldScale,contentY=(py-r0.top)/oldScale;
+  zoom=nz;apply();
+  var r1=stage.getBoundingClientRect(),newScale=fit*zoom;
+  wrap.scrollLeft+=(r1.left+contentX*newScale)-px;
+  window.scrollBy(0,(r1.top+contentY*newScale)-py);
+ }
+ function pts(){return Object.keys(pointers).map(function(k){return pointers[k]})}
+ stage.addEventListener('pointerdown',function(e){
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};moved=false;
+  try{stage.setPointerCapture(e.pointerId)}catch(err){}
+  var p=pts();
+  if(p.length===2){pinch={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,zoom:zoom};drag=null}
+  else drag={x:e.clientX,y:e.clientY};
+ });
+ stage.addEventListener('pointermove',function(e){
+  if(!pointers[e.pointerId])return;
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  var p=pts();
+  if(p.length>=2&&pinch){
+   e.preventDefault();moved=true;
+   var d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1;
+   setZoom(pinch.zoom*d/pinch.d,(p[0].x+p[1].x)/2,(p[0].y+p[1].y)/2);
+  }else if(p.length===1&&drag){
+   var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+   if(moved){e.preventDefault();if(zoom>1)wrap.scrollLeft-=dx;window.scrollBy(0,-dy);drag={x:e.clientX,y:e.clientY}}
+  }
+ },{passive:false});
+ function endPointer(e){
+  var wasPinch=!!pinch;
+  delete pointers[e.pointerId];
+  if(pts().length<2)pinch=null;
+  if(pts().length===0){
+   drag=null;
+   if(!moved&&!wasPinch){
+    var now=Date.now();
+    if(now-lastTap<350){lastTap=0;setZoom(zoom>1?1:2.2,e.clientX,e.clientY)}
+    else lastTap=now;
+   }
+  }else{
+   var p=pts()[0];drag={x:p.x,y:p.y};
+  }
+ }
+ stage.addEventListener('pointerup',endPointer);
+ stage.addEventListener('pointercancel',endPointer);
+ stage.addEventListener('wheel',function(e){
+  if(!e.ctrlKey)return;
+  e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*0.0015),e.clientX,e.clientY);
+ },{passive:false});
+ window.addEventListener('resize',function(){if(document.contains(wrap))apply()});
+ apply();
+ if(window.requestAnimationFrame)requestAnimationFrame(apply);
+}
+function scanPdfPreviews(){
+ document.querySelectorAll('.meal-pdf-screen-wrap:not([data-pdfz])').forEach(enhancePdfPreview);
+}
+if(window.MutationObserver){
+ var pdfzTimer=0;
+ new MutationObserver(function(muts){
+  var hit=muts.some(function(m){
+   return Array.prototype.some.call(m.addedNodes,function(n){
+    return n.nodeType===1&&((n.classList&&n.classList.contains('meal-pdf-screen-wrap'))||(n.querySelector&&n.querySelector('.meal-pdf-screen-wrap')));
+   });
+  });
+  if(!hit||pdfzTimer)return;
+  pdfzTimer=setTimeout(function(){pdfzTimer=0;scanPdfPreviews()},30);
+ }).observe(document.documentElement,{childList:true,subtree:true});
+}
+scanPdfPreviews();
+
 function mealCounts(date){return B.mealTotals?B.mealTotals(date):{total:{lunch:0,dinner:0,morning:0},extra:{lunch:0,dinner:0,morning:0},grand:{lunch:0,dinner:0,morning:0}}}
 var menuStore=null,menuLoaded=false,menuLoading=false,menuCbs=[];
 function ensureMenu(cb){
@@ -479,7 +588,7 @@ function renderPdfPage(){
   +psBtn('#0F172A','printFallback','M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z','প্রিন্ট করুন')
   +psBtn('#059669','savePdf','M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2','সেভ করুন')
   +'</div>'
-  +'<div style="overflow-x:auto">'+renderSheet(date)+'</div></div>';
+  +'<div class="meal-pdf-screen-wrap">'+renderSheet(date)+'</div></div>';
 }
 function updateTotalsDom(){
  var g=document.getElementById('bl-grand');if(g)g.textContent=fmt(grandTotal(draft))+' টাকা';
