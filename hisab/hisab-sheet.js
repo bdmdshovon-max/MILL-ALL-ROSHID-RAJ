@@ -399,7 +399,7 @@ function renderScanPage(link){
 
 
 /* মেম্বার হিসাব PDF (fix641): একজনের পুরো মাস / সবার একসাথে, নমুনা ১১১+১১৬ */
-var mhMode='one',mhQuery='',mhSelId=null,mhLink=false;
+var mhMode='one',mhQuery='',mhSelId=null,mhLink=false,mhOpen=false;
 var SLOTS=[['lunch','দুপুর'],['dinner','রাত'],['morning','সকাল']];
 function mhMembers(){return (B.members?B.members():[]).filter(function(u){return u&&u.name})}
 function mhSerial(u){var sn=B.serial?B.serial(u):null;return sn==null?0:sn}
@@ -600,27 +600,62 @@ function mhSheetHtml(u,date,pageNo){
  return h;
 }
 function mhSelected(){var ms=mhMembers();return ms.filter(function(u){return u.id===mhSelId})[0]||ms[0]||null}
-function mhSearchList(){
- var q=String(mhQuery||'').trim().toLowerCase();
- var qd=q.replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c)});
- return mhMembers().filter(function(u){
-  if(!q)return true;
-  var sn=mhSerial(u);
-  return String(u.name||'').toLowerCase().indexOf(q)!==-1
-   ||String(u.room||'').toLowerCase().indexOf(qd)!==-1
-   ||String(sn)===qd||pad(sn)===qd;
+function mhNorm(v){
+ return String(v==null?'':v).normalize('NFC')
+  .replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c)})
+  .toLowerCase().replace(/[\u200c\u200d]/g,'')
+  .replace(/[ঃ:।.,\-_()\[\]{}'"`~!@#$%^&*+=|\\\/<>?;]/g,' ')
+  .replace(/\s+/g,' ').trim();
+}
+function mhRoomNum(u){
+ var m=mhNorm(u&&u.room).match(/\d+/);
+ return m?m[0]:'';
+}
+function mhRoomLabel(u){
+ var n=mhRoomNum(u);
+ if(n)return 'রুম '+n;
+ var r=String((u&&u.room)||'').replace(/^\s*রুম\s*ঃ?\s*/,'').trim();
+ return r?'রুম '+r:'';
+}
+function mhSearchList(qv){
+ var raw=(qv==null?mhQuery:qv);
+ var q=mhNorm(raw);
+ var tokens=q.split(' ').filter(function(t){
+  return t&&['রুম','সিরিয়াল','সিরিয়াল','নম্বর','নাম্বার','room','serial','no'].indexOf(t)===-1;
  });
+ if(!tokens.length)return [];
+ return mhMembers().filter(function(u){
+  var name=mhNorm(u.name),nameNs=name.replace(/ /g,'');
+  var room=mhRoomNum(u),sn=mhSerial(u);
+  return tokens.every(function(t){
+   if(name.indexOf(t)!==-1||nameNs.indexOf(t)!==-1)return true;
+   if(/^\d+$/.test(t)){
+    var n=parseInt(t,10);
+    if(sn===n||pad(sn)===t)return true;
+    if(room&&(room===t||room.indexOf(t)!==-1||parseInt(room,10)===n))return true;
+   }
+   return false;
+  });
+ });
+}
+function mhAvatarHtml(u){
+ var letter=esc(String((u&&u.name)||'ম').trim().charAt(0)||'ম');
+ var src=u&&typeof u.avatar==='string'?u.avatar.trim():'';
+ var img=src?'<img src="'+esc(src)+'" alt="" style="position:absolute;inset:0;width:34px;height:34px;border-radius:50%;object-fit:cover;display:block" onerror="this.style.display=\'none\'">':'';
+ return '<span style="position:relative;overflow:hidden;width:34px;height:34px;flex:none;border-radius:50%;background:#0F766E;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px">'+letter+img+'</span>';
+}
+function mhMemberRowHtml(u,on,clickable){
+ var tag=clickable?'button':'div';
+ var attr=clickable?' onclick="HISABSHEET.mhSelect(\''+esc(u.id)+'\')"':'';
+ return '<'+tag+attr+' style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:'+(on?'#FEF2F2':'#fff')+';border:1.5px solid '+(on?'#DC2626':'#E2E8F0')+';border-radius:14px;padding:10px 14px;'+(clickable?'cursor:pointer;':'')+'box-sizing:border-box">'
+  +mhAvatarHtml(u)
+  +'<span style="flex:1;font-size:14px;font-weight:700;color:#0F172A">'+esc(u.name||'')+(on?' <span style="color:#DC2626">✓</span>':'')+'</span>'
+  +'<span style="font-size:12px;color:#64748B;white-space:nowrap">'+esc(mhRoomLabel(u))+' • সিরিয়াল '+pad(mhSerial(u))+'</span></'+tag+'>';
 }
 function mhResultsHtml(){
  var sel=mhSelected(),list=mhSearchList();
  if(!list.length)return '<div style="text-align:center;color:#64748B;font-size:13px;padding:12px">কোনো মেম্বার পাওয়া যায়নি</div>';
- return list.slice(0,12).map(function(u){
-  var on=sel&&u.id===sel.id;
-  return '<button onclick="HISABSHEET.mhSelect(\''+esc(u.id)+'\')" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:'+(on?'#FEF2F2':'#fff')+';border:1.5px solid '+(on?'#DC2626':'#E2E8F0')+';border-radius:14px;padding:10px 14px;cursor:pointer;box-sizing:border-box">'
-   +'<span style="width:34px;height:34px;flex:none;border-radius:50%;background:#0F766E;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px">'+esc(String(u.name||'ম').charAt(0))+'</span>'
-   +'<span style="flex:1;font-size:14px;font-weight:700;color:#0F172A">'+esc(u.name||'')+(on?' <span style="color:#DC2626">✓</span>':'')+'</span>'
-   +'<span style="font-size:12px;color:#64748B">রুম '+esc(u.room||'')+' • সিরিয়াল '+pad(mhSerial(u))+'</span></button>';
- }).join('');
+ return list.map(function(u){return mhMemberRowHtml(u,sel&&u.id===sel.id,true)}).join('');
 }
 function mhControls(date,center){
  var c=center?'justify-center':'';
@@ -662,16 +697,15 @@ function renderMemberPage(link){
    +'<div style="font-size:12.5px;color:#334155;margin-top:3px;line-height:1.6">সিরিয়াল অনুযায়ী প্রত্যেক মেম্বারের ১ পেজ করে থাকবে — যেমন '+bn(members.length)+' জন মেম্বার হলে এক ফাইলে '+bn(members.length)+' পেজ। আলাদা আলাদা ফাইল হবে না।</div></div>'
    +mhControls(date,link)
    +'<div class="meal-pdf-screen-only" style="text-align:right"><span style="background:#B91C1C;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:4px 12px">পেজ '+bn(1)+' / '+bn(members.length)+'</span></div>';
-  sheets=members.map(function(u,i){return mhSheetHtml(u,date,i+1)}).join('');
+  sheets=members.map(function(u){return mhSheetHtml(u,date,mhSerial(u))}).join('');
  }else{
-  body+='<div class="meal-pdf-screen-only"><div style="font-size:13px;font-weight:800;color:#0F172A;margin-bottom:6px">মেম্বার খুঁজুন</div>'
-   +'<input id="mh-search" type="text" value="'+esc(mhQuery)+'" placeholder="নাম, রুম বা সিরিয়াল লিখুন" oninput="HISABSHEET.mhSearch(this.value)" style="width:100%;height:44px;border:1.5px solid #CBD5E1;border-radius:12px;padding:0 14px;font-size:14px;box-sizing:border-box;outline:none;background:#fff">'
-   +'<div style="font-size:12px;color:#64748B;margin-top:6px;line-height:1.6">উপরে নাম, রুম বা সিরিয়াল লিখলেই নিচের তালিকায় মিলে যাওয়া মেম্বাররা চলে আসবে। তালিকা থেকে ক্লিক করলেই ওই মেম্বার সিলেক্ট হবে।</div></div>'
-   +'<div id="mh-results" class="meal-pdf-screen-only" style="display:flex;flex-direction:column;gap:8px">'+mhResultsHtml()+'</div>';
+  body+='<div id="mh-search-wrap" class="meal-pdf-screen-only"><div style="font-size:13px;font-weight:800;color:#0F172A;margin-bottom:6px">মেম্বার খুঁজুন</div>'
+   +'<input id="mh-search" type="text" value="'+esc(mhQuery)+'" placeholder="নাম, রুম বা সিরিয়াল লিখুন" oninput="HISABSHEET.mhSearch(this.value)" onfocus="HISABSHEET.mhSearch(this.value)" style="width:100%;height:44px;border:1.5px solid #CBD5E1;border-radius:12px;padding:0 14px;font-size:14px;box-sizing:border-box;outline:none;background:#fff">'
+   +'<div style="font-size:12px;color:#64748B;margin-top:6px;line-height:1.6">নাম, রুম বা সিরিয়াল লিখলেই মিলে যাওয়া মেম্বার আসবে। ক্লিক করলেই ওই মেম্বার সিলেক্ট হবে।</div>'
+   +'<div id="mh-results" style="display:'+(mhOpen&&String(mhQuery||'').trim()?'flex':'none')+';flex-direction:column;gap:8px;margin-top:8px;max-height:380px;overflow-y:auto">'+(mhOpen&&String(mhQuery||'').trim()?mhResultsHtml():'')+'</div></div>';
   if(sel){
-   body+='<div class="meal-pdf-screen-only" style="background:#FEF2F2;border:1.5px solid #DC2626;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:800;color:#B91C1C">'
-    +esc(sel.name||'')+' • রুম '+esc(sel.room||'')+' • সিরিয়াল '+pad(mhSerial(sel))+'</div>';
-   sheets=mhSheetHtml(sel,date,1);
+   body+='<div class="meal-pdf-screen-only">'+mhMemberRowHtml(sel,true,false)+'</div>';
+   sheets=mhSheetHtml(sel,date,mhSerial(sel));
   }
   body+=mhControls(date,link);
  }
@@ -849,7 +883,7 @@ function mhDownload(){
    var done=function(){
     try{
      var jpegs=t.list.map(function(u,i){
-      var cv=mhDraw(u,t.date,i+1,imgs[codes[i]]||null);
+      var cv=mhDraw(u,t.date,mhSerial(u),imgs[codes[i]]||null);
       var b64=cv.toDataURL('image/jpeg',0.85).split(',')[1],bin=atob(b64),bytes=new Uint8Array(bin.length);
       for(var j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
       return{width:cv.width,height:cv.height,bytes:bytes};
@@ -943,8 +977,9 @@ window.HISABSHEET={
   },300)})});
  },
  mhMode:function(m){mhMode=m==='all'?'all':'one';if(B.render)B.render()},
- mhSearch:function(v){mhQuery=v;var e=document.getElementById('mh-results');if(e)e.innerHTML=mhResultsHtml()},
- mhSelect:function(id){mhSelId=id;if(B.render)B.render()},
+ mhSearch:function(v){mhQuery=v;mhOpen=!!String(v||'').trim();var e=document.getElementById('mh-results');if(e){e.style.display=mhOpen?'flex':'none';e.innerHTML=mhOpen?mhResultsHtml():''}
+  if(!window.__mhOutside){window.__mhOutside=1;document.addEventListener('click',function(ev){if(!mhOpen)return;var w=document.getElementById('mh-search-wrap');if(w&&!w.contains(ev.target)){mhOpen=false;var r=document.getElementById('mh-results');if(r){r.style.display='none';r.innerHTML=''}}})}},
+ mhSelect:function(id){mhSelId=id;mhQuery='';mhOpen=false;if(B.render)B.render()},
  mhSetDate:function(v){
   if(!v)return;
   if(!mhLink&&B.canDate&&!B.canDate(v)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');if(B.render)B.render();return}
