@@ -22032,8 +22032,8 @@ width: 2rem;
     function presenceEligibleUser() {
         if (isSheetEntry()) return null;
         const user = getCurrentUser();
-        if (!user || isMainAdmin(user)) return null;
-        if (user.role !== 'member' || user.status !== 'approved') return null;
+        if (!user) return null;
+        if (!isMainAdmin(user) && (user.role !== 'member' || user.status !== 'approved')) return null;
         if (isAccessBlocked(user)) return null;
         return user;
     }
