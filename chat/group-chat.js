@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix604) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix605) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -9,6 +9,8 @@ var data = null;          // {msgs:[], seen:{}}
 var loading = true, loadErr = false, listening = false;
 var draft = '', sending = false;
 var selectMode = false, selected = {}, showDelPopup = false;
+var editId = null, editDraft = '';
+var EDIT_WINDOW = 10 * 60 * 1000; /* fix605: মেম্বার এডিট/সবার-জন্য ডিলিট পাঠানোর ১০ মিনিটের ভেতরে; মেইন এডমিনের সীমা নেই */
 var unseenIds = null;     // এই ভিজিটে নতুন মেসেজের id সেট (দাগ/ডট)
 var needCapture = true;
 var onlineCount = null, presenceTimer = null, presenceMap = {}, presenceKey = '';
@@ -127,22 +129,51 @@ function postAsMain(text, pop) {
     var msg = newMsg(text, who); if (pop) msg.pop = pop; d.msgs.push(msg);
   }).catch(function () {});
 }
+function msgById(id) { return data ? data.msgs.filter(function (y) { return y.id === id; })[0] : null; }
+function withinWindow(m, x) { return m.role === 'main' || (Date.now() - x.ts <= EDIT_WINDOW); }
 function canDeleteForAll(m, ids) {
   if (!m || !ids.length || !data) return false;
   if (m.role === 'main') return true;
   return ids.every(function (id) {
-    var x = data.msgs.filter(function (y) { return y.id === id; })[0];
-    return x && x.uid === m.id;
+    var x = msgById(id);
+    return x && x.uid === m.id && withinWindow(m, x);
   });
+}
+function canEdit(m, x) { return !!(m && x && !x.pop && x.uid === m.id && withinWindow(m, x)); }
+function startEdit() {
+  var m = me(), ids = Object.keys(selected);
+  if (ids.length !== 1) return;
+  var x = msgById(ids[0]);
+  if (!x || x.pop || x.uid !== m.id) return;
+  if (!withinWindow(m, x)) { toast('১০ মিনিট পার হয়ে গেছে — এখন আর এডিট করা যাবে না।', 'error'); return; }
+  editId = x.id; editDraft = x.text || ''; showDelPopup = false; paint();
+  setTimeout(function () { var i = document.getElementById('gc-edit-input'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 30);
+}
+function saveEdit() {
+  var m = me(); if (!m || !editId) return;
+  var inp = document.getElementById('gc-edit-input');
+  var text = ((inp && inp.value) || editDraft || '').trim().slice(0, 1000);
+  if (!text) { toast('মেসেজ খালি রাখা যাবে না।', 'error'); return; }
+  var x = msgById(editId);
+  if (!x || x.uid !== m.id) { editId = null; paint(); return; }
+  if (!withinWindow(m, x)) { toast('১০ মিনিট পার হয়ে গেছে — এখন আর এডিট করা যাবে না।', 'error'); editId = null; selectMode = false; selected = {}; paint(); return; }
+  var id = editId; editId = null; selectMode = false; selected = {};
+  transact(function (d) {
+    d.msgs.forEach(function (y) {
+      if (y.id === id && y.uid === m.id && !y.pop && (m.role === 'main' || Date.now() - y.ts <= EDIT_WINDOW)) { y.text = text; y.editedTs = Date.now(); }
+    });
+  }).then(function () { toast('মেসেজ এডিট হয়েছে।', 'success'); })
+    .catch(function () { toast('এডিট করা যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); });
+  paint();
 }
 function doDelete(forAll) {
   var m = me(); if (!m) return;
   var ids = Object.keys(selected);
   if (!ids.length) return;
-  if (forAll && !canDeleteForAll(m, ids)) { toast('অন্যের মেসেজ সবার জন্য ডিলিট শুধু মেইন এডমিন পারবেন।', 'error'); return; }
+  if (forAll && !canDeleteForAll(m, ids)) { var ownExpired = ids.some(function (id) { var x = msgById(id); return x && x.uid === m.id && !withinWindow(m, x); }); toast(ownExpired ? '১০ মিনিট পার হয়ে গেছে — এখন আর সবার জন্য ডিলিট করা যাবে না।' : 'অন্যের মেসেজ সবার জন্য ডিলিট শুধু মেইন এডমিন পারবেন।', 'error'); return; }
   showDelPopup = false; selectMode = false; selected = {};
   transact(function (d) {
-    if (forAll) { d.msgs = d.msgs.filter(function (x) { return ids.indexOf(x.id) === -1 || (m.role !== 'main' && x.uid !== m.id); }); }
+    if (forAll) { d.msgs = d.msgs.filter(function (x) { return ids.indexOf(x.id) === -1 || (m.role !== 'main' && (x.uid !== m.id || Date.now() - x.ts > EDIT_WINDOW)); }); }
     else d.msgs.forEach(function (x) {
       if (ids.indexOf(x.id) !== -1) { x.delFor = x.delFor || []; if (x.delFor.indexOf(m.id) === -1) x.delFor.push(m.id); }
     });
@@ -297,7 +328,7 @@ function msgHtml(msg) {
       (msg.room ? ' <span style="color:#9CA3AF;font-weight:600;font-size:10.5px"><span style="position:relative;top:2px">•</span> রুম ' + esc(String(msg.room).replace(/^রুম[ঃ:]?\s*/, '')) + '</span>' : '') + '</div>';
   }
   inner += '<div style="font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word">' + esc(msg.text) + '</div>';
-  inner += '<div style="text-align:right;font-size:8px;line-height:1.2;margin-top:3px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' + timeBn(msg.ts) + '</div>';
+  inner += '<div style="text-align:right;font-size:8px;line-height:1.2;margin-top:3px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' + (msg.editedTs ? 'এডিট করা - ' + timeBn(msg.editedTs) : timeBn(msg.ts)) + '</div>';
   var corner = '';
   if (msg.role === 'sub') {
     var bw = sel ? 2 : (own ? 0 : 1);
@@ -340,17 +371,35 @@ function paintHeader() {
 }
 function delPopupHtml() {
   if (!showDelPopup) return '';
-  var m = me(), n = Object.keys(selected).length, canAll = canDeleteForAll(m, Object.keys(selected));
+  var m = me(), ids = Object.keys(selected), n = ids.length, canAll = canDeleteForAll(m, ids);
+  var single = n === 1 ? msgById(ids[0]) : null;
+  var showEdit = !!(single && !single.pop && single.uid === m.id);
+  var editOk = showEdit && withinWindow(m, single);
+  var ownExpired = ids.some(function (id) { var x = msgById(id); return x && x.uid === m.id && !withinWindow(m, x); });
+  var allReason = canAll ? 'সবার কাছ থেকে মুছে যাবে' + (m.role === 'main' ? '' : ' · ১০ মিনিটের ভেতরে') : (ownExpired ? '১০ মিনিট পার হয়ে গেছে' : 'অন্যের মেসেজ সবার জন্য শুধু এডমিন পারবেন');
   return '<div style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px" onclick="if(event.target===this)GROUPCHAT.closeDel()">' +
     '<div style="background:#fff;border-radius:22px;padding:20px;width:100%;max-width:340px;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
     '<div style="font-weight:800;font-size:16.5px;color:#0F172A;text-align:center">মেসেজ ডিলিট করুন</div>' +
     '<div style="font-size:12px;color:#64748B;text-align:center;margin:4px 0 14px">' + bn(n) + 'টা মেসেজ সিলেক্ট করা হয়েছে</div>' +
+    (showEdit ? '<button type="button" ' + (editOk ? 'onclick="GROUPCHAT.startEdit()"' : 'disabled') + ' style="width:100%;text-align:left;background:' + (editOk ? '#ECFDF5' : '#F8FAFC') + ';border:1.5px solid ' + (editOk ? '#A7F3D0' : '#E2E8F0') + ';border-radius:14px;padding:11px 14px;cursor:' + (editOk ? 'pointer' : 'not-allowed') + ';opacity:' + (editOk ? '1' : '.55') + ';margin-bottom:9px">' +
+    '<div style="font-weight:800;font-size:14px;color:#059669">✎ এডিট করুন</div><div style="font-size:11px;color:#64748B">' + (editOk ? (m.role === 'main' ? 'নিজের মেসেজ ঠিক করুন' : 'পাঠানোর ১০ মিনিটের ভেতরে ঠিক করুন') : '১০ মিনিট পার হয়ে গেছে') + '</div></button>' : '') +
     '<button type="button" onclick="GROUPCHAT.doDelete(false)" style="width:100%;text-align:left;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 14px;cursor:pointer;margin-bottom:9px">' +
     '<div style="font-weight:800;font-size:14px;color:#0F172A">শুধু আমার জন্য ডিলিট</div><div style="font-size:11px;color:#64748B">শুধু আপনার ফোন থেকে মুছবে</div></button>' +
     '<button type="button" ' + (canAll ? 'onclick="GROUPCHAT.doDelete(true)"' : 'disabled') + ' style="width:100%;text-align:left;background:' + (canAll ? '#FEF2F2' : '#F8FAFC') + ';border:1.5px solid ' + (canAll ? '#FECACA' : '#E2E8F0') + ';border-radius:14px;padding:11px 14px;cursor:' + (canAll ? 'pointer' : 'not-allowed') + ';opacity:' + (canAll ? '1' : '.55') + ';margin-bottom:9px">' +
-    '<div style="font-weight:800;font-size:14px;color:#DC2626">সবার জন্য ডিলিট</div><div style="font-size:11px;color:#64748B">' + (canAll ? 'সবার কাছ থেকে মুছে যাবে' : 'অন্যের মেসেজ সবার জন্য শুধু এডমিন পারবেন') + '</div></button>' +
+    '<div style="font-weight:800;font-size:14px;color:#DC2626">সবার জন্য ডিলিট</div><div style="font-size:11px;color:#64748B">' + allReason + '</div></button>' +
     '<button type="button" onclick="GROUPCHAT.closeDel()" style="width:100%;background:#0F172A;color:#fff;border:none;border-radius:14px;padding:11px;font-size:13.5px;font-weight:800;cursor:pointer">বাতিল</button>' +
     '</div></div>';
+}
+function editPopupHtml() {
+  if (!editId) return '';
+  return '<div style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px" onclick="if(event.target===this)GROUPCHAT.cancelEdit()">' +
+    '<div style="background:#fff;border:2px solid #059669;border-radius:22px;padding:18px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
+    '<div style="font-weight:800;font-size:13px;color:#047857;margin-bottom:10px">মেসেজ এডিট করুন</div>' +
+    '<input id="gc-edit-input" type="text" maxlength="1000" value="' + esc(editDraft) + '" oninput="GROUPCHAT.setEditDraft(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();GROUPCHAT.saveEdit();}" style="width:100%;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:14px;padding:12px 14px;font-size:14.5px;outline:none;font-family:inherit;background:#F8FAFC">' +
+    '<div style="display:flex;justify-content:flex-end;gap:9px;margin-top:14px">' +
+    '<button type="button" onclick="GROUPCHAT.cancelEdit()" style="background:#fff;color:#334155;border:1.5px solid #CBD5E1;border-radius:999px;padding:9px 22px;font-size:13.5px;font-weight:800;cursor:pointer">বাতিল</button>' +
+    '<button type="button" onclick="GROUPCHAT.saveEdit()" style="background:#059669;color:#fff;border:none;border-radius:999px;padding:9px 22px;font-size:13.5px;font-weight:800;cursor:pointer">সেভ করুন</button>' +
+    '</div></div></div>';
 }
 function paint() {
   var root = document.getElementById('gc-root');
@@ -395,7 +444,7 @@ function paint() {
     'oninput="GROUPCHAT.setDraft(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();GROUPCHAT.send();}" ' +
     'style="flex:1;min-width:0;border:1.5px solid #CBD5E1;border-radius:999px;padding:11px 17px;font-size:14px;outline:none;font-family:inherit">' +
     '<button type="button" onclick="GROUPCHAT.send()" aria-label="পাঠান" style="width:46px;height:46px;border-radius:50%;background:#059669;color:#fff;border:none;font-size:18px;cursor:pointer;flex-shrink:0;box-shadow:0 3px 10px rgba(5,150,105,.4)">➤</button>' +
-    '</div></div>' + delPopupHtml();
+    '</div></div>' + delPopupHtml() + editPopupHtml();
   if (root.__gcHtml === fullHtml && document.getElementById('gc-msgs')) return;
   root.__gcHtml = fullHtml;
   root.innerHTML = fullHtml;
@@ -415,12 +464,13 @@ window.GROUPCHAT = {
   open: function () { needCapture = true; unseenIds = null; selectMode = false; selected = {}; lastScrollBottom = true; ensureListener(); if (data) captureUnseen();
     if (!pushed) { pushed = true; try { history.pushState({ gc: 1 }, ''); } catch (e) {}
       window.addEventListener('popstate', function () { if (pushed) { pushed = false; selectMode = false; selected = {}; if (B.goHome) B.goHome(); } }); } },
-  send: send, tapMsg: tapMsg, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain,
+  send: send, tapMsg: tapMsg, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
+  cancelEdit: function () { editId = null; paint(); }, setEditDraft: function (v) { editDraft = v; },
   askDelete: function () { if (Object.keys(selected).length) { showDelPopup = true; paint(); } },
   closeDel: function () { showDelPopup = false; paint(); },
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
   goHome: function () { selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
   setDraft: function (v) { draft = v; },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, setData: function (d) { data = d; loading = false; }, getData: function () { return data; } }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, editPopupHtml: editPopupHtml, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; } }
 };
 })();
