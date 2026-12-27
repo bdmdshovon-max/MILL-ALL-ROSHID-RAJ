@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix595) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix597) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -80,8 +80,9 @@ function fetchPresence() {
   try {
     B.cloudRef('presence').get().then(function (snap) {
       presenceMap = (snap && snap.exists && snap.data()) || {};
-      var now = Date.now(), n = 0;
-      users().forEach(function (u) { if (u.role === 'member' && presenceMap[u.id] && now - Number(presenceMap[u.id]) < 150000) n++; });
+      var now = Date.now(), n = 0, counted = {};
+      users().forEach(function (u) { if (u.role === 'member' && presenceMap[u.id] && now - Number(presenceMap[u.id]) < 150000) { n++; counted[u.id] = 1; } });
+      var mSelf = me(); if (mSelf && !counted[mSelf.id]) n++;
       onlineCount = n; paintHeader();
       var key = Object.keys(presenceMap).filter(function (id) { return now - Number(presenceMap[id]) < 150000; }).sort().join(',');
       if (key !== presenceKey) { presenceKey = key; if (document.getElementById('gc-root')) paint(); }
@@ -216,7 +217,7 @@ function seenLine(msg) {
   Object.keys(data.seen).forEach(function (uid) {
     if (uid === msg.uid || Number(data.seen[uid]) < msg.ts) return;
     var u = userById(uid);
-    if (u) names.push(String(u.name || '').trim().split(/\s+/)[0]);
+    if (u && String(u.name || '').trim()) names.push(String(u.name).trim());
   });
   if (!names.length) return '<div style="text-align:right;font-size:10px;color:#94A3B8;margin-top:2px">✓ কেউ দেখেনি</div>';
   var show = names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + bn(names.length - 3) : '');
@@ -234,14 +235,14 @@ function msgHtml(msg) {
     inner += '<div style="display:flex;justify-content:flex-end;margin-bottom:3px"><span style="background:#FEF3C7;color:#B45309;font-size:9.5px;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid #FDE68A">মেইন এডমিন</span></div>';
   } else if (!own) {
     inner += '<div style="font-size:12.5px;font-weight:800;color:' + nameColor(msg.uid) + ';line-height:1.3">' + esc(msg.name) +
-      (msg.room ? ' <span style="color:#9CA3AF;font-weight:600;font-size:10.5px">• রুম ' + esc(msg.room) + '</span>' : '') + '</div>';
+      (msg.room ? ' <span style="color:#9CA3AF;font-weight:600;font-size:10.5px">• রুম ' + esc(String(msg.room).replace(/^রুম[ঃ:]?\s*/, '')) + '</span>' : '') + '</div>';
   }
   inner += '<div style="font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word">' + esc(msg.text) + '</div>';
   inner += '<div style="text-align:right;font-size:10px;margin-top:2px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' + timeBn(msg.ts) + '</div>';
   var corner = '';
   if (msg.role === 'sub') {
-    corner = '<span style="position:absolute;top:0;right:0;width:24px;height:24px;background:#7C3AED;clip-path:polygon(0 0,100% 0,100% 100%);border-top-right-radius:' + (own ? '6px' : '18px') + '"></span>' +
-      '<span style="position:absolute;top:1.5px;right:1.5px;line-height:0">' + shieldSvg(10, '#fff') + '</span>';
+    corner = '<span style="position:absolute;top:0;right:0;width:22px;height:22px;background:linear-gradient(to top right,transparent 49%,#7C3AED 50%);border-top-right-radius:' + (own ? '5px' : '17px') + ';pointer-events:none"></span>' +
+      '<span style="position:absolute;top:2px;right:2px;line-height:0;pointer-events:none">' + shieldSvg(9, '#fff') + '</span>';
   }
   var dot = isNew ? '<span style="position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#DC2626;border:2px solid #F2F8F4;z-index:2"></span>' : '';
   var check = sel ? '<span style="position:absolute;top:-8px;' + (own ? 'left:-8px' : 'right:-8px') + ';width:20px;height:20px;border-radius:50%;background:#DC2626;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2">✓</span>' : '';
