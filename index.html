@@ -15448,7 +15448,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=586';
+        sc.src = 'bazar/bazar-list.js?v=587';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -26706,6 +26706,7 @@ width: 2rem;
         }
         openMealSheetScanDate(dateStr);
     }
+    function updateMealSheetScanWeekday(v){const e=document.getElementById('meal-sheet-scan-weekday');if(e)e.textContent=v?DAYS_BN[new Date(v+'T00:00:00').getDay()]:'';}
     function openBazarSheetScanManual() {
         const el = document.getElementById('meal-sheet-scan-date');
         const dateStr = el ? el.value : '';
@@ -26734,10 +26735,13 @@ width: 2rem;
                     </div>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h2 class="font-extrabold text-slate-900 text-base">ম্যানুয়ালি তারিখ দিন</h2>
-                        <div class="flex items-center gap-2.5 flex-wrap">
-                            <input id="meal-sheet-scan-date" type="date" value="${getTodayStr()}" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 outline-none">
-                            <button type="button" data-fn-click="openMealSheetScanManual" class="px-5 py-2.5 rounded-full text-white text-sm font-extrabold shadow transition" style="background:#059669">মিল এন্ট্রি খুলুন</button>
-                            <button type="button" data-fn-click="openBazarSheetScanManual" class="px-5 py-2.5 rounded-full text-white text-sm font-extrabold shadow transition" style="background:#D97706">বাজার তালিকা খুলুন</button>
+                        <div class="flex items-center gap-2.5">
+                            <input id="meal-sheet-scan-date" type="date" value="${getTodayStr()}" data-fn-change="updateMealSheetScanWeekday" data-args-change="tv" class="px-3 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 outline-none" style="width:176px;height:40px">
+                            <div id="meal-sheet-scan-weekday" class="flex items-center justify-center rounded-xl bg-white border border-slate-200 text-sm font-extrabold text-slate-800" style="flex:1;height:40px">${DAYS_BN[new Date(getTodayStr()+'T00:00:00').getDay()]}</div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" data-fn-click="openMealSheetScanManual" class="rounded-full text-white font-extrabold shadow transition" style="background:#059669;flex:1;height:36px;font-size:13px">মিল এন্ট্রি খুলুন</button>
+                            <button type="button" data-fn-click="openBazarSheetScanManual" class="rounded-full text-white font-extrabold shadow transition" style="background:#D97706;flex:1;height:36px;font-size:13px">বাজার তালিকা খুলুন</button>
                         </div>
                     </div>
                     <p class="text-center text-xs text-slate-500">স্ক্যানার ডিভাইস থাকলে সরাসরি স্ক্যান করুন</p>
@@ -29584,6 +29588,7 @@ ${drawerShowMain ? `
         restartMealSheetScanCamera: restartMealSheetScanCamera,
         openMealSheetScanManual: openMealSheetScanManual,
         openBazarSheetScanManual: openBazarSheetScanManual,
+        updateMealSheetScanWeekday: updateMealSheetScanWeekday,
         closeMealSheetScan: closeMealSheetScan,
         menuGoMemberCardScan: menuGoMemberCardScan,
         restartMemberCardScanCamera: restartMemberCardScanCamera,
