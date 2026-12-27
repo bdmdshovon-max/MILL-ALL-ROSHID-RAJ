@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix602) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix603) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -259,14 +259,14 @@ function popCardHtml(msg, isNew, sel) {
   var c = cfg[0];
   var dot = isNew ? '<span style="position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:#DC2626;border:2px solid #F2F8F4;z-index:2"></span>' : '';
   var check = sel ? '<span style="position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:#DC2626;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2">✓</span>' : '';
-  return '<div style="position:relative;flex:1;min-width:0;background:#fff;border:' + (sel ? '2px solid #DC2626' : '1.5px solid ' + c) + ';border-radius:14px;padding:14px 16px 10px;box-shadow:0 1px 3px rgba(0,0,0,.07)">' + dot + check +
-    '<div style="display:flex;justify-content:flex-end"><span style="background:#FEF3C7;color:#B45309;font-size:9.5px;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid #FDE68A">মেইন এডমিন</span></div>' +
-    '<div style="display:flex;justify-content:center;margin-top:2px"><span style="width:58px;height:58px;border-radius:50%;background:' + cfg[1] + ';border:1.5px solid ' + c + ';color:' + c + ';display:flex;align-items:center;justify-content:center">' +
-    '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + cfg[2] + '</svg></span></div>' +
-    '<div style="text-align:center;font-size:21px;font-weight:800;color:' + c + ';margin-top:7px;line-height:1.3">' + esc(msg.pop.title || '') + '</div>' +
-    '<div style="text-align:center;margin-top:9px"><span style="display:inline-block;background:' + cfg[1] + ';border:1.2px solid ' + c + ';color:' + c + ';font-size:12px;font-weight:800;padding:3px 15px;border-radius:999px">' + fullDateBn(msg.ts) + '</span></div>' +
-    '<div style="text-align:center;font-size:15.5px;font-weight:700;color:#1E293B;line-height:1.65;margin-top:11px;white-space:pre-wrap;word-break:break-word">' + esc(msg.pop.body || '') + '</div>' +
-    '<div style="text-align:right;font-size:10px;color:#9CA3AF;margin-top:8px">' + timeBn(msg.ts) + '</div></div>';
+  return '<div style="position:relative;flex:none;box-sizing:border-box;width:186px;max-width:calc(100% - 48px);background:#fff;border:' + (sel ? '2px solid #DC2626' : '1.5px solid ' + c) + ';border-radius:4px 14px 14px 14px;padding:8px 11px 7px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.07)">' + dot + check +
+    '<span style="position:absolute;top:8px;right:10px;background:#FEF3C7;color:#B45309;font-family:Arial,sans-serif;font-size:8px;font-weight:800;letter-spacing:.3px;line-height:1.25;padding:2px 6px;border-radius:999px">ADMIN</span>' +
+    '<div style="display:flex;justify-content:center;margin-top:5px"><span style="width:32px;height:32px;border-radius:50%;background:' + cfg[1] + ';border:1.5px solid ' + c + ';color:' + c + ';display:flex;align-items:center;justify-content:center">' +
+    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + cfg[2] + '</svg></span></div>' +
+    '<div style="text-align:center;font-size:17px;font-weight:800;color:' + c + ';margin-top:5px;line-height:1.25">' + esc(msg.pop.title || '') + '</div>' +
+    '<div style="text-align:center;margin-top:6px"><span style="display:inline-block;background:' + cfg[1] + ';border:1.2px solid ' + c + ';color:' + c + ';font-size:11.5px;font-weight:700;padding:2px 12px;border-radius:999px">' + fullDateBn(msg.ts) + '</span></div>' +
+    '<div style="text-align:center;font-size:12.5px;font-weight:800;color:#1E293B;line-height:1.45;margin-top:7px;white-space:pre-wrap;word-break:break-word">' + esc(msg.pop.body || '') + '</div>' +
+    '<div style="text-align:right;font-size:8px;line-height:1.2;color:#94A3B8;margin-top:4px">' + timeBn(msg.ts) + '</div></div>';
 }
 function msgHtml(msg) {
   var m = me(), own = msg.uid === m.id;
@@ -283,13 +283,13 @@ function msgHtml(msg) {
   else bubbleStyle = 'background:#fff;color:#1E293B;border:1px solid #E2E8F0;border-radius:6px 18px 18px 18px';
   if (sel) bubbleStyle += ';border:2px solid #DC2626';
   if (msg.role === 'main') {
-    inner += '<div style="display:flex;justify-content:flex-end;margin-bottom:3px"><span style="background:#FEF3C7;color:#B45309;font-size:9.5px;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid #FDE68A">মেইন এডমিন</span></div>';
+    inner += '<div style="display:flex;justify-content:flex-end;margin-bottom:3px"><span style="background:#FEF3C7;color:#B45309;font-family:Arial,sans-serif;font-size:8px;font-weight:800;letter-spacing:.3px;line-height:1.25;padding:2px 6px;border-radius:999px">ADMIN</span></div>';
   } else if (!own) {
     inner += '<div style="font-size:12.5px;font-weight:800;color:' + nameColor(msg.uid) + ';line-height:1.15;margin-top:-2px">' + esc(msg.name) +
       (msg.room ? ' <span style="color:#9CA3AF;font-weight:600;font-size:10.5px"><span style="position:relative;top:2px">•</span> রুম ' + esc(String(msg.room).replace(/^রুম[ঃ:]?\s*/, '')) + '</span>' : '') + '</div>';
   }
   inner += '<div style="font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word">' + esc(msg.text) + '</div>';
-  inner += '<div style="text-align:right;font-size:10px;margin-top:2px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' + timeBn(msg.ts) + '</div>';
+  inner += '<div style="text-align:right;font-size:8px;line-height:1.2;margin-top:3px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' + timeBn(msg.ts) + '</div>';
   var corner = '';
   if (msg.role === 'sub') {
     var bw = sel ? 2 : (own ? 0 : 1);
