@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix592) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix593) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -13,6 +13,7 @@ var unseenIds = null;     // এই ভিজিটে নতুন মেসে
 var needCapture = true;
 var onlineCount = null, presenceTimer = null, presenceMap = {}, presenceKey = '';
 var lastScrollBottom = true;
+var pushed = false;
 
 function esc(s) { return B.esc ? B.esc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function bn(v) { return B.bn ? B.bn(String(v)) : String(v); }
@@ -189,7 +190,7 @@ function avatarHtml(msg, size) {
     inner = '<div style="' + st + ';background:' + (msg.role === 'main' ? '#B45309' : nameColor(msg.uid)) + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:' + Math.round(size * 0.42) + 'px;font-weight:800">' + ch + '</div>';
   }
   var dot = isOnline(msg.uid)
-    ? '<span style="position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22C55E;border:2px solid #fff;z-index:2"></span>' : '';
+    ? '<span style="position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#22C55E;border:2px solid #fff;z-index:2"></span>' : '';
   return '<span style="position:relative;display:inline-block;flex-shrink:0;line-height:0">' + inner + dot + '</span>';
 }
 function shieldSvg(sz, color) {
@@ -254,7 +255,7 @@ function msgHtml(msg) {
 function headerHtml() {
   if (selectMode) {
     var n = Object.keys(selected).length;
-    return '<div style="background:#1F2937;color:#fff;padding:12px 14px;border-radius:20px 20px 0 0">' +
+    return '<div style="background:#1F2937;color:#fff;padding:12px 14px;border-radius:0">' +
       '<div style="display:flex;align-items:center;gap:10px">' +
       '<button type="button" onclick="GROUPCHAT.exitSelect()" style="background:none;border:none;color:#fff;font-size:18px;font-weight:800;cursor:pointer;padding:0 2px">✕</button>' +
       '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px">' + bn(n) + 'টা সিলেক্ট করা হয়েছে</div>' +
@@ -262,7 +263,7 @@ function headerHtml() {
       '<button type="button" onclick="GROUPCHAT.askDelete()" style="background:#DC2626;color:#fff;border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:800;cursor:pointer">ডিলিট (' + bn(n) + ')</button></div>' +
       '<button type="button" onclick="GROUPCHAT.selectAll()" style="margin-top:9px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:700;cursor:pointer">সব সিলেক্ট</button></div>';
   }
-  return '<div style="background:#059669;color:#fff;padding:13px 16px;border-radius:20px 20px 0 0">' +
+  return '<div style="background:#059669;color:#fff;padding:13px 16px;border-radius:0">' +
     '<div style="display:flex;align-items:center;gap:10px">' +
     '<button type="button" onclick="GROUPCHAT.goHome()" style="background:none;border:none;color:#fff;font-size:19px;font-weight:800;cursor:pointer;padding:0 2px">←</button>' +
     '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:19px;line-height:1.25">গ্রুপ চ্যাট</div>' +
@@ -323,10 +324,10 @@ function paint() {
     }
   }
   root.innerHTML =
-    '<div style="background:#F2F8F4;border:1.5px solid #A7F3D0;border-radius:20px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.06)">' +
+    '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden">' +
     headerHtml() +
-    '<div id="gc-msgs" style="height:min(62vh,560px);overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch">' + body + '</div>' +
-    '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px;background:#fff;border-top:1px solid #E2E8F0">' +
+    '<div id="gc-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch">' + body + '</div>' +
+    '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
     '<input id="gc-input" type="text" maxlength="1000" placeholder="মেসেজ লিখুন…" value="' + esc(draft) + '" ' +
     'oninput="GROUPCHAT.setDraft(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();GROUPCHAT.send();}" ' +
     'style="flex:1;min-width:0;border:1.5px solid #CBD5E1;border-radius:999px;padding:11px 17px;font-size:14px;outline:none;font-family:inherit">' +
@@ -345,12 +346,14 @@ window.GROUPCHAT = {
     setTimeout(paint, 0);
     return '<div id="gc-root"></div>';
   },
-  open: function () { needCapture = true; unseenIds = null; selectMode = false; selected = {}; lastScrollBottom = true; ensureListener(); if (data) captureUnseen(); },
+  open: function () { needCapture = true; unseenIds = null; selectMode = false; selected = {}; lastScrollBottom = true; ensureListener(); if (data) captureUnseen();
+    if (!pushed) { pushed = true; try { history.pushState({ gc: 1 }, ''); } catch (e) {}
+      window.addEventListener('popstate', function () { if (pushed) { pushed = false; selectMode = false; selected = {}; if (B.goHome) B.goHome(); } }); } },
   send: send, tapMsg: tapMsg, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain,
   askDelete: function () { if (Object.keys(selected).length) { showDelPopup = true; paint(); } },
   closeDel: function () { showDelPopup = false; paint(); },
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
-  goHome: function () { selectMode = false; selected = {}; if (B.goHome) B.goHome(); },
+  goHome: function () { selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
   setDraft: function (v) { draft = v; },
   _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, setData: function (d) { data = d; loading = false; }, getData: function () { return data; } }
 };
