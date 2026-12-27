@@ -1,4 +1,4 @@
-/* খাবার মেনু (fix614) — lazy-loaded module; bridge: window.__FM
+/* খাবার মেনু (fix615) — lazy-loaded module; bridge: window.__FM
    সাব-এডমিন: খাবার মেনু সিলেক্ট + খাবার মেনুর হিস্ট্রি (শুধু নিজের মাস)
    মেইন এডমিন: খাবার অ্যাড / এডিট + খাবার মেনুর হিস্ট্রি (মেম্বারের রিকোয়েস্ট কনফার্ম/ডিলিট)
    মেম্বার: খাবার মেনুর হিস্ট্রি + খাবার মেনু রিকোয়েস্ট (পেন্ডিং, অটোমেটিক অ্যাড হয় না)
@@ -11,7 +11,7 @@ var MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি'
 var SEED = ['মুরগি ভুনা', 'মুরগি আলু ঝোল', 'মুরগি আলু দেশি ঝোল', 'গরুর মাংস ভুনা', 'খাসির মাংস ভুনা', 'রুই মাছ ভুনা', 'ডিম ভুনা', 'ডাল', 'ভাত', 'সবজি', 'খিচুড়ি', 'রুটি', 'আলু ভর্তা'];
 var store = null, loaded = false, loading = false;
 var tab = null, date = null, fmYear = null, fmMonth = null, editSlot = null, draftSel = [], viewOnly = false;
-var editItemIdx = -1, delItemIdx = -1, delReqIdx = -1;
+var editItemIdx = -1, delItemIdx = -1, delReqIdx = -1, lastRole = null;
 
 function esc(s) { return B.esc ? B.esc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function bn(v) { return B.bn ? B.bn(String(v)) : String(v); }
@@ -115,6 +115,21 @@ function initState() {
     }
     tab = isMain() ? 'add' : (role() === 'member' ? 'request' : 'menu');
 }
+function syncRoleState() {
+    var r = role();
+    var valid = r === 'main' ? ['add', 'history', 'menu'] : r === 'member' ? ['history', 'request'] : ['menu', 'history'];
+    if (lastRole !== r) {
+        lastRole = r; editSlot = null; viewOnly = false; editItemIdx = -1; delItemIdx = -1; delReqIdx = -1;
+        tab = r === 'main' ? 'add' : r === 'member' ? 'request' : 'menu';
+        if (r === 'sub' && date && !canDate(date)) {
+            var am = allowedMonths();
+            if (am && am.length) { var k = am[am.length - 1]; date = k + '-01'; fmYear = +k.slice(0, 4); fmMonth = +k.slice(5, 7) - 1; if (B.ensureMonth) B.ensureMonth(date); }
+        }
+    } else if (valid.indexOf(tab) === -1 || (r === 'main' && tab === 'menu' && !viewOnly)) {
+        editSlot = null; viewOnly = false;
+        tab = r === 'main' ? 'add' : r === 'member' ? 'request' : 'menu';
+    }
+}
 function open() { /* হোম বাটন থেকে ঢুকলে আজকের তারিখ অটোমেটিক */
     date = null; editSlot = null; viewOnly = false; editItemIdx = -1; delItemIdx = -1; delReqIdx = -1; initState();
     if (B.ensureMonth) B.ensureMonth(date);
@@ -141,7 +156,7 @@ function setDate(d) {
     render();
 }
 function openSlot(slot) {
-    if (viewOnly || isMain()) return;
+    if (viewOnly || role() !== 'sub') return;
     if (!canDate(date)) { toast('এই মাসে আপনার অ্যাক্সেস নেই', 'error'); return; }
     editSlot = slot;
     var cur = (store.menus[date] || {})[slot] || [];
@@ -161,6 +176,7 @@ function addManual() {
     render();
 }
 function saveSlot() {
+    if (role() !== 'sub') return;
     if (!canDate(date)) { toast('এই মাসে আপনার অ্যাক্সেস নেই', 'error'); return; }
     var d = date, slot = editSlot, sel = draftSel.slice();
     editSlot = null;
@@ -392,7 +408,7 @@ function historyHtml() {
     return boxWrap(boxHead('খাবার মেনুর হিস্ট্রি', 'কোন দিন কোন মেনু ছিল'), cards.replace('margin-top:10px', 'margin-top:0'));
 }
 function renderPage() {
-    initState(); ensureStore();
+    syncRoleState(); initState(); ensureStore();
     var html = '<div style="display:flex;flex-direction:column;gap:12px">' + tabsHtml();
     if (tab === 'history' || tab === 'menu') html += monthScrollHtml();
     if (editSlot) html += slotEditorHtml();
