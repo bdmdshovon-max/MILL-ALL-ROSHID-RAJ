@@ -15448,7 +15448,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=587';
+        sc.src = 'bazar/bazar-list.js?v=588';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -19354,7 +19354,6 @@ width: 2rem;
                     </div>
                 </div>`;
     }
-    // ===== আইডি কার্ড (fix447: নতুন গ্রাফিক্স ডিজাইন (নমুনা sample35), অ্যাডমিন সবার, মেম্বার নিজের) =====
     // কার্ডের মাপ হুবহু ATM/CR80: 85.60mm × 53.98mm (অনুপাত 85.6/53.98),
     // প্রিভিউ/PNG/প্রিন্ট/PDF সব জায়গায় একই অনুপাত, ছোট-বড় নয়।
     // বারকোড: Code 128 (subset B), বাইরের লাইব্রেরি ছাড়া নিজস্ব এনকোডার।
@@ -19589,7 +19588,6 @@ width: 2rem;
                 </div>`;
         }
         const members = sortMembersBySerial(getApprovedMembers());
-        // ডিটেইল ইন্টারফেস: শুধু ওই মেম্বারের কার্ড (মেম্বার প্যানেলের মতো)
         if (idCardDetailUserId) {
             const u = members.find(m => m.id === idCardDetailUserId);
             if (u) {
@@ -20193,7 +20191,6 @@ width: 2rem;
 
     // এক ব্যাচের (সর্বোচ্চ ১০ জন) সামনে/পেছনে শিট আইটেম।
     // পেছনের পেজে কলাম আয়না-ক্রমে (বাম↔ডান), যাতে দুই পাশে ছাপালে
-    // (লম্বা ধার ধরে উল্টালে) প্রতিটি কার্ডের পেছনে তারই পেছনের দিক পড়ে।
     function idCardSheetItems(fronts, backs) {
         const items = [];
         fronts.forEach((jpeg, row) => {
@@ -23995,12 +23992,10 @@ width: 2rem;
     }
 
     // মেম্বার অনলাইন অবস্থা (শুধুমাত্র মেইন অ্যাডমিন দেখতে পাবেন):
-    // লগইন করা মেম্বার (সাব-অ্যাডমিনের মেম্বার অ্যাকাউন্টসহ) অ্যাপ খোলা
     // ও সামনে থাকলে প্রতি ৬০ সেকেন্ডে নিজের উপস্থিতি পাঠায়। সংকেতটি
     // আলাদা Firestore ডকুমেন্ট messApp/presence-এ যায় (userId -> epoch
     // ms ম্যাপ), merge দিয়ে শুধু নিজের ফিল্ডটাই বদলায় — মূল ডকুমেন্ট
     // (messApp/main) প্রতি মিনিটে আবার সেভ হয় না। SDK না থাকলে বা
-    // অফলাইন হলে চুপচাপ ব্যর্থ হয়, অ্যাপের বাকি কাজে কোনো বাধা পড়ে না।
     // মেইন অ্যাডমিন নিজে সংকেত পাঠান না এবং তালিকাতেও থাকেন না।
     const PRESENCE_ONLINE_MS = 150000; // শেষ সংকেত ১৫০ সেকেন্ডের মধ্যে হলে অনলাইন
     let presenceMap = null; // null = এখনো আনা হয়নি; {} = আনা হয়েছে, কেউ নেই
@@ -27338,7 +27333,6 @@ width: 2rem;
         const monthNet = summary.monthNet;
         // CHANGE 7 (সংশোধিত): মোট অঙ্ক ও খরচের হিসাব সব লেনদেন
         // (summary) থেকেই — লুকানো সারি মোটে ধরা থাকে; শুধু নিচের
-        // দলবদ্ধ তালিকাটি লগইন করা মেম্বারের নিজের লুকানো তালিকা বাদ দেয়
         const hiddenLedgerIds = new Set(getHiddenLedgerTxIds(state.selectedYear, state.selectedMonth));
         const memberLedgerRows = isLedgerHiddenAll(state.selectedYear, state.selectedMonth) ? [] : groupLedgerTxs(summary.txs.filter(tx => !hiddenLedgerIds.has(tx.id)));
         // খরচের হিসাব বক্সের লাইন (2026-12-10: মিল হিস্ট্রি থেকে
@@ -28064,24 +28058,30 @@ width: 2rem;
         render();
     }
     function playQuranSurah() {
-        const key = 's' + quranSurah;
+        const key = 's' + quranSurah, n = quranSurah, data = quranData;
         if (quranPlaying === key) { stopQuranAudio(); render(); return; }
-        if (!quranData || !quranData.length) { playQuran(key, 'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/' + quranSurah + '.mp3'); return; }
-        stopQuranAudio(); quranPlaying = key;
-        const n = quranSurah, data = quranData;
-        const step = i => {
+        if (!data || !data.length) { playQuran(key, 'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/' + n + '.mp3'); return; }
+        stopQuranAudio(); quranPlaying = key; quranNow = data[0][0]; render();
+        const start = (url, ts) => {
             if (quranPlaying !== key || quranSurah !== n) return;
-            if (i >= data.length) { quranPlaying = ''; quranNow = 0; render(); return; }
-            quranNow = data[i][0];
-            quranAudio = new Audio('https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + quranNow + '.mp3');
-            quranAudio.onended = () => step(i + 1);
-            quranAudio.onerror = () => { if (quranPlaying === key) { quranPlaying = ''; quranNow = 0; render(); } };
-            render();
-            const el = document.getElementById('qayah-' + quranNow);
-            if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            let idx = 0, fb = false;
+            const show = () => { quranNow = data[idx][0]; render(); const el = document.getElementById('qayah-' + quranNow); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+            quranAudio = new Audio(url);
+            quranAudio.ontimeupdate = () => { const t = quranAudio.currentTime * 1000; let i = idx; while (i + 1 < ts.length && ts[i + 1] <= t) i++; if (i !== idx) { idx = i; show(); } };
+            quranAudio.onended = () => { if (quranPlaying === key) { quranPlaying = ''; quranNow = 0; render(); } };
+            quranAudio.onerror = () => { if (quranPlaying !== key || fb) return; fb = true; quranNow = 0; quranAudio = new Audio('https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/' + n + '.mp3'); quranAudio.onended = quranAudio.onerror = () => { if (quranPlaying === key) { quranPlaying = ''; quranNow = 0; render(); } }; render(); quranAudio.play().catch(() => {}); };
+            show();
             quranAudio.play().catch(() => { if (quranPlaying === key) { quranPlaying = ''; quranNow = 0; render(); } });
         };
-        step(0);
+        let c = null;
+        try { c = JSON.parse(localStorage.getItem('quranTs' + n) || 'null'); } catch (e) {}
+        if (c && c[1] && c[1].length === data.length) { start(c[0], c[1]); return; }
+        fetch('https://api.quran.com/api/v4/chapter_recitations/7/' + n + '?segments=true').then(r => r.json()).then(d => {
+            const af = d.audio_file, ts = (af.timestamps || []).map(x => x.timestamp_from);
+            if (!af.audio_url || ts.length !== data.length) throw 0;
+            try { localStorage.setItem('quranTs' + n, JSON.stringify([af.audio_url, ts])); } catch (e) {}
+            start(af.audio_url, ts);
+        }).catch(() => { if (quranPlaying === key) { quranPlaying = ''; playQuran(key, 'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/' + n + '.mp3'); } });
     }
     function playQuranAyah(globalNo) { playQuran('a' + globalNo, 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + globalNo + '.mp3'); }
     function playAzan() { stopDuaVoice(); playQuran('azan', 'https://cdn.aladhan.com/audio/adhans/a4.mp3', 1); }
