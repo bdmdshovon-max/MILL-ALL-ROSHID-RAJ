@@ -1,4 +1,4 @@
-/* খাবার মেনু (fix615) — lazy-loaded module; bridge: window.__FM
+/* খাবার মেনু (fix616) — lazy-loaded module; bridge: window.__FM
    সাব-এডমিন: খাবার মেনু সিলেক্ট + খাবার মেনুর হিস্ট্রি (শুধু নিজের মাস)
    মেইন এডমিন: খাবার অ্যাড / এডিট + খাবার মেনুর হিস্ট্রি (মেম্বারের রিকোয়েস্ট কনফার্ম/ডিলিট)
    মেম্বার: খাবার মেনুর হিস্ট্রি + খাবার মেনু রিকোয়েস্ট (পেন্ডিং, অটোমেটিক অ্যাড হয় না)
@@ -399,7 +399,7 @@ function historyHtml() {
                 return '<div style="font-size:12.5px;color:#334155;line-height:1.75"><b style="color:#047857">' + s[1] + ':</b> ' + txt + '</div>';
             }).join('') + '</div>';
         }
-        cards += '<div' + (role() === 'member' ? '' : ' onclick="FOODMENU.openHistoryDay(\'' + ds + '\')"') + ' style="' + (role() === 'member' ? '' : 'cursor:pointer;') + 'border:' + (isToday ? '2px solid #059669' : '1.5px solid #E2E8F0') + ';border-radius:18px;overflow:hidden;margin-top:10px;background:#fff">' +
+        cards += '<div data-fm-day="' + ds + '"' + (role() === 'member' ? '' : ' onclick="FOODMENU.openHistoryDay(\'' + ds + '\')"') + ' style="' + (role() === 'member' ? '' : 'cursor:pointer;') + 'border:' + (isToday ? '2px solid #059669' : '1.5px solid #E2E8F0') + ';border-radius:18px;overflow:hidden;margin-top:10px;background:#fff">' +
             '<div style="background:#EEF2F7;display:flex;align-items:center;gap:8px;padding:8px 14px">' +
             '<span style="font-size:14px;font-weight:800;color:#0F172A">📅 ' + bn(d) + ' ' + MONTHS[fmMonth] + '</span>' +
             (isToday ? '<span style="background:#059669;color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:2px 10px">আজ</span>' : '') +
@@ -409,8 +409,12 @@ function historyHtml() {
 }
 function renderPage() {
     syncRoleState(); initState(); ensureStore();
+    /* fix616: হিস্ট্রিতে নিচের মাস স্ক্রল নেই — উপরের বছর/মাস সিলেক্টরই হিস্ট্রির মাস ঠিক করবে */
+    if (tab === 'history' && B.state && typeof B.state.selectedYear === 'number' && typeof B.state.selectedMonth === 'number') {
+        fmYear = B.state.selectedYear; fmMonth = B.state.selectedMonth;
+    }
     var html = '<div style="display:flex;flex-direction:column;gap:12px">' + tabsHtml();
-    if (tab === 'history' || tab === 'menu') html += monthScrollHtml();
+    if (tab === 'menu') html += monthScrollHtml();
     if (editSlot) html += slotEditorHtml();
     else if (tab === 'history') html += historyHtml();
     else if (tab === 'add' && isMain()) html += addTabHtml();
@@ -418,17 +422,16 @@ function renderPage() {
     else html += menuTabHtml();
     html += '</div>';
     setTimeout(function () { try {
-        var sc = document.getElementById('fm-month-scroll');
-        if (!sc) return;
         var key = fmYear + '-' + String(fmMonth + 1).padStart(2, '0');
-        var btn = sc.querySelector('[data-fm-month="' + key + '"]');
-        if (btn) sc.scrollLeft = Math.max(0, btn.offsetLeft - sc.clientWidth / 2 + btn.clientWidth / 2);
+        var sc = document.getElementById('fm-month-scroll');
+        if (sc) {
+            var btn = sc.querySelector('[data-fm-month="' + key + '"]');
+            if (btn) sc.scrollLeft = Math.max(0, btn.offsetLeft - sc.clientWidth / 2 + btn.clientWidth / 2);
+        }
         if (tab === 'history') {
             var t = today();
             if (t.slice(0, 7) === key) {
-                var cards = sc.closest('div').parentElement.querySelectorAll('[onclick^="FOODMENU.openHistoryDay"]');
-                var el = null;
-                cards.forEach(function (c) { if (c.getAttribute('onclick').indexOf(t) !== -1) el = c; });
+                var el = document.querySelector('[data-fm-day="' + t + '"]');
                 if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
             }
         }
