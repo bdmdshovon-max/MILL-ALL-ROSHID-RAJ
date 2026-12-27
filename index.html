@@ -14169,7 +14169,7 @@ width: 2rem;
         allowedMonths:function(){const u=getCurrentUser();return(u&&state.panelMode==='admin'&&!isMainAdmin(u)&&isSubAdminActive(u)&&!isMasterAdmin(u))?getSubAdminMonths(u):null;},
         user:function(){const u=getCurrentUser();return u?{id:u.id,name:u.name,room:u.room}:null;},mealOff:fmMealOff,slotOff:fmSlotOff};
         if(window.__fmLoading){if(cb)(window.__fmCbs=window.__fmCbs||[]).push(cb);return;}
-        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=627';
+        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=628';
         sc.onload=()=>{window.__fmLoading=0;render();if(cb)cb();(window.__fmCbs||[]).forEach(f=>f());window.__fmCbs=[];};
         sc.onerror=()=>{window.__fmLoading=0;showToast('খাবার মেনু লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};
         document.head.appendChild(sc);}
