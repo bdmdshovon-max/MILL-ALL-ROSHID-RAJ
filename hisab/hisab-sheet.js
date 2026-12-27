@@ -1,4 +1,4 @@
-/* হিসাব শিট PDF (fix635): সকল মেম্বারের মাসের হিসাব, A4 আড়াআড়ি, চারি সাইডে ৪ মিমি মার্জিন।
+/* হিসাব শিট PDF (fix636): সকল মেম্বারের মাসের হিসাব, A4 আড়াআড়ি, চারি সাইডে ৪ মিমি মার্জিন।
    তারিখ সিলেক্ট করলেই ওই মাসের হিসাব; বারকোড HS-তারিখ শুধু প্রথম পেজে। lazy module; bridge: window.__HS */
 (function(){
 'use strict';
@@ -75,7 +75,8 @@ var CSS='.hs-sheet{font-family:"PdfBangla","AdorshoDigits","Hind Siliguri",sans-
 +'.hs-sheet td{border:1px solid #333;height:26px;font-size:14px;line-height:22px;text-align:center;vertical-align:middle;padding:2px 2px 0;white-space:nowrap;overflow:hidden}'
 +'.hs-sheet tr.hs-hd td{background:#E5E7EB;font-weight:700;font-size:13.5px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
 +'.hs-sheet td.hs-sn{background:#E5E7EB;font-weight:700;font-size:13px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
-+'.hs-sheet tr.hs-tot td{background:#E5E7EB;font-weight:800;print-color-adjust:exact;-webkit-print-color-adjust:exact}';
++'.hs-sheet tr.hs-tot td{background:#E5E7EB;font-weight:800;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
++'#pdf-scan-frame.detected .scan-line{opacity:0;animation:none}#pdf-scan-frame.detected .scan-tick{opacity:1;transform:scale(1)}#pdf-scan-frame.detected .scan-tick polyline{animation:scanTickDraw .45s ease forwards}';
 function injectCss(){if(document.getElementById('hs-css'))return;var s=document.createElement('style');s.id='hs-css';s.textContent=CSS;document.head.appendChild(s)}
 
 function cell(v){return '<td>'+(v?esc(v):'')+'</td>'}
@@ -275,8 +276,97 @@ function downloadPdf(){
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(start).catch(start);else start();
 }
 
+/* PDF বারকোড স্ক্যান (fix636): MS/BZ/HS-তারিখ স্ক্যানে ওই তারিখের PDF খোলে */
+var scanLink=false,scanStream=null,scanTimer=null,scanStarting=false,scanBusy=false,scanLast='',scanLastAt=0;
+function scanStop(){if(scanTimer){clearInterval(scanTimer);scanTimer=null}if(scanStream){try{scanStream.getTracks().forEach(function(t){t.stop()})}catch(e){}scanStream=null}scanStarting=false}
+function scanUi(running,msg,starting){var m=document.getElementById('pdf-scan-msg');if(m&&msg)m.textContent=msg;var b=document.getElementById('pdf-scan-btn');if(b){b.style.display=running?'none':'';b.disabled=!!starting;b.textContent=starting?'ক্যামেরা চালু হচ্ছে…':'ক্যামেরা চালু করুন';b.style.opacity=starting?'.65':''}}
+function scanErrText(err){var n=(err&&err.name)||'UnknownError';
+ if(n==='NotAllowedError'||n==='SecurityError')return 'ক্যামেরার অনুমতি দেওয়া হয়নি — অনুমতি দিয়ে আবার চেষ্টা করুন।';
+ if(n==='NotFoundError'||n==='OverconstrainedError')return 'ক্যামেরা পাওয়া যায়নি — স্ক্যানার ডিভাইস থাকলে সরাসরি স্ক্যান করুন।';
+ if(n==='TimeoutError')return 'ক্যামেরা চালু হতে দেরি হচ্ছে — আবার ক্যামেরা চালু করুন বাটনে চাপ দিন।';
+ return 'ক্যামেরা চালু হয়নি ('+n+') — আবার চেষ্টা করুন।';}
+function scanParse(code){var m=/^(MS|BZ|HS)-(\d{4})(\d{2})(\d{2})$/.exec(String(code||'').trim().toUpperCase());if(!m)return null;
+ var y=+m[2],mo=+m[3],d=+m[4],dt=new Date(y,mo-1,d);
+ if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+ return {kind:m[1]==='MS'?'meal':m[1]==='BZ'?'bazar':'hisab',date:m[2]+'-'+m[3]+'-'+m[4]};}
+function scanOpen(kind,date){
+ if(!scanLink&&B.canDate&&!B.canDate(date)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');return false}
+ if(B.state){B.state.mealPdfDate=date;B.state.bazarListDate=date}
+ if(B.ensureMonth)B.ensureMonth(date);
+ if(scanLink){if(B.sheetTab)B.sheetTab(kind);return true}
+ if(kind==='meal'){if(B.state)B.state.mealPdfReturnTo='pdfhub';if(B.goTab)B.goTab('mealpdf')}
+ else if(kind==='bazar'){if(B.state){B.state.bazarPdfReturn='hub';B.state.bazarListOpen=false;B.state.bazarEditorReturn=null}if(B.goTab)B.goTab('bazarlistpdf')}
+ else{if(B.state)B.state.hisabReturn='hub';if(B.goTab)B.goTab('hisabpdf')}
+ return true;}
+function scanHandle(code){
+ if(!code||scanBusy)return;
+ code=String(code).trim().toUpperCase();
+ var now=Date.now();if(code===scanLast&&now-scanLastAt<4000)return;
+ scanLast=code;scanLastAt=now;
+ var r=scanParse(code);
+ if(!r){if(B.toast)B.toast('এই বারকোডে PDF খুলবে না — মিলশিট, বাজার বা হিসাব শিটের বারকোড ধরুন','error');return}
+ scanBusy=true;
+ var f=document.getElementById('pdf-scan-frame');if(f)f.classList.add('detected');
+ setTimeout(function(){scanStop();scanBusy=false;if(!scanOpen(r.kind,r.date)){var f2=document.getElementById('pdf-scan-frame');if(f2)f2.classList.remove('detected');scanStart()}},650);}
+function scanLoop(){
+ if(scanTimer)clearInterval(scanTimer);
+ var detector=null;
+ if('BarcodeDetector' in window){try{detector=new window.BarcodeDetector({formats:['code_128']})}catch(e){detector=null}}
+ scanTimer=setInterval(function(){
+  var v=document.getElementById('pdf-scan-video');
+  if(!v){scanStop();return}
+  if(v.readyState<2||scanBusy)return;
+  var own=B.decode?B.decode(v):null;
+  if(own){scanHandle(own);return}
+  if(detector)detector.detect(v).then(function(codes){if(codes&&codes.length&&codes[0].rawValue)scanHandle(codes[0].rawValue)}).catch(function(){});
+ },300);}
+function scanPlay(v){var go=function(){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})};if(v.readyState>=1)go();else v.onloadedmetadata=go}
+function scanStart(){
+ var video=document.getElementById('pdf-scan-video');if(!video||scanBusy)return;
+ scanWedge();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scanUi(false,'এই ফোনে ক্যামেরা চালু করা যাচ্ছে না — স্ক্যানার ডিভাইস থাকলে সরাসরি স্ক্যান করুন।');return}
+ if(scanStream){if(video.srcObject!==scanStream)video.srcObject=scanStream;scanPlay(video);scanUi(true,'বারকোডটা সবুজ বক্সের ভিতরে ধরুন');scanLoop();return}
+ if(scanStarting)return;scanStarting=true;scanUi(false,'ক্যামেরা চালু হচ্ছে…',true);
+ var tries=[{video:{facingMode:{ideal:'environment'}},audio:false},{video:{facingMode:'environment'},audio:false},{video:true,audio:false}];
+ var attempt=function(i,lastErr){
+  if(i>=tries.length){scanStarting=false;scanUi(false,scanErrText(lastErr));return}
+  var settled=false;
+  var tid=setTimeout(function(){if(settled)return;settled=true;var e=new Error('timeout');e.name='TimeoutError';attempt(i+1,e)},7000);
+  navigator.mediaDevices.getUserMedia(tries[i]).then(function(stream){
+   if(settled){try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}return}
+   settled=true;clearTimeout(tid);scanStarting=false;scanStream=stream;
+   var v=document.getElementById('pdf-scan-video');
+   if(!v){scanStop();return}
+   v.srcObject=stream;scanPlay(v);scanUi(true,'বারকোডটা সবুজ বক্সের ভিতরে ধরুন');scanLoop();
+  }).catch(function(err){if(settled)return;settled=true;clearTimeout(tid);attempt(i+1,err)});};
+ attempt(0,null);}
+function scanWedge(){
+ if(window.__pdfScanWedgeBound)return;window.__pdfScanWedgeBound=true;
+ var buf='',last=0;
+ document.addEventListener('keydown',function(e){
+  if(!document.getElementById('pdf-scan-video')||scanBusy)return;
+  var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;
+  var now=Date.now();if(now-last>120)buf='';last=now;
+  if(e.key==='Enter'){var code=buf.trim();buf='';if(code.length>=8)scanHandle(code)}
+  else if(e.key&&e.key.length===1)buf+=e.key;});}
+function renderScanPage(link){
+ scanLink=!!link;injectCss();
+ setTimeout(scanStart,60);
+ function chip(c,t,sub){return '<div style="flex:1;background:#fff;border:2px solid '+c+';border-radius:14px;padding:10px 4px;text-align:center;box-sizing:border-box"><div style="font-size:14px;font-weight:800;color:'+c+'">'+t+'</div><div style="font-size:12px;color:#334155;margin-top:2px">'+sub+'</div></div>'}
+ return '<div class="space-y-4">'
+  +'<div><button onclick="HISABSHEET.scanBack()" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← ফিরুন</button></div>'
+  +'<div style="background:#7C3AED;border-radius:18px;padding:16px 10px;text-align:center"><div style="color:#fff;font-size:22px;font-weight:800">PDF বারকোড স্ক্যান করুন</div><div style="color:rgba(255,255,255,.85);font-size:13px;margin-top:3px">মিলশিট &nbsp;•&nbsp; বাজার &nbsp;•&nbsp; হিসাব শিট</div></div>'
+  +'<div style="background:#111827;border-radius:24px;overflow:hidden">'
+  +'<div style="position:relative"><video id="pdf-scan-video" playsinline muted autoplay style="width:100%;height:320px;object-fit:cover;display:block;background:#111827"></video>'
+  +'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none"><div id="pdf-scan-frame" style="position:relative;width:72%;height:130px;border:3px solid #22C55E;border-radius:18px;box-sizing:border-box"><div class="scan-line"></div><div class="scan-tick"><svg width="72" height="56" viewBox="0 0 72 56" fill="none"><polyline points="10,30 28,48 62,10" stroke="#22C55E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div></div></div>'
+  +'<p id="pdf-scan-msg" style="text-align:center;color:#fff;font-size:14px;font-weight:700;padding:12px 16px;margin:0">বারকোডটা সবুজ বক্সের ভিতরে ধরুন</p>'
+  +'<div style="display:flex;justify-content:center;padding-bottom:16px"><button id="pdf-scan-btn" onclick="HISABSHEET.scanCam()" style="background:#7C3AED;color:#fff;border:none;border-radius:999px;padding:10px 22px;font-size:14px;font-weight:800;cursor:pointer">ক্যামেরা চালু করুন</button></div></div>'
+  +'<div style="display:flex;gap:10px">'+chip('#059669','MS-তারিখ','মিলশিট')+chip('#EA580C','BZ-তারিখ','বাজার PDF')+chip('#2563EB','HS-তারিখ','হিসাব শিট')+'</div>'
+  +'<div style="text-align:center"><div style="font-size:15px;font-weight:800;color:#0F172A">স্ক্যান হলেই ওই তারিখের PDF খুলবে</div><div style="font-size:12px;color:#64748B;margin-top:3px">তারপর প্রিন্ট করুন বা সেভ করুন করা যাবে</div></div>'
+  +'</div>';}
+
 window.HISABSHEET={
- renderPage:renderPage,sheetHtml:sheetHtml,calc:{rowsData:rowsData},
+ renderPage:renderPage,renderScanPage:renderScanPage,sheetHtml:sheetHtml,calc:{rowsData:rowsData,scanParse:scanParse},
  setDate:function(v){
   if(!v)return;
   if(!linkMode&&B.canDate&&!B.canDate(v)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');if(B.render)B.render();return}
@@ -285,7 +375,7 @@ window.HISABSHEET={
   if(B.render)B.render();
  },
  back:function(){
-  if(linkMode){if(B.sheetHub)B.sheetHub();return}
+  if(linkMode){if(B.sheetTab)B.sheetTab('hub');return}
   if(B.goTab)B.goTab(returnTo==='hub'?'pdfhub':'home');
  },
  closePrint:function(){
@@ -316,6 +406,8 @@ window.HISABSHEET={
    window.__hsOldTitle=document.title;document.title=window.__printName;
    window.print();
   },300)})});
- }
+ },
+ scanBack:function(){scanStop();scanBusy=false;if(scanLink){if(B.sheetTab)B.sheetTab('hub')}else if(B.goTab)B.goTab('pdfhub')},
+ scanCam:function(){scanUi(false,'ক্যামেরা চালু হচ্ছে…',true);scanStop();scanStart()}
 };
 })();
