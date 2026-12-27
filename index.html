@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix586-->
+<!--fix590-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -15448,7 +15448,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=589';
+        sc.src = 'bazar/bazar-list.js?v=590';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -27256,16 +27256,6 @@ width: 2rem;
     }
 
     // জমা-খরচের বিস্তারিত: একই দিনের মিল এক লাইনে (2026-12-09) —
-    // দুপুর/রাত/সকালের চার্জ + গেস্ট মিল (রেটের টাকা) মিলিয়ে ওই দিনের
-    // মোট মিল খরচ এক লাইনে দেখায়; গেস্টের ৳10 অতিরিক্ত চার্জ আলাদা
-    // লাইনে থাকে; একই দিনের জমাও এক লাইনে। গ্যাস বিল, জরিমানা, ফেরত
-    // ইত্যাদি অন্য লেনদেন আগের মতো আলাদা লাইনেই থাকে।
-    // লেজারে দেখানো চার্জের শিরোনাম (2026-12-11, file D — শুধু
-    // দেখানোর সময়ের ম্যাপিং; সংরক্ষিত বিবরণ/টাকা/ধরন বদলায় না):
-    // গ্যাস চার্জ (type other_bill + বিবরণে 'গ্যাস') -> 'গ্যাস বিল বাবদ',
-    // জরিমানা (type fine) -> 'জরিমানা বাবদ', ফাইন পেজের অন্যান্য
-    // (type other_bill, গ্যাস নয়) -> 'অন্যান্য বাবদ'। ফেরত/জমা/মিল
-    // ইত্যাদি আগের মতোই নিজের বিবরণ/শিরোনামে থাকে।
     function isGasDescription(desc) {
         return typeof desc === 'string' && desc.indexOf('গ্যাস') !== -1;
     }
@@ -28034,7 +28024,7 @@ width: 2rem;
     // কোরআন (fix547): তালিকা অ্যাপে, আরবি+বাংলা অর্থ alquran.cloud থেকে, তিলাওয়াত
     // islamic.network CDN থেকে — ট্যাব খুললেই কেবল লোড, লেখা ডিভাইসে ক্যাশ
     const QURAN_BN = 'আল-ফাতিহা|আল-বাকারা|আলে ইমরান|আন-নিসা|আল-মায়িদা|আল-আনআম|আল-আরাফ|আল-আনফাল|আত-তাওবা|ইউনুস|হুদ|ইউসুফ|আর-রাদ|ইবরাহিম|আল-হিজর|আন-নাহল|বনি ইসরাইল|আল-কাহফ|মারইয়াম|ত্বা-হা|আল-আম্বিয়া|আল-হাজ্জ|আল-মুমিনুন|আন-নূর|আল-ফুরকান|আশ-শুআরা|আন-নামল|আল-কাসাস|আল-আনকাবুত|আর-রূম|লুকমান|আস-সাজদা|আল-আহযাব|সাবা|ফাতির|ইয়াসিন|আস-সাফফাত|সোয়াদ|আয-যুমার|গাফির|ফুসসিলাত|আশ-শূরা|আয-যুখরুফ|আদ-দুখান|আল-জাসিয়া|আল-আহকাফ|মুহাম্মাদ|আল-ফাতহ|আল-হুজুরাত|কাফ|আয-যারিয়াত|আত-তূর|আন-নাজম|আল-কামার|আর-রাহমান|আল-ওয়াকিয়া|আল-হাদিদ|আল-মুজাদালা|আল-হাশর|আল-মুমতাহিনা|আস-সাফ|আল-জুমুআ|আল-মুনাফিকুন|আত-তাগাবুন|আত-তালাক|আত-তাহরিম|আল-মুলক|আল-কালাম|আল-হাক্কা|আল-মাআরিজ|নূহ|আল-জিন|আল-মুজ্জাম্মিল|আল-মুদ্দাসসির|আল-কিয়ামা|আল-ইনসান|আল-মুরসালাত|আন-নাবা|আন-নাযিয়াত|আবাসা|আত-তাকভির|আল-ইনফিতার|আল-মুতাফফিফিন|আল-ইনশিকাক|আল-বুরুজ|আত-তারিক|আল-আলা|আল-গাশিয়া|আল-ফাজর|আল-বালাদ|আশ-শামস|আল-লাইল|আদ-দুহা|আশ-শারহ|আত-তিন|আল-আলাক|আল-কাদর|আল-বাইয়্যিনা|আয-যালযালা|আল-আদিয়াত|আল-কারিয়া|আত-তাকাসুর|আল-আসর|আল-হুমাযা|আল-ফিল|কুরাইশ|আল-মাউন|আল-কাউসার|আল-কাফিরুন|আন-নাসর|আল-লাহাব|আল-ইখলাস|আল-ফালাক|আন-নাস'.split('|'), QURAN_AR = 'ٱلْفَاتِحَةِ|البَقَرَةِ|آلِ عِمۡرَانَ|النِّسَاءِ|المَائـِدَةِ|الأَنۡعَامِ|الأَعۡرَافِ|الأَنفَالِ|التَّوۡبَةِ|يُونُسَ|هُودٍ|يُوسُفَ|الرَّعۡدِ|إِبۡرَاهِيمَ|الحِجۡرِ|النَّحۡلِ|الإِسۡرَاءِ|الكَهۡفِ|مَرۡيَمَ|طه|الأَنبِيَاءِ|الحَجِّ|المُؤۡمِنُونَ|النُّورِ|الفُرۡقَانِ|الشُّعَرَاءِ|النَّمۡلِ|القَصَصِ|العَنكَبُوتِ|الرُّومِ|لُقۡمَانَ|السَّجۡدَةِ|الأَحۡزَابِ|سَبَإٍ|فَاطِرٍ|يسٓ|الصَّافَّاتِ|صٓ|الزُّمَرِ|غَافِرٍ|فُصِّلَتۡ|الشُّورَىٰ|الزُّخۡرُفِ|الدُّخَانِ|الجَاثِيَةِ|الأَحۡقَافِ|مُحَمَّدٍ|الفَتۡحِ|الحُجُرَاتِ|قٓ|الذَّارِيَاتِ|الطُّورِ|النَّجۡمِ|القَمَرِ|الرَّحۡمَٰن|الوَاقِعَةِ|الحَدِيدِ|المُجَادلَةِ|الحَشۡرِ|المُمۡتَحنَةِ|الصَّفِّ|الجُمُعَةِ|المُنَافِقُونَ|التَّغَابُنِ|الطَّلَاقِ|التَّحۡرِيمِ|المُلۡكِ|القَلَمِ|الحَاقَّةِ|المَعَارِجِ|نُوحٍ|الجِنِّ|المُزَّمِّلِ|المُدَّثِّرِ|القِيَامَةِ|الإِنسَانِ|المُرۡسَلَاتِ|النَّبَإِ|النَّازِعَاتِ|عَبَسَ|التَّكۡوِيرِ|الانفِطَارِ|المُطَفِّفِينَ|الانشِقَاقِ|البُرُوجِ|الطَّارِقِ|الأَعۡلَىٰ|الغَاشِيَةِ|الفَجۡرِ|البَلَدِ|الشَّمۡسِ|اللَّيۡلِ|الضُّحَىٰ|الشَّرۡحِ|التِّينِ|العَلَقِ|القَدۡرِ|البَيِّنَةِ|الزَّلۡزَلَةِ|العَادِيَاتِ|القَارِعَةِ|التَّكَاثُرِ|العَصۡرِ|الهُمَزَةِ|الفِيلِ|قُرَيۡشٍ|المَاعُونِ|الكَوۡثَرِ|الكَافِرُونَ|النَّصۡرِ|المَسَدِ|الإِخۡلَاصِ|الفَلَقِ|النَّاسِ'.split('|'), QURAN_AY = '7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6'.split(',');
-    let quranQ = '', quranSurah = 0, quranData = null, quranBusy = false, quranErr = false, quranAudio = null, quranPlaying = '', quranNow = 0;
+    let quranQ = '', quranSurah = 0, quranData = null, quranBusy = false, quranErr = false, quranAudio = null, quranPlaying = '', quranNow = 0, quranTsMem = {};
     function quranListHtml() {
         const q = digitsToEn(quranQ).trim().toLowerCase();
         const rows = QURAN_BN.map((name, i) => ({ n: i + 1, name })).filter(x => !q || x.name.includes(quranQ.trim()) || String(x.n) === q || QURAN_AR[x.n - 1].includes(quranQ.trim())).map(x => `
@@ -28057,36 +28047,54 @@ width: 2rem;
         quranAudio.play().catch(() => { quranPlaying = ''; quranNow = 0; render(); });
         render();
     }
+    // fix590: সূরা খুললেই আয়াতের সময় আগেভাগে এনে রাখা — ক্লিকের মুহূর্তে
+    // সরাসরি play() হবে, fetch-এর পর play() হলে ফোন শব্দ আটকে দিত
+    function preloadQuranTs(n) {
+        if (quranTsMem[n]) return Promise.resolve(quranTsMem[n]);
+        let c = null;
+        try { c = JSON.parse(localStorage.getItem('quranTs' + n) || 'null'); } catch (e) {}
+        if (c && c[1] && c[1].length === +QURAN_AY[n - 1]) { quranTsMem[n] = c; return Promise.resolve(c); }
+        if (quranTsMem['p' + n]) return quranTsMem['p' + n];
+        const ctl = window.AbortController ? new AbortController() : null;
+        const to = ctl ? setTimeout(() => ctl.abort(), 10000) : 0;
+        quranTsMem['p' + n] = fetch('https://api.quran.com/api/v4/chapter_recitations/7/' + n + '?segments=true', ctl ? { signal: ctl.signal } : undefined).then(r => r.json()).then(d => {
+            clearTimeout(to);
+            const af = d.audio_file, ts = (af.timestamps || []).map(x => x.timestamp_from);
+            if (!af.audio_url || ts.length !== +QURAN_AY[n - 1]) throw 0;
+            const v = [af.audio_url, ts]; quranTsMem[n] = v;
+            try { localStorage.setItem('quranTs' + n, JSON.stringify(v)); } catch (e) {}
+            try { const a = new Audio(v[0]); a.preload = 'metadata'; } catch (e) {}
+            return v;
+        }).catch(e => { clearTimeout(to); delete quranTsMem['p' + n]; throw e; });
+        return quranTsMem['p' + n];
+    }
     function playQuranSurah() {
         const key = 's' + quranSurah, n = quranSurah, data = quranData;
         if (quranPlaying === key) { stopQuranAudio(); render(); return; }
         if (!data || !data.length) { playQuran(key, 'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/' + n + '.mp3'); return; }
         stopQuranAudio(); quranPlaying = key; quranNow = data[0][0]; render();
-        const start = (url, ts) => {
+        const start = (url, ts, el) => {
             if (quranPlaying !== key || quranSurah !== n) return;
             let idx = 0, fb = false;
             const show = () => { quranNow = data[idx][0]; render(); };
-            quranAudio = new Audio(url);
+            quranAudio = el || new Audio(url); if (el) el.src = url;
             quranAudio.ontimeupdate = () => { const t = quranAudio.currentTime * 1000; let i = idx; while (i + 1 < ts.length && ts[i + 1] <= t) i++; if (i !== idx) { idx = i; show(); } };
             quranAudio.onended = () => { if (quranPlaying === key) { quranPlaying = ''; quranNow = 0; render(); } };
-            quranAudio.onerror = () => { if (quranPlaying !== key || fb) return; fb = true; quranNow = 0; quranAudio = new Audio('https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/' + n + '.mp3'); quranAudio.onended = quranAudio.onerror = () => { if (quranPlaying === key) { quranPlaying = ''; quranNow = 0; render(); } }; render(); quranAudio.play().catch(() => {}); };
+            quranAudio.onerror = () => { if (quranPlaying !== key || fb) return; fb = true; quranNow = 0; quranAudio.onended = quranAudio.onerror = () => { if (quranPlaying === key) { quranPlaying = ''; quranNow = 0; render(); } }; quranAudio.src = 'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/' + n + '.mp3'; render(); quranAudio.play().catch(() => {}); };
             show();
             quranAudio.play().catch(() => { if (quranPlaying === key) { quranPlaying = ''; quranNow = 0; render(); } });
         };
-        let c = null;
-        try { c = JSON.parse(localStorage.getItem('quranTs' + n) || 'null'); } catch (e) {}
+        const c = quranTsMem[n];
         if (c && c[1] && c[1].length === data.length) { start(c[0], c[1]); return; }
-        fetch('https://api.quran.com/api/v4/chapter_recitations/7/' + n + '?segments=true').then(r => r.json()).then(d => {
-            const af = d.audio_file, ts = (af.timestamps || []).map(x => x.timestamp_from);
-            if (!af.audio_url || ts.length !== data.length) throw 0;
-            try { localStorage.setItem('quranTs' + n, JSON.stringify([af.audio_url, ts])); } catch (e) {}
-            start(af.audio_url, ts);
-        }).catch(() => { if (quranPlaying === key) { quranPlaying = ''; playQuran(key, 'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/' + n + '.mp3'); } });
+        const el = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=');
+        quranAudio = el; el.play().catch(() => {});
+        preloadQuranTs(n).then(v => start(v[0], v[1], el)).catch(() => { if (quranPlaying === key) { quranPlaying = ''; playQuran(key, 'https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/' + n + '.mp3'); } });
     }
     function playQuranAyah(globalNo) { playQuran('a' + globalNo, 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' + globalNo + '.mp3'); }
     function playAzan() { stopDuaVoice(); playQuran('azan', 'https://cdn.aladhan.com/audio/adhans/a4.mp3', 1); }
     function openQuranSurah(n) {
         quranSurah = n; quranData = null; quranErr = false; stopQuranAudio();
+        preloadQuranTs(n).catch(() => {});
         try { const c = localStorage.getItem('quranSurah' + n); if (c) quranData = JSON.parse(c); } catch (e) {}
         render(); window.scrollTo(0, 0);
         if (quranData) return;
