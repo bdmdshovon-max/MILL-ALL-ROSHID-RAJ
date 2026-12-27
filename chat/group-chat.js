@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix600) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix601) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -116,14 +116,14 @@ function send() {
     .catch(function () { sending = false; draft = text; toast('মেসেজ পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); paint(); });
 }
 /* জরুরি/মিটিং নোটিশ — মেইন এডমিনের পক্ষ থেকে অটো পোস্ট */
-function postAsMain(text) {
+function postAsMain(text, pop) {
   var admin = null;
   users().forEach(function (u) { if (u.role === 'admin') admin = u; });
   var who = { id: admin ? admin.id : 'main-admin', name: '', room: '', role: 'main' };
   return transact(function (d) {
     var last = d.msgs[d.msgs.length - 1];
     if (last && last.role === 'main' && last.text === text && Date.now() - last.ts < 120000) return;
-    d.msgs.push(newMsg(text, who));
+    var msg = newMsg(text, who); if (pop) msg.pop = pop; d.msgs.push(msg);
   }).catch(function () {});
 }
 function doDelete(forAll) {
@@ -232,10 +232,49 @@ function seenLine(msg) {
   var show = names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + bn(names.length - 3) : '');
   return '<div style="text-align:right;font-size:10px;color:#64748B;margin-top:2px"><span style="color:#2563EB;font-weight:800">✓✓</span> ' + esc(show) + '</div>';
 }
+
+/* fix601: সবার জন্য একই পপ-আপ কার্ড (নমুনা common-popup-icon-sample1-11) */
+var POP_CFG = {
+  'urgent': ['#DC2626', '#FEF2F2', '<path d="M3 11v3l4 1 2 5h2l-2-5 9 4V5L7 9H3z"/><path d="M18 9a4 4 0 0 1 0 6"/>'],
+  'meeting': ['#7C3AED', '#F5F3FF', '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.3.2 4 1.6 4.5 4.4"/>'],
+  'collect-lunch-start': ['#D97706', '#FFFBEB', '<path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><circle cx="12" cy="8" r="1.4"/><path d="M3 20h18"/>'],
+  'collect-dinner-start': ['#4F46E5', '#EEF2FF', '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><path d="M18.5 3.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/>'],
+  'collect-morning-start': ['#EA580C', '#FFF7ED', '<path d="M5 18a7 7 0 0 1 14 0"/><path d="M12 5V2.5M4.5 9L2.8 7.3M19.5 9l1.7-1.7M3 21h18M7 21h10"/>'],
+  'collect-lunch-end': null, 'collect-dinner-end': null, 'collect-morning-end': null,
+  'meal-onoff-start': ['#059669', '#ECFDF5', '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="16.5" cy="12" r="2.6" fill="currentColor" stroke="none"/>'],
+  'meal-onoff-end': ['#DC2626', '#FEF2F2', '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="7.5" cy="12" r="2.6" fill="currentColor" stroke="none"/>'],
+  'vote': ['#D97706', '#FFFBEB', '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>']
+};
+POP_CFG['collect-lunch-end'] = POP_CFG['collect-dinner-end'] = POP_CFG['collect-morning-end'] =
+  ['#DC2626', '#FEF2F2', '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M16.5 4.5L19 2M17.5 7l2.5-1"/>'];
+function fullDateBn(ts) {
+  var d = new Date(ts);
+  var months = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+  return bn(d.getDate()) + ' ' + months[d.getMonth()] + ' ' + bn(d.getFullYear());
+}
+function popCardHtml(msg, isNew, sel) {
+  var cfg = POP_CFG[msg.pop.k] || POP_CFG.urgent;
+  var c = cfg[0];
+  var dot = isNew ? '<span style="position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:#DC2626;border:2px solid #F2F8F4;z-index:2"></span>' : '';
+  var check = sel ? '<span style="position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:#DC2626;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2">✓</span>' : '';
+  return '<div style="position:relative;flex:1;min-width:0;background:#fff;border:' + (sel ? '2px solid #DC2626' : '1.5px solid ' + c) + ';border-radius:14px;padding:14px 16px 10px;box-shadow:0 1px 3px rgba(0,0,0,.07)">' + dot + check +
+    '<div style="display:flex;justify-content:flex-end"><span style="background:#FEF3C7;color:#B45309;font-size:9.5px;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid #FDE68A">মেইন এডমিন</span></div>' +
+    '<div style="display:flex;justify-content:center;margin-top:2px"><span style="width:58px;height:58px;border-radius:50%;background:' + cfg[1] + ';border:1.5px solid ' + c + ';color:' + c + ';display:flex;align-items:center;justify-content:center">' +
+    '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + cfg[2] + '</svg></span></div>' +
+    '<div style="text-align:center;font-size:21px;font-weight:800;color:' + c + ';margin-top:7px;line-height:1.3">' + esc(msg.pop.title || '') + '</div>' +
+    '<div style="text-align:center;margin-top:9px"><span style="display:inline-block;background:' + cfg[1] + ';border:1.2px solid ' + c + ';color:' + c + ';font-size:12px;font-weight:800;padding:3px 15px;border-radius:999px">' + fullDateBn(msg.ts) + '</span></div>' +
+    '<div style="text-align:center;font-size:15.5px;font-weight:700;color:#1E293B;line-height:1.65;margin-top:11px;white-space:pre-wrap;word-break:break-word">' + esc(msg.pop.body || '') + '</div>' +
+    '<div style="text-align:right;font-size:10px;color:#9CA3AF;margin-top:8px">' + timeBn(msg.ts) + '</div></div>';
+}
 function msgHtml(msg) {
   var m = me(), own = msg.uid === m.id;
   var isNew = unseenIds && unseenIds[msg.id] && !own;
   var sel = !!selected[msg.id];
+  if (msg.pop) {
+    var prow = '<div style="display:flex;justify-content:flex-start;align-items:flex-start;gap:7px">' + avatarHtml(msg, 34) + popCardHtml(msg, isNew, sel) + '</div>';
+    if (own) prow += '<div style="margin-right:4px">' + seenLine(msg) + '</div>';
+    return '<div data-gc-id="' + msg.id + '" onclick="GROUPCHAT.tapMsg(\'' + msg.id + '\')" style="margin:10px 0;' + (selectMode && !sel ? 'opacity:.55' : '') + '">' + prow + '</div>';
+  }
   var bubbleStyle, inner = '';
   /* সবুজ বক্সের চোখা কর্নার ডান দিকে (আগের ডিজাইন), সাদা বক্সের চোখা কর্নার বাম দিকে — দুটোই একই ডিজাইন */
   if (own) bubbleStyle = 'background:#059669;color:#fff;border-radius:18px 6px 18px 18px';
