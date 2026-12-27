@@ -1734,6 +1734,7 @@ body * { visibility: hidden; }
 .idcard-print-sheet { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; }
 .idcard-print-toolbar { display: none !important; }
 .bl-sheet, .bl-sheet * { visibility: visible; }
+.fm-pdf-sheet, .fm-pdf-sheet * { visibility: visible; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .bl-sheet, .bl-sheet * { print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
 #bl-print-root .bl-page { page-break-after: always; break-after: page; }
 #bl-print-bar { display: none !important; }
@@ -4936,9 +4937,9 @@ width: 2rem;
                 ctx.drawImage(img, 0, 0, w, h);
                 let out = isLogo ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.8);
                 if (isLogo) {
-                    const px = ctx.getImageData(0, 0, w, h).data; let alpha = false;
-                    for (let i = 3; i < px.length; i += 16) if (px[i] < 250) { alpha = true; break; }
-                    if (!alpha) { const jpg = canvas.toDataURL('image/jpeg', 0.85); if (jpg.length < out.length) out = jpg; }
+    const px = ctx.getImageData(0, 0, w, h).data; let alpha = false;
+    for (let i = 3; i < px.length; i += 16) if (px[i] < 250) { alpha = true; break; }
+    if (!alpha) { const jpg = canvas.toDataURL('image/jpeg', 0.85); if (jpg.length < out.length) out = jpg; }
                 }
                 cb(out && out.length < src.length ? out : '');
             } catch (e) { cb(''); }
@@ -4961,8 +4962,8 @@ width: 2rem;
             jobs.forEach(job => recompressDataUrl(job.src, job.max, job.logo, out => {
             try {
                 if (out) {
-                    if (job.logo) { if (state.messLogo === job.src) { state.messLogo = out; changed = true; } }
-                    else if (job.u.avatar === job.src) { job.u.avatar = out; changed = true; }
+    if (job.logo) { if (state.messLogo === job.src) { state.messLogo = out; changed = true; } }
+    else if (job.u.avatar === job.src) { job.u.avatar = out; changed = true; }
                 }
             } catch (e) {}
             if (--pending === 0 && changed) { try { saveData(); render(); } catch (e) {} }
@@ -5739,8 +5740,8 @@ width: 2rem;
             if (!isSelected) {
             (state[k] || []).forEach(it => {
                 if (it && it.year === year && it.month === month) {
-                    const ix = arr.findIndex(x => x && x.id === it.id);
-                    if (ix >= 0) arr[ix] = it; else arr.push(it);
+    const ix = arr.findIndex(x => x && x.id === it.id);
+    if (ix >= 0) arr[ix] = it; else arr.push(it);
                 }
             });
             } else {
@@ -6327,26 +6328,26 @@ width: 2rem;
 
             if (docId === 'main') {
                 try {
-                    const _cloudShared = (_raw0 && typeof _raw0.data === 'string') ? JSON.parse(_raw0.data) : null;
-                    if (_cloudShared) {
-                        if (!state.mealSheetPasswordHash && typeof _cloudShared.mealSheetPasswordHash === 'string' && _cloudShared.mealSheetPasswordHash) {
-                            state.mealSheetPasswordHash = _cloudShared.mealSheetPasswordHash;
-                        }
-                        if (!state.adminPasswordHash && typeof _cloudShared.adminPasswordHash === 'string' && _cloudShared.adminPasswordHash) {
-                            state.adminPasswordHash = _cloudShared.adminPasswordHash;
-                        }
-                        if (!state.adminRecoveryCodeHash && typeof _cloudShared.adminRecoveryCodeHash === 'string' && _cloudShared.adminRecoveryCodeHash) {
-                            state.adminRecoveryCodeHash = _cloudShared.adminRecoveryCodeHash;
-                        }
-                        if (!state.linkCodes.member && !state.linkCodes.admin && !state.linkCodes.sheet) {
-                            const _fc = normalizeLinkCodes(_cloudShared.linkCodes);
-                            if (_fc.member || _fc.admin || _fc.sheet) state.linkCodes = _fc;
-                        }
+    const _cloudShared = (_raw0 && typeof _raw0.data === 'string') ? JSON.parse(_raw0.data) : null;
+    if (_cloudShared) {
+    if (!state.mealSheetPasswordHash && typeof _cloudShared.mealSheetPasswordHash === 'string' && _cloudShared.mealSheetPasswordHash) {
+    state.mealSheetPasswordHash = _cloudShared.mealSheetPasswordHash;
+    }
+    if (!state.adminPasswordHash && typeof _cloudShared.adminPasswordHash === 'string' && _cloudShared.adminPasswordHash) {
+    state.adminPasswordHash = _cloudShared.adminPasswordHash;
+    }
+    if (!state.adminRecoveryCodeHash && typeof _cloudShared.adminRecoveryCodeHash === 'string' && _cloudShared.adminRecoveryCodeHash) {
+    state.adminRecoveryCodeHash = _cloudShared.adminRecoveryCodeHash;
+    }
+    if (!state.linkCodes.member && !state.linkCodes.admin && !state.linkCodes.sheet) {
+    const _fc = normalizeLinkCodes(_cloudShared.linkCodes);
+    if (_fc.member || _fc.admin || _fc.sheet) state.linkCodes = _fc;
+    }
                         _fetchedSheetHash = (typeof _cloudShared.mealSheetPasswordHash === 'string') ? _cloudShared.mealSheetPasswordHash : '';
                         _fetchedAdminHash = (typeof _cloudShared.adminPasswordHash === 'string') ? _cloudShared.adminPasswordHash : '';
                         _fetchedAdminRecoveryHash = (typeof _cloudShared.adminRecoveryCodeHash === 'string') ? _cloudShared.adminRecoveryCodeHash : '';
                         _fetchedLinkCodes = normalizeLinkCodes(_cloudShared.linkCodes);
-                    }
+    }
                 } catch (e) {   }
             }
             }
@@ -7140,7 +7141,7 @@ width: 2rem;
                 try {
                     legacyMainPayloadCache = JSON.parse(raw.data);
                     legacyMainPayloadLoaded = true;
-                    return legacyMainPayloadCache;
+    return legacyMainPayloadCache;
                 } catch (e) {   }
             }
             }
@@ -7149,7 +7150,7 @@ width: 2rem;
             if (bsnap.exists) {
                 const braw = bsnap.data();
                 if (braw && typeof braw.data === 'string') {
-                    try { legacyMainPayloadCache = JSON.parse(braw.data); } catch (e) {   }
+    try { legacyMainPayloadCache = JSON.parse(braw.data); } catch (e) {   }
                 }
             }
             return legacyMainPayloadCache;
@@ -8190,7 +8191,7 @@ width: 2rem;
             let writeErr = null;
             for (let attempt = 0; attempt < 3 && !written; attempt++) {
                 try {
-                    await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).set(cloudDocDataFor(CLEANUP_MONTH_KEY, monthJson));
+    await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).set(cloudDocDataFor(CLEANUP_MONTH_KEY, monthJson));
                     written = true;
                 } catch (e) { writeErr = e; }
             }
@@ -8560,7 +8561,7 @@ width: 2rem;
             let writeErr = null;
             for (let attempt = 0; attempt < 3 && !written; attempt++) {
                 try {
-                    await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).set(cloudDocDataFor(CLEANUP_MONTH_KEY, monthJson));
+    await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).set(cloudDocDataFor(CLEANUP_MONTH_KEY, monthJson));
                     written = true;
                 } catch (e) { writeErr = e; }
             }
@@ -8620,7 +8621,7 @@ width: 2rem;
                     && Number(preShared.dataCleanupV3.doneAt || 0) > Number((state.dataCleanupV3 && state.dataCleanupV3.doneAt) || 0)
                     && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
                     cleanupV3NoteGen('main', preRaw.cleanupGen);
-                    return { status: 'already-newer', readback };
+    return { status: 'already-newer', readback };
                 }
             }
             } catch (e) {   }
@@ -9003,7 +9004,7 @@ width: 2rem;
                 if (!json) continue;
                 const payload = JSON.parse(json);
                 (payload.transactions || []).forEach(tx => {
-                    if (!tx || !tx.userId) return;
+    if (!tx || !tx.userId) return;
                     txSum[tx.userId] = (txSum[tx.userId] || 0) + (Number(tx.amount) || 0);
                 });
             } catch (e) {   }
@@ -9217,7 +9218,7 @@ width: 2rem;
                     && Number(preShared.dataCleanupV3b.doneAt || 0) > Number((state.dataCleanupV3b && state.dataCleanupV3b.doneAt) || 0)
                     && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
                     cleanupV3NoteGen('main', preRaw.cleanupGen);
-                    return { status: 'already-newer', readback: readbacks };
+    return { status: 'already-newer', readback: readbacks };
                 }
             }
             } catch (e) {   }
@@ -9550,7 +9551,7 @@ width: 2rem;
                     && Number(preShared.dataCleanupV3c.doneAt || 0) > Number((state.dataCleanupV3c && state.dataCleanupV3c.doneAt) || 0)
                     && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
                     cleanupV3NoteGen('main', preRaw.cleanupGen);
-                    return { status: 'already-newer', readback: readbacks };
+    return { status: 'already-newer', readback: readbacks };
                 }
             }
             } catch (e) {   }
@@ -9887,7 +9888,7 @@ width: 2rem;
                     && Number(preShared.dataCleanupV3d.doneAt || 0) > Number((state.dataCleanupV3d && state.dataCleanupV3d.doneAt) || 0)
                     && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
                     cleanupV3NoteGen('main', preRaw.cleanupGen);
-                    return { status: 'already-newer', readback: readbacks };
+    return { status: 'already-newer', readback: readbacks };
                 }
             }
             } catch (e) {   }
@@ -10316,7 +10317,7 @@ width: 2rem;
                     assignSharedToState(parsed);
                     migrateLegacyCloudJsonKeys();
                     loadSelectedMonthFromLocal();
-                    return;
+    return;
                 }
 
 
@@ -10324,9 +10325,9 @@ width: 2rem;
                 const sel = monthPayloadFromObject(parsed, state.selectedYear, state.selectedMonth);
                 assignMonthToState(state.selectedYear, state.selectedMonth, sel);
                 collectMonthKeys(parsed).forEach(key => {
-                    const [y, m] = parseMonthKey(key);
-                    if (key === monthKey(state.selectedYear, state.selectedMonth)) return;
-                    try { localStorage.setItem(monthLocalKey(key), JSON.stringify(monthPayloadFromObject(parsed, y, m))); } catch (e) {   }
+    const [y, m] = parseMonthKey(key);
+    if (key === monthKey(state.selectedYear, state.selectedMonth)) return;
+    try { localStorage.setItem(monthLocalKey(key), JSON.stringify(monthPayloadFromObject(parsed, y, m))); } catch (e) {   }
                 });
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSharedPayload()));
@@ -11126,7 +11127,7 @@ width: 2rem;
                             ${draft.logo
                         ? `<img src="${draft.logo}" alt="ছাত্রাবাসের লোগো" class="w-full h-full object-contain bg-white">`
                         : `<span class="text-white">${ICONS.building}</span>`
-                    }
+    }
                         </div>
                         <div class="flex-1 text-center sm:text-left space-y-2">
                             <div class="text-xs font-bold text-slate-700">ছাত্রাবাসের লোগো</div>
@@ -11244,7 +11245,7 @@ width: 2rem;
                             ${draft.avatar
                         ? `<img src="${draft.avatar}" alt="প্রোফাইল ছবি" class="w-full h-full object-cover">`
                         : `<span class="text-white flex items-center justify-center w-full h-full">${AVATAR_SILHOUETTE}</span>`
-                    }
+    }
                         </div>
                         <div class="flex-1 text-center sm:text-left space-y-2">
                             <div class="text-xs font-bold text-white">প্রোফাইল পিকচার</div>
@@ -11497,10 +11498,10 @@ width: 2rem;
                         </div>
                         <div class="grid grid-cols-3 gap-2">
                             ${MONTHS_BN.map((mName, idx) => {
-                        const key = `${year}-${pad2(idx + 1)}`;
-                        const on = grant.months.indexOf(key) !== -1;
-                        return `<button type="button" data-fn-click="toggleSubAdminGrantMonth" data-args-click="n:${idx}" class="px-2 py-2.5 rounded-xl text-xs font-bold transition" style="background:${on ? '#7C3AED' : '#F1F5F9'};color:${on ? '#FFFFFF' : '#334155'};border:1px solid ${on ? '#7C3AED' : '#E2E8F0'}">${mName}</button>`;
-                    }).join('')}
+    const key = `${year}-${pad2(idx + 1)}`;
+    const on = grant.months.indexOf(key) !== -1;
+    return `<button type="button" data-fn-click="toggleSubAdminGrantMonth" data-args-click="n:${idx}" class="px-2 py-2.5 rounded-xl text-xs font-bold transition" style="background:${on ? '#7C3AED' : '#F1F5F9'};color:${on ? '#FFFFFF' : '#334155'};border:1px solid ${on ? '#7C3AED' : '#E2E8F0'}">${mName}</button>`;
+    }).join('')}
                         </div>
                         <div class="text-[11px] text-slate-500 mt-1.5">সিলেক্ট করা মাস: <strong class="text-slate-700">${selectedMonthsTxt}</strong></div>
                     </div>
@@ -11790,8 +11791,8 @@ width: 2rem;
             ensureAllMonthsLoaded().then(loadedKeys => {
                 const more = [];
                 (loadedKeys || []).forEach(key => {
-                    if (affectedMonthKeys.has(key)) return;
-                    if (scrubMemberFromArrays(monthCache[key], userId)) more.push(key);
+    if (affectedMonthKeys.has(key)) return;
+    if (scrubMemberFromArrays(monthCache[key], userId)) more.push(key);
                 });
                 if (more.length > 0) saveData({ months: more, shared: false });
             });
@@ -12573,12 +12574,12 @@ width: 2rem;
             setTimeout(function(){
                 s.remove();
                 requestAnimationFrame(function(){ requestAnimationFrame(function(){
-                    window.__spl = 0;
-                    document.body.classList.remove('splOn');
-                    try {
-                        if (window.__splDirty) { window.__splDirty = 0; requestAnimationFrame(function(){ render(); }); }
-                        else startHomeAnims();
-                    } catch (e) {}
+    window.__spl = 0;
+    document.body.classList.remove('splOn');
+    try {
+    if (window.__splDirty) { window.__splDirty = 0; requestAnimationFrame(function(){ render(); }); }
+    else startHomeAnims();
+    } catch (e) {}
                 }); });
             }, 560);
             }, reduced ? 350 : 3200);
@@ -13659,10 +13660,10 @@ width: 2rem;
                     </div>
                     <div class="space-y-2.5">
                         ${['lunch', 'dinner', 'morning'].map(sk => {
-                    const sd = d.slots[sk];
-                    const on = Boolean(sd && sd.on);
-                    const g = sanitizeGuestCount(sd ? sd.guests : 0);
-                    return `
+    const sd = d.slots[sk];
+    const on = Boolean(sd && sd.on);
+    const g = sanitizeGuestCount(sd ? sd.guests : 0);
+    return `
                                 <div class="p-3 rounded-2xl border-2 transition space-y-2.5 ${on ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/70'}">
                                     <div role="button" tabindex="0" class="flex items-center justify-between gap-2 cursor-pointer select-none" data-fn-click="toggleHistoryPopupSlot" data-args-click="s:${sk}">
                                         <span class="font-bold text-slate-900 text-sm">${MEAL_SLOTS[sk].label}</span>
@@ -13784,22 +13785,22 @@ width: 2rem;
                     ${draft.isEditing ? `
                         <div class="grid grid-cols-3 gap-2">
                             ${['lunch', 'dinner', 'morning'].map(sk => {
-                        const hasSlot = state.meals.find(m => m.date === draft.date && m.slot === sk);
-                        const active = draft.slot === sk;
-                        return `
+    const hasSlot = state.meals.find(m => m.date === draft.date && m.slot === sk);
+    const active = draft.slot === sk;
+    return `
                                     <button data-fn-click="openMealHistoryDetail" data-args-click="s:${draft.date}|s:${sk}|b:false"
                                         class="py-2.5 px-2 rounded-2xl border-2 text-center transition ${
                                     active
                                     ? 'border-emerald-700 bg-emerald-600 text-white shadow-md shadow-emerald-600/40'
                                     : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                                }">
+    }">
                                         <div class="text-xs font-extrabold">${MEAL_SLOTS[sk].label}</div>
                                         <div class="text-[11px] mt-0.5 ${active ? (hasSlot ? 'text-emerald-100 font-bold' : 'text-emerald-100/80') : (hasSlot ? 'text-emerald-700 font-bold' : 'text-slate-400')}">
                                             ${hasSlot ? `৳${hasSlot.rate}` : 'নেই'}
                                         </div>
                                     </button>
                                 `;
-                    }).join('')}
+    }).join('')}
                         </div>
                         <div class="space-y-4">
                             <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
@@ -13838,17 +13839,17 @@ width: 2rem;
                                     </div>
                                 </div>
                                 <div style="border-radius:14px;overflow:hidden;margin-top:10px">${(() => {
-                                const ex = getExtraMealRecord(draft.date) || {};
-                                const th = 'border:1px solid #E5E7EB;padding:5px 2px;text-align:center';
-                                const td = th;
-                                let rows = `<tr><th style="${th};background:#F1F5F9;color:#475569">বেলা</th><th style="${th};background:#F8FAFC;color:#000000">রেট</th><th style="${th};background:#F8FAFC;color:#000000">ON</th><th style="${th};background:#F8FAFC;color:#000000">গেস্ট</th><th style="${th};background:#F8FAFC;color:#000000">অতি</th><th style="${th};background:#ECFDF5;color:#059669">সর্বমোট</th><th style="${th};background:#FEE2E2;color:#000000">বিল</th></tr>`;
+    const ex = getExtraMealRecord(draft.date) || {};
+    const th = 'border:1px solid #E5E7EB;padding:5px 2px;text-align:center';
+    const td = th;
+    let rows = `<tr><th style="${th};background:#F1F5F9;color:#475569">বেলা</th><th style="${th};background:#F8FAFC;color:#000000">রেট</th><th style="${th};background:#F8FAFC;color:#000000">ON</th><th style="${th};background:#F8FAFC;color:#000000">গেস্ট</th><th style="${th};background:#F8FAFC;color:#000000">অতি</th><th style="${th};background:#ECFDF5;color:#059669">সর্বমোট</th><th style="${th};background:#FEE2E2;color:#000000">বিল</th></tr>`;
                                 rows += ['lunch', 'dinner', 'morning'].map(sk => {
-                                    const sl = dayTotals.slots[sk] || { rate: 0, on: 0, guests: 0, bill: 0 };
-                                    const extra = sanitizeExtraMealCount(ex[sk]);
-                                    return `<tr><td style="${td};background:#F1F5F9;color:#065F46;font-weight:800">${MEAL_SLOTS[sk].label}</td><td style="${td};color:#059669;font-weight:800">৳${sl.rate}</td><td style="${td};color:#000000;font-weight:800">${sl.on}</td><td style="${td};color:#D97706;font-weight:800">${sl.guests}</td><td style="${td};color:#2563EB;font-weight:800">${extra}</td><td style="${td};background:#ECFDF5;color:#059669;font-weight:800">${sl.on + sl.guests + extra}</td><td style="${td};color:#DC2626;font-weight:800">৳${sl.bill}</td></tr>`;
-                                }).join('');
-                                return `<table style="width:100%;border-collapse:collapse;background:#FFFFFF;color:#000000;font-size:11px;text-align:center;table-layout:fixed"><colgroup><col style="width:13%"><col style="width:11%"><col style="width:10%"><col style="width:11%"><col style="width:10%"><col style="width:15%"><col style="width:30%"></colgroup>${rows}</table>`;
-                            })()}
+    const sl = dayTotals.slots[sk] || { rate: 0, on: 0, guests: 0, bill: 0 };
+    const extra = sanitizeExtraMealCount(ex[sk]);
+    return `<tr><td style="${td};background:#F1F5F9;color:#065F46;font-weight:800">${MEAL_SLOTS[sk].label}</td><td style="${td};color:#059669;font-weight:800">৳${sl.rate}</td><td style="${td};color:#000000;font-weight:800">${sl.on}</td><td style="${td};color:#D97706;font-weight:800">${sl.guests}</td><td style="${td};color:#2563EB;font-weight:800">${extra}</td><td style="${td};background:#ECFDF5;color:#059669;font-weight:800">${sl.on + sl.guests + extra}</td><td style="${td};color:#DC2626;font-weight:800">৳${sl.bill}</td></tr>`;
+    }).join('');
+    return `<table style="width:100%;border-collapse:collapse;background:#FFFFFF;color:#000000;font-size:11px;text-align:center;table-layout:fixed"><colgroup><col style="width:13%"><col style="width:11%"><col style="width:10%"><col style="width:11%"><col style="width:10%"><col style="width:15%"><col style="width:30%"></colgroup>${rows}</table>`;
+    })()}
                                 </div>
                             </div>
                             `}
@@ -13857,13 +13858,13 @@ width: 2rem;
                                 <div class="text-xs font-bold text-slate-600 mb-2">কার কার মিল ও গেস্ট মিল চালু ছিল:</div>
                                 <div class="space-y-2">
                                     ${approved.map(u => {
-                                const day = getMemberDayMeal(draft.date, u.id);
-                                const feeCount = getUserGuestFeeCount(draft.date, u.id);
-                                return `
+    const day = getMemberDayMeal(draft.date, u.id);
+    const feeCount = getUserGuestFeeCount(draft.date, u.id);
+    return `
                                             <div role="button" tabindex="0" ${memberSearchAttr(u,'histdetail')} data-fn-click="openHistoryMemberPopup" data-args-click="s:${u.id}"
                                                 class="cursor-pointer flex items-center justify-between gap-2 p-3 rounded-2xl border ${
                                             day.anyOn ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/40 border-rose-200/70'
-                                        }">
+    }">
                                                 <div class="min-w-0">
                                                     <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
                                                     <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5" style="margin-top:-2px">
@@ -13874,14 +13875,14 @@ width: 2rem;
                                                 <div class="flex flex-col items-end gap-1 shrink-0">
                                                     <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${
                                                 day.anyOn ? 'bg-emerald-600 text-white' : 'bg-rose-100 text-rose-700'
-                                            }">
+    }">
                                                         ${day.anyOn ? `${day.slotsOn} বেলা ON (-৳${day.dayCharge})` : 'সব OFF'}
                                                     </span>
                                                     ${day.totalGuests > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[11px] font-bold">+${day.totalGuests} গেস্ট (-৳${day.guestCharge})</span>` : ''}
                                                 </div>
                                             </div>
                                         `;
-                            }).join('')}
+    }).join('')}
                                 </div>
                             </div>
                             ` : `
@@ -14128,12 +14129,12 @@ width: 2rem;
             MEAL_PDF_SLOTS.forEach(sk => { const m = (all.meals || []).find(r => r && r.date === dateStr && r.slot === sk); if (m) hasEntry = true; rates[sk] = m && typeof m.rate === 'number' ? m.rate : MEAL_SLOTS[sk].defaultRate; });
             getApprovedMembers().forEach(u => {
                 MEAL_PDF_SLOTS.forEach(sk => {
-                    const m = (all.meals || []).find(r => r && r.date === dateStr && r.slot === sk);
-                    if (!m) return;
-                    const g = sanitizeGuestCount(m.guestRecords ? m.guestRecords[u.id] : 0);
+    const m = (all.meals || []).find(r => r && r.date === dateStr && r.slot === sk);
+    if (!m) return;
+    const g = sanitizeGuestCount(m.guestRecords ? m.guestRecords[u.id] : 0);
                     guest[sk] += g;
-                    if (m.records && m.records[u.id]) { total[sk] += 1 + g; member[sk] += 1; }
-                    else if (g > 0) total[sk] += g;
+    if (m.records && m.records[u.id]) { total[sk] += 1 + g; member[sk] += 1; }
+    else if (g > 0) total[sk] += g;
                 });
             });
             const rec = (all.extraMeals || []).find(r => r && r.date === dateStr);
@@ -14155,6 +14156,23 @@ width: 2rem;
     }
     function menuGoBazarList() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarScrollTotals = false; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); setActiveTab('bazarlist'); }
     function menuGoBazarListPdf() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); setActiveTab('bazarlistpdf'); }
+    /* fix613: খাবার মেনু — lazy module menu/food-menu.js, ডাটা messApp/foodmenu */
+    function fmSlotOff(d,slot){const all=collectAllMonthRecordsCached();const m=(all.meals||[]).find(r=>r&&r.date===d&&r.slot===slot);if(!m)return false;const rec=(all.extraMeals||[]).find(r=>r&&r.date===d);const extra=rec?sanitizeExtraMealCount(rec[slot]):0;const anyOn=m.records&&Object.values(m.records).some(Boolean);return !anyOn&&extra===0;}
+    function fmMealOff(d){const all=collectAllMonthRecordsCached();const has=MEAL_PDF_SLOTS.some(sk=>(all.meals||[]).some(r=>r&&r.date===d&&r.slot===sk));return has&&MEAL_PDF_SLOTS.every(sk=>fmSlotOff(d,sk));}
+    function loadFoodMenuModule(cb){if(window.FOODMENU){if(cb)cb();return;}
+        window.__FM={get state(){return state;},render:render,esc:escapeHtml,bn:digitsToBn,today:getTodayStr,toast:showToast,cloudRef:cloudDocRef,cloudDb:function(){return cloudDb;},ensureMonth:ensureCollectMonthLoaded,
+        role:function(){const u=getCurrentUser();if(!u)return'member';if(isMainAdmin(u))return'main';if(isSubAdminActive(u)||(isMasterAdmin(u)&&state.panelMode==='admin'))return'sub';return'member';},
+        canDate:function(d){return!subAdminDateBlocked(d,1);},
+        allowedMonths:function(){const u=getCurrentUser();return(u&&!isMainAdmin(u)&&isSubAdminActive(u)&&!isMasterAdmin(u))?getSubAdminMonths(u):null;},
+        mealOff:fmMealOff,slotOff:fmSlotOff};
+        if(window.__fmLoading){if(cb)(window.__fmCbs=window.__fmCbs||[]).push(cb);return;}
+        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=613';
+        sc.onload=()=>{window.__fmLoading=0;render();if(cb)cb();(window.__fmCbs||[]).forEach(f=>f());window.__fmCbs=[];};
+        sc.onerror=()=>{window.__fmLoading=0;showToast('খাবার মেনু লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};
+        document.head.appendChild(sc);}
+    function renderFoodMenuTab(){if(!window.FOODMENU){loadFoodMenuModule();return'<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">খাবার মেনু লোড হচ্ছে…</div>';}return window.FOODMENU.renderPage();}
+    function menuGoFoodMenu(){sideMenuOpen=false;loadFoodMenuModule(()=>window.FOODMENU.open());setActiveTab('foodmenu');}
+    function fmPdfPageHtml(d){if(!window.FOODMENU){loadFoodMenuModule();return'';}return window.FOODMENU.pdfPageHtml(d);}
     /* fix567: bazar date writable from previous day 20:00 */
     function bazarDateLocked(d) { const p = String(d).split('-').map(Number); return new Date() < new Date(p[0], p[1] - 1, p[2] - 1, 20, 0, 0); }
     function openAdminBazarEditor(dateStr) {
@@ -14212,6 +14230,7 @@ width: 2rem;
                     </div>
                     <div class="meal-pdf-screen-wrap">
                         ${buildMealPdfSheetHtml(dateStr)}
+                        ${fmPdfPageHtml(dateStr)}
                     </div>
                 </div>`;
     }
@@ -14248,11 +14267,11 @@ width: 2rem;
         window.__closePrintOverlay();
         const sh = document.querySelector('.meal-pdf-sheet'); if (!sh) return;
         const st = document.createElement('style'); st.id = 'bl-print-style';
-        st.textContent = '#bl-print-root{position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto}#bl-print-bar{position:fixed;top:10px;left:10px;z-index:2}@page{size:A4 landscape;margin:3mm}@media print{html,body{margin:0!important;overflow:hidden!important;background:#fff!important}body>*{display:none!important}#app{display:none!important}#bl-print-root{display:block!important;position:relative!important;margin:0!important;overflow:hidden;visibility:visible!important}#bl-print-bar{display:none!important}#bl-print-root .meal-pdf-sheet{position:static!important;width:100%;min-width:0;margin:0;visibility:visible!important}#bl-print-root .meal-pdf-sheet *{visibility:visible!important}}';
+        st.textContent = '#bl-print-root{position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto}#bl-print-bar{position:fixed;top:10px;left:10px;z-index:2}@page{size:A4 landscape;margin:3mm}@media print{html,body{margin:0!important;overflow:hidden!important;background:#fff!important}body>*{display:none!important}#app{display:none!important}#bl-print-root{display:block!important;position:relative!important;margin:0!important;overflow:hidden;visibility:visible!important}#bl-print-bar{display:none!important}#bl-print-root .meal-pdf-sheet{position:static!important;width:100%;min-width:0;margin:0;visibility:visible!important}#bl-print-root .meal-pdf-sheet *{visibility:visible!important}#bl-print-root .fm-pdf-sheet{page-break-before:always;break-before:page;position:static!important;width:100%;min-width:0;margin:0;visibility:visible!important}#bl-print-root .fm-pdf-sheet *{visibility:visible!important}}';
         document.head.appendChild(st);
         const r = document.createElement('div'); r.id = 'bl-print-root';
         r.innerHTML = '<div id="bl-print-bar"><button onclick="window.__closePrintOverlay()" style="background:#0F172A;color:#fff;border:none;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:800;cursor:pointer">← ফিরুন</button></div>';
-        r.appendChild(sh.cloneNode(true)); document.body.appendChild(r);
+        r.appendChild(sh.cloneNode(true));const fm=document.querySelector('.fm-pdf-sheet');if(fm)r.appendChild(fm.cloneNode(true));document.body.appendChild(r);
         const a = document.getElementById('app'); if (a) a.style.setProperty('display', 'none', 'important');
         window.addEventListener('afterprint', window.__closePrintOverlay);
         void r.offsetHeight;
@@ -14424,6 +14443,7 @@ width: 2rem;
                         </div>
                         <div class="meal-pdf-screen-wrap">
                             ${buildMealPdfSheetHtml(dateStr)}
+                            ${fmPdfPageHtml(dateStr)}
                         </div>`}
                     </div>
                 </div>`;
@@ -15189,7 +15209,7 @@ width: 2rem;
                     ` : `
                         <div class="space-y-2">
                             ${(isAdmin ? Array.from({length:getBazarDaysInMonth(state.selectedYear,state.selectedMonth)},(_,i)=>{const ds=state.selectedYear+'-'+pad2(state.selectedMonth+1)+'-'+pad2(i+1);return stats.dayLogs.find(x=>x.date===ds)||{__emptyDate:ds};}) : stats.dayLogs).map(item => {
-                        if (item.__emptyDate) return `
+    if (item.__emptyDate) return `
                                     <div class="bazar-log-card rounded-2xl bg-white border border-slate-200/90" style="overflow:hidden${item.__emptyDate===getTodayStr()?';border:2px solid #059669 !important':''}">
                                         <div class="flex items-center justify-between gap-2" style="background:#F1F5F9;padding:3px 10px">
                                             <div class="bazar-log-date font-extrabold text-sm flex items-center gap-1.5 min-w-0" style="color:${bazarDateLocked(item.__emptyDate)?'#94A3B8 !important':'#047857'};flex:1"><span class="flex items-center justify-center shrink-0" style="color:${bazarDateLocked(item.__emptyDate)?'#94A3B8':'#059669'}"><svg style="width:16px;height:16px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span>${formatDateBN(item.__emptyDate)}${todayBadge(item.__emptyDate)}</span><span class="text-xs font-bold" style="color:${bazarDateLocked(item.__emptyDate)?'#94A3B8':'#6B7280'};margin-left:auto">${getWeekdayBN(item.__emptyDate)}</span></div>
@@ -15199,11 +15219,11 @@ width: 2rem;
                                             ${bazarDateLocked(item.__emptyDate)?`<button type="button" disabled style="background:#E5E7EB;color:#94A3B8;border-radius:9999px;padding:7px 16px;font-size:12px;font-weight:800;white-space:nowrap;flex:none;cursor:not-allowed">হিসাব লিখুন</button>`:`<button type="button" data-fn-click="openAdminBazarEditor" data-args-click="s:${item.__emptyDate}" style="background:#059669;color:#fff;border-radius:9999px;padding:7px 16px;font-size:12px;font-weight:800;white-space:nowrap;flex:none">হিসাব লিখুন</button>`}
                                         </div>
                                     </div>`;
-                        const member = item.userId ? getUserById(item.userId) : null;
-                        const budget = Number(item.budget) || 0;
-                        const spent = Number(item.spent) || 0;
-                        const diff = budget - spent;
-                        return `
+    const member = item.userId ? getUserById(item.userId) : null;
+    const budget = Number(item.budget) || 0;
+    const spent = Number(item.spent) || 0;
+    const diff = budget - spent;
+    return `
                                     <div ${isAdmin?`data-daily-item="${item.id}" data-fn-click="toggleDailySelect" data-args-click="s:${item.id}"`:`data-fn-click="openMemberBazarList" data-args-click="s:${item.date}"`} class="bazar-log-card rounded-2xl bg-white border border-slate-200/90" style="overflow:hidden${isAdmin?'':';cursor:pointer'}${item.date===getTodayStr()?';border:2px solid #059669 !important':''}">
                                         <div class="flex items-center justify-between gap-2" style="background:#F1F5F9;padding:3px 10px">
                                             <div class="bazar-log-date font-extrabold text-sm flex items-center gap-1.5 min-w-0" style="color:#047857;flex:1" style="color:#047857"><span class="flex items-center justify-center shrink-0" style="color:#059669"><svg style="width:16px;height:16px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span>${formatDateBN(item.date)}${todayBadge(item.date)}</span><span class="text-xs font-bold" style="color:#6B7280;margin-left:auto">${getWeekdayBN(item.date)}</span></div>
@@ -15232,7 +15252,7 @@ width: 2rem;
                                         </div>
                                     </div>
                                 `;
-                    }).join('')}
+    }).join('')}
                         </div>
                     `}
                 </div>
@@ -15959,7 +15979,7 @@ width: 2rem;
                     ` : `
                         <div class="space-y-3">
                             ${stats.logs.map(item => {
-                        const gasPrice = Number(item.gasPrice) || 0;
+    const gasPrice = Number(item.gasPrice) || 0;
                         const transport = Number(item.transportCost) || 0;
                         const total = Number(item.total) || (gasPrice + transport);
                         return `
@@ -17267,6 +17287,7 @@ width: 2rem;
             { fn: 'menuGoAdminMealCollect', label: 'মিল সংগ্রহ', icon: ICONS.basket, color: '#F59E0B' },
             { fn: 'menuGoMealSheetScan', label: 'মিলশীট ও বাজার স্ক্যান', icon: barcodeIcon, color: '#4F46E5' },
             { fn: 'menuGoMemberCardScan', label: 'মেম্বার কার্ড স্ক্যান', icon: barcodeIcon, color: '#0D9488' },
+            { fn: 'menuGoFoodMenu', label: 'খাবার মেনু', icon: ICONS.utensils, color: '#059669' },
             { fn: 'menuGoAdminAnnouncement', label: 'ঘোষণা', icon: ICONS.bell, color: '#EA580C' },
             { fn: 'menuGoAdminMemberOnline', label: 'মেম্বার অনলাইন অবস্থা', icon: ICONS.users, color: '#DB2777' },
             { fn: 'menuGoAdminIdCards', label: 'আইডি কার্ড', icon: ICONS.download, color: '#0D9488' },
@@ -17291,6 +17312,7 @@ width: 2rem;
             { fn: 'menuGoBazarListPdf', label: 'বাজার PDF', icon: printerIcon, color: '#059669' },
             { fn: 'menuGoMealSheetScan', label: 'মিলশীট ও বাজার স্ক্যান', icon: barcodeIcon, color: '#4F46E5' },
             { fn: 'menuGoAdminFoodQuality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
+            { fn: 'menuGoFoodMenu', label: 'খাবার মেনু', icon: ICONS.utensils, color: '#059669' },
             { fn: 'menuGoAdminAnnouncement', label: 'ঘোষণা', icon: ICONS.bell, color: '#EA580C' },
             { fn: 'menuGoAdminMeeting', label: 'মিটিং ডেট', icon: ICONS.meetingPeople, color: '#9333EA' }
         ];
@@ -22411,6 +22433,7 @@ ${adminPanel ? '' : `
         else if (state.activeTab === 'mealpdf') content = renderAdminMealPdf();
         else if (state.activeTab === 'bazarlist') content = renderBazarListTab(false);
         else if (state.activeTab === 'bazarlistpdf') content = renderBazarListTab(true);
+        else if (state.activeTab === 'foodmenu') content = renderFoodMenuTab();
         else if (state.activeTab === 'groupchat') content = renderGroupChatTab();
         else if (state.activeTab === 'bazar') content = renderAdminBazar();
         else if (state.activeTab === 'other' || state.activeTab === 'bills') content = renderAdminOther();
@@ -26914,6 +26937,7 @@ ${!viewerIsMain || drawerShowSub ? `
                                 </div>
                             </div>
                         </button>
+<button data-fn-click="menuGoFoodMenu" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card"><div class="flex items-center gap-2.5"><span class="shrink-0">${ICONS.utensils}</span><div class="min-w-0"><div class="font-bold text-sm">খাবার মেনু</div><div class="text-[11px] opacity-85 mt-0.5">দৈনিক খাবার মেনু ও হিস্ট্রি</div></div></div></button>
 <button data-fn-click="menuGoBazarListPdf" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--bazarlistpdf">
                             <div class="flex items-center gap-2.5">
                                 <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg></span>
@@ -27448,6 +27472,7 @@ ${drawerShowMain ? `
         menuGoAdminMealHistory: menuGoAdminMealHistory,
         menuGoBazarList: menuGoBazarList,
         menuGoBazarListPdf: menuGoBazarListPdf,
+        menuGoFoodMenu: menuGoFoodMenu,
         setSheetTab: setSheetTab,
         menuGoAdminDueMembers: menuGoAdminDueMembers,
         menuGoAdminMemberAccounts: menuGoAdminMemberAccounts,
