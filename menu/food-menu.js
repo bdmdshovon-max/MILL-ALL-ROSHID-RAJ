@@ -1,4 +1,4 @@
-/* খাবার মেনু (fix619) — lazy-loaded module; bridge: window.__FM
+/* খাবার মেনু (fix620: হেডিং কর্নার বক্সের সঙ্গে মেলানো 22px; fix619) — lazy-loaded module; bridge: window.__FM
    সাব-এডমিন: খাবার মেনু সিলেক্ট + খাবার মেনুর হিস্ট্রি (শুধু নিজের মাস)
    মেইন এডমিন: খাবার অ্যাড / এডিট + খাবার মেনুর হিস্ট্রি (মেম্বারের রিকোয়েস্ট কনফার্ম/ডিলিট)
    মেম্বার: খাবার মেনুর হিস্ট্রি + খাবার মেনু রিকোয়েস্ট (পেন্ডিং, অটোমেটিক অ্যাড হয় না)
@@ -244,7 +244,7 @@ function tabsHtml() {
     return '<div style="display:flex;gap:8px">' + btn(pair[0][0], pair[0][1]) + btn(pair[1][0], pair[1][1]) + '</div>';
 }
 function boxHead(title, sub) {
-    return '<div style="background:#059669;color:#fff;text-align:center;height:60px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px;border-radius:24px 24px 0 0"><div style="font-size:16px;font-weight:800;line-height:1.35">' + title + '</div>' +
+    return '<div style="background:#059669;color:#fff;text-align:center;height:60px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px;border-radius:22px 22px 0 0"><div style="font-size:16px;font-weight:800;line-height:1.35">' + title + '</div>' +
         (sub ? '<div style="font-size:11px;opacity:.9;margin-top:1px;line-height:1.4">' + sub + '</div>' : '') + '</div>';
 }
 function boxWrap(head, body) {
@@ -357,7 +357,7 @@ function addTabHtml() {
             '<button onclick="FOODMENU.confirmRequest(' + idx + ')" style="background:#059669;color:#fff;border:none;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">কনফার্ম করুন</button>' +
             '<button onclick="FOODMENU.delRequest(' + idx + ')" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer">ডিলিট</button></div>';
     }).join('');
-    var head = '<div style="background:#059669;color:#fff;text-align:center;height:60px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px;border-radius:24px 24px 0 0"><div style="font-size:16px;font-weight:800;line-height:1.35">খাবার অ্যাড / এডিট</div>' +
+    var head = '<div style="background:#059669;color:#fff;text-align:center;height:60px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px;border-radius:22px 22px 0 0"><div style="font-size:16px;font-weight:800;line-height:1.35">খাবার অ্যাড / এডিট</div>' +
         '<span style="display:inline-block;background:#FACC15;color:#713F12;font-size:10px;font-weight:800;border-radius:999px;padding:1px 12px;margin-top:2px;line-height:1.4">শুধু মেইন এডমিন</span></div>';
     var body = '<div style="display:flex;gap:8px"><input id="fm-new-item" type="text" placeholder="নতুন খাবারের নাম লিখুন" style="flex:1;min-width:0;height:46px;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 12px;font-size:14px;outline:none">' +
         '<button onclick="FOODMENU.addItemMain()" style="height:46px;background:#059669;color:#fff;border:none;border-radius:14px;padding:0 16px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap">অ্যাড করুন</button></div>' + rows + reqRows +
