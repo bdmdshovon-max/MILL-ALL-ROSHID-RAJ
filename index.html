@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix585-->
+<!--fix586-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -15448,7 +15448,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=585';
+        sc.src = 'bazar/bazar-list.js?v=586';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -15885,6 +15885,9 @@ width: 2rem;
                 </span>`;
         const memberRow = (u) => {
             const selected = selection.includes(u.id);
+            const _pd = (!isDaily && state.bazarDraft && state.bazarDraft.date) || '';
+            const _assigned = _pd ? [...new Set((state.bazarSchedule || []).filter(b => b && b.userId === u.id && b.year === +_pd.slice(0, 4) && b.month === +_pd.slice(5, 7) - 1).map(b => bazarEntryDateStr(b)).filter(d => d.slice(0, 7) === _pd.slice(0, 7)))].sort() : [];
+            const _assignedHtml = _assigned.length ? `<span style="position:absolute;right:73px;top:50%;transform:translateY(-50%);display:flex;gap:6px;pointer-events:none;z-index:1">${_assigned.map(d => `<span style="width:76px;height:26px;box-sizing:border-box;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden"><span style="font-size:6.5px;line-height:1.35;color:#94A3B8;white-space:nowrap">বাজার ডেট দেওয়া হয়েছে</span><span style="font-size:8.5px;line-height:1.3;font-weight:700;color:#1D4ED8;white-space:nowrap">${formatDateBN(d)}</span></span>`).join('')}</span>` : '';
             return `
                     <button type="button" data-fn-click="toggleBazarPickerMember" data-args-click="s:${u.id}"
                         data-search="${escapeHtml((u.name+' '+(u.room||'')+' '+(u.serialNo||'')+' '+String(getMemberSerial(u)||'').padStart(2,'0')).toLowerCase())}" class="cv w-full flex items-center gap-3 p-3 rounded-2xl border ${selected ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left" style="position:relative;overflow:hidden;touch-action:pan-y">
@@ -15893,6 +15896,7 @@ width: 2rem;
                             <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
                             <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}</div>
                         </div>
+                        ${_assignedHtml}
                         ${renderSerialBadge(u)}
                         ${checkHtml(selected)}
                     </button>
