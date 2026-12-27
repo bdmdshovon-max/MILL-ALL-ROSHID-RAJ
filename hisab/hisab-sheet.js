@@ -316,9 +316,9 @@ function scanParse(code){var m=/^(MS|BZ|HS|MH)-(\d{4})(\d{2})(\d{2})(?:-(\d{2}))
 function scanOpen(kind,date,serial){
  if(!scanLink&&B.canDate&&!B.canDate(date)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');return false}
  if(kind==='member'){
-  var u=mhMembers().filter(function(x){return mhSerial(x)===serial})[0];
+  var u=mhAllList().filter(function(x){return mhSerial(x)===serial})[0];
   if(!u){if(B.toast)B.toast('এই সিরিয়ালের মেম্বার পাওয়া যায়নি','error');return false}
-  mhMode='one';mhSelId=u.id;mhQuery='';
+  mhMode='one';mhSelId=u.id;mhQuery='';mhOpen=false;
  }
  if(B.state){B.state.mealPdfDate=date;B.state.bazarListDate=date}
  if(B.ensureMonth)B.ensureMonth(date);
@@ -402,12 +402,20 @@ function renderScanPage(link){
 var mhMode='one',mhQuery='',mhSelId=null,mhLink=false,mhOpen=false;
 var SLOTS=[['lunch','দুপুর'],['dinner','রাত'],['morning','সকাল']];
 function mhMembers(){return (B.members?B.members():[]).filter(function(u){return u&&u.name})}
-function mhSerial(u){var sn=B.serial?B.serial(u):null;return sn==null?0:sn}
+function mhSerial(u){if(u&&u.__blankSerial)return u.__blankSerial;var sn=B.serial?B.serial(u):null;return sn==null?0:sn}
+function mhBlank(sn){return{id:'__blank'+sn,name:'',room:'',mobile:'',avatar:'',__blankSerial:sn}}
+function mhAllList(){
+ var ms=mhMembers(),by={},max=0;
+ ms.forEach(function(u){var sn=mhSerial(u);if(sn>=1){by[sn]=u;if(sn>max)max=sn}});
+ var out=[];for(var i=1;i<=max;i++)out.push(by[i]||mhBlank(i));
+ return out;
+}
 function mhCode(date,u){return 'MH-'+String(date).replace(/-/g,'')+'-'+pad(mhSerial(u))}
 function mhData(u,date){
  var p=parts(date),y=p[0],m=p[1]-1,last=new Date(y,m+1,0).getDate();
  if(B.ensureMonth)B.ensureMonth(date);
- var s=B.summary?B.summary(u.id,y,m):{};
+ var bl=!!(u&&u.__blankSerial);
+ var s=bl?{}:(B.summary?B.summary(u.id,y,m):{});
  var slice=B.slice?B.slice(y,m):{};
  var gasIds={};
  (slice.otherBills||[]).forEach(function(b){if(b&&b.id&&(b.kind==='gas'||String(b.title||'').indexOf('গ্যাস')!==-1))gasIds[b.id]=1});
@@ -442,14 +450,14 @@ function mhData(u,date){
   var gCnt=Math.max(gL,gD),gFee=gCnt*10;
   guestCount+=gCnt;guestFeeDays+=gFee;
   days.push({d:d,date:ds,entry:entry,slots:slots,mealCount:mealCount,mealAmt:mealAmt,
-   guestCount:gCnt,guestFee:gFee,total:mealAmt+gFee,
+   guestCount:gCnt,guestFee:gFee,total:mealAmt+gFee,blank:bl,
    off:entry&&mealCount===0&&gCnt===0,future:ds>todayStr});
  }
  var guest=Number(s.guestExtraTotal)||0;
  var r={user:u,date:date,y:y,m:m,last:last,serial:mhSerial(u),code:mhCode(date,u),
   deposit:Number(s.totalAdded)||0,deposits:deposits,mealBase:Number(s.mealBaseCost)||0,
   gas:gas,other:other,fine:Number(s.fineCost)||0,guest:guest,guestCount:guestCount,
-  days:days,slotTot:slotTot,monthNet:Number(s.monthNet)||0};
+  days:days,slotTot:slotTot,monthNet:Number(s.monthNet)||0,blank:bl};
  r.mealGuest=r.mealBase+r.guest;
  r.total=r.mealGuest+r.gas+r.other+r.fine;
  r.net=r.deposit-r.total;
@@ -542,6 +550,7 @@ function mhDayHtml(day,y,m){
  }
  var ds=pad(day.d)+'.'+pad(m+1)+'.'+y;
  var head='<div class="dt">'+ds+'</div><div class="wd">'+weekday(day.date)+'</div>';
+ if(day.blank)return '<div class="mh-day">'+head+'<div class="mid"></div></div>';
  if(day.off)return '<div class="mh-day mh-off">'+head+'<div class="mid"><div>মিল</div><div>OFF</div></div></div>';
  if(!day.entry){
   return '<div class="mh-day">'+head+'<div class="mid mh-note">'+(day.future?'এখনো তারিখ<br>আসেনি':'এখনো মিল<br>এন্ট্রি হয়নি')+'</div></div>';
@@ -557,7 +566,9 @@ function mhSheetHtml(u,date,pageNo){
  mhInjectCss();
  var r=mhData(u,date),mess=(B.state&&B.state.messName)||'আল-রশিদ ছাত্রাবাস';
  var bc=B.barcode?B.barcode(r.code,'24px'):'';
- var idc=B.idcode?B.idcode(u):'';
+ var bl=!!u.__blankSerial;
+ var idc=bl?'':(B.idcode?B.idcode(u):'');
+ var mv=function(v){return bl?'':money(v)};
  var h='<div class="mh-page">'
   +'<div class="mh-bc">'+bc+'<div class="code">'+r.code+'</div></div>'
   +'<div class="mh-h1">'+esc(mess)+', মালোপাড়া, রাজশাহী</div>'
@@ -572,34 +583,38 @@ function mhSheetHtml(u,date,pageNo){
   +'<div class="mh-mrow"><div class="lb">আইডি নাম্বার :</div><div class="vl">'+esc(idc)+'</div></div>'
   +'</div></div>'
   +'<div class="mh-dep"><div class="mh-dep-main"><div class="mh-dep-head">মিলে টাকা জমা হিসাব</div><div class="mh-dep-grid">'+mhDepBoxes(r)+'</div></div>'
-  +'<div class="mh-dep-total"><div class="t">সর্বমোট জমা</div><div class="n">'+money(r.deposit)+'</div></div></div>'
+  +'<div class="mh-dep-total"><div class="t">সর্বমোট জমা</div><div class="n">'+mv(r.deposit)+'</div></div></div>'
   +'<div class="mh-oth"><div class="mh-oth-box"><div class="mh-oth-head">অন্যান্য + জরিমানা</div>'
   +'<div class="mh-oth-row"><div class="lb">অন্যান্য খরচ :</div><div class="vl">'+(r.other?money(r.other):'')+'</div></div>'
   +'<div class="mh-oth-row"><div class="lb">জরিমানা :</div><div class="vl">'+(r.fine?money(r.fine):'')+'</div></div></div>'
-  +'<div class="mh-oth-total"><div class="lb">সর্বমোট :</div><div class="vl">'+money(r.other+r.fine)+'</div></div></div></div>';
+  +'<div class="mh-oth-total"><div class="lb">সর্বমোট :</div><div class="vl">'+mv(r.other+r.fine)+'</div></div></div></div>';
  h+='<div class="mh-days">'+r.days.slice(0,12).map(function(d){return mhDayHtml(d,r.y,r.m)}).join('')+'</div>';
  h+='<div class="mh-days">'+r.days.slice(12,24).map(function(d){return mhDayHtml(d,r.y,r.m)}).join('')+'</div>';
  var st=r.slotTot;
  h+='<div class="mh-bottom"><div class="mh-bdays">'+r.days.slice(24,31).map(function(d){return mhDayHtml(d,r.y,r.m)}).join('')+'</div>'
   +'<div class="mh-btotal"><div class="hd">সর্বমোট খরচ</div><div class="bd">'
-  +'<div>দুপুর ('+bn(st[0].count)+')&nbsp;&nbsp;&nbsp;: '+money(st[0].amount)+'</div>'
-  +'<div>রাত ('+bn(st[1].count)+')&nbsp;&nbsp;&nbsp;: '+money(st[1].amount)+'</div>'
-  +'<div>সকাল ('+bn(st[2].count)+')&nbsp;&nbsp;&nbsp;: '+money(st[2].amount)+'</div>'
-  +'<div class="ln"></div><div style="font-weight:700">মোট&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: '+money(r.mealBase)+'</div>'
-  +'<div>গেস্ট ('+bn(r.guestCount)+')&nbsp;&nbsp;&nbsp;: '+money(r.guest)+'</div>'
-  +'<div class="ln"></div><div style="font-weight:800">সর্বমোট&nbsp;&nbsp;&nbsp;: '+money(r.mealGuest)+'</div>'
+  +(bl?'<div>দুপুর&nbsp;&nbsp;&nbsp;:</div><div>রাত&nbsp;&nbsp;&nbsp;:</div><div>সকাল&nbsp;&nbsp;&nbsp;:</div>'
+      +'<div class="ln"></div><div style="font-weight:700">মোট&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</div>'
+      +'<div>গেস্ট&nbsp;&nbsp;&nbsp;:</div>'
+      +'<div class="ln"></div><div style="font-weight:800">সর্বমোট&nbsp;&nbsp;&nbsp;:</div>'
+     :'<div>দুপুর ('+bn(st[0].count)+')&nbsp;&nbsp;&nbsp;: '+money(st[0].amount)+'</div>'
+      +'<div>রাত ('+bn(st[1].count)+')&nbsp;&nbsp;&nbsp;: '+money(st[1].amount)+'</div>'
+      +'<div>সকাল ('+bn(st[2].count)+')&nbsp;&nbsp;&nbsp;: '+money(st[2].amount)+'</div>'
+      +'<div class="ln"></div><div style="font-weight:700">মোট&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: '+money(r.mealBase)+'</div>'
+      +'<div>গেস্ট ('+bn(r.guestCount)+')&nbsp;&nbsp;&nbsp;: '+money(r.guest)+'</div>'
+      +'<div class="ln"></div><div style="font-weight:800">সর্বমোট&nbsp;&nbsp;&nbsp;: '+money(r.mealGuest)+'</div>')
   +'</div></div>'
   +'<div class="mh-sum">'
-  +'<div class="mh-sum-row"><div class="lb">সর্বমোট জমা :</div><div class="vl" style="font-weight:800">'+money(r.deposit)+'</div></div>'
-  +'<div class="mh-sum-row"><div class="lb">মিল খরচ (গেস্টসহ) :</div><div class="vl">'+money(r.mealGuest)+'</div></div>'
-  +'<div class="mh-sum-row"><div class="lb">গ্যাস বিল :</div><div class="vl">'+money(r.gas)+'</div></div>'
-  +'<div class="mh-sum-row"><div class="lb">অন্যান্য + জরিমানা :</div><div class="vl">'+money(r.other+r.fine)+'</div></div>'
-  +'<div class="mh-sum-row"><div class="lb">সর্বমোট খরচ :</div><div class="vl" style="font-weight:800">'+money(r.total)+'</div></div>'
-  +'<div class="mh-sum-row"><div class="lb">অবশিষ্ট / বাঁকি :</div><div class="vl"><span class="tag">'+(r.net<0?'(বাঁকি)':'(অবশিষ্ট)')+'</span>'+money(r.net)+'</div></div>'
+  +'<div class="mh-sum-row"><div class="lb">সর্বমোট জমা :</div><div class="vl" style="font-weight:800">'+mv(r.deposit)+'</div></div>'
+  +'<div class="mh-sum-row"><div class="lb">মিল খরচ (গেস্টসহ) :</div><div class="vl">'+mv(r.mealGuest)+'</div></div>'
+  +'<div class="mh-sum-row"><div class="lb">গ্যাস বিল :</div><div class="vl">'+mv(r.gas)+'</div></div>'
+  +'<div class="mh-sum-row"><div class="lb">অন্যান্য + জরিমানা :</div><div class="vl">'+mv(r.other+r.fine)+'</div></div>'
+  +'<div class="mh-sum-row"><div class="lb">সর্বমোট খরচ :</div><div class="vl" style="font-weight:800">'+mv(r.total)+'</div></div>'
+  +'<div class="mh-sum-row"><div class="lb">অবশিষ্ট / বাঁকি :</div><div class="vl">'+(bl?'':'<span class="tag">'+(r.net<0?'(বাঁকি)':'(অবশিষ্ট)')+'</span>'+money(r.net))+'</div></div>'
   +'</div></div></div>';
  return h;
 }
-function mhSelected(){var ms=mhMembers();return ms.filter(function(u){return u.id===mhSelId})[0]||ms[0]||null}
+function mhSelected(){var ms=mhMembers();return mhAllList().filter(function(u){return u.id===mhSelId})[0]||ms[0]||null}
 function mhNorm(v){
  return String(v==null?'':v).normalize('NFC')
   .replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c)})
@@ -649,8 +664,8 @@ function mhMemberRowHtml(u,on,clickable){
  var attr=clickable?' onclick="HISABSHEET.mhSelect(\''+esc(u.id)+'\')"':'';
  return '<'+tag+attr+' style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:'+(on?'#FEF2F2':'#fff')+';border:1.5px solid '+(on?'#DC2626':'#E2E8F0')+';border-radius:14px;padding:10px 14px;'+(clickable?'cursor:pointer;':'')+'box-sizing:border-box">'
   +mhAvatarHtml(u)
-  +'<span style="flex:1;font-size:14px;font-weight:700;color:#0F172A">'+esc(u.name||'')+(on?' <span style="color:#DC2626">✓</span>':'')+'</span>'
-  +'<span style="font-size:12px;color:#64748B;white-space:nowrap">'+esc(mhRoomLabel(u))+' • সিরিয়াল '+pad(mhSerial(u))+'</span></'+tag+'>';
+  +'<span style="flex:1;font-size:14px;font-weight:700;color:#0F172A">'+esc(u.__blankSerial?'ফাঁকা সিরিয়াল':(u.name||''))+(on?' <span style="color:#DC2626">✓</span>':'')+'</span>'
+  +'<span style="font-size:12px;color:#64748B;white-space:nowrap">'+(u.__blankSerial?'':esc(mhRoomLabel(u))+' • ')+'সিরিয়াল '+pad(mhSerial(u))+'</span></'+tag+'>';
 }
 function mhResultsHtml(){
  var sel=mhSelected(),list=mhSearchList();
@@ -692,12 +707,13 @@ function renderMemberPage(link){
  var body='<div class="meal-pdf-screen-only" style="display:flex;gap:12px">'+pill('all','সবার PDF একসাথে')+pill('one','একজনের PDF')+'</div>';
  var sheets='';
  if(mhMode==='all'){
+  var allList=mhAllList();
   body+='<div class="meal-pdf-screen-only" style="background:#FEF2F2;border:1.5px solid #DC2626;border-radius:14px;padding:12px 14px">'
    +'<div style="font-size:15px;font-weight:800;color:#B91C1C">একটাই PDF ফাইলে সবার হিসাব</div>'
-   +'<div style="font-size:12.5px;color:#334155;margin-top:3px;line-height:1.6">সিরিয়াল অনুযায়ী প্রত্যেক মেম্বারের ১ পেজ করে থাকবে — যেমন '+bn(members.length)+' জন মেম্বার হলে এক ফাইলে '+bn(members.length)+' পেজ। আলাদা আলাদা ফাইল হবে না।</div></div>'
+   +'<div style="font-size:12.5px;color:#334155;margin-top:3px;line-height:1.6">০১ থেকে শেষ সিরিয়াল পর্যন্ত প্রতিটা সিরিয়ালের ১ পেজ করে থাকবে — শেষ সিরিয়াল '+bn(allList.length)+' হলে এক ফাইলে '+bn(allList.length)+' পেজ। ফাঁকা সিরিয়ালের পেজ ফাঁকা থাকবে। আলাদা আলাদা ফাইল হবে না।</div></div>'
    +mhControls(date,link)
-   +'<div class="meal-pdf-screen-only" style="text-align:right"><span style="background:#B91C1C;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:4px 12px">পেজ '+bn(1)+' / '+bn(members.length)+'</span></div>';
-  sheets=members.map(function(u){return mhSheetHtml(u,date,mhSerial(u))}).join('');
+   +'<div class="meal-pdf-screen-only" style="text-align:right"><span style="background:#B91C1C;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:4px 12px">পেজ '+bn(1)+' / '+bn(allList.length)+'</span></div>';
+  sheets=allList.map(function(u){return mhSheetHtml(u,date,mhSerial(u))}).join('');
  }else{
   body+='<div id="mh-search-wrap" class="meal-pdf-screen-only"><div style="font-size:13px;font-weight:800;color:#0F172A;margin-bottom:6px">মেম্বার খুঁজুন</div>'
    +'<input id="mh-search" type="text" value="'+esc(mhQuery)+'" placeholder="নাম, রুম বা সিরিয়াল লিখুন" oninput="HISABSHEET.mhSearch(this.value)" onfocus="HISABSHEET.mhSearch(this.value)" style="width:100%;height:44px;border:1.5px solid #CBD5E1;border-radius:12px;padding:0 14px;font-size:14px;box-sizing:border-box;outline:none;background:#fff">'
@@ -751,8 +767,9 @@ function mhDraw(u,date,pageNo,bcImg){
  });
  txt('SERIAL',47,y+18,800,12);txt('NO',47,y+34,800,12);
  txt(pad(r.serial),47,y+52+32,800,26);
- var mrows=[['সদস্য নাম :',u.name||'',700],['রুম নাম্বার :',u.room||'',400],
-  ['মোবাইল নাম্বার :',u.mobile||u.phone||'',400],['আইডি নাম্বার :',B.idcode?B.idcode(u):'',400]];
+ var bl=!!u.__blankSerial;
+ var mrows=[['সদস্য নাম :',bl?'':(u.name||''),700],['রুম নাম্বার :',bl?'':(u.room||''),400],
+  ['মোবাইল নাম্বার :',bl?'':(u.mobile||u.phone||''),400],['আইডি নাম্বার :',bl?'':(B.idcode?B.idcode(u):''),400]];
  mrows.forEach(function(row,i){
   txt(row[0],89,y+i*29+14.5,400,13,'left');
   txt(row[1],195,y+i*29+14.5,row[2],13,'left');
@@ -778,7 +795,7 @@ function mhDraw(u,date,pageNo,bcImg){
  box(tx,y+6,96,104,8,'#fff');
  clipBox(tx,y+6,96,104,8,function(){fillRect(tx,y+6,96,26,'#E5E7EB')});
  txt('সর্বমোট জমা',tx+48,y+6+13,400,12.5);
- txt(money(r.deposit),tx+48,y+6+26+39,800,24);
+ if(!bl)txt(money(r.deposit),tx+48,y+6+26+39,800,24);
  /* অন্যান্য + জরিমানা */
  var ox=901;
  box(ox,y,207,80,10,'#fff');
@@ -794,7 +811,7 @@ function mhDraw(u,date,pageNo,bcImg){
  box(ox,y+88,207,28,9,'#fff');
  clipBox(ox,y+88,207,28,9,function(){fillRect(ox,y+88,133,28,'#E5E7EB')});
  txt('সর্বমোট :',ox+66.5,y+88+14,700,13.5);
- txt(money(r.other+r.fine),ox+133+37,y+88+14,800,13.5);
+ if(!bl)txt(money(r.other+r.fine),ox+133+37,y+88+14,800,13.5);
  y+=116+12;
  /* দিনের বক্স */
  var colW=1093/12,rowH=20+18+132;
@@ -812,6 +829,7 @@ function mhDraw(u,date,pageNo,bcImg){
   line(cx,cy+20,cx+w,cy+20,'#D1D5DB');line(cx,cy+38,cx+w,cy+38,'#333');
   txt(pad(day.d)+'.'+pad(r.m+1)+'.'+r.y,cx+w/2,cy+10,800,12);
   txt(weekday(day.date),cx+w/2,cy+29,400,11.5);
+  if(day.blank)return;
   if(day.off){
    fillRect(cx+1,cy+38,w-2,131,'#F1F5F9');
    txt('মিল',cx+w/2,cy+38+54,400,16);
@@ -841,14 +859,14 @@ function mhDraw(u,date,pageNo,bcImg){
  fillRect(bx2+1,y+1,166,37,'#E5E7EB');line(bx2,y+38,bx2+168,y+38,'#333');
  txt('সর্বমোট খরচ',bx2+84,y+19,800,15);
  var st=r.slotTot,ly2=y+38+17,lh2=19;
- txt('দুপুর ('+bn(st[0].count)+')   : '+money(st[0].amount),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
- txt('রাত ('+bn(st[1].count)+')   : '+money(st[1].amount),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
- txt('সকাল ('+bn(st[2].count)+')   : '+money(st[2].amount),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
+ txt(bl?'দুপুর   :':'দুপুর ('+bn(st[0].count)+')   : '+money(st[0].amount),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
+ txt(bl?'রাত   :':'রাত ('+bn(st[1].count)+')   : '+money(st[1].amount),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
+ txt(bl?'সকাল   :':'সকাল ('+bn(st[2].count)+')   : '+money(st[2].amount),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
  line(bx2+12,ly2-10,bx2+156,ly2-10);ly2+=5;
- txt('মোট         : '+money(r.mealBase),bx2+12,ly2,700,12.5,'left');ly2+=lh2;
- txt('গেস্ট ('+bn(r.guestCount)+')   : '+money(r.guest),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
+ txt(bl?'মোট         :':'মোট         : '+money(r.mealBase),bx2+12,ly2,700,12.5,'left');ly2+=lh2;
+ txt(bl?'গেস্ট   :':'গেস্ট ('+bn(r.guestCount)+')   : '+money(r.guest),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
  line(bx2+12,ly2-10,bx2+156,ly2-10);ly2+=5;
- txt('সর্বমোট   : '+money(r.mealGuest),bx2+12,ly2,800,12.5,'left');
+ txt(bl?'সর্বমোট   :':'সর্বমোট   : '+money(r.mealGuest),bx2+12,ly2,800,12.5,'left');
  /* ছয় সারি */
  var sx=bx2+168+12,sw=1123-15-sx;
  box(sx,y,sw,rowH,10,'#fff');
@@ -856,20 +874,20 @@ function mhDraw(u,date,pageNo,bcImg){
   fillRect(sx,y,sw-104,rowH,'#E5E7EB');
   for(var i=1;i<6;i++)line(sx,y+i*(rowH/6),sx+sw,y+i*(rowH/6),'#D1D5DB');
  });
- var srows=[['সর্বমোট জমা :',money(r.deposit),800],['মিল খরচ (গেস্টসহ) :',money(r.mealGuest),400],
-  ['গ্যাস বিল :',money(r.gas),400],['অন্যান্য + জরিমানা :',money(r.other+r.fine),400],
-  ['সর্বমোট খরচ :',money(r.total),800],['অবশিষ্ট / বাঁকি :',money(r.net),400]];
+ var srows=[['সর্বমোট জমা :',bl?'':money(r.deposit),800],['মিল খরচ (গেস্টসহ) :',bl?'':money(r.mealGuest),400],
+  ['গ্যাস বিল :',bl?'':money(r.gas),400],['অন্যান্য + জরিমানা :',bl?'':money(r.other+r.fine),400],
+  ['সর্বমোট খরচ :',bl?'':money(r.total),800],['অবশিষ্ট / বাঁকি :',bl?'':money(r.net),400]];
  srows.forEach(function(row,i){
   var cy=y+(i+.5)*(rowH/6);
   txt(row[0],sx+sw-104-10,cy,400,13.5,'right');
-  if(i===5)txt(r.net<0?'(বাঁকি)':'(অবশিষ্ট)',sx+sw-104+8,cy,400,10.5,'left','#475569');
+  if(i===5&&!bl)txt(r.net<0?'(বাঁকি)':'(অবশিষ্ট)',sx+sw-104+8,cy,400,10.5,'left','#475569');
   txt(row[1],sx+sw-12,cy,row[2],13.5,'right');
  });
  return c;
 }
 function mhTargets(){
  var date=curDate();
- if(mhMode==='all')return{date:date,list:mhMembers(),name:'AllMemberHisab-'+date+'.pdf'};
+ if(mhMode==='all')return{date:date,list:mhAllList(),name:'AllMemberHisab-'+date+'.pdf'};
  var sel=mhSelected();
  return{date:date,list:sel?[sel]:[],name:sel?'MemberHisab-'+date+'-'+pad(mhSerial(sel))+'.pdf':''};
 }
@@ -935,7 +953,7 @@ function mhPrintFn(){
 }
 
 window.HISABSHEET={
- renderPage:renderPage,renderScanPage:renderScanPage,renderMemberPage:renderMemberPage,sheetHtml:sheetHtml,calc:{rowsData:rowsData,scanParse:scanParse,scanPopup:scanPopup,mhData:mhData,mhSheetHtml:mhSheetHtml,mhDraw:mhDraw,mhSearchList:mhSearchList},
+ renderPage:renderPage,renderScanPage:renderScanPage,renderMemberPage:renderMemberPage,sheetHtml:sheetHtml,calc:{rowsData:rowsData,scanParse:scanParse,scanPopup:scanPopup,mhData:mhData,mhSheetHtml:mhSheetHtml,mhDraw:mhDraw,mhSearchList:mhSearchList,mhAllList:mhAllList,mhTargets:mhTargets},
  setDate:function(v){
   if(!v)return;
   if(!linkMode&&B.canDate&&!B.canDate(v)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');if(B.render)B.render();return}
