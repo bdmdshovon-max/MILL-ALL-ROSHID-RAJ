@@ -4054,8 +4054,8 @@ width: 2rem;
 
 
 
-    const APP_LATEST_VERSION_MEMBER = '2.7';
-    const APP_LATEST_VERSION_ADMIN = '1.9';
+    const APP_LATEST_VERSION_MEMBER = '2.8';
+    const APP_LATEST_VERSION_ADMIN = '2.0';
     const APP_UPDATE_DISMISS_KEY = 'mess_app_update_dismissed_v1';
     function getAppUpdateVariant() {
         try {
@@ -14140,7 +14140,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=591';
+        sc.src = 'bazar/bazar-list.js?v=610';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
