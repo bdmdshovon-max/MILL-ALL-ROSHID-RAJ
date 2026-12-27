@@ -13791,7 +13791,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=641';
+        sc.src = 'bazar/bazar-list.js?v=642';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -13805,7 +13805,7 @@ width: 2rem;
 function menuGoPdfHub() { sideMenuOpen = false; setActiveTab('pdfhub'); }
 function pdfHubGoMeal() { openMealPdfSheet(getTodayStr(), 'pdfhub'); }
 function pdfHubGoBazar() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarPdfReturn = 'hub'; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); loadBazarListModule(); setActiveTab('bazarlistpdf'); }
-function loadHisabModule(){loadBazarListModule();if(window.HISABSHEET||window.__hsLoading)return;window.__hsLoading=1;window.__HS={get state(){return state;},render:render,esc:escapeHtml,barcode:idCardBarcodeSvg,today:getTodayStr,toast:showToast,ensureMonth:ensureCollectMonthLoaded,canDate:d=>!subAdminDateBlocked(d,1),safeDate:d=>subAdminDateBlocked(d,1)?getDefaultDateForMonth(state.selectedYear,state.selectedMonth):d,goTab:t=>setActiveTab(t),sheetTab:t=>setSheetTab(t),decode:decodeBarcodeFromVideo,members:()=>sortMembersBySerial(getApprovedMembers()),serial:getMemberSerial,summary:getMemberMonthSummary,slice:monthArraysOrEmpty,logo:()=>renderMessLogo('w-12 h-12','rounded-2xl'),idcode:memberIdCardCode};const sc=document.createElement('script');sc.src='hisab/hisab-sheet.js?v=641';sc.onload=()=>{window.__hsLoading=0;render();};sc.onerror=()=>{window.__hsLoading=0;showToast('হিসাব শিট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};document.head.appendChild(sc);}
+function loadHisabModule(){loadBazarListModule();if(window.HISABSHEET||window.__hsLoading)return;window.__hsLoading=1;window.__HS={get state(){return state;},render:render,esc:escapeHtml,barcode:idCardBarcodeSvg,today:getTodayStr,toast:showToast,ensureMonth:ensureCollectMonthLoaded,canDate:d=>!subAdminDateBlocked(d,1),safeDate:d=>subAdminDateBlocked(d,1)?getDefaultDateForMonth(state.selectedYear,state.selectedMonth):d,goTab:t=>setActiveTab(t),sheetTab:t=>setSheetTab(t),decode:decodeBarcodeFromVideo,members:()=>sortMembersBySerial(getApprovedMembers()),serial:getMemberSerial,summary:getMemberMonthSummary,slice:monthArraysOrEmpty,logo:()=>renderMessLogo('w-12 h-12','rounded-2xl'),idcode:memberIdCardCode};const sc=document.createElement('script');sc.src='hisab/hisab-sheet.js?v=642';sc.onload=()=>{window.__hsLoading=0;render();};sc.onerror=()=>{window.__hsLoading=0;showToast('হিসাব শিট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};document.head.appendChild(sc);}
 function pdfHubGoHisab(){sideMenuOpen=false;state.hisabReturn='hub';if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getDefaultDateForMonth(state.selectedYear,state.selectedMonth);loadHisabModule();setActiveTab('hisabpdf');}
 function menuGoHisabPdf(){sideMenuOpen=false;state.hisabReturn='home';if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getTodayStr();loadHisabModule();setActiveTab('hisabpdf');}
 function pdfHubGoMember(){sideMenuOpen=false;if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getDefaultDateForMonth(state.selectedYear,state.selectedMonth);loadHisabModule();setActiveTab('memberhisabpdf');} function renderHisabTab(link,scan,member){if(!window.HISABSHEET){loadHisabModule();return '<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">হিসাব শিট লোড হচ্ছে…</div>';}return scan?window.HISABSHEET.renderScanPage(link):member?window.HISABSHEET.renderMemberPage(link):window.HISABSHEET.renderPage(link,state.hisabReturn);}
@@ -13818,7 +13818,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
 <div style="background:#059669;color:#fff;text-align:center;font-size:20px;font-weight:800;border-radius:12px;padding:14px">PDF ডাউনলোড ও প্রিন্ট</div>
 <div style="display:grid;grid-template:1fr 1fr/1fr 1fr;gap:12px;margin-top:14px">${card(link?'data-fn-click="setSheetTab" data-args-click="s:meal"':'data-fn-click="pdfHubGoMeal"', '#059669', 'মিলশিট PDF', 'যেকোনো তারিখের মিলশিট দেখুন ও PDF নিন')}${card(link?'data-fn-click="setSheetTab" data-args-click="s:bazar"':'data-fn-click="pdfHubGoBazar"', '#EA580C', 'বাজার PDF', 'বাজার তালিকার PDF দেখুন ও ডাউনলোড করুন')}${card(link?'data-fn-click="setSheetTab" data-args-click="s:hisab"':'data-fn-click="pdfHubGoHisab"', '#2563EB', 'হিসাব শিট PDF', 'সকল মেম্বারের মাসের হিসাব দেখুন ও PDF ডাউনলোড করুন')}${card(link?'data-fn-click="setSheetTab" data-args-click="s:member"':'data-fn-click="pdfHubGoMember"', '#DC2626', 'মেম্বার হিসাব PDF', 'সবার একসাথে অথবা একজনের পুরো মাসের হিসাব PDF')}</div>
 </div>
-<div style="text-align:center;margin-top:26px"><button data-fn-click="${link?'setSheetTab':'setActiveTab'}" data-args-click="s:${link?'scan':'pdfscan'}" style="background:#7C3AED;color:#fff;border:0;border-radius:10px;width:min(300px,86%);height:40px;padding:0 20px;font-size:14px;font-weight:800;white-space:nowrap;box-shadow:0 4px 14px #7C3AED59"><svg width="16" height="14" viewBox="0 0 16 14" fill="currentColor" style="vertical-align:-2px;margin-right:7px"><path d="M1 0h2v14H1zM5 0h1v14H5zM8 0h3v14H8zM13 0h1v14h-1z"/></svg>PDF স্ক্যান করুন</button></div>
+<div style="text-align:center;margin-top:26px"><button data-fn-click="${link?'setSheetTab':'setActiveTab'}" data-args-click="s:${link?'scan':'pdfscan'}" style="background:#7C3AED;color:#fff;border:0;border-radius:10px;width:min(300px,86%);height:40px;padding:0 20px;font-size:14px;font-weight:800;white-space:nowrap;box-shadow:0 4px 14px #7C3AED59;display:flex;align-items:center;justify-content:center;gap:7px;margin:0 auto"><svg width="16" height="14" viewBox="0 0 16 14" fill="currentColor" style="display:block;flex:none"><path d="M1 0h2v14H1zM5 0h1v14H5zM8 0h3v14H8zM13 0h1v14h-1z"/></svg>PDF স্ক্যান করুন</button></div>
     </div>`;
 }
     /* fix634 */
@@ -26963,7 +26963,7 @@ ${drawerShowMain ? `
         menuGoBazarListPdf: menuGoBazarListPdf,
         menuGoPdfHub: menuGoPdfHub,
         pdfHubGoMeal: pdfHubGoMeal,
-        pdfHubGoBazar: pdfHubGoBazar, pdfHubGoHisab: pdfHubGoHisab, menuGoHisabPdf: menuGoHisabPdf,
+        pdfHubGoBazar: pdfHubGoBazar, pdfHubGoHisab: pdfHubGoHisab, pdfHubGoMember: pdfHubGoMember, menuGoHisabPdf: menuGoHisabPdf,
         menuGoFoodMenu: menuGoFoodMenu,
         setSheetTab: setSheetTab,
         menuGoAdminDueMembers: menuGoAdminDueMembers,
