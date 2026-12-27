@@ -1,4 +1,4 @@
-/* খাবার মেনু (fix627: পেন্ডিং কার্ড ও নতুন খাবারের পপআপে রুম ডাবল লেখা ঠিক (রুম রুমঃ 110 → রুম 110); fix626: নমুনা ৪৮-৫১ — পেন্ডিং মেনু খালি বক্স (কোনো রিকোয়েস্ট আসেনি), ছোট খুলুন/বন্ধ করুন বাটনে বন্ধ অবস্থায় আসবে, দুই বক্সের মাঝে স্পেস বাড়িয়ে পেন্ডিং একটু নিচে, শুধু হেডিংয়ে হলুদ রঙ ব্যাকগ্রাউন্ড সাদা; fix625: নমুনা ৪৪-৪৭ — পেন্ডিং ব্যাজে শুধু ✓ কনফার্ম/✕ বাতিল (ক্যানসেল নয়), মেম্বারের আপনার মেনু কনফার্ম হয়েছে/বাতিল হয়ে গেছে + আজকে আর মেনু পাঠানো যাবে না, কনফার্ম হয়ে গেলে মেম্বার আর পাঠাতে পারবে না, মেম্বার হাতে লিখতে পারবে (হাতে লেখা ব্যাজ, তালিকায় তখনই নয়), পেন্ডিং সিলেক্টে নতুন খাবার থাকলে পপআপ — কনফার্মে মেনু+তালিকায় অ্যাড, বাতিলে দুটোতেই নয়, হিস্ট্রি অপরিবর্তিত; fix624: মেম্বার মেনু পেন্ডিং সিস্টেম নমুনা ৩৫-৩৯ (মেম্বার মেনু করে পাঠাবে, সাব-এডমিন পেন্ডিং বক্স থেকে সেট করে কনফার্ম, বাকিরা ক্যানসেল) + মেনু সেট না হলে হালকা কনফার্ম বাটন + চিকন হলুদ লেখা; fix623: কনফার্ম বাটন (সেভে মিলশীট নয়, কনফার্মে আপডেট) + আগের দিন রাত ৮টার নিয়ম + হিস্ট্রি নমুনা ৩৪; fix622: নমুনা ২৬ — মেনু করার জায়গায় ফিরুন হেডলাইনের ভিতরে বামে ছোট; fix621) — lazy-loaded module; bridge: window.__FM
+/* খাবার মেনু (fix628: পেন্ডিং কার্ডে মেম্বারের প্রোফাইল ছবি (ছবি না থাকলে নামের প্রথম অক্ষর); fix627: পেন্ডিং কার্ড ও নতুন খাবারের পপআপে রুম ডাবল লেখা ঠিক (রুম রুমঃ 110 → রুম 110); fix626: নমুনা ৪৮-৫১ — পেন্ডিং মেনু খালি বক্স (কোনো রিকোয়েস্ট আসেনি), ছোট খুলুন/বন্ধ করুন বাটনে বন্ধ অবস্থায় আসবে, দুই বক্সের মাঝে স্পেস বাড়িয়ে পেন্ডিং একটু নিচে, শুধু হেডিংয়ে হলুদ রঙ ব্যাকগ্রাউন্ড সাদা; fix625: নমুনা ৪৪-৪৭ — পেন্ডিং ব্যাজে শুধু ✓ কনফার্ম/✕ বাতিল (ক্যানসেল নয়), মেম্বারের আপনার মেনু কনফার্ম হয়েছে/বাতিল হয়ে গেছে + আজকে আর মেনু পাঠানো যাবে না, কনফার্ম হয়ে গেলে মেম্বার আর পাঠাতে পারবে না, মেম্বার হাতে লিখতে পারবে (হাতে লেখা ব্যাজ, তালিকায় তখনই নয়), পেন্ডিং সিলেক্টে নতুন খাবার থাকলে পপআপ — কনফার্মে মেনু+তালিকায় অ্যাড, বাতিলে দুটোতেই নয়, হিস্ট্রি অপরিবর্তিত; fix624: মেম্বার মেনু পেন্ডিং সিস্টেম নমুনা ৩৫-৩৯ (মেম্বার মেনু করে পাঠাবে, সাব-এডমিন পেন্ডিং বক্স থেকে সেট করে কনফার্ম, বাকিরা ক্যানসেল) + মেনু সেট না হলে হালকা কনফার্ম বাটন + চিকন হলুদ লেখা; fix623: কনফার্ম বাটন (সেভে মিলশীট নয়, কনফার্মে আপডেট) + আগের দিন রাত ৮টার নিয়ম + হিস্ট্রি নমুনা ৩৪; fix622: নমুনা ২৬ — মেনু করার জায়গায় ফিরুন হেডলাইনের ভিতরে বামে ছোট; fix621) — lazy-loaded module; bridge: window.__FM
    সাব-এডমিন: খাবার মেনু সিলেক্ট + খাবার মেনুর হিস্ট্রি (শুধু নিজের মাস)
    মেইন এডমিন: খাবার অ্যাড / এডিট + খাবার মেনুর হিস্ট্রি (মেম্বারের রিকোয়েস্ট কনফার্ম/ডিলিট)
    মেম্বার: খাবার মেনুর হিস্ট্রি + মেনু করুন (মেনু পাঠালে পেন্ডিং, সাব-এডমিন কনফার্ম করলেই মিলশীটে; কে কে পাঠিয়েছে মেম্বার দেখবে না) + খাবার রিকোয়েস্ট
@@ -411,6 +411,16 @@ function mealOffDay(d) { return B.mealOff ? B.mealOff(d) : false; }
 function slotOff(d, slot) { return B.slotOff ? B.slotOff(d, slot) : mealOffDay(d); }
 
 function togglePending() { pendOpen = !pendOpen; render(); }
+/* পেন্ডিং কার্ডের গোল জায়গায় মেম্বারের প্রোফাইল ছবি; ছবি না থাকলে/লোড না হলে নামের প্রথম অক্ষর */
+function pendingAvatarHtml(e) {
+    var letter = esc(String(e.name || '?').trim().charAt(0) || '?');
+    var us = (B.state && B.state.users) || [];
+    var u = null;
+    for (var i = 0; i < us.length; i++) { if (us[i] && us[i].id === e.uid) { u = us[i]; break; } }
+    var src = u && typeof u.avatar === 'string' ? u.avatar.trim() : '';
+    var img = src ? '<img src="' + esc(src) + '" alt="" style="position:absolute;inset:0;width:34px;height:34px;border-radius:50%;object-fit:cover;display:block" onerror="this.style.display=\'none\'">' : '';
+    return '<span style="position:relative;overflow:hidden;width:34px;height:34px;border-radius:50%;background:#CCFBF1;color:#0F766E;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0">' + letter + img + '</span>';
+}
 function pendingBoxHtml() {
     /* নমুনা ৩৫/৪৮-৫১: সাব-এডমিনের খাবার মেনু বক্সের নিচে স্পেস রেখে পেন্ডিং মেনু — রিকোয়েস্ট না এলে ফাঁকা বক্স, এলে বন্ধ অবস্থায় ছোট খুলুন বাটন; শুধু হেডিংয়ে হলুদ রঙ, ব্যাকগ্রাউন্ড সাদা */
     if (role() !== 'sub' || viewOnly || !canDate(date)) return '';
@@ -439,7 +449,7 @@ function pendingBoxHtml() {
         }).join('');
         return '<div' + (e.status === 'pending' ? ' onclick="FOODMENU.pickMemberMenu(\'' + esc(e.uid).replace(/'/g, "\\'") + '\')" style="cursor:pointer;' : ' style="') +
             'border:1.5px solid ' + (sel ? '#059669' : '#E2E8F0') + ';background:' + (sel ? '#F0FDF4' : '#fff') + ';border-radius:14px;padding:11px 14px;margin-top:8px">' +
-            '<div style="display:flex;align-items:center;gap:9px"><span style="width:34px;height:34px;border-radius:50%;background:#CCFBF1;color:#0F766E;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0">' + esc(String(e.name || '?').trim().charAt(0) || '?') + '</span><span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:800;color:#0F172A">' + esc(e.name || '') + ' <span style="font-size:11px;font-weight:600;color:#94A3B8">• ' + esc(roomText(e.room)) + '</span></span>' +
+            '<div style="display:flex;align-items:center;gap:9px">' + pendingAvatarHtml(e) + '<span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:800;color:#0F172A">' + esc(e.name || '') + ' <span style="font-size:11px;font-weight:600;color:#94A3B8">• ' + esc(roomText(e.room)) + '</span></span>' +
             '<span style="display:block;font-size:11px;color:#94A3B8;margin-top:1px">' + (e.status === 'confirmed' ? 'তার মেনুটা কনফার্ম হয়েছে' : e.status === 'cancelled' ? 'তার মেনুটা নেওয়া হয়নি' : timeBn(e.at) + '-তে পাঠিয়েছেন') + '</span></span>' + badge + '</div>' +
             '<div style="margin-top:5px">' + lines + '</div>' +
             (sel ? '<div style="font-size:11px;font-weight:800;color:#059669;margin-top:5px">✓ এই মেনুটাই এখন উপরে সেট করা আছে</div>' : '') + '</div>';
