@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix629: নমুনা ৯ — মাছ/মাংস থেকে ২টা ও অন্যান্য থেকে ১টা কম (মোট ১১০), সর্বমোট মূল্য টেবিলের নিচে লাগানো, মোট বাজেট/প্রদান/খরচ/অবশিষ্ট পাশাপাশি দুইটা দুইটা বড় বক্স, মিল সংখ্যার পাশে দৈনিক খাবার মেনু (শুধু কনফার্ম করা মেনু); fix612 — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix630: PDF হাব থেকে এলে ← ফিরুন, প্রিন্ট/সেভ আলাদা বাটন; fix629: নমুনা ৯ — মাছ/মাংস থেকে ২টা ও অন্যান্য থেকে ১টা কম (মোট ১১০), সর্বমোট মূল্য টেবিলের নিচে লাগানো, মোট বাজেট/প্রদান/খরচ/অবশিষ্ট পাশাপাশি দুইটা দুইটা বড় বক্স, মিল সংখ্যার পাশে দৈনিক খাবার মেনু (শুধু কনফার্ম করা মেনু); fix612 — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -469,10 +469,15 @@ function renderPdfPage(){
  var date=(B.state&&B.state.bazarListDate)||today();
  if(B.safeDate)date=B.safeDate(date);
  getDraft(date);
- return '<div class="space-y-4"><div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">'
-  +'<button onclick="BAZARLIST.back()" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 border border-slate-600 text-white text-xs font-extrabold shadow-sm">← বাজার তালিকায় ফিরুন</button>'
-  +'<span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm">তারিখঃ <input type="date" value="'+date+'" onchange="BAZARLIST.setDate(this.value)" class="outline-none bg-transparent text-xs font-extrabold text-slate-800"></span>'
-  +'<button onclick="BAZARLIST.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-extrabold shadow-sm" style="background:#0F172A">🖨 প্রিন্ট করুন / PDF সেভ করুন</button></div>'
+ var hub=B.state&&B.state.bazarPdfReturn==='hub';
+ var psBtn=function(bg,fn,d,t){return '<button onclick="BAZARLIST.'+fn+'()" style="width:118px;height:34px;border:none;border-radius:999px;background:'+bg+';color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="'+d+'"/></svg>'+t+'</button>'};
+ return '<div class="space-y-4"><div class="meal-pdf-screen-only">'
+  +'<button onclick="BAZARLIST.back()" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 border border-slate-600 text-white text-xs font-extrabold shadow-sm">'+(hub?'← ফিরুন':'← বাজার তালিকায় ফিরুন')+'</button></div>'
+  +'<div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap"><span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm">তারিখঃ <input type="date" value="'+date+'" onchange="BAZARLIST.setDate(this.value)" class="outline-none bg-transparent text-xs font-extrabold text-slate-800"></span></div>'
+  +'<div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">'
+  +psBtn('#0F172A','printFallback','M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z','প্রিন্ট করুন')
+  +psBtn('#059669','save','M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2','সেভ করুন')
+  +'</div>'
   +'<div style="overflow-x:auto">'+renderSheet(date)+'</div></div>';
 }
 function updateTotalsDom(){
@@ -721,8 +726,8 @@ window.BAZARLIST={
      el.style.display=(!q||(el.getAttribute('data-bl-name')||'').indexOf(q)>-1)?'':'none'});
    document.querySelectorAll('[data-bl-sec]').forEach(function(el){el.style.display=q?'none':''})},
  save:save,
- goPdf:function(){pdfReturn='edit';if(B.goTab)B.goTab('bazarlistpdf')},
- back:function(){if(pdfReturn!=='edit'){view='list';if(B.state)B.state.bazarListOpen=false}pdfReturn='list';if(B.goTab)B.goTab('bazarlist')},
+ goPdf:function(){pdfReturn='edit';if(B.state)B.state.bazarPdfReturn=null;if(B.goTab)B.goTab('bazarlistpdf')},
+ back:function(){if(pdfReturn!=='edit'&&B.state&&B.state.bazarPdfReturn==='hub'){B.state.bazarPdfReturn=null;view='list';B.state.bazarListOpen=false;pdfReturn='list';if(B.goTab)B.goTab('pdfhub');return}if(pdfReturn!=='edit'){view='list';if(B.state)B.state.bazarListOpen=false}pdfReturn='list';if(B.goTab)B.goTab('bazarlist')},
  closePrint:function(){
    var e=document.getElementById('bl-print-style');if(e)e.remove();
    var r=document.getElementById('bl-print-root');if(r)r.remove();
@@ -731,6 +736,7 @@ window.BAZARLIST={
    if(window.__blOldTitle!=null){document.title=window.__blOldTitle;window.__blOldTitle=null}
  },
  print:function(){downloadPdf();},
+ save:function(){downloadPdf();},
  printFallback:function(){
    window.BAZARLIST.closePrint();
    var sheet=document.getElementById('bl-sheet');if(!sheet)return;
