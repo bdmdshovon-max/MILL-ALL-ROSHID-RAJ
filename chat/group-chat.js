@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix601) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix602) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -121,6 +121,7 @@ function postAsMain(text, pop) {
   users().forEach(function (u) { if (u.role === 'admin') admin = u; });
   var who = { id: admin ? admin.id : 'main-admin', name: '', room: '', role: 'main' };
   return transact(function (d) {
+    if (pop && pop.key && d.msgs.some(function (x) { return x.pop && x.pop.key === pop.key; })) return;
     var last = d.msgs[d.msgs.length - 1];
     if (last && last.role === 'main' && last.text === text && Date.now() - last.ts < 120000) return;
     var msg = newMsg(text, who); if (pop) msg.pop = pop; d.msgs.push(msg);
@@ -243,6 +244,7 @@ var POP_CFG = {
   'collect-lunch-end': null, 'collect-dinner-end': null, 'collect-morning-end': null,
   'meal-onoff-start': ['#059669', '#ECFDF5', '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="16.5" cy="12" r="2.6" fill="currentColor" stroke="none"/>'],
   'meal-onoff-end': ['#DC2626', '#FEF2F2', '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="7.5" cy="12" r="2.6" fill="currentColor" stroke="none"/>'],
+  'allday-off': ['#DC2626', '#FEF2F2', '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="7.5" cy="12" r="2.6" fill="currentColor" stroke="none"/>'],
   'vote': ['#D97706', '#FFFBEB', '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>']
 };
 POP_CFG['collect-lunch-end'] = POP_CFG['collect-dinner-end'] = POP_CFG['collect-morning-end'] =
