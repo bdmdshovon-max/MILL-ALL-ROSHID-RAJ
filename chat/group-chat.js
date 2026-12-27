@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix597) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix598) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -14,6 +14,10 @@ var needCapture = true;
 var onlineCount = null, presenceTimer = null, presenceMap = {}, presenceKey = '';
 var lastScrollBottom = true;
 var pushed = false;
+var lastMarkTs = 0;
+try { var _c = JSON.parse(localStorage.getItem('gcCache598') || 'null');
+  if (_c && Array.isArray(_c.msgs)) { data = { msgs: _c.msgs, seen: _c.seen || {} }; loading = false; } } catch (e) {}
+function saveCache() { try { if (data) localStorage.setItem('gcCache598', JSON.stringify({ msgs: data.msgs.slice(-MAX), seen: data.seen })); } catch (e) {} }
 
 function esc(s) { return B.esc ? B.esc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function bn(v) { return B.bn ? B.bn(String(v)) : String(v); }
@@ -41,15 +45,16 @@ function unseenList() {
 /* ---------- ডাটা লোড / রিয়েলটাইম ---------- */
 function ensureListener() {
   if (listening) return;
-  var r = ref();
-  if (!r) { setTimeout(ensureListener, 2000); return; }
+  var r = null;
+  try { r = ref(); } catch (e) { r = null; }
+  if (!r) { setTimeout(ensureListener, 250); return; }
   listening = true;
   r.onSnapshot(function (snap) {
-    data = parseDoc(snap); loading = false; loadErr = false;
+    data = parseDoc(snap); loading = false; loadErr = false; saveCache();
     if (needCapture) { captureUnseen(); }
     paint();
     markSeen();
-  }, function () { loading = false; loadErr = true; paint(); });
+  }, function () { loading = false; if (!data) loadErr = true; paint(); });
 }
 function captureUnseen() {
   needCapture = false;
@@ -60,6 +65,8 @@ function markSeen() {
   var m = me(); if (!m || !data) return;
   var un = unseenList(); if (!un.length) return;
   var maxTs = un[un.length - 1].ts;
+  if (maxTs <= lastMarkTs) return;
+  lastMarkTs = maxTs;
   transact(function (d) { if ((Number(d.seen[m.id]) || 0) < maxTs) d.seen[m.id] = maxTs; });
 }
 function transact(mut) {
@@ -241,8 +248,10 @@ function msgHtml(msg) {
   inner += '<div style="text-align:right;font-size:10px;margin-top:2px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' + timeBn(msg.ts) + '</div>';
   var corner = '';
   if (msg.role === 'sub') {
-    corner = '<span style="position:absolute;top:0;right:0;width:22px;height:22px;background:linear-gradient(to top right,transparent 49%,#7C3AED 50%);border-top-right-radius:' + (own ? '5px' : '17px') + ';pointer-events:none"></span>' +
-      '<span style="position:absolute;top:2px;right:2px;line-height:0;pointer-events:none">' + shieldSvg(9, '#fff') + '</span>';
+    var bw = sel ? 2 : (own ? 0 : 1);
+    var cr = own ? 6 : 18; /* outer curve = bubble outer curve */
+    corner = '<span style="position:absolute;top:-' + bw + 'px;right:-' + bw + 'px;width:22px;height:22px;background:linear-gradient(to top right,transparent 49.5%,#7C3AED 50%);border-top-right-radius:' + cr + 'px;pointer-events:none"></span>' +
+      '<span style="position:absolute;top:' + (2 - bw) + 'px;right:' + (2 - bw) + 'px;line-height:0;pointer-events:none">' + shieldSvg(9, '#fff') + '</span>';
   }
   var dot = isNew ? '<span style="position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#DC2626;border:2px solid #F2F8F4;z-index:2"></span>' : '';
   var check = sel ? '<span style="position:absolute;top:-8px;' + (own ? 'left:-8px' : 'right:-8px') + ';width:20px;height:20px;border-radius:50%;background:#DC2626;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2">✓</span>' : '';
@@ -324,16 +333,19 @@ function paint() {
       body = html;
     }
   }
-  root.innerHTML =
+  var fullHtml =
     '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden">' +
     headerHtml() +
-    '<div id="gc-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch;background-color:#F2F8F4;background-image:url(\'data:image/svg+xml;utf8,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27200%27%20height=%27200%27%20viewBox=%270%200%20200%20200%27%3E%3Cg%20transform=%27translate(8,10)%20scale(1.15)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Cpath%20d=%27M4%205h16v11H9l-5%204z%27/%3E%3Ccircle%20cx=%278.5%27%20cy=%2710.5%27%20r=%27.6%27%20fill=%27%230F766E%27/%3E%3Ccircle%20cx=%2712%27%20cy=%2710.5%27%20r=%27.6%27%20fill=%27%230F766E%27/%3E%3Ccircle%20cx=%2715.5%27%20cy=%2710.5%27%20r=%27.6%27%20fill=%27%230F766E%27/%3E%3C/g%3E%3Cg%20transform=%27translate(62,6)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Cpath%20d=%27M12%203l2.7%205.6%206.1.8-4.5%204.2%201.1%206-5.4-3-5.4%203%201.1-6L3.2%209.4l6.1-.8z%27/%3E%3C/g%3E%3Cg%20transform=%27translate(112,10)%20scale(1.1)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Cpath%20d=%27M5%2019C5%2010%2012%204%2020%204c0%208-6%2015-15%2015z%27/%3E%3Cpath%20d=%27M5%2019c3-6%207-10%2011-12%27/%3E%3C/g%3E%3Cg%20transform=%27translate(160,8)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Cpath%20d=%27M12%206C10%204.5%207%204%204%204v14c3%200%206%20.5%208%202%202-1.5%205-2%208-2V4c-3%200-6%20.5-8%202z%27/%3E%3Cpath%20d=%27M12%206v14%27/%3E%3C/g%3E%3Cg%20transform=%27translate(14,62)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%279%27/%3E%3Cpath%20d=%27M8%2012.5l2.7%202.7L16%209.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(66,58)%20scale(1.15)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Cpath%20d=%27M20%2014.5A8.5%208.5%200%201%201%209.5%204a7%207%200%200%200%2010.5%2010.5z%27/%3E%3C/g%3E%3Cg%20transform=%27translate(118,62)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Cpath%20d=%27M12%2020s-7-4.3-9-8.8A5%205%200%200%201%2012%208a5%205%200%200%201%209%203.2C19%2015.7%2012%2020%2012%2020z%27/%3E%3C/g%3E%3Cg%20transform=%27translate(162,60)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Cpath%20d=%27M6%2016v-5a6%206%200%201%201%2012%200v5l1.5%203h-15z%27/%3E%3Cpath%20d=%27M10%2021a2%202%200%200%200%204%200%27/%3E%3C/g%3E%3Cg%20transform=%27translate(36,112)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Cpath%20d=%27M5%2019C5%2010%2012%204%2020%204c0%208-6%2015-15%2015z%27/%3E%3Cpath%20d=%27M5%2019c3-6%207-10%2011-12%27/%3E%3C/g%3E%3Cg%20transform=%27translate(88,108)%20scale(1.1)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Cpath%20d=%27M4%205h16v11H9l-5%204z%27/%3E%3C/g%3E%3Cg%20transform=%27translate(140,112)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Cpath%20d=%27M12%203l2.7%205.6%206.1.8-4.5%204.2%201.1%206-5.4-3-5.4%203%201.1-6L3.2%209.4l6.1-.8z%27/%3E%3C/g%3E%3Cg%20transform=%27translate(10,160)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Cpath%20d=%27M12%206C10%204.5%207%204%204%204v14c3%200%206%20.5%208%202%202-1.5%205-2%208-2V4c-3%200-6%20.5-8%202z%27/%3E%3Cpath%20d=%27M12%206v14%27/%3E%3C/g%3E%3Cg%20transform=%27translate(62,158)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Cpath%20d=%27M12%2020s-7-4.3-9-8.8A5%205%200%200%201%2012%208a5%205%200%200%201%209%203.2C19%2015.7%2012%2020%2012%2020z%27/%3E%3C/g%3E%3Cg%20transform=%27translate(114,160)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Ccircle%20cx=%2712%27%20cy=%2712%27%20r=%279%27/%3E%3Cpath%20d=%27M8%2012.5l2.7%202.7L16%209.5%27/%3E%3C/g%3E%3Cg%20transform=%27translate(160,156)%20scale(1.1)%27%20fill=%27none%27%20stroke=%27%230F766E%27%20stroke-width=%271.3%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20opacity=%27.13%27%3E%3Cpath%20d=%27M20%2014.5A8.5%208.5%200%201%201%209.5%204a7%207%200%200%200%2010.5%2010.5z%27/%3E%3C/g%3E%3C/svg%3E\');background-size:200px 200px">' + body + '</div>' +
+    '<div id="gc-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch;background-color:#F2F8F4">' + body + '</div>' +
     '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
     '<input id="gc-input" type="text" maxlength="1000" placeholder="মেসেজ লিখুন…" value="' + esc(draft) + '" ' +
     'oninput="GROUPCHAT.setDraft(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();GROUPCHAT.send();}" ' +
     'style="flex:1;min-width:0;border:1.5px solid #CBD5E1;border-radius:999px;padding:11px 17px;font-size:14px;outline:none;font-family:inherit">' +
     '<button type="button" onclick="GROUPCHAT.send()" aria-label="পাঠান" style="width:46px;height:46px;border-radius:50%;background:#059669;color:#fff;border:none;font-size:18px;cursor:pointer;flex-shrink:0;box-shadow:0 3px 10px rgba(5,150,105,.4)">➤</button>' +
     '</div></div>' + delPopupHtml();
+  if (root.__gcHtml === fullHtml && document.getElementById('gc-msgs')) return;
+  root.__gcHtml = fullHtml;
+  root.innerHTML = fullHtml;
   bindPress();
   var box = document.getElementById('gc-msgs');
   if (box) box.scrollTop = lastScrollBottom ? box.scrollHeight : prevScroll;
