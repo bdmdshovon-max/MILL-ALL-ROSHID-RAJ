@@ -13797,7 +13797,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=630';
+        sc.src = 'bazar/bazar-list.js?v=631';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -13822,7 +13822,7 @@ function renderPdfHub() {
 </div>
     </div>`;
 }
-    /* fix630: মিলশিট ও বাজার PDF এক বাটনে, প্রিন্ট/সেভ আলাদা (নমুনা ৮) */
+    /* fix631: লিংকে প্রিন্ট/সেভ আলাদা (নমুনা ৯); fix630: মিলশিট ও বাজার PDF এক বাটনে, প্রিন্ট/সেভ আলাদা (নমুনা ৮) */
     function fmSlotOff(d,slot){const all=collectAllMonthRecordsCached();const m=(all.meals||[]).find(r=>r&&r.date===d&&r.slot===slot);if(!m)return false;const rec=(all.extraMeals||[]).find(r=>r&&r.date===d);const extra=rec?sanitizeExtraMealCount(rec[slot]):0;const anyOn=m.records&&Object.values(m.records).some(Boolean);return !anyOn&&extra===0;}
     function fmMealOff(d){const all=collectAllMonthRecordsCached();const has=MEAL_PDF_SLOTS.some(sk=>(all.meals||[]).some(r=>r&&r.date===d&&r.slot===sk));return has&&MEAL_PDF_SLOTS.every(sk=>fmSlotOff(d,sk));}
     function loadFoodMenuModule(cb){if(window.FOODMENU){if(cb)cb();return;}
@@ -14069,6 +14069,8 @@ function renderPdfHub() {
         }
         if (!isMealSheetUnlocked()) return renderMealSheetGate();
         const dateStr = state.mealPdfDate || getTodayStr();
+        const psB=(bg,at,d,t)=>`<button ${at} style="width:118px;height:34px;border:none;border-radius:999px;background:${bg};color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>${t}</button>`;
+        const pI='M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z',sI='M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2';
         return `
                 <div class="min-h-screen bg-stone-100">
                     <div class="max-w-5xl mx-auto px-4 py-5 space-y-5">
@@ -14090,15 +14092,12 @@ function renderPdfHub() {
                         </div>
                         ${sheetTab === 'bazar' ? `
                         <div class="meal-pdf-screen-only flex items-center justify-center gap-2.5 flex-wrap">
-                            <button onclick="window.BAZARLIST&&BAZARLIST.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-extrabold shadow-sm transition" style="background:#0F172A">🖨 প্রিন্ট করুন / PDF সেভ করুন</button>
+                            ${psB('#0F172A','onclick="window.BAZARLIST&&BAZARLIST.printFallback()"',pI,'প্রিন্ট করুন')}${psB('#059669','onclick="window.BAZARLIST&&BAZARLIST.savePdf()"',sI,'সেভ করুন')}
                         </div>
                         <div style="overflow-x:auto">${window.BAZARLIST ? window.BAZARLIST.renderSheet(dateStr) : (loadBazarListModule(), '<div class="text-center text-sm font-bold text-slate-600 py-8">বাজার তালিকা লোড হচ্ছে…</div>')}</div>
                         ` : `
                         <div class="meal-pdf-screen-only flex items-center justify-center gap-2.5 flex-wrap">
-                            <button data-fn-click="printMealPdfSheet" class="meal-pdf-print-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-extrabold shadow-sm transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                                প্রিন্ট করুন / PDF সেভ করুন
-                            </button>
+                            ${psB('#0F172A','data-fn-click="printMealPdfSheet"',pI,'প্রিন্ট করুন')}${psB('#059669','data-fn-click="printMealPdfSheet"',sI,'সেভ করুন')}
                         </div>
                         <div class="meal-pdf-screen-wrap">
                             ${buildMealPdfSheetHtml(dateStr)}
