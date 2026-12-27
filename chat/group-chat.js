@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix607) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix608) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -65,6 +65,7 @@ function captureUnseen() {
   unseenList().forEach(function (x) { unseenIds[x.id] = 1; });
 }
 function markSeen() {
+  if (B.accessOn && !B.accessOn()) return;
   var m = me(); if (!m || !data) return;
   var un = unseenList(); if (!un.length) return;
   var maxTs = un[un.length - 1].ts;
@@ -367,7 +368,7 @@ function headerHtml() {
       '<button type="button" onclick="GROUPCHAT.askDelete()" style="background:#DC2626;color:#fff;border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:800;cursor:pointer">ডিলিট (' + bn(n) + ')</button></div>' +
       '<button type="button" onclick="GROUPCHAT.selectAll()" style="margin-top:9px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:700;cursor:pointer">সব সিলেক্ট</button></div>';
   }
-  var mm = me(), isMain = canClearAll(mm);
+  var mm = me(), isMain = canClearAll(mm) && !(B.accessOn && !B.accessOn());
   return '<div style="background:#059669;color:#fff;padding:13px 16px;border-radius:0;position:relative">' +
     '<div style="display:flex;align-items:center;gap:10px">' +
     '<button type="button" onclick="GROUPCHAT.goHome()" style="background:none;border:none;color:#fff;font-size:19px;font-weight:800;cursor:pointer;padding:0 2px">←</button>' +
@@ -449,6 +450,32 @@ function paint() {
   var inp = document.getElementById('gc-input');
   var hadFocus = inp && document.activeElement === inp;
   if (inp) draft = inp.value;
+  if (B.accessOn && !B.accessOn()) {
+    var fake = '<div aria-hidden="true" style="filter:blur(6px);opacity:.75;pointer-events:none;padding:18px 13px">' +
+      '<div style="text-align:center;margin-bottom:16px"><span style="background:#E2E8F0;color:transparent;font-size:11px;padding:3px 26px;border-radius:999px">আজ</span></div>' +
+      '<div style="display:flex;gap:8px;margin-bottom:18px"><div style="width:38px;height:38px;border-radius:50%;background:#FDBA74;flex-shrink:0"></div><div style="background:#fff;border-radius:6px 18px 18px 18px;padding:14px;width:62%"><div style="height:11px;background:#CBD5E1;border-radius:6px;margin-bottom:8px"></div><div style="height:11px;background:#E2E8F0;border-radius:6px;width:70%"></div></div></div>' +
+      '<div style="display:flex;justify-content:flex-end;margin-bottom:18px"><div style="background:#059669;border-radius:18px 6px 18px 18px;padding:16px;width:52%"><div style="height:11px;background:rgba(255,255,255,.75);border-radius:6px"></div></div></div>' +
+      '<div style="display:flex;gap:8px;margin-bottom:18px"><div style="width:38px;height:38px;border-radius:50%;background:#FDBA74;flex-shrink:0"></div><div style="background:#fff;border-radius:6px 18px 18px 18px;padding:14px;width:56%"><div style="height:11px;background:#CBD5E1;border-radius:6px;margin-bottom:8px"></div><div style="height:11px;background:#E2E8F0;border-radius:6px;width:60%"></div></div></div>' +
+      '<div style="display:flex;justify-content:flex-end"><div style="background:#059669;border-radius:18px 6px 18px 18px;padding:16px;width:64%"><div style="height:11px;background:rgba(255,255,255,.75);border-radius:6px;margin-bottom:8px"></div><div style="height:11px;background:rgba(255,255,255,.55);border-radius:6px;width:65%"></div></div></div></div>';
+    var lockSvg = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+    var card = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px">' +
+      '<div style="background:#fff;border:1.5px solid #FCA5A5;border-radius:18px;padding:28px 24px;width:100%;max-width:330px;text-align:center;box-shadow:0 14px 38px rgba(15,23,42,.14)">' +
+      '<div style="width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:#FEF2F2;border:1.5px solid #FECACA;display:flex;align-items:center;justify-content:center">' + lockSvg + '</div>' +
+      '<div style="font-size:21px;font-weight:800;color:#DC2626;line-height:1.45">বর্তমান চ্যাট বক্স<br>বন্ধ আছে</div>' +
+      '<div style="font-size:13.5px;color:#475569;line-height:1.7;margin-top:12px">এডমিন চ্যাট চালু করলে<br>আবার SMS দেখা ও করা যাবে।</div>' +
+      '</div></div>';
+    var offHtml = '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden">' +
+      headerHtml() +
+      '<div style="flex:1;min-height:0;position:relative;overflow:hidden;background-color:#F2F8F4">' + fake + card + '</div>' +
+      '<div aria-hidden="true" style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0;filter:blur(4px);opacity:.8;pointer-events:none">' +
+      '<div style="flex:1;border:1.5px solid #CBD5E1;border-radius:999px;padding:11px 17px;font-size:14px;color:#94A3B8">মেসেজ লিখুন…</div>' +
+      '<div style="width:46px;height:46px;border-radius:50%;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">➤</div>' +
+      '</div></div>';
+    if (root.__gcHtml === offHtml) return;
+    root.__gcHtml = offHtml;
+    root.innerHTML = offHtml;
+    return;
+  }
   var body;
   if (loading) body = '<div style="text-align:center;color:#64748B;font-size:13px;font-weight:700;padding:42px 0">মেসেজ লোড হচ্ছে…</div>';
   else if (loadErr) body = '<div style="text-align:center;color:#DC2626;font-size:13px;font-weight:700;padding:42px 16px">মেসেজ আনা যায়নি — ইন্টারনেট সংযোগ দেখুন।</div>';
