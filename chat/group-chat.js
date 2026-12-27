@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix598) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix599) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -224,7 +224,9 @@ function seenLine(msg) {
   Object.keys(data.seen).forEach(function (uid) {
     if (uid === msg.uid || Number(data.seen[uid]) < msg.ts) return;
     var u = userById(uid);
-    if (u && String(u.name || '').trim()) names.push(String(u.name).trim());
+    var nm = (uid === 'main-admin' || (u && (u.role === 'admin' || u.role === 'main'))) ? 'মেইন এডমিন'
+      : (u && String(u.name || '').trim() ? String(u.name).trim() : '');
+    if (nm && names.indexOf(nm) === -1) names.push(nm);
   });
   if (!names.length) return '<div style="text-align:right;font-size:10px;color:#94A3B8;margin-top:2px">✓ কেউ দেখেনি</div>';
   var show = names.slice(0, 3).join(', ') + (names.length > 3 ? ' +' + bn(names.length - 3) : '');
@@ -235,8 +237,9 @@ function msgHtml(msg) {
   var isNew = unseenIds && unseenIds[msg.id] && !own;
   var sel = !!selected[msg.id];
   var bubbleStyle, inner = '';
+  /* সাদা বক্সও সবুজ বক্সের হুবহু একই ডিজাইন (same to same) — শুধু রঙ আলাদা */
   if (own) bubbleStyle = 'background:#059669;color:#fff;border-radius:18px 6px 18px 18px';
-  else bubbleStyle = 'background:#fff;color:#1E293B;border:1px solid #E2E8F0;border-radius:6px 18px 18px 18px';
+  else bubbleStyle = 'background:#fff;color:#1E293B;border:1px solid #E2E8F0;border-radius:18px 6px 18px 18px';
   if (sel) bubbleStyle += ';border:2px solid #DC2626';
   if (msg.role === 'main') {
     inner += '<div style="display:flex;justify-content:flex-end;margin-bottom:3px"><span style="background:#FEF3C7;color:#B45309;font-size:9.5px;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid #FDE68A">মেইন এডমিন</span></div>';
@@ -249,9 +252,10 @@ function msgHtml(msg) {
   var corner = '';
   if (msg.role === 'sub') {
     var bw = sel ? 2 : (own ? 0 : 1);
-    var cr = own ? 6 : 18; /* outer curve = bubble outer curve */
-    corner = '<span style="position:absolute;top:-' + bw + 'px;right:-' + bw + 'px;width:22px;height:22px;background:linear-gradient(to top right,transparent 49.5%,#7C3AED 50%);border-top-right-radius:' + cr + 'px;pointer-events:none"></span>' +
-      '<span style="position:absolute;top:' + (2 - bw) + 'px;right:' + (2 - bw) + 'px;line-height:0;pointer-events:none">' + shieldSvg(9, '#fff') + '</span>';
+    /* কর্নার দুই বক্সেই বাম দিকে, গোল (18px) কোণায় — same to same */
+    var side = 'left';
+    corner = '<span style="position:absolute;top:-' + bw + 'px;' + side + ':-' + bw + 'px;width:22px;height:22px;background:linear-gradient(to top ' + side + ',transparent 49.5%,#7C3AED 50%);border-top-' + side + '-radius:18px;pointer-events:none"></span>' +
+      '<span style="position:absolute;top:' + (2 - bw) + 'px;' + side + ':' + (2 - bw) + 'px;line-height:0;pointer-events:none">' + shieldSvg(9, '#fff') + '</span>';
   }
   var dot = isNew ? '<span style="position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#DC2626;border:2px solid #F2F8F4;z-index:2"></span>' : '';
   var check = sel ? '<span style="position:absolute;top:-8px;' + (own ? 'left:-8px' : 'right:-8px') + ';width:20px;height:20px;border-radius:50%;background:#DC2626;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2">✓</span>' : '';
