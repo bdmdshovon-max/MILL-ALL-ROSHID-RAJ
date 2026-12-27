@@ -15448,7 +15448,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=588';
+        sc.src = 'bazar/bazar-list.js?v=589';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -28065,7 +28065,7 @@ width: 2rem;
         const start = (url, ts) => {
             if (quranPlaying !== key || quranSurah !== n) return;
             let idx = 0, fb = false;
-            const show = () => { quranNow = data[idx][0]; render(); const el = document.getElementById('qayah-' + quranNow); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+            const show = () => { quranNow = data[idx][0]; render(); };
             quranAudio = new Audio(url);
             quranAudio.ontimeupdate = () => { const t = quranAudio.currentTime * 1000; let i = idx; while (i + 1 < ts.length && ts[i + 1] <= t) i++; if (i !== idx) { idx = i; show(); } };
             quranAudio.onended = () => { if (quranPlaying === key) { quranPlaying = ''; quranNow = 0; render(); } };
@@ -28202,12 +28202,12 @@ width: 2rem;
         let body = '';
         if (quranBusy) body = '<div style="padding:26px;text-align:center;color:#0F766E;font-size:14px;font-weight:800">লোড হচ্ছে...</div>';
         else if (quranErr || !quranData) body = `<div style="padding:22px;text-align:center;color:#B91C1C;font-size:13.5px;font-weight:700;line-height:1.8">ইন্টারনেট সংযোগ পাওয়া যায়নি।<br><button type="button" data-fn-click="openQuranSurah" data-args-click="n:${n}" style="margin-top:8px;background:#0F766E;color:#FFFFFF;border:none;border-radius:12px;padding:9px 22px;font-size:13.5px;font-weight:800;cursor:pointer">আবার চেষ্টা করুন</button></div>`;
-        else body = quranData.map((a, i) => { const on = quranNow === a[0]; return `
+        else body = quranData.filter(a => !playingSurah || !quranNow || a[0] === quranNow).map((a, i) => { const on = quranNow === a[0]; return `
             <button type="button" id="qayah-${a[0]}" data-fn-click="playQuranAyah" data-args-click="n:${a[0]}" style="display:block;width:100%;text-align:left;background:${on ? '#A7F3D0' : '#F0FDF9'};border:${on ? '2px' : '1.5px'} solid ${on ? '#059669' : '#A7F3D0'};border-radius:14px;padding:${on ? '9px 11px' : '10px 12px'};margin-bottom:8px;box-sizing:border-box;cursor:pointer">
-                <span style="display:flex;align-items:flex-start;gap:10px"><span style="width:28px;height:28px;border-radius:50%;background:#0F766E;color:#FFFFFF;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">${digitsToBn(i + 1)}</span><span dir="rtl" style="flex:1;text-align:right;font-size:19px;line-height:1.8;color:#111827">${escapeHtml(a[1])}</span></span>
+                <span style="display:flex;align-items:flex-start;gap:10px"><span style="width:28px;height:28px;border-radius:50%;background:#0F766E;color:#FFFFFF;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">${digitsToBn(quranData.indexOf(a) + 1)}</span><span dir="rtl" style="flex:1;text-align:right;font-size:19px;line-height:1.8;color:#111827">${escapeHtml(a[1])}</span></span>
                 <span style="display:block;font-size:13px;line-height:1.7;color:#374151;margin-top:6px">${escapeHtml(a[2])}</span>
                 ${on ? '<span style="display:inline-flex;align-items:center;background:#059669;color:#FFFFFF;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;margin-top:8px">▶ এখন বাজছে</span>' : ''}
-            </button>`; }).join('') + '<div style="text-align:center;font-size:11.5px;color:#6B7280;line-height:1.7;padding-bottom:4px">প্রতিটা আয়াতের আরবি + বাংলা অর্থ, আয়াতে চাপ দিলে সেই আয়াতের তিলাওয়াত</div>';
+            </button>`; }).join('') + (playingSurah && quranNow ? '' : '<div style="text-align:center;font-size:11.5px;color:#6B7280;line-height:1.7;padding-bottom:4px">প্রতিটা আয়াতের আরবি + বাংলা অর্থ, আয়াতে চাপ দিলে সেই আয়াতের তিলাওয়াত</div>');
         return quranSubBox() + `
             <button type="button" data-fn-click="closeQuranSurah" style="background:#111827;color:#FFFFFF;border:none;border-radius:12px;padding:9px 18px;font-size:13.5px;font-weight:800;cursor:pointer;margin-bottom:10px">← সূরার তালিকা</button>
             <div style="background:#FFFFFF;border:1.5px solid #A7F3D0;border-radius:16px;overflow:hidden;box-sizing:border-box">
