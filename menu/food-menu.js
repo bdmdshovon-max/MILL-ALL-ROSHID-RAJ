@@ -1,4 +1,4 @@
-/* খাবার মেনু (fix620: হেডিং কর্নার বক্সের সঙ্গে মেলানো 22px; fix619) — lazy-loaded module; bridge: window.__FM
+/* খাবার মেনু (fix621: বেলা সিলেক্টে ওই দিনের অন্য বেলার ব্যাজ; fix620) — lazy-loaded module; bridge: window.__FM
    সাব-এডমিন: খাবার মেনু সিলেক্ট + খাবার মেনুর হিস্ট্রি (শুধু নিজের মাস)
    মেইন এডমিন: খাবার অ্যাড / এডিট + খাবার মেনুর হিস্ট্রি (মেম্বারের রিকোয়েস্ট কনফার্ম/ডিলিট)
    মেম্বার: খাবার মেনুর হিস্ট্রি + খাবার মেনু রিকোয়েস্ট (পেন্ডিং, অটোমেটিক অ্যাড হয় না)
@@ -286,11 +286,17 @@ function slotEditorHtml() {
     var s = SLOTS.filter(function (x) { return x[0] === editSlot; })[0];
     var all = store.items.slice();
     draftSel.forEach(function (n) { if (all.indexOf(n) === -1) all.push(n); });
+    var dayMenu = store.menus[date] || {};
+    var badgeStyle = { lunch: 'background:#FEF3C7;color:#B45309;border:1px solid #FDE68A', dinner: 'background:#DBEAFE;color:#1D4ED8;border:1px solid #BFDBFE', morning: 'background:#FFEDD5;color:#C2410C;border:1px solid #FED7AA' };
     var rows = all.map(function (name) {
         var on = draftSel.indexOf(name) !== -1;
+        /* নমুনা ২৩: ওই দিনের অন্য বেলায় সেভ করা থাকলে ডান কর্নারে সেই বেলার ব্যাজ (দুই বেলায় থাকলে দুটোই); পরের দিন থাকবে না */
+        var badges = SLOTS.filter(function (x) { return x[0] !== editSlot && (dayMenu[x[0]] || []).indexOf(name) !== -1; }).map(function (x) {
+            return '<span style="' + badgeStyle[x[0]] + ';border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:800;white-space:nowrap;flex-shrink:0">' + x[1] + '</span>';
+        }).join('');
         return '<button onclick="FOODMENU.toggleItem(\'' + esc(name).replace(/'/g, "\\'") + '\')" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid ' + (on ? '#059669' : '#E2E8F0') + ';background:' + (on ? '#ECFDF5' : '#fff') + ';border-radius:14px;padding:11px 14px;min-height:46px;box-sizing:border-box;margin-top:8px;cursor:pointer">' +
             '<span style="width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;' + (on ? 'background:#059669;color:#fff' : 'border:2px solid #CBD5E1;color:transparent') + '">✓</span>' +
-            '<span style="font-size:14px;font-weight:' + (on ? '800' : '600') + ';color:#0F172A">' + esc(name) + '</span></button>';
+            '<span style="flex:1;min-width:0;font-size:14px;font-weight:' + (on ? '800' : '600') + ';color:#0F172A">' + esc(name) + '</span>' + badges + '</button>';
     }).join('');
     var body = '<button onclick="FOODMENU.backSlot()" style="height:34px;background:#0F172A;color:#fff;border:none;border-radius:999px;padding:0 16px;font-size:12px;font-weight:800;cursor:pointer">← ফিরুন</button>' +
         '<div style="font-size:12px;color:#64748B;font-weight:700;margin-top:10px">' + dateBn(date) + ' · ' + weekday(date) + '</div>' + rows +
