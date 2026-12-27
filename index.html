@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix592-->
+<!--fix594-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -3986,7 +3986,7 @@ width: 2rem;
     const SESSION_FLAG_KEY = 'mess_session_v1';
 
 
-    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting', 'balanceaddminus', 'bazarlist', 'bazarlistpdf', 'groupchat'];
+    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting', 'balanceaddminus', 'bazarlist', 'bazarlistpdf', 'groupchat', 'newspaper', 'prayer'];
     const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory', 'idcards', 'membercardscan'];
     const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome', 'myidcard', 'newspaper', 'prayer'];
     const GUEST_MEAL_EXTRA_FEE = 10;
@@ -14049,7 +14049,7 @@ width: 2rem;
 
     /* বাজার তালিকা (fix575) */
     let sheetTab = 'meal';
-    /* fix593: গ্রুপ চ্যাট — lazy module chat/group-chat.js, ডাটা messApp/groupchat */
+    /* fix594: গ্রুপ চ্যাট — lazy module chat/group-chat.js, ডাটা messApp/groupchat */
     function gcBadgeHtml() { const n = window.__gcUnseen || 0; return n > 0 ? `<span data-gc-badge style="background:#DC2626;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center">${n > 99 ? '99+' : n}</span>` : '<span data-gc-badge></span>'; }
     function ensureGcBadge() {
         if (window.__gcBadgeOn || state.groupChatAccess === false) return;
@@ -17260,7 +17260,6 @@ width: 2rem;
             { fn: 'menuGoMealSheetScan', label: 'মিলশীট ও বাজার স্ক্যান', icon: barcodeIcon, color: '#4F46E5' },
             { fn: 'menuGoMemberCardScan', label: 'মেম্বার কার্ড স্ক্যান', icon: barcodeIcon, color: '#0D9488' },
             { fn: 'menuGoAdminAnnouncement', label: 'ঘোষণা', icon: ICONS.bell, color: '#EA580C' },
-            { fn: 'menuGoGroupChat', label: 'গ্রুপ চ্যাট', icon: ICONS.sms, color: '#059669' },
             { fn: 'menuGoAdminMemberOnline', label: 'মেম্বার অনলাইন অবস্থা', icon: ICONS.users, color: '#DB2777' },
             { fn: 'menuGoAdminIdCards', label: 'আইডি কার্ড', icon: ICONS.download, color: '#0D9488' },
             { fn: 'menuGoAdminMemberSerial', label: 'মেম্বার সিরিয়াল', icon: ICONS.users, color: '#0D9488' },
@@ -17285,7 +17284,6 @@ width: 2rem;
             { fn: 'menuGoMealSheetScan', label: 'মিলশীট ও বাজার স্ক্যান', icon: barcodeIcon, color: '#4F46E5' },
             { fn: 'menuGoAdminFoodQuality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
             { fn: 'menuGoAdminAnnouncement', label: 'ঘোষণা', icon: ICONS.bell, color: '#EA580C' },
-            { fn: 'menuGoGroupChat', label: 'গ্রুপ চ্যাট', icon: ICONS.sms, color: '#059669' },
             { fn: 'menuGoAdminMeeting', label: 'মিটিং ডেট', icon: ICONS.meetingPeople, color: '#9333EA' }
         ];
         const starIcon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26 6.6.57-5 4.36 1.5 6.45L12 16.9 5.99 19.64l1.5-6.45-5-4.36 6.6-.57z"/></svg>';
@@ -17315,10 +17313,7 @@ width: 2rem;
         return `
                     ${viewerIsMain ? section('main', 'মেইন অ্যাডমিন বাটন', mainItems, adminHomeMainShortcutsOpen, '#16A34A', '#E7F6EC', starIcon) : ''}
                     ${section('sub', 'সাব-অ্যাডমিন বাটন', subItems, viewerIsMain ? adminHomeSubShortcutsOpen : true, '#9333EA', '#F4EAFE', shieldIcon, !viewerIsMain)}
-                    <button data-fn-click="menuGoAdminEmergencyContacts" data-home-emergency="1"
-                        class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
-                        <span class="text-rose-600">${ICONS.phone}</span> জরুরি যোগাযোগ
-                    </button>`;
+                    ${renderEmergencyContactsButton()}`;
     }
     function renderAdminHome() {
         const viewer = getCurrentUser();
@@ -22408,6 +22403,8 @@ width: 2rem;
         else if (state.activeTab === 'bazarlist') content = renderBazarListTab(false);
         else if (state.activeTab === 'bazarlistpdf') content = renderBazarListTab(true);
         else if (state.activeTab === 'groupchat') content = renderGroupChatTab();
+        else if (state.activeTab === 'newspaper') content = renderMemberNewspaper();
+        else if (state.activeTab === 'prayer') content = renderMemberPrayer();
         else if (state.activeTab === 'bazar') content = renderAdminBazar();
         else if (state.activeTab === 'other' || state.activeTab === 'bills') content = renderAdminOther();
         else if (state.activeTab === 'linkbranding') content = renderAdminLinkBranding();
@@ -22431,7 +22428,7 @@ width: 2rem;
         // মাস-স্কোপ (2026-12-11, সুরক্ষা): বরাদ্দের বাইরের মাসে সাব-অ্যাডমিন
         // কোনো পেজের কনটেন্টই দেখতে পাবেন না — মাসের বার উপরে থাকায় সেখান
         // থেকে বরাদ্দ মাসে ফিরতে পারবেন (বারে শুধু বরাদ্দ মাসই দেখায়)
-        if (subAdmin && state.activeTab !== 'announcement' && state.activeTab !== 'meeting' && state.activeTab !== 'balanceaddminus' && state.activeTab !== 'groupchat' && !isMonthAllocatedForUser(user, state.selectedYear, state.selectedMonth)) {
+        if (subAdmin && state.activeTab !== 'announcement' && state.activeTab !== 'meeting' && state.activeTab !== 'balanceaddminus' && state.activeTab !== 'groupchat' && state.activeTab !== 'newspaper' && state.activeTab !== 'prayer' && !isMonthAllocatedForUser(user, state.selectedYear, state.selectedMonth)) {
             const _noAccessMonths = formatSubAdminMonths(user);
             content = `
                     <div class="bg-white rounded-3xl border p-6 sm:p-8 text-center space-y-3" style="border-color:#DDD6FE">
