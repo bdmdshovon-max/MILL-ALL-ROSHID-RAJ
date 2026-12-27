@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix599) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix600) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -237,24 +237,24 @@ function msgHtml(msg) {
   var isNew = unseenIds && unseenIds[msg.id] && !own;
   var sel = !!selected[msg.id];
   var bubbleStyle, inner = '';
-  /* সাদা বক্সও সবুজ বক্সের হুবহু একই ডিজাইন (same to same) — শুধু রঙ আলাদা */
+  /* সবুজ বক্সের চোখা কর্নার ডান দিকে (আগের ডিজাইন), সাদা বক্সের চোখা কর্নার বাম দিকে — দুটোই একই ডিজাইন */
   if (own) bubbleStyle = 'background:#059669;color:#fff;border-radius:18px 6px 18px 18px';
-  else bubbleStyle = 'background:#fff;color:#1E293B;border:1px solid #E2E8F0;border-radius:18px 6px 18px 18px';
+  else bubbleStyle = 'background:#fff;color:#1E293B;border:1px solid #E2E8F0;border-radius:6px 18px 18px 18px';
   if (sel) bubbleStyle += ';border:2px solid #DC2626';
   if (msg.role === 'main') {
     inner += '<div style="display:flex;justify-content:flex-end;margin-bottom:3px"><span style="background:#FEF3C7;color:#B45309;font-size:9.5px;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid #FDE68A">মেইন এডমিন</span></div>';
   } else if (!own) {
-    inner += '<div style="font-size:12.5px;font-weight:800;color:' + nameColor(msg.uid) + ';line-height:1.3">' + esc(msg.name) +
-      (msg.room ? ' <span style="color:#9CA3AF;font-weight:600;font-size:10.5px">• রুম ' + esc(String(msg.room).replace(/^রুম[ঃ:]?\s*/, '')) + '</span>' : '') + '</div>';
+    inner += '<div style="font-size:12.5px;font-weight:800;color:' + nameColor(msg.uid) + ';line-height:1.15;margin-top:-2px">' + esc(msg.name) +
+      (msg.room ? ' <span style="color:#9CA3AF;font-weight:600;font-size:10.5px"><span style="position:relative;top:2px">•</span> রুম ' + esc(String(msg.room).replace(/^রুম[ঃ:]?\s*/, '')) + '</span>' : '') + '</div>';
   }
   inner += '<div style="font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word">' + esc(msg.text) + '</div>';
   inner += '<div style="text-align:right;font-size:10px;margin-top:2px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' + timeBn(msg.ts) + '</div>';
   var corner = '';
   if (msg.role === 'sub') {
     var bw = sel ? 2 : (own ? 0 : 1);
-    /* কর্নার দুই বক্সেই বাম দিকে, গোল (18px) কোণায় — same to same */
-    var side = 'left';
-    corner = '<span style="position:absolute;top:-' + bw + 'px;' + side + ':-' + bw + 'px;width:22px;height:22px;background:linear-gradient(to top ' + side + ',transparent 49.5%,#7C3AED 50%);border-top-' + side + '-radius:18px;pointer-events:none"></span>' +
+    /* এডমিন কর্নার চোখা দিকেই: সবুজ বক্সে ডান দিকে (আগের মতো), সাদা বক্সে বাম দিকে */
+    var side = own ? 'right' : 'left';
+    corner = '<span style="position:absolute;top:-' + bw + 'px;' + side + ':-' + bw + 'px;width:22px;height:22px;background:linear-gradient(to top ' + side + ',transparent 49.5%,#7C3AED 50%);border-top-' + side + '-radius:6px;pointer-events:none"></span>' +
       '<span style="position:absolute;top:' + (2 - bw) + 'px;' + side + ':' + (2 - bw) + 'px;line-height:0;pointer-events:none">' + shieldSvg(9, '#fff') + '</span>';
   }
   var dot = isNew ? '<span style="position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#DC2626;border:2px solid #F2F8F4;z-index:2"></span>' : '';
