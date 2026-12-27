@@ -13797,7 +13797,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=631';
+        sc.src = 'bazar/bazar-list.js?v=633';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -13822,7 +13822,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
 </div>
     </div>`;
 }
-    /* fix632: লিংক অ্যাপের মতো হাব+এক অ্যাশ বক্স+বার (নমুনা ১৫); fix631: লিংকে প্রিন্ট/সেভ আলাদা */
+    /* fix633 */
     function fmSlotOff(d,slot){const all=collectAllMonthRecordsCached();const m=(all.meals||[]).find(r=>r&&r.date===d&&r.slot===slot);if(!m)return false;const rec=(all.extraMeals||[]).find(r=>r&&r.date===d);const extra=rec?sanitizeExtraMealCount(rec[slot]):0;const anyOn=m.records&&Object.values(m.records).some(Boolean);return !anyOn&&extra===0;}
     function fmMealOff(d){const all=collectAllMonthRecordsCached();const has=MEAL_PDF_SLOTS.some(sk=>(all.meals||[]).some(r=>r&&r.date===d&&r.slot===sk));return has&&MEAL_PDF_SLOTS.every(sk=>fmSlotOff(d,sk));}
     function loadFoodMenuModule(cb){if(window.FOODMENU){if(cb)cb();return;}
@@ -13878,24 +13878,18 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const psBtn = (bg, d, t) => `<button data-fn-click="printMealPdfSheet" style="width:118px;height:34px;border:none;border-radius:999px;background:${bg};color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>${t}</button>`;
         return `
                 <div class="space-y-5">
-                    <div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">
-                        <button data-fn-click="goBackFromMealPdf" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
-                            ${backLabel}
-                        </button>
-                    </div>
-                    <div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm">
-                            তারিখঃ
-                            <input type="date" value="${dateStr}" data-fn-change="setMealPdfDate" data-args-change="tv" class="outline-none bg-transparent text-xs font-extrabold text-slate-800">
-                        </span>
-                    </div>
-                    <div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">
-                        ${psBtn('#0F172A', 'M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z', 'প্রিন্ট করুন')}${psBtn('#059669', 'M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2', 'সেভ করুন')}
-                    </div>
-                    <div class="meal-pdf-screen-wrap">
-                        ${buildMealPdfSheetHtml(dateStr)}
-                        ${fmPdfPageHtml(dateStr)}
-                    </div>
+    <div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">
+        <button data-fn-click="goBackFromMealPdf" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
+            ${backLabel}
+        </button>
+</div><div class="meal-pdf-screen-only" style="font-size:19px;font-weight:800;color:#0F172A">মিলশীট PDF</div><div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap"><span class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm" style="width:178px;height:34px;box-sizing:border-box">তারিখঃ <input type="date" value="${dateStr}" data-fn-change="setMealPdfDate" data-args-change="tv" class="outline-none bg-transparent text-xs font-extrabold text-slate-800" style="width:118px"></span><span class="inline-flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-extrabold shadow-sm" style="width:115px;height:34px;box-sizing:border-box">${getWeekdayBN(dateStr)}</span></div>
+    <div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">
+        ${psBtn('#0F172A', 'M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z', 'প্রিন্ট করুন')}${psBtn('#059669', 'M12 3v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2', 'সেভ করুন')}
+    </div>
+    <div class="meal-pdf-screen-wrap">
+        ${buildMealPdfSheetHtml(dateStr)}
+        ${fmPdfPageHtml(dateStr)}
+    </div>
                 </div>`;
     }
     function openMealPdfSheet(dateStr, returnTo) {
