@@ -14049,7 +14049,7 @@ width: 2rem;
 
     /* বাজার তালিকা (fix575) */
     let sheetTab = 'meal';
-    /* fix592: গ্রুপ চ্যাট — lazy module chat/group-chat.js, ডাটা messApp/groupchat */
+    /* fix593: গ্রুপ চ্যাট — lazy module chat/group-chat.js, ডাটা messApp/groupchat */
     function gcBadgeHtml() { const n = window.__gcUnseen || 0; return n > 0 ? `<span data-gc-badge style="background:#DC2626;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center">${n > 99 ? '99+' : n}</span>` : '<span data-gc-badge></span>'; }
     function ensureGcBadge() {
         if (window.__gcBadgeOn || state.groupChatAccess === false) return;
@@ -14074,14 +14074,14 @@ width: 2rem;
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=592';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=593';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
         sc.onerror = () => { window.__gcLoading = 0; showToast('গ্রুপ চ্যাট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
     }
     function renderGroupChatTab() {
-        if (state.groupChatAccess === false) return '<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">গ্রুপ চ্যাট এক্সেস বন্ধ আছে।</div>';
-        if (!window.GROUPCHAT) { loadGroupChatModule(); return '<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">গ্রুপ চ্যাট লোড হচ্ছে…</div>'; }
+        if (state.groupChatAccess === false) return '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:14px;font-weight:800;color:#475569">গ্রুপ চ্যাট এক্সেস বন্ধ আছে।</div>';
+        if (!window.GROUPCHAT) { loadGroupChatModule(); return '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:14px;font-weight:800;color:#475569">গ্রুপ চ্যাট লোড হচ্ছে…</div>'; }
         return window.GROUPCHAT.renderPage();
     }
     function menuGoGroupChat() { sideMenuOpen = false; if (state.groupChatAccess === false) { showToast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; } loadGroupChatModule(() => window.GROUPCHAT.open()); setActiveTab('groupchat'); }
@@ -27276,6 +27276,7 @@ ${drawerShowMain ? `
             perfSetAppHtml(root, renderAdminPasswordGate());
             return;
         }
+        if (state.activeTab === 'groupchat') { perfSetAppHtml(root, renderGroupChatTab()); return; }
         let _appChanged = true;
         if (isMainAdmin(user)) {
             // মেইন অ্যাডমিন মেম্বার লিংকে ঢুকতেই পারেন না (লগইন/সেশনেই
