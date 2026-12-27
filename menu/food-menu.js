@@ -1,4 +1,4 @@
-/* খাবার মেনু (fix621: বেলা সিলেক্টে ওই দিনের অন্য বেলার ব্যাজ; fix620) — lazy-loaded module; bridge: window.__FM
+/* খাবার মেনু (fix622: নমুনা ২৬ — মেনু করার জায়গায় ফিরুন হেডলাইনের ভিতরে বামে ছোট; fix621) — lazy-loaded module; bridge: window.__FM
    সাব-এডমিন: খাবার মেনু সিলেক্ট + খাবার মেনুর হিস্ট্রি (শুধু নিজের মাস)
    মেইন এডমিন: খাবার অ্যাড / এডিট + খাবার মেনুর হিস্ট্রি (মেম্বারের রিকোয়েস্ট কনফার্ম/ডিলিট)
    মেম্বার: খাবার মেনুর হিস্ট্রি + খাবার মেনু রিকোয়েস্ট (পেন্ডিং, অটোমেটিক অ্যাড হয় না)
@@ -243,8 +243,10 @@ function tabsHtml() {
     };
     return '<div style="display:flex;gap:8px">' + btn(pair[0][0], pair[0][1]) + btn(pair[1][0], pair[1][1]) + '</div>';
 }
-function boxHead(title, sub) {
-    return '<div style="background:#059669;color:#fff;text-align:center;height:60px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px;border-radius:22px 22px 0 0"><div style="font-size:16px;font-weight:800;line-height:1.35">' + title + '</div>' +
+function boxHead(title, sub, back) {
+    /* নমুনা ২৬: শুধু মেনু করার জায়গায় ← ফিরুন হেডলাইনের ভিতরে বাম দিকে ছোট করে, আগের গাঢ় রঙেই */
+    var backBtn = back ? '<button onclick="FOODMENU.backSlot()" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);height:26px;background:#0F172A;color:#fff;border:none;border-radius:999px;padding:0 11px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap">← ফিরুন</button>' : '';
+    return '<div style="position:relative;background:#059669;color:#fff;text-align:center;height:60px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px;border-radius:22px 22px 0 0">' + backBtn + '<div style="font-size:16px;font-weight:800;line-height:1.35">' + title + '</div>' +
         (sub ? '<div style="font-size:11px;opacity:.9;margin-top:1px;line-height:1.4">' + sub + '</div>' : '') + '</div>';
 }
 function boxWrap(head, body) {
@@ -298,8 +300,7 @@ function slotEditorHtml() {
             '<span style="width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;' + (on ? 'background:#059669;color:#fff' : 'border:2px solid #CBD5E1;color:transparent') + '">✓</span>' +
             '<span style="flex:1;min-width:0;font-size:14px;font-weight:' + (on ? '800' : '600') + ';color:#0F172A">' + esc(name) + '</span>' + badges + '</button>';
     }).join('');
-    var body = '<button onclick="FOODMENU.backSlot()" style="height:34px;background:#0F172A;color:#fff;border:none;border-radius:999px;padding:0 16px;font-size:12px;font-weight:800;cursor:pointer">← ফিরুন</button>' +
-        '<div style="font-size:12px;color:#64748B;font-weight:700;margin-top:10px">' + dateBn(date) + ' · ' + weekday(date) + '</div>' + rows +
+    var body = '<div style="font-size:12px;color:#64748B;font-weight:700">' + dateBn(date) + ' · ' + weekday(date) + '</div>' + rows +
         '<div style="display:flex;align-items:center;gap:10px;margin:16px 0 4px"><span style="flex:1;border-top:1px solid #E2E8F0"></span><span style="font-size:11px;color:#94A3B8;font-weight:700">অথবা নিজে লিখুন</span><span style="flex:1;border-top:1px solid #E2E8F0"></span></div>' +
         '<div style="display:flex;gap:8px"><input id="fm-manual" type="text" placeholder="নতুন খাবারের নাম লিখুন" style="flex:1;min-width:0;height:46px;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 12px;font-size:14px;outline:none">' +
         '<button onclick="FOODMENU.addManual()" style="height:46px;background:#059669;color:#fff;border:none;border-radius:14px;padding:0 16px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap">যোগ করুন</button></div>' +
@@ -307,7 +308,7 @@ function slotEditorHtml() {
         '<div style="font-size:10px;color:#94A3B8;font-weight:700">PDF-এ এভাবে আসবে</div>' +
         '<div style="font-size:15px;font-weight:800;color:#0F172A;margin-top:3px">' + (draftSel.length ? esc(menuText(draftSel)) : '—') + '</div></div>' +
         '<button onclick="FOODMENU.saveSlot()" style="width:100%;height:46px;background:#059669;color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;margin-top:14px">সেভ করুন</button>';
-    return boxWrap(boxHead(s[1] + 'র মেনু', 'সেভ করা খাবার থেকে সিলেক্ট করুন'), body);
+    return boxWrap(boxHead(s[1] + 'র মেনু', 'সেভ করা খাবার থেকে সিলেক্ট করুন', true), body);
 }
 function requestTabHtml() {
     var row = function (inner) {
