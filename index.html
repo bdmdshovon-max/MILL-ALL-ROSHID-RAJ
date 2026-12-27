@@ -1733,6 +1733,10 @@ body * { visibility: hidden; }
 .idcard-print-sheet, .idcard-print-sheet * { print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
 .idcard-print-sheet { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 0; }
 .idcard-print-toolbar { display: none !important; }
+.bl-sheet, .bl-sheet * { visibility: visible; }
+.bl-sheet, .bl-sheet * { print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
+#bl-print-root .bl-page { page-break-after: always; break-after: page; }
+#bl-print-bar { display: none !important; }
 }
 .cv, #app .member-card, #app .bazar-log-card { content-visibility: auto; contain-intrinsic-size: auto 64px; }
 #app .member-card { contain-intrinsic-size: auto 52px; }
@@ -14140,7 +14144,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=610';
+        sc.src = 'bazar/bazar-list.js?v=611';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
