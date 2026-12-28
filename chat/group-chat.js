@@ -1,4 +1,4 @@
-/* আলাপ + ইনবক্স (fix688) — lazy-loaded module; bridge: window.__GC
+/* আলাপ + ইনবক্স (fix690) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -66,6 +66,59 @@ function notifyChatOpen(open) {
    লেখা কিছুই বদলায়নি — শুধু আইকনটা ক্লিক করা যায়। বাবল থাকা অবস্থায়
    মেসেজ "দেখা" হয় না, না-পড়া সংখ্যা বাবলের কোণে জমে। */
 var minimized = false, bubbleEl = null, bubbleBadgeEl = null, bubbleXEl = null;
+var nativeBubble = false;
+var popupMode = false, popupWrapEl = null; /* fix690: বাবলে চাপে আলাপ বর্তমান পেজের উপর পপ-আপ */
+function shellStyle() {
+  return popupMode
+    ? 'position:fixed;inset:12px;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;box-shadow:0 18px 50px rgba(15,23,42,.35)'
+    : 'position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden';
+}
+function closePopup() {
+  if (popupWrapEl && popupWrapEl.parentNode) popupWrapEl.parentNode.removeChild(popupWrapEl);
+  popupWrapEl = null; popupMode = false; shellMode = '';
+}
+function openPopupChat() {
+  if (document.getElementById('gc-root') && !popupMode) { hideBubble(); return; } /* আলাপ পেজেই আছে */
+  minimized = false;
+  hideBubble();
+  if (!popupWrapEl) {
+    popupWrapEl = document.createElement('div');
+    popupWrapEl.id = 'gc-popup-wrap';
+    popupWrapEl.style.cssText = 'position:fixed;inset:0;z-index:99989;background:rgba(15,23,42,.45)';
+    popupWrapEl.innerHTML = '<div id="gc-root"></div>';
+    popupWrapEl.addEventListener('click', function (e) { if (e.target === popupWrapEl) minimizeChat(); });
+    document.body.appendChild(popupWrapEl);
+  }
+  popupMode = true;
+  notifyChatOpen(true);
+  ensureListener(); ensureInboxListener(); ensureTyping();
+  ensureHistory();
+  paintDirty = true; needCapture = true; unseenIds = null; wantBottom = true;
+  if (data) captureUnseen();
+  paint();
+  markSeen();
+  if (view === 'dm' && dmPeer) markInboxRead(dmPeer.id);
+} /* fix690: APK-তে নেটিভ ওভারলে বাবল (অ্যাপ কাটলেও থাকে) */
+function nativeShowBubble() {
+  try {
+    if (window.MessAppBridge && window.MessAppBridge.showBubble) {
+      return !!window.MessAppBridge.showBubble(bubbleUnread());
+    }
+  } catch (e) {}
+  return false;
+}
+function nativeHideBubble() {
+  if (!nativeBubble) return;
+  nativeBubble = false;
+  try { if (window.MessAppBridge && window.MessAppBridge.hideBubble) window.MessAppBridge.hideBubble(); } catch (e) {}
+}
+function startBubbleTimer() {
+  if (!bubbleTimer) bubbleTimer = setInterval(function () {
+    if (!minimized) return;
+    if (!me()) { dismissBubble(); return; } /* লগআউট হলে বাবল থাকবে না */
+    updateBubbleBadge();
+  }, 2000);
+}
 var bubbleDrag = null, bubbleTimer = null, suppressPop = false, popBound = false;
 function bubbleUnread() {
   if (B.accessOn && !B.accessOn()) return 0;
@@ -81,8 +134,9 @@ function bubbleUnread() {
   return n;
 }
 function updateBubbleBadge() {
-  if (!bubbleBadgeEl) return;
   var n = bubbleUnread();
+  if (nativeBubble) { try { if (window.MessAppBridge && window.MessAppBridge.setBubbleBadge) window.MessAppBridge.setBubbleBadge(n); } catch (e) {} }
+  if (!bubbleBadgeEl) return;
   bubbleBadgeEl.style.display = n > 0 ? 'flex' : 'none';
   bubbleBadgeEl.textContent = bn(n > 99 ? '99+' : n);
 }
@@ -168,13 +222,10 @@ function showBubble() {
   bubbleEl.style.transform = ''; bubbleEl.style.opacity = '';
   placeBubble(pos.x, pos.y, false);
   updateBubbleBadge();
-  if (!bubbleTimer) bubbleTimer = setInterval(function () {
-    if (!minimized) return;
-    if (!me()) { dismissBubble(); return; } /* লগআউট হলে বাবল থাকবে না */
-    updateBubbleBadge();
-  }, 2000);
+  startBubbleTimer();
 }
 function hideBubble() {
+  nativeHideBubble();
   if (bubbleEl) bubbleEl.style.display = 'none';
   if (bubbleXEl) bubbleXEl.style.display = 'none';
   bubbleDrag = null;
@@ -197,23 +248,26 @@ function minimizeChat() {
   clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false);
   minimized = true;
   notifyChatOpen(false);
-  showBubble();
+  /* fix690: APK হলে নেটিভ বাবল স্ক্রিনে পপ-আপ হয়ে থাকবে (অ্যাপ কাটলেও);
+     অনুমতি না থাকলে/ব্রাউজারে আগের ওয়েব বাবলই দেখাবে। */
+  nativeBubble = nativeShowBubble();
+  if (nativeBubble) { startBubbleTimer(); updateBubbleBadge(); }
+  else showBubble();
   if (pushed) { suppressPop = true; try { history.back(); } catch (e) { suppressPop = false; pushed = false; } }
-  if (B.goHome) B.goHome();
+  /* fix690: পেজ কাটবে না — পপ-আপ হলে শুধু পপ-আপ বন্ধ, নিচের পেজ যেমন ছিল;
+     আলাপ পেজ থেকে হলে আগের পেজে ফিরবে। */
+  if (popupMode) closePopup();
+  else if (B.goBack) B.goBack();
+  else if (B.goHome) B.goHome();
 }
 function reopenChat() {
   if (!minimized) return;
   buzz(30);
-  minimized = false;
-  hideBubble();
-  notifyChatOpen(true);
-  ensureListener(); ensureInboxListener(); ensureTyping();
-  ensureHistory();
-  paintDirty = true; needCapture = true; unseenIds = null; wantBottom = true;
-  if (data) captureUnseen();
-  if (B.goChat) B.goChat(); else if (B.render) B.render();
-  markSeen();
-  if (view === 'dm' && dmPeer) markInboxRead(dmPeer.id);
+  openPopupChat(); /* fix690: ভিতরে নেবে না, বর্তমান পেজের উপর পপ-আপ খুলবে */
+}
+function openFromBubble() { /* fix690: নেটিভ বাবলে চাপ দিলে বর্তমান পেজের উপর পপ-আপ খুলবে */
+  buzz(30);
+  openPopupChat();
 }
 var lastMarkTs = 0;
 try { var _c = JSON.parse(localStorage.getItem('gcCache598') || 'null');
@@ -2352,7 +2406,7 @@ function headerHtml() {
   return '<div style="background:#059669;color:#fff;padding:13px 16px;border-radius:0;position:relative">' +
     '<div style="display:flex;align-items:center;gap:10px">' +
     '<button type="button" onclick="GROUPCHAT.goHome()" style="background:none;border:none;color:#fff;font-size:19px;font-weight:800;cursor:pointer;padding:0 2px">←</button>' +
-    '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><svg data-gc-minimize-icon="1" role="button" aria-label="আলাপ ছোট করুন" onclick="GROUPCHAT.minimizeChat()" width="20" height="20" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;display:block;cursor:pointer;padding:10px;margin:-10px;-webkit-tap-highlight-color:transparent"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg><span style="font-weight:800;font-size:19px;line-height:1.25">আলাপ</span></div>' +
+    '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px"><span data-gc-minimize-icon="1" role="button" aria-label="আলাপ ছোট করুন" onclick="GROUPCHAT.minimizeChat()" style="flex-shrink:0;display:block;width:20px;height:20px;box-sizing:content-box;padding:10px;margin:-10px;cursor:pointer;-webkit-tap-highlight-color:transparent"><svg width="20" height="20" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:block"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg></span><span style="font-weight:800;font-size:19px;line-height:1.25">আলাপ</span></div>' +
     '<div style="font-size:11.5px;color:#D1FAE5;padding-left:28px">আল-রশিদ ছাত্রাবাস - সকল মেম্বার</div></div>' +
     '<button type="button" id="gc-online" onclick="GROUPCHAT.toggleOnlineList(true)" style="background:#fff;color:#059669;border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px">' + onlineBtnDotHtml() + (onlineCount === null ? 'অনলাইন (…)' : 'অনলাইন (' + bn(onlineCount) + ')') + '</button>' +
     (isMain ? '<button type="button" onclick="GROUPCHAT.toggleAdminMenu()" aria-label="আরও" style="background:none;border:none;color:#fff;font-size:20px;font-weight:800;cursor:pointer;padding:0 2px;line-height:1">⋮</button>' : '') +
@@ -2499,15 +2553,15 @@ function paint() {
       '<div style="font-size:21px;font-weight:800;color:#DC2626;line-height:1.45">বর্তমান চ্যাট বক্স<br>বন্ধ আছে</div>' +
       '<div style="font-size:13.5px;color:#475569;line-height:1.7;margin-top:12px">এডমিন চ্যাট চালু করলে<br>আবার SMS দেখা ও করা যাবে।</div>' +
       '</div></div>';
-    var offHtml = '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden">' +
+    var offHtml = '<div style="' + shellStyle() + '">' +
       headerHtml() +
       '<div style="flex:1;min-height:0;position:relative;overflow:hidden;background-color:#F2F8F4">' + fake + card + '</div>' +
       '<div aria-hidden="true" style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0;filter:blur(4px);opacity:.8;pointer-events:none">' +
       '<div style="flex:1;border:1.5px solid #CBD5E1;border-radius:999px;padding:11px 17px;font-size:14px;color:#94A3B8">মেসেজ লিখুন…</div>' +
       '<div style="width:42px;height:42px;border-radius:50%;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + sendIconSvg() + '</div>' +
       '</div></div>';
-    if (shellMode === 'off' && root.__gcHtml === offHtml) { paintDirty = false; return; }
-    shellMode = 'off'; rendered = {}; headerSig = null; popupSig = null; typingSig = null;
+    if (shellMode === 'off:' + popupMode && root.__gcHtml === offHtml) { paintDirty = false; return; }
+    shellMode = 'off:' + popupMode; rendered = {}; headerSig = null; popupSig = null; typingSig = null;
     root.__gcHtml = offHtml;
     root.innerHTML = offHtml;
     paintDirty = false;
@@ -2515,10 +2569,10 @@ function paint() {
   }
   /* fix609: খোলস (হেডার/মেসেজ জায়গা/ইনপুট) একবারই বানানো হয়; পরে শুধু
      বদলানো অংশ বদলায় — স্ক্রলের জায়গা আর গতি কখনো নষ্ট হয় না। */
-  if (shellMode !== 'on:' + view || !document.getElementById('gc-msgs')) {
-    shellMode = 'on:' + view; rendered = {}; headerSig = null; popupSig = null; typingSig = null; mentionSig = null;
+  if (shellMode !== 'on:' + view + ':' + popupMode || !document.getElementById('gc-msgs')) {
+    shellMode = 'on:' + view + ':' + popupMode; rendered = {}; headerSig = null; popupSig = null; typingSig = null; mentionSig = null;
     root.innerHTML =
-      '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden">' +
+      '<div style="' + shellStyle() + '">' +
       '<div id="gc-header"></div>' +
       '<style>@keyframes gcPtrSpin{to{transform:rotate(360deg)}}@keyframes gcTypingDot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}@keyframes gcOnlinePulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}70%{box-shadow:0 0 0 6px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}[data-gc-emoji-scroll]::-webkit-scrollbar{display:none}</style>' +
       '<div id="gc-ptr" style="height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:#F2F8F4;transition:height .15s"><div style="width:26px;height:26px;border-radius:50%;border:3px solid #A7F3D0;border-top-color:#059669;opacity:0;box-sizing:border-box"></div></div>' +
@@ -2652,6 +2706,13 @@ function exitChat() { /* fix676: কার্ডের বাটনেও এক
   if (showOnlineList) setOnlineList(false); if (rec) cancelRec(true); if (playState.id) stopPlayback();
   clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false);
   reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {};
+  if (popupMode) { /* fix690: পপ-আপ বন্ধ, নিচের পেজেই থাকবে */
+    var pa2 = pendingAction; pendingAction = null;
+    if (pushed) { suppressPop = true; try { history.back(); } catch (e) { suppressPop = false; pushed = false; } }
+    closePopup();
+    if (pa2 && B.goAction) B.goAction(pa2);
+    return;
+  }
   if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } }
   var pa = pendingAction; pendingAction = null;
   if (pa && B.goAction) B.goAction(pa); else if (B.goHome) B.goHome();
@@ -2672,11 +2733,12 @@ function ensureHistory() {
     if (showDelPopup || showConfirmPopup || selectMode || editId) { showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; editId = null; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paint(); return; }
     if (view === 'dm') { try { history.pushState({ gc: 1 }, ''); } catch (e) {} switchView('inbox'); return; }
     if (view === 'inbox') { try { history.pushState({ gc: 1 }, ''); } catch (e) {} switchView('group'); return; }
-    pushed = false; notifyChatOpen(false); selectMode = false; selected = {}; var pa = pendingAction; pendingAction = null; if (pa && B.goAction) B.goAction(pa); else if (B.goHome) B.goHome();
+    pushed = false; notifyChatOpen(false); selectMode = false; selected = {}; var pa = pendingAction; pendingAction = null; if (popupMode) { closePopup(); if (pa && B.goAction) B.goAction(pa); } else if (pa && B.goAction) B.goAction(pa); else if (B.goHome) B.goHome();
   });
 }
 window.GROUPCHAT = {
   renderPage: function () {
+    if (popupMode) closePopup();
     if (minimized) { minimized = false; hideBubble(); } /* fix688: আলাপ পেজ দেখা মানেই বাবল নয় */
     notifyChatOpen(true);
     ensureListener(); ensureInboxListener(); fetchPresence(); ensureCountdownTimer(); ensureTyping();
@@ -2684,7 +2746,7 @@ window.GROUPCHAT = {
     setTimeout(schedulePaint, 0); /* fix645: মূল render-ও schedulePaint পথে — স্ক্রল চললে জমে থাকবে */
     return '<div id="gc-root"></div>';
   },
-  open: function () { minimized = false; hideBubble(); notifyChatOpen(true); ensureTyping(); ensureInboxListener(); if (showOnlineList) setOnlineList(false); showPollForm = false; photoViewId = null; reactBarId = null; replyTo = null; mentionQuery = null; mentionStart = -1; if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } shellMode = ''; } paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
+  open: function () { if (popupMode) closePopup(); minimized = false; hideBubble(); notifyChatOpen(true); ensureTyping(); ensureInboxListener(); if (showOnlineList) setOnlineList(false); showPollForm = false; photoViewId = null; reactBarId = null; replyTo = null; mentionQuery = null; mentionStart = -1; if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } shellMode = ''; } paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
     ensureHistory(); },
   toggleOnlineList: setOnlineList, setInboxQuery: setInboxQuery, openInbox: openInbox, openGroup: openGroup, openDm: openDm, backToInbox: backToInbox, pickMention: pickMention, setReply: setReply, cancelReply: cancelReply, goReply: goReply,
   send: send, sendEmoji: sendEmoji, pickPhoto: pickPhoto, onPhotoFile: onPhotoFile, openPhoto: openPhoto, closePhoto: closePhoto, openPoll: openPoll, closePoll: closePoll, setPollQ: setPollQ, setPollOpt: setPollOpt, addPollOpt: addPollOpt, removePollOpt: removePollOpt, sendPoll: sendPoll, votePoll: votePoll, toggleEmojiPanel: toggleEmojiPanel, closeEmojiPanel: closeEmojiPanel, tapMsg: tapMsg, togglePlay: togglePlay, cancelRec: cancelRec, togglePauseRec: togglePauseRec, toggleOnce: toggleOnce, sendRec: sendRec, setReact: setReact, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
@@ -2696,9 +2758,9 @@ window.GROUPCHAT = {
   closeClear: function () { showClearPopup = false; paint(); }, doClearAll: doClearAll,
   closeDel: function () { longPressed = false; showDelPopup = false; showConfirmPopup = false; if (!selectMode) selected = {}; paint(); },
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
-  goHome: function () { exitChat(); }, minimizeChat: minimizeChat, reopenChat: reopenChat, dismissBubble: dismissBubble,
+  goHome: function () { exitChat(); }, minimizeChat: minimizeChat, reopenChat: reopenChat, dismissBubble: dismissBubble, openFromBubble: openFromBubble,
   cardAction: function (a, ev) { if (ev) { ev.stopPropagation(); } if (selectMode) return; buzz(30); pendingAction = a; exitChat(); },
   setDraft: function (v) { draft = v; noteTyping(v); updateMention(v); },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: false, phase: rec.phase, started: !!rec.started, released: !!rec.released, once: rec.once, paused: !!rec.pauseAt, hasBlob: !!(rec.blob && rec.blob.size) } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, closeEmojiPanel: closeEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, releaseRec: releaseRec, stopRecToPreview: stopRecToPreview, sendRec: sendRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; }, mentionListHtml: mentionListHtml, mentionListData: mentionListData, mentionLineHtml: mentionLineHtml, mentionsForSend: mentionsForSend, updateMention: updateMention, pickMention: pickMention, paintMention: paintMention, mentionState: function () { return { q: mentionQuery, start: mentionStart, picks: mentionPicks.slice(), draft: draft }; }, pollInnerHtml: pollInnerHtml, pollFormHtml: pollFormHtml, plusSvg: plusSvg, myVote: myVote, pollState: function () { return { show: showPollForm, q: pollQ, opts: pollOpts.slice() }; }, setPoll: function (show, q, opts) { showPollForm = !!show; if (q !== undefined) pollQ = q; if (opts) pollOpts = opts.slice(); }, setMention: function (q, picks) { mentionQuery = q; mentionStart = 0; if (picks) mentionPicks = picks; }, viewState: function () { return { view: view, peer: dmPeer && dmPeer.id, unread: inboxUnreadTotal() }; }, tabsHtml: tabsHtml, inboxSearchHtml: inboxSearchHtml, inboxListHtml: inboxListHtml, inboxListData: inboxListData, setInboxQuery: setInboxQuery, inboxQuery: function () { return inboxQuery; }, groupUnreadTotal: groupUnreadTotal, inboxUnreadTotal: inboxUnreadTotal, setGroupData: function (d) { groupData = d; if (view === 'group') data = d; }, setInboxIndex: function (o) { inboxIndex = o; }, switchView: switchView, dmDocId: dmDocId, photoInnerHtml: photoInnerHtml, photoViewerHtml: photoViewerHtml, photoSvg: photoSvg, compressPhoto: compressPhoto, sendPhotoData: sendPhotoData, photoState: function () { return { view: photoViewId, cached: Object.keys(photoCache) }; }, popCardHtml: popCardHtml, popActionFor: popActionFor, pendingAction: function () { return pendingAction; }, threadSnippet: threadSnippet, setPhotoCache: function (k, v) { if (v) photoCache[k] = v; else delete photoCache[k]; }, setPhotoView: function (id) { photoViewId = id; }, setView: function (v) { view = v; }, bubbleState: function () { return { minimized: minimized, shown: !!(bubbleEl && bubbleEl.style.display !== 'none'), badge: bubbleBadgeEl ? bubbleBadgeEl.textContent : null, badgeShown: !!(bubbleBadgeEl && bubbleBadgeEl.style.display !== 'none'), xShown: !!(bubbleXEl && bubbleXEl.style.display !== 'none') }; }, bubbleUnread: bubbleUnread, updateBubbleBadge: updateBubbleBadge, markSeen: markSeen, minimizeChat: minimizeChat, reopenChat: reopenChat, dismissBubble: dismissBubble, setGroupSeen: function (o) { if (groupData) groupData.seen = o; } }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: false, phase: rec.phase, started: !!rec.started, released: !!rec.released, once: rec.once, paused: !!rec.pauseAt, hasBlob: !!(rec.blob && rec.blob.size) } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, closeEmojiPanel: closeEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, releaseRec: releaseRec, stopRecToPreview: stopRecToPreview, sendRec: sendRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; }, mentionListHtml: mentionListHtml, mentionListData: mentionListData, mentionLineHtml: mentionLineHtml, mentionsForSend: mentionsForSend, updateMention: updateMention, pickMention: pickMention, paintMention: paintMention, mentionState: function () { return { q: mentionQuery, start: mentionStart, picks: mentionPicks.slice(), draft: draft }; }, pollInnerHtml: pollInnerHtml, pollFormHtml: pollFormHtml, plusSvg: plusSvg, myVote: myVote, pollState: function () { return { show: showPollForm, q: pollQ, opts: pollOpts.slice() }; }, setPoll: function (show, q, opts) { showPollForm = !!show; if (q !== undefined) pollQ = q; if (opts) pollOpts = opts.slice(); }, setMention: function (q, picks) { mentionQuery = q; mentionStart = 0; if (picks) mentionPicks = picks; }, viewState: function () { return { view: view, peer: dmPeer && dmPeer.id, unread: inboxUnreadTotal() }; }, tabsHtml: tabsHtml, inboxSearchHtml: inboxSearchHtml, inboxListHtml: inboxListHtml, inboxListData: inboxListData, setInboxQuery: setInboxQuery, inboxQuery: function () { return inboxQuery; }, groupUnreadTotal: groupUnreadTotal, inboxUnreadTotal: inboxUnreadTotal, setGroupData: function (d) { groupData = d; if (view === 'group') data = d; }, setInboxIndex: function (o) { inboxIndex = o; }, switchView: switchView, dmDocId: dmDocId, photoInnerHtml: photoInnerHtml, photoViewerHtml: photoViewerHtml, photoSvg: photoSvg, compressPhoto: compressPhoto, sendPhotoData: sendPhotoData, photoState: function () { return { view: photoViewId, cached: Object.keys(photoCache) }; }, popCardHtml: popCardHtml, popActionFor: popActionFor, pendingAction: function () { return pendingAction; }, threadSnippet: threadSnippet, setPhotoCache: function (k, v) { if (v) photoCache[k] = v; else delete photoCache[k]; }, setPhotoView: function (id) { photoViewId = id; }, setView: function (v) { view = v; }, bubbleState: function () { return { minimized: minimized, native: nativeBubble, popup: popupMode, shown: !!(bubbleEl && bubbleEl.style.display !== 'none'), badge: bubbleBadgeEl ? bubbleBadgeEl.textContent : null, badgeShown: !!(bubbleBadgeEl && bubbleBadgeEl.style.display !== 'none'), xShown: !!(bubbleXEl && bubbleXEl.style.display !== 'none') }; }, bubbleUnread: bubbleUnread, updateBubbleBadge: updateBubbleBadge, markSeen: markSeen, minimizeChat: minimizeChat, reopenChat: reopenChat, dismissBubble: dismissBubble, setGroupSeen: function (o) { if (groupData) groupData.seen = o; } }
 };
 })();
