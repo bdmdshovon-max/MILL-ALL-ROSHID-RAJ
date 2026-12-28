@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix655) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix656) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -28,6 +28,10 @@ var pushed = false;
    মেম্বার map ও seen তালিকা প্রতি paint-এ একবারই বানানো হয়। */
 var paintDirty = true, lastAccess = null, lastPresenceAt = 0, paintCount = 0;
 var usersMap = null, seenEntries = null, seenEntriesFor = null;
+/* fix656: টাইপিং ডট — আলাদা হালকা ডকুমেন্ট messApp/grouptyping {uid: সময়};
+   মূল চ্যাট ডাটা ছোঁয়া হয় না, পুরো চ্যাট আবার আঁকা হয় না। */
+var typingMap = {}, typingListening = false, typingSig = null, typingTimer = null;
+var lastTypingSentAt = 0, typingIdleTimer = null, iAmTyping = false;
 function notifyChatOpen(open) {
   try { if (window.MessAppBridge && window.MessAppBridge.setChatOpen) window.MessAppBridge.setChatOpen(!!open); } catch (e) {}
 }
@@ -215,6 +219,86 @@ function fetchPresence() {
   } catch (e) {}
 }
 
+/* ---------- fix656: টাইপিং ডট ডট ---------- */
+function typingRef() { return B.cloudRef ? B.cloudRef('grouptyping') : null; }
+function sendTyping(on) {
+  var m = me(); if (!m) return;
+  if (B.accessOn && !B.accessOn()) return;
+  var now = Date.now();
+  if (on && now - lastTypingSentAt < 2500) return; /* হালকা: ২.৫ সেকেন্ডে একবারের বেশি নয় */
+  lastTypingSentAt = on ? now : 0;
+  iAmTyping = !!on;
+  try {
+    var r = typingRef(); if (!r) return;
+    var patch = {}; patch[m.id] = on ? now : 0;
+    var pr = r.set(patch, { merge: true });
+    if (pr && pr.catch) pr.catch(function () {});
+  } catch (e) {}
+}
+function noteTyping(v) {
+  clearTimeout(typingIdleTimer);
+  if (v && String(v).trim()) {
+    sendTyping(true);
+    typingIdleTimer = setTimeout(function () { sendTyping(false); }, 4000); /* লেখা থামালে মিলিয়ে যাবে */
+  } else if (iAmTyping) sendTyping(false);
+}
+function typingUsers() {
+  var m = me(); if (!m) return [];
+  if (B.accessOn && !B.accessOn()) return [];
+  var now = Date.now(), out = [];
+  Object.keys(typingMap).forEach(function (uid) {
+    if (uid === m.id) return; /* নিজেরটা নিজে দেখবে না */
+    var ts = Number(typingMap[uid]) || 0;
+    if (!ts || now - ts >= 6000) return; /* ৬ সেকেন্ডের পুরনো = থেমে গেছে */
+    var u = userById(uid); if (!u) return;
+    out.push({ uid: uid, ts: ts, name: u.role === 'admin' ? 'মেইন এডমিন' : String(u.name || '').trim(), role: u.role === 'admin' ? 'main' : (u.role || 'member') });
+  });
+  out.sort(function (a, b) { return a.ts - b.ts; });
+  return out.filter(function (x) { return x.name; });
+}
+function typingHtml() {
+  var list = typingUsers();
+  if (!list.length) return '';
+  var avatars = list.slice(0, 3).map(function (x, i) {
+    return '<span style="display:inline-block;' + (i ? 'margin-left:-13px;' : '') + 'position:relative;z-index:' + (3 - i) + '">' +
+      avatarHtml({ uid: x.uid, name: x.name, role: x.role }, 34) + '</span>';
+  }).join('');
+  var label;
+  if (list.length === 1) label = list[0].name + ' লিখছেন...';
+  else if (list.length === 2) label = list[0].name + ' ও ' + list[1].name + ' লিখছেন...';
+  else label = list[0].name + ', ' + list[1].name + ' ও আরও ' + bn(list.length - 2) + ' জন লিখছেন...';
+  var dots = [0, 1, 2].map(function (i) {
+    return '<span style="width:8px;height:8px;border-radius:50%;background:#64748B;display:inline-block;animation:gcTypingDot 1.2s infinite;animation-delay:' + (i * 0.18) + 's"></span>';
+  }).join('');
+  return '<div style="padding:4px 13px 8px;background-color:#F2F8F4">' +
+    '<div style="display:flex;align-items:center;gap:8px">' + avatars +
+    '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:6px 18px 18px 18px;padding:11px 15px;display:flex;gap:5px;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.06)">' + dots + '</div></div>' +
+    '<div style="font-size:11.5px;color:#64748B;margin-top:3px;margin-left:2px">' + esc(label) + '</div></div>';
+}
+function paintTyping() {
+  var el = document.getElementById('gc-typing');
+  if (!el) return;
+  var html = typingHtml();
+  if (html === typingSig) return; /* বদল না হলে ছোঁয়া নয় — স্ক্রল/ল্যাগ ঠিক থাকে */
+  typingSig = html;
+  el.innerHTML = html;
+}
+function ensureTyping() {
+  if (!typingTimer) typingTimer = setInterval(function () {
+    if (!document.getElementById('gc-root')) return;
+    paintTyping(); /* মেয়াদ শেষ হলে নিজে মিলিয়ে যাবে */
+  }, 1000);
+  if (typingListening) return;
+  var r = null;
+  try { r = typingRef(); } catch (e) { r = null; }
+  if (!r) { setTimeout(ensureTyping, 250); return; }
+  typingListening = true;
+  r.onSnapshot(function (snap) {
+    typingMap = (snap && snap.exists && snap.data()) || {};
+    if (document.getElementById('gc-root')) paintTyping();
+  }, function () {});
+}
+
 /* ---------- পাঠানো / ডিলিট ---------- */
 function newMsg(text, who) {
   return { id: 'gc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
@@ -228,6 +312,7 @@ function send() {
   if (!text) return;
   if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
   buzz(30);
+  clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false);
   sending = true; draft = ''; if (inp) inp.value = '';
   wantBottom = true;
   transact(function (d) { var msg = newMsg(text, m); d.msgs.push(msg); d.seen[m.id] = msg.ts; })
@@ -767,7 +852,7 @@ function paint() {
       '<div style="width:46px;height:46px;border-radius:50%;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">➤</div>' +
       '</div></div>';
     if (shellMode === 'off' && root.__gcHtml === offHtml) { paintDirty = false; return; }
-    shellMode = 'off'; rendered = {}; headerSig = null; popupSig = null;
+    shellMode = 'off'; rendered = {}; headerSig = null; popupSig = null; typingSig = null;
     root.__gcHtml = offHtml;
     root.innerHTML = offHtml;
     paintDirty = false;
@@ -776,13 +861,14 @@ function paint() {
   /* fix609: খোলস (হেডার/মেসেজ জায়গা/ইনপুট) একবারই বানানো হয়; পরে শুধু
      বদলানো অংশ বদলায় — স্ক্রলের জায়গা আর গতি কখনো নষ্ট হয় না। */
   if (shellMode !== 'on' || !document.getElementById('gc-msgs')) {
-    shellMode = 'on'; rendered = {}; headerSig = null; popupSig = null;
+    shellMode = 'on'; rendered = {}; headerSig = null; popupSig = null; typingSig = null;
     root.innerHTML =
       '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden">' +
       '<div id="gc-header"></div>' +
-      '<style>@keyframes gcPtrSpin{to{transform:rotate(360deg)}}[data-gc-emoji-scroll]::-webkit-scrollbar{display:none}</style>' +
+      '<style>@keyframes gcPtrSpin{to{transform:rotate(360deg)}}@keyframes gcTypingDot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}[data-gc-emoji-scroll]::-webkit-scrollbar{display:none}</style>' +
       '<div id="gc-ptr" style="height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:#F2F8F4;transition:height .15s"><div style="width:26px;height:26px;border-radius:50%;border:3px solid #A7F3D0;border-top-color:#059669;opacity:0;box-sizing:border-box"></div></div>' +
       '<div id="gc-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-anchor:auto;background-color:#F2F8F4"></div>' +
+      '<div id="gc-typing"></div>' +
       '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
       '<input id="gc-input" type="text" maxlength="1000" placeholder="মেসেজ লিখুন…" value="' + esc(draft) + '" ' +
       'oninput="GROUPCHAT.setDraft(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();GROUPCHAT.send();}" ' +
@@ -882,17 +968,18 @@ function paint() {
     setTimeout(function () { progScroll = false; }, 60);
   }
   paintDirty = false;
+  paintTyping();
 }
 
 window.GROUPCHAT = {
   renderPage: function () {
     notifyChatOpen(true);
-    ensureListener(); fetchPresence(); ensureCountdownTimer();
+    ensureListener(); fetchPresence(); ensureCountdownTimer(); ensureTyping();
     if (!presenceTimer) presenceTimer = setInterval(function () { if (document.getElementById('gc-root')) fetchPresence(); }, 30000);
     setTimeout(schedulePaint, 0); /* fix645: মূল render-ও schedulePaint পথে — স্ক্রল চললে জমে থাকবে */
     return '<div id="gc-root"></div>';
   },
-  open: function () { notifyChatOpen(true); reactBarId = null; paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
+  open: function () { notifyChatOpen(true); ensureTyping(); reactBarId = null; paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
     if (!pushed) { pushed = true; try { history.pushState({ gc: 1 }, ''); } catch (e) {}
       window.addEventListener('popstate', function () { if (pushed) { pushed = false; notifyChatOpen(false); selectMode = false; selected = {}; if (B.goHome) B.goHome(); } }); } },
   send: send, tapMsg: tapMsg, setReact: setReact, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
@@ -904,8 +991,8 @@ window.GROUPCHAT = {
   closeClear: function () { showClearPopup = false; paint(); }, doClearAll: doClearAll,
   closeDel: function () { longPressed = false; showDelPopup = false; showConfirmPopup = false; if (!selectMode) selected = {}; paint(); },
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
-  goHome: function () { notifyChatOpen(false); reactBarId = null; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
-  setDraft: function (v) { draft = v; },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; } }
+  goHome: function () { clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
+  setDraft: function (v) { draft = v; noteTyping(v); },
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; } }
 };
 })();
