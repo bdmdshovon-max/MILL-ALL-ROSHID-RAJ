@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix711-->
+<!--fix712-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -16890,10 +16890,11 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             { fn: 'menuGoAdminMemberOnline', label: 'মেম্বার অনলাইন অবস্থা', icon: ICONS.users, color: '#DB2777' },
             { fn: 'menuGoAdminIdCards', label: 'আইডি কার্ড', icon: ICONS.download, color: '#0D9488' },
             { fn: 'menuGoAdminMemberSerial', label: 'মেম্বার সিরিয়াল', icon: ICONS.users, color: '#0D9488' },
-            { fn: 'menuGoAdminMealAccess', label: 'Access & Password', icon: ICONS.shield, color: '#2563EB', wide: true },
             { fn: 'menuGoAdminSubAdmins', label: 'সাব-অ্যাডমিন অ্যাক্সেস', icon: ICONS.shield, color: '#7C3AED' },
+            { fn: 'menuGoAdminMealAccess', label: 'Access & Password', icon: ICONS.shield, color: '#2563EB', wide: true },
+            { fn: 'menuGoManualSmsCall', label: 'ADMIN SMS & CALL', icon: ICONS.sms, color: '#2563EB' },
+            { fn: 'menuGoAdminSmsHistory', label: 'SMS & CALL হিস্ট্রি', icon: ICONS.sms, color: '#0F766E' },
             { fn: 'menuGoAdminLinkBranding', label: 'লিংক, নাম ও লোগো', icon: ICONS.link, color: '#059669' },
-            { fn: 'menuGoAdminSmsHistory', label: 'SMS হিস্ট্রি', icon: ICONS.sms, color: '#0F766E' },
             { fn: 'menuGoAdminNazardari', label: 'নজরদারি', icon: ICONS.eye, color: '#059669' },
             { fn: 'menuGoAdminDeleteHistory', label: 'সব হিস্ট্রি ডিলিট', icon: ICONS.trash, color: '#DC2626', wide: true, border: '#FCA5A5' }
         ];
@@ -16927,18 +16928,18 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                     </div>`;
             return `
                     <div data-shortcut-section="${kind}" style="border:2px solid ${color};border-radius:18px;overflow:hidden;background:#FFFFFF">
-                        <button type="button" data-fn-click="toggleAdminHomeShortcuts" data-args-click="s:${kind}" data-shortcut-toggle="${kind}" aria-expanded="${open ? 'true' : 'false'}"
+                        ${kind === 'main' ? '' : `<button type="button" data-fn-click="toggleAdminHomeShortcuts" data-args-click="s:${kind}" data-shortcut-toggle="${kind}" aria-expanded="${open ? 'true' : 'false'}"
                             class="w-full flex items-center gap-2.5 text-left" style="background:${bg};padding:12px 14px">
                             <span class="w-8 h-8 rounded-full text-white flex items-center justify-center shrink-0" style="background:${color}">${icon}</span>
                             <span class="flex-1 text-sm font-extrabold text-slate-900">${title}</span>
                             <span class="w-7 h-7 rounded-full text-white flex items-center justify-center shrink-0" style="background:${color}"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg></span>
-                        </button>
+                        </button>`}
                         ${open ? `<div class="member-nav-grid admin-home-shortcuts grid grid-cols-2 sm:grid-cols-3" style="padding:10px;gap:10px;background:#FFFFFF">${btns}
                         </div>` : ''}
                     </div>`;
         };
         return `
-                    ${viewerIsMain ? section('main', 'মেইন অ্যাডমিন বাটন', mainItems, adminHomeMainShortcutsOpen, '#16A34A', '#E7F6EC', starIcon) : ''}
+                    ${viewerIsMain ? section('main', 'মেইন অ্যাডমিন বাটন', mainItems, true, '#16A34A', '#E7F6EC', starIcon) : ''}
                     ${section('sub', 'সাব-অ্যাডমিন বাটন', subItems, viewerIsMain ? adminHomeSubShortcutsOpen : true, '#9333EA', '#F4EAFE', shieldIcon, !viewerIsMain)}
                     ${renderEmergencyContactsButton(true)}`;
     }
