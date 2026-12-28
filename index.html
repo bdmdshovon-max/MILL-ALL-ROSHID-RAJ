@@ -5485,7 +5485,7 @@ width: 2rem;
     let lastSetAdminPassword = '';
 
     const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'deletedMembers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'callAccess', 'callKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d'];
-    const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections', 'smsLogs'];
+    const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections'];
 
     const MONTH_STATS_KEY = STORAGE_KEY + '_monthstats';
     function monthKey(year, month) { return year + '-' + pad2(month + 1); }
@@ -21536,6 +21536,7 @@ ${adminPanel ? '' : `
             `;
     }
     const PRESENCE_ONLINE_MS = 150000; // শেষ সংকেত ১৫০ সেকেন্ডের মধ্যে হলে অনলাইন
+    const RTDB='https://al-rashid-chhatrabas-default-rtdb.asia-southeast1.firebasedatabase.app';
     let presenceMap = null; // null = এখনো আনা হয়নি; {} = আনা হয়েছে, কেউ নেই
     let presenceLoadError = false;
     let presenceRefreshTimer = null;
@@ -21554,7 +21555,7 @@ ${adminPanel ? '' : `
     function sendPresenceHeartbeat(force) {
         try {
             const user = presenceEligibleUser();
-            if (!user || !cloudDb || !cloudReady) return false;
+            if (!user) return false;
             if (typeof document !== 'undefined' && document.hidden) return false;
             const now = Date.now();
             if (!force && presenceHeartbeatUserId === user.id && now - presenceLastSentAt < 55000) return false;
@@ -21562,7 +21563,7 @@ ${adminPanel ? '' : `
             patch[user.id] = now;
             presenceHeartbeatUserId = user.id;
             presenceLastSentAt = now;
-            const p = cloudDocRef('presence').set(patch, { merge: true });
+            const p = fetch(RTDB+'/presence.json',{method:'PATCH',body:JSON.stringify(patch)});
             if (p && typeof p.catch === 'function') p.catch(function () { /* অফলাইন/অনুমতি — পরের টিকে আবার চেষ্টা হবে */ });
             return true;
         } catch (e) { return false; }
@@ -21597,16 +21598,6 @@ ${adminPanel ? '' : `
             if (presenceFetchInFlight) return true;
             // ক্লাউড তৈরি না হলে ২ সেকেন্ড পর আবার চেষ্টা (পেজে থাকলেই);
             // তালিকা এর মধ্যে ডিফল্ট অবস্থায় দেখা যাবে, আটকে থাকবে না।
-            if (!cloudDb || !cloudReady) {
-            presenceFetchInFlight = true;
-            setTimeout(function () {
-                presenceFetchInFlight = false;
-                if (state.activeTab === 'memberonline' && isMainAdmin(getCurrentUser())) {
-                if (!fetchPresenceMap() && presenceMap === null) { presenceMap = {}; presenceLoadError = true; render(); }
-                }
-            }, 2000);
-            return true;
-            }
             presenceFetchInFlight = true;
             let settled = false;
             // ৫ সেকেন্ডে উত্তর না এলে তালিকা ডিফল্ট অবস্থায় দেখিয়ে দাও;
@@ -21619,7 +21610,7 @@ ${adminPanel ? '' : `
             presenceLoadError = true;
             if (state.activeTab === 'memberonline' && isMainAdmin(getCurrentUser())) render();
             }, 5000);
-            const p = cloudDocRef('presence').get({source:'server'});
+            const p = fetch(RTDB+'/presence.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>({exists:!!d,data:()=>d}));
             if (p && typeof p.then === 'function') {
             p.then(function (snap) {
                 const wasSettled = settled;
@@ -21737,13 +21728,16 @@ ${adminPanel ? '' : `
     let bazarSelectedIds=[]; function toggleBazarSelect(id,ev){if(ev&&ev.target&&ev.target.closest&&ev.target.closest('button'))return;if(!bazarSelectedIds.length)return;const i=bazarSelectedIds.indexOf(id);if(i>=0)bazarSelectedIds.splice(i,1);else bazarSelectedIds.push(id);render();} function selectAllBazar(){const ids=(state.bazarSchedule||[]).filter(b=>b.year===state.selectedYear&&b.month===state.selectedMonth).map(b=>b.id);bazarSelectedIds=ids.every(id=>bazarSelectedIds.includes(id))&&ids.length?[]:ids;render();} function deleteSelectedBazar(){if(!bazarSelectedIds.length)return;appConfirmDelete(bazarSelectedIds.length+'টি বাজার ডেট ডিলিট করবেন?',()=>{markDeletedIds(bazarSelectedIds.slice());state.bazarSchedule=(state.bazarSchedule||[]).filter(b=>!bazarSelectedIds.includes(b.id));bazarSelectedIds=[];saveData();render();});} let smsSelectedIds = []; let smsOuterSelectedUsers = []; let otherExpSelectedIds=[]; let gasSelectedIds=[]; let dailySelectedIds=[]; let notifSelectedIds=[];         function toggleNotifSelect(id){if(!notifSelectedIds.length)return;const i=notifSelectedIds.indexOf(id);if(i>=0)notifSelectedIds.splice(i,1);else notifSelectedIds.push(id);openNotifications();} function selectAllNotif(){const ids=getNotifications().map(n=>n.id);notifSelectedIds=ids.every(id=>notifSelectedIds.includes(id))&&ids.length?[]:ids;openNotifications();} function deleteSelectedNotif(){if(!notifSelectedIds.length)return;appConfirmDelete(notifSelectedIds.length+'টি নোটিফিকেশন ডিলিট করবেন?',()=>{const d=new Set(state.dismissedNotifications||[]);const _me=getCurrentUser();notifSelectedIds.forEach(id=>d.add((_me?_me.id:'')+'|'+id));state.dismissedNotifications=[...d];notifSelectedIds=[];saveData();openNotifications();});} function toggleDailySelect(id){if(!dailySelectedIds.length)return;const i=dailySelectedIds.indexOf(id);if(i>=0)dailySelectedIds.splice(i,1);else dailySelectedIds.push(id);render();} function editSelectedDaily(){if(dailySelectedIds.length!==1)return;const id=dailySelectedIds[0];dailySelectedIds=[];const it=(state.dailyBazarLogs||[]).find(b=>b.id===id);if(it)openAdminBazarEditor(it.date);} function deleteSelectedDaily(){if(!dailySelectedIds.length)return;appConfirmDelete(dailySelectedIds.length+'টি দৈনিক বাজার হিসাব ডিলিট করবেন?',()=>{const dates=state.dailyBazarLogs.filter(b=>dailySelectedIds.includes(b.id)).map(b=>b.date);markDeletedIds(state.dailyBazarLogs.filter(b=>dates.includes(b.date)).map(b=>b.id));state.dailyBazarLogs=state.dailyBazarLogs.filter(b=>!dates.includes(b.date));dailySelectedIds=[];saveData();render();});} function selectAllGas(){const ids=state.gasPurchases.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);gasSelectedIds=ids.every(id=>gasSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllDaily(){const ids=state.dailyBazarLogs.filter(g=>g.year===state.selectedYear&&g.month===state.selectedMonth).map(g=>g.id);dailySelectedIds=ids.every(id=>dailySelectedIds.includes(id))&&ids.length?[]:ids;render();} function editSelectedGas(){if(gasSelectedIds.length!==1)return;const id=gasSelectedIds[0];gasSelectedIds=[];editGasPurchase(id);} function toggleGasSelect(id){if(!gasSelectedIds.length)return;const i=gasSelectedIds.indexOf(id);if(i>=0)gasSelectedIds.splice(i,1);else gasSelectedIds.push(id);render();} function deleteSelectedGas(){if(!gasSelectedIds.length)return;appConfirmDelete(gasSelectedIds.length+'টি গ্যাস ক্রয় হিসাব ডিলিট করবেন?',()=>{gasSelectedIds.slice().forEach(id=>doDeleteGasPurchase(id,{quiet:true}));gasSelectedIds=[];saveData();render();});} function toggleOtherExpSelect(id){if(!otherExpSelectedIds.length)return;const i=otherExpSelectedIds.indexOf(id);if(i>=0)otherExpSelectedIds.splice(i,1);else otherExpSelectedIds.push(id);render();} function selectAllOtherExp(){const ids=state.otherExpenses.filter(e=>e.year===state.selectedYear&&e.month===state.selectedMonth).map(e=>e.id);otherExpSelectedIds=ids.every(id=>otherExpSelectedIds.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsOuter(){const ids=[...new Set((state.smsLogs||[]).map(l=>l.userId))];smsOuterSelectedUsers=ids.every(id=>smsOuterSelectedUsers.includes(id))&&ids.length?[]:ids;render();} function selectAllSmsInner(){const ids=(state.smsLogs||[]).filter(l=>l.userId===smsHistoryUserId).map(l=>l.id);smsSelectedIds=ids.every(id=>smsSelectedIds.includes(id))&&ids.length?[]:ids;render();} function deleteSelectedOtherExpenses(){if(!otherExpSelectedIds.length)return;appConfirmDelete(otherExpSelectedIds.length+'টি অন্যান্য খরচ ডিলিট করবেন?',()=>{markDeletedIds(otherExpSelectedIds.slice());state.otherExpenses=state.otherExpenses.filter(e=>!otherExpSelectedIds.includes(e.id));otherExpSelectedIds=[];saveData();render();});}
     function toggleSmsSelectIfActive(id){if(smsSelectedIds.length)toggleSmsSelect(id);}
     function toggleSmsSelect(id){const i=smsSelectedIds.indexOf(id);if(i>=0)smsSelectedIds.splice(i,1);else smsSelectedIds.push(id);const row=document.querySelector('[data-sms-row="'+id+'"]');const mark=row?row.querySelector('[data-sms-mark]'):null;if(mark&&smsSelectedIds.length){const on=smsSelectedIds.includes(id);mark.textContent=on?'✓':'';mark.style.background=on?'#DC2626':'#fff';const btn=document.querySelector('[data-sms-delete-btn]');if(btn)btn.textContent='ডিলিট ('+smsSelectedIds.length+')';}else render();}
-    function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;appConfirmDelete(smsOuterSelectedUsers.length+' জন মেম্বারের সব SMS হিস্ট্রি ডিলিট করবেন?',()=>{markDeletedIds((state.smsLogs||[]).filter(l=>smsOuterSelectedUsers.includes(l.userId)).map(l=>l.id));state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));smsOuterSelectedUsers=[];saveData();render();});} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;appConfirmDelete(smsSelectedIds.length+'টি SMS হিস্ট্রি ডিলিট করবেন?',()=>{markDeletedIds(smsSelectedIds.slice());state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));smsSelectedIds=[];saveData();render();});}
+    function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;appConfirmDelete(smsOuterSelectedUsers.length+' জন মেম্বারের সব SMS হিস্ট্রি ডিলিট করবেন?',()=>{delSmsRtdb((state.smsLogs||[]).filter(l=>smsOuterSelectedUsers.includes(l.userId)));markDeletedIds((state.smsLogs||[]).filter(l=>smsOuterSelectedUsers.includes(l.userId)).map(l=>l.id));state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));smsOuterSelectedUsers=[];saveData();render();});} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;appConfirmDelete(smsSelectedIds.length+'টি SMS হিস্ট্রি ডিলিট করবেন?',()=>{delSmsRtdb((state.smsLogs||[]).filter(l=>smsSelectedIds.includes(l.id)));markDeletedIds(smsSelectedIds.slice());state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));smsSelectedIds=[];saveData();render();});}
     function smsLogKindLabel(kind) { return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : kind === 'meeting' ? 'মিটিংয়ের SMS' : 'বাকির SMS'; }
     function smsLogBadge(status) {
         const sent = status === 'sent';
         const color = sent ? '#059669' : '#DC2626';
         return `<span class="inline-flex items-center gap-1.5 px-2 py-0 rounded-full text-[10px] font-extrabold shrink-0" style="border:2px solid ${color};color:${color};background:#FFFFFF"><span style="width:3px;height:3px;border-radius:9999px;background:${color};display:inline-block"></span>${sent ? 'প্রদান' : 'যায়নি'}</span>`;
     }
+    let smsRtdbAt={};
+    function fetchSmsLogsRtdb(){const mk=monthKey(state.selectedYear,state.selectedMonth);if(smsRtdbAt[mk]&&Date.now()-smsRtdbAt[mk]<30000)return;smsRtdbAt[mk]=Date.now();fetch(RTDB+'/smslogs/'+mk+'.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const ids=new Set((state.smsLogs||[]).map(l=>l.id));let ch=false;Object.values(d).forEach(l=>{if(l&&l.id&&!ids.has(l.id)){state.smsLogs.push(l);ch=true}});if(ch&&state.activeTab==='smshistory')render()}).catch(()=>{})}
+    function delSmsRtdb(logs){(logs||[]).forEach(l=>{try{fetch(RTDB+'/smslogs/'+monthKey(l.year,l.month)+'/'+l.id+'.json',{method:'DELETE'})}catch(e){}})}
     function smsLogsForSelectedMonth() {
         return (state.smsLogs || [])
             .filter(l => l && l.year === state.selectedYear && l.month === state.selectedMonth)
@@ -21772,6 +21766,7 @@ ${adminPanel ? '' : `
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
                 </div>`;
         }
+        fetchSmsLogsRtdb();
         const logs = smsLogsForSelectedMonth();
         // মেম্বারে ট্যাপ করলে তার মাসের সব SMS (নতুন আগে)
         if (smsHistoryUserId) {
