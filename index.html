@@ -21769,8 +21769,8 @@ ${adminPanel ? '' : `
 <div data-sms-row="${escapeHtml(l.id)}" data-fn-click="toggleSmsSelectIfActive" data-args-click="s:${escapeHtml(l.id)}" class="bg-white shadow-sm" style="position:relative;border:1.5px solid #E2E8F0;border-radius:18px;overflow:hidden">
 <div class="flex items-center justify-between gap-2" style="background:#F1F5F9;padding:5px 10px">
 <div class="flex items-center gap-2 min-w-0">
-<span class="shrink-0 flex items-center justify-center" style="width:16px;height:16px;border-radius:9999px;background:#059669;color:#FFFFFF">${ICONS.calendar.replace('class="w-5 h-5"','style="width:11px;height:11px"')}</span>
-<span class="font-extrabold text-sm" style="color:#059669">${digitsToBn(String(new Date(l.ts).getDate()))} ${MONTHS_BN[new Date(l.ts).getMonth()]}</span>
+<span class="shrink-0 flex items-center justify-center" style="width:16px;height:16px;border-radius:9999px;background:${B[0]};color:#FFFFFF">${ICONS.calendar.replace('class="w-5 h-5"','style="width:11px;height:11px"')}</span>
+<span class="font-extrabold text-sm" style="color:${B[0]}">${digitsToBn(String(new Date(l.ts).getDate()))} ${MONTHS_BN[new Date(l.ts).getMonth()]}</span>
 <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color:#475569"><span style="width:5px;height:5px;border-radius:9999px;background:#475569;display:inline-block"></span>${['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'][new Date(l.ts).getDay()]}</span>
 </div>
 <span class="text-xs font-extrabold shrink-0" style="color:#111827">${timeBN(l.ts)}</span>
@@ -21786,13 +21786,13 @@ ${adminPanel ? '' : `
 <button data-fn-click="closeSmsHistoryMember" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← ${hn} হিস্ট্রিতে ফিরুন
 </button>
-<div class="rounded-3xl shadow-sm flex items-center gap-2.5" style="background:#059669;padding:12px;position:relative;clear:both;width:100%;box-sizing:border-box">
+<div class="rounded-3xl shadow-sm flex items-center gap-2.5" style="background:${B[0]};padding:12px;position:relative;clear:both;width:100%;box-sizing:border-box">
                         ${renderAvatar(u, 'w-9 h-9').replace('right:-4px;bottom:-4px;width:16px;height:16px','right:-2px;bottom:-2px;width:10px;height:10px').replace('width:9px;height:9px','width:6px;height:6px')}
 <div class="min-w-0">
 <div class="font-extrabold text-white text-sm" style="line-height:1.35">${escapeHtml(u.name || '')}</div>
-<div class="text-[11px] font-bold" style="color:#D1FAE5;margin-top:-2px">${escapeHtml(u.room || '')}</div>
+<div class="text-[11px] font-bold" style="color:${B[3]};margin-top:-2px">${escapeHtml(u.room || '')}</div>
 </div>
-<span style="position:absolute;top:8px;right:8px;background:#FFFFFF;color:#059669;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800">${MONTHS_BN[state.selectedMonth]} ${digitsToBn(String(state.selectedYear))}</span>
+<span style="position:absolute;top:8px;right:8px;background:#FFFFFF;color:${B[0]};border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800">${MONTHS_BN[state.selectedMonth]} ${digitsToBn(String(state.selectedYear))}</span>
 </div>
                     ${smsSelectedIds.length?`<div style="display:flex;justify-content:flex-end;gap:6px;align-items:center">${smsSelectedIds.length>1?`<button data-fn-click="selectAllSmsInner" style="display:flex;align-items:center;gap:5px;background:#fff;color:#334155;border:1px solid #CBD5E1;border-radius:9999px;padding:4px 10px;font-size:12px;font-weight:800"><span style="width:16px;height:16px;border-radius:5px;border:2px solid #DC2626;display:flex;align-items:center;justify-content:center;color:#DC2626;font-size:12px">✓</span>সব সিলেক্ট</button>`:``}<button data-sms-delete-btn="1" data-fn-click="deleteSelectedSmsLogs" style="background:#DC2626;color:#fff;border-radius:9999px;padding:8px 18px;font-size:13px;font-weight:800">ডিলিট (${smsSelectedIds.length})</button></div>`:``}<div class="space-y-2.5">${rows}</div>
 </div>`;
