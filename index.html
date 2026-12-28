@@ -13730,7 +13730,7 @@ width: 2rem;
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=645';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=647';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
         sc.onerror = () => { window.__gcLoading = 0; showToast('গ্রুপ চ্যাট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -18432,7 +18432,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         state.meeting = { id: meetingIdFor(date, time, place), date: date, time: time, place: place, updatedAt: Date.now() };
         state.meetingDraft = { date: date, time: time, place: place };
         saveData();
-        if (state.meeting.id !== prevMeetingId) gcPostNotice('মিটিং নোটিশ: ' + meetingDescText(null, state.meeting), { k: 'meeting', title: 'মিটিং নোটিশ', body: meetingDescText(null, state.meeting) });
+        if (state.meeting.id !== prevMeetingId) gcPostNotice('মিটিং নোটিশ: ' + meetingDescText(null, state.meeting), { k: 'meeting', title: 'মিটিং নোটিশ', body: meetingDescText(null, state.meeting), meetingAt: Date.UTC(...(date + ' ' + time).split(/[- :]/).map(Number).map((v, i) => i === 1 ? v - 1 : i === 3 ? v - 6 : v)) });
         showToast(state.smsAccess ? 'মিটিং ডেট সেট হয়েছে — মিটিংয়ের ২ ঘণ্টা আগে সবার কাছে নোটিফিকেশন ও SMS যাবে।' : 'মিটিং ডেট সেট হয়েছে — মিটিংয়ের ২ ঘণ্টা আগে সবার কাছে নোটিফিকেশন যাবে। SMS Access ON থাকলে SMS-ও যাবে।', 'success');
         render();
     }
@@ -26756,10 +26756,6 @@ ${drawerShowMain ? `
             return;
         }
         if (isAdminEntry() && !state.currentUserId) {
-            // অ্যাডমিন পাসওয়ার্ড গেট (2026-12-11): পাসওয়ার্ড সেট
-            // থাকলে আর এই ডিভাইসে আনলক মনে রাখা না থাকলে সরাসরি
-            // প্রবেশ নয় — আগে পাসওয়ার্ডের পাতা দেখাবে। সাব-অ্যাডমিন
-            // এই পথে আসেন না (তাঁরা মেম্বার লিংকে লগইন করে ভিউ বদলান)
             if (state.adminPasswordHash && !isAdminPanelUnlocked()) {
             perfSetAppHtml(root, renderAdminPasswordGate());
             return;
