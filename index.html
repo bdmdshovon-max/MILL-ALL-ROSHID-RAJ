@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix712-->
+<!--fix713-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -3992,7 +3992,7 @@ width: 2rem;
     const SAVED_TAB_KEY = 'mess_tab_v1';
     const SESSION_FLAG_KEY = 'mess_session_v1';
 
-    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting', 'balanceaddminus', 'bazarlist', 'bazarlistpdf', 'pdfhub', 'hisabpdf', 'memberhisabpdf', 'pdfscan', 'groupchat', 'foodmenu'];
+    const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting', 'balanceaddminus', 'bazarlist', 'bazarlistpdf', 'pdfhub', 'hisabpdf', 'memberhisabpdf', 'pdfscan', 'groupchat', 'foodmenu', 'mealpdf'];
     const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory', 'idcards', 'membercardscan'];
     const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome', 'myidcard', 'newspaper', 'prayer', 'groupchat', 'foodmenu'];
     const GUEST_MEAL_EXTRA_FEE = 10;
@@ -11516,7 +11516,6 @@ width: 2rem;
         const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
         d.setDate(Math.min(day, last)); return d.getTime();
     }
-    // fix649: ডিলিট করলেই তালিকা/লগইন বন্ধ; হিসাব ভিতরে ৩ মাস থেকে
     function deleteMember(userId) {
         if (!canDeleteMembers(getCurrentUser())) {
             showToast('দুঃখিত, মেম্বার ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -12253,9 +12252,10 @@ width: 2rem;
             if (isSheetEntry()) return;
             if (!state.currentUserId) return;
             if (!isSavedTabAllowed(state.activeTab, getCurrentUser())) return;
-            localStorage.setItem(SAVED_TAB_KEY, JSON.stringify({ panel: getSavedTabPanel(), tab: state.activeTab, sub: state.adminOtherSubTab, kind: state.fineDraft ? state.fineDraft.kind : '', hist: (typeof histPageOpen!=='undefined'?histPageOpen:null), hd: state.activeTab==='historydetail'&&state.historyEditDraft?{date:state.historyEditDraft.date,slot:state.historyEditDraft.slot}:null }));
+            localStorage.setItem(SAVED_TAB_KEY, JSON.stringify({ panel: getSavedTabPanel(), tab: state.activeTab, sub: state.adminOtherSubTab, kind: state.fineDraft ? state.fineDraft.kind : '', hist: (typeof histPageOpen!=='undefined'?histPageOpen:null), hd: state.activeTab==='historydetail'&&state.historyEditDraft?{date:state.historyEditDraft.date,slot:state.historyEditDraft.slot}:null, ym:[state.selectedYear,state.selectedMonth], bam:(typeof balanceAddMinusMode!=='undefined'?balanceAddMinusMode:'add'), co:state.adminCollectOpen?1:0, cs:state.adminCollectSlot, cd:state.adminCollectDate, blo:state.bazarListOpen?1:0, bld:state.bazarListDate, mpd:state.mealPdfDate, idc:(typeof idCardDetailUserId!=='undefined'?idCardDetailUserId:null), hsub:(typeof adminHomeSubShortcutsOpen!=='undefined'&&adminHomeSubShortcutsOpen)?1:0, man:(function(){var e=document.getElementById('manualSmsCallPage');return e&&e.style.display!=='none'?1:0;})() }));
         } catch (e) {}
     }
+    window.addEventListener('pagehide', function () { try { saveSavedTab(); } catch (e) {} });
     function clearSavedTab() {
         try { localStorage.removeItem(SAVED_TAB_KEY); } catch (e) {}
     }
@@ -12266,7 +12266,7 @@ width: 2rem;
         try { saved = JSON.parse(localStorage.getItem(SAVED_TAB_KEY) || 'null'); } catch (e) { return; }
         if (!saved || typeof saved.tab !== 'string' || saved.panel !== getSavedTabPanel()) return;
         if (!isSavedTabAllowed(saved.tab, user)) return;
-        state.activeTab = saved.tab; if (['expense','gas','bill','fine'].indexOf(saved.sub) !== -1) state.adminOtherSubTab = saved.sub; if (saved.kind === 'other' || saved.kind === 'fine') state.fineDraft.kind = saved.kind; if ((saved.hist==='bill'||saved.hist==='fine') && saved.tab==='bills') { try{ histPageOpen=saved.hist; }catch(e){} } if(saved.tab==='historydetail'&&saved.hd&&saved.hd.date){try{openMealHistoryDetail(saved.hd.date,saved.hd.slot||'lunch',false);}catch(e){state.activeTab='mealhistory';}}
+        state.activeTab = saved.tab; if (['expense','gas','bill','fine'].indexOf(saved.sub) !== -1) state.adminOtherSubTab = saved.sub; if (saved.kind === 'other' || saved.kind === 'fine') state.fineDraft.kind = saved.kind; if ((saved.hist==='bill'||saved.hist==='fine') && saved.tab==='bills') { try{ histPageOpen=saved.hist; }catch(e){} } if(saved.tab==='historydetail'&&saved.hd&&saved.hd.date){try{openMealHistoryDetail(saved.hd.date,saved.hd.slot||'lunch',false);}catch(e){state.activeTab='mealhistory';}} try{ if(saved.bam==='minus')balanceAddMinusMode='minus'; if(saved.co){state.adminCollectOpen=true;if(saved.cs)state.adminCollectSlot=saved.cs;if(saved.cd)state.adminCollectDate=saved.cd;} if(saved.bld)state.bazarListDate=saved.bld; if(saved.blo)state.bazarListOpen=true; if(saved.mpd)state.mealPdfDate=saved.mpd; if(saved.idc)idCardDetailUserId=saved.idc; if(saved.hsub)adminHomeSubShortcutsOpen=true; if(Array.isArray(saved.ym)&&saved.ym.length===2&&(saved.ym[0]!==state.selectedYear||saved.ym[1]!==state.selectedMonth)){var _sv=isSubAdminActive(user)&&state.panelMode==='admin';if(!_sv||isMonthAllocatedForUser(user,saved.ym[0],saved.ym[1])){if(saved.ym[0]!==state.selectedYear)selectYear(saved.ym[0]);if(saved.ym[1]!==state.selectedMonth)selectMonth(saved.ym[1]);}} if(saved.man&&isMainAdmin(user))setTimeout(function(){try{menuGoManualSmsCall();}catch(e){}},400); }catch(e){}
     }
 
     function playSwitchSplash(variant) {
@@ -12426,6 +12426,7 @@ width: 2rem;
             clearSelectedMonthArrays(prevYear, prevMonth);
             loadMonthDoc(state.selectedYear, state.selectedMonth).then(() => render());
         }
+        saveSavedTab();
         render();
     }
     function selectMonth(monthIndex) {
@@ -12459,6 +12460,7 @@ width: 2rem;
             clearSelectedMonthArrays(prevYear, prevMonth);
             loadMonthDoc(state.selectedYear, state.selectedMonth).then(() => render());
         }
+        saveSavedTab();
         render();
     }
     function setAdminOtherSubTab(subTab) {
@@ -13942,6 +13944,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         state.mealPdfDate = dateStr;
         state.bazarListDate = dateStr;
         ensureCollectMonthLoaded(dateStr);
+        saveSavedTab();
         render();
     }
 
@@ -16876,6 +16879,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
     function toggleAdminHomeShortcuts(kind) {
         if (kind === 'main') adminHomeMainShortcutsOpen = !adminHomeMainShortcutsOpen;
         else adminHomeSubShortcutsOpen = !adminHomeSubShortcutsOpen;
+        saveSavedTab();
         render();
     }
     function renderAdminHomeShortcuts(viewerIsMain) { ensureGcBadge();
@@ -17454,11 +17458,13 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         idCardListSearchQ = input ? input.value : '';
         idCardListScrollY = window.scrollY || 0;
         idCardDetailUserId = userId;
+        saveSavedTab();
         render();
         window.scrollTo(0, 0);
     }
     function closeAdminIdCard() {
         idCardDetailUserId = null;
+        saveSavedTab();
         render();
         const input = document.querySelector('[data-fn-input="filterMemberSearch"]');
         if (input && idCardListSearchQ) {
@@ -18632,6 +18638,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const searchEl = document.querySelector('[data-bam-search]');
         const q = searchEl ? searchEl.value : '';
         balanceAddMinusMode = mode === 'minus' ? 'minus' : 'add';
+        saveSavedTab();
         render();
         const nextSearch = document.querySelector('[data-bam-search]');
         if (nextSearch && q) { nextSearch.value = q; filterMemberSearch('balanceaddminus', q); }
@@ -21572,8 +21579,6 @@ ${adminPanel ? '' : `
     function stopPresenceHeartbeatTimer() {
         if (presenceHeartbeatTimer) { clearInterval(presenceHeartbeatTimer); presenceHeartbeatTimer = null; }
     }
-    // ধরা পড়ে। পেজ পেছনে গেলে (hidden) টাইমার থামে, সামনে এলে
-    // সাথে সাথে একবার পাঠিয়ে আবার ৬০ সেকেন্ডের টাইমার চালু হয়।
     function ensurePresenceHeartbeat() {
         try {
             if (!presenceVisibilityBound && typeof document !== 'undefined' && document.addEventListener) {
@@ -21597,11 +21602,8 @@ ${adminPanel ? '' : `
         try {
             if (!isMainAdmin(getCurrentUser())) return false;
             if (presenceFetchInFlight) return true;
-            // ক্লাউড তৈরি না হলে ২ সেকেন্ড পর আবার চেষ্টা (পেজে থাকলেই);
-            // তালিকা এর মধ্যে ডিফল্ট অবস্থায় দেখা যাবে, আটকে থাকবে না।
             presenceFetchInFlight = true;
             let settled = false;
-            // পরে উত্তর এলে তালিকা নিজে থেকেই হালনাগাদ হবে।
             const timeoutId = setTimeout(function () {
             if (settled) return;
             settled = true;
@@ -21645,8 +21647,6 @@ ${adminPanel ? '' : `
             return false;
         }
     }
-    // অনলাইন-অবস্থা পেজ খোলা থাকলেই ৩০ সেকেন্ড পরপর হালকা রিফ্রেশ;
-    // পেজ ছাড়লেই (render() আবার ডাকলেই) টাইমার বন্ধ হয়ে যায়।
     function syncPresencePageRefresh() {
         try {
             const onPage = state.activeTab === 'memberonline' && isMainAdmin(getCurrentUser()) && !isSheetEntry();
@@ -21844,8 +21844,6 @@ ${adminPanel ? '' : `
         }
         const members = sortMembersBySerial(getApprovedMembers());
         const now = Date.now();
-        // তথ্য আসার আগেই তালিকা দেখাও (ডিফল্ট অফলাইন/কখনো নয়);
-        // তথ্য এলে render() আবার ডেকে অবস্থা হালনাগাদ করে।
         const map = presenceMap || {};
         let body;
         if (members.length === 0) {
@@ -21931,8 +21929,6 @@ ${adminPanel ? '' : `
         else if (state.activeTab === 'memberonline') content = renderAdminMemberOnline();
         else if (state.activeTab === 'smshistory') content = renderAdminSmsHistory();
         else content = renderAdminUsers();
-        // মাস-স্কোপ (2026-12-11, সুরক্ষা): বরাদ্দের বাইরের মাসে সাব-অ্যাডমিন
-        // থেকে বরাদ্দ মাসে ফিরতে পারবেন (বারে শুধু বরাদ্দ মাসই দেখায়)
         if (subAdmin && state.activeTab !== 'announcement' && state.activeTab !== 'meeting' && state.activeTab !== 'balanceaddminus' && state.activeTab !== 'groupchat' && !isMonthAllocatedForUser(user, state.selectedYear, state.selectedMonth)) {
             const _noAccessMonths = formatSubAdminMonths(user);
             content = `
@@ -22029,9 +22025,6 @@ ${adminPanel ? '' : `
             `;
     }
     /* */
-    // মেম্বার মিল ON/OFF (2026-12-10, ওয়ার্কস্ট্রিম ২): মেম্বার নিজে
-    // কাটে না। পছন্দ state.memberMealChoices-এ থাকে (কোর
-    // ওয়ার্কস্ট্রিমের saveMemberMealChoices সেভ করে); বিলড রেকর্ড
     // (state.meals) অপরিবর্তিত থাকে।
     function memberMealAddDays(dateStr, days) {
         const parts = String(dateStr || '').split('-').map(Number);
@@ -22333,11 +22326,12 @@ ${adminPanel ? '' : `
         ensureCollectMonthLoaded(dateStr);
         render();
     }
-    function openAdminCollectDate(dateStr) { if (subAdminDateBlocked(dateStr)) return; state.adminCollectDate = dateStr; state.adminCollectOpen = true; state.collectSearch = ''; render(); }
-    function closeAdminCollectDate() { state.adminCollectOpen = false; state.collectSearch = ''; render(); }
+    function openAdminCollectDate(dateStr) { if (subAdminDateBlocked(dateStr)) return; state.adminCollectDate = dateStr; state.adminCollectOpen = true; state.collectSearch = ''; saveSavedTab(); render(); }
+    function closeAdminCollectDate() { state.adminCollectOpen = false; state.collectSearch = ''; saveSavedTab(); render(); }
     function setAdminCollectSlot(slot) {
         if (!COLLECT_SLOTS.includes(slot)) return;
         state.adminCollectSlot = slot;
+        saveSavedTab();
         render();
     }
     // সংগ্রহ সার্চ — টাইপের সাথে সাথে ফিল্টার, কার্সর ধরে রাখে
@@ -26012,7 +26006,7 @@ ${adminPanel ? '' : `
     }
     function menuGoManualSmsCall() {
         if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
-        sideMenuOpen = false; render();
+        sideMenuOpen = false; render(); setTimeout(saveSavedTab, 700);
         window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial };
         if (window.MANUALSMS) { window.MANUALSMS.open(); return; }
         const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=711';
