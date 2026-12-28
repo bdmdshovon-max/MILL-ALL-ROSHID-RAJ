@@ -1,0 +1,319 @@
+/* fix710: ম্যানুয়াল SMS ও কল (শুধুমাত্র মেইন অ্যাডমিন)।
+ * অটোমেটিক সিস্টেম থেকে সম্পূর্ণ আলাদা: Access বন্ধ থাকলেও
+ * এখান থেকে মেম্বার সিলেক্ট করে এখনই বা তারিখ-সময় দিয়ে
+ * SMS/কল পাঠানো যায়। পাঠানোর কাজ সার্ভার (poller) করে
+ * RTDB chat/manualqueue থেকে; এই পেজ শুধু অর্ডারটা লিখে দেয়। */
+(function () {
+  'use strict';
+  var RTDB = 'https://al-rashid-chhatrabas-default-rtdb.asia-southeast1.firebasedatabase.app';
+  var SMS_KINDS = [
+    ['due', 'বাকির SMS'], ['bazar', 'বাজার ডেট SMS'], ['settlement', 'পরিশোধ SMS'],
+    ['meeting', 'মিটিংয়ের SMS'], ['fine', 'জরিমানার SMS'], ['registration', 'রেজিস্ট্রেশন SMS']
+  ];
+  var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল']];
+  var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false };
+  var root = null;
+
+  function ctx() { return window.__MANUAL || {}; }
+  function esc(s) { return ctx().esc ? ctx().esc(String(s == null ? '' : s)) : String(s == null ? '' : s); }
+  function bn(s) { return ctx().bn ? ctx().bn(String(s)) : String(s); }
+  function toast(m, t) { if (ctx().toast) ctx().toast(m, t); }
+  function state() { return ctx().state || {}; }
+  function color() { return S.channel === 'call' ? '#2563EB' : '#059669'; }
+  function kinds() { return S.channel === 'call' ? CALL_KINDS : SMS_KINDS; }
+  function kindLabel() {
+    var k = kinds().filter(function (x) { return x[0] === S.kind; })[0];
+    return k ? k[1] : '';
+  }
+  function members() {
+    var users = (state().users || []).filter(function (u) {
+      return u && u.id && u.role !== 'admin' && u.status === 'approved';
+    });
+    var serialOf = ctx().serialOf;
+    users.sort(function (a, b) {
+      var sa = serialOf ? serialOf(a) : null, sb = serialOf ? serialOf(b) : null;
+      return (sa == null ? 999 : sa) - (sb == null ? 999 : sb);
+    });
+    var q = S.search.trim().toLowerCase();
+    if (!q) return users;
+    return users.filter(function (u) {
+      var serial = serialOf ? serialOf(u) : null;
+      return String(u.name || '').toLowerCase().indexOf(q) >= 0
+        || String(u.room || '').toLowerCase().indexOf(q) >= 0
+        || (serial != null && String(serial) === q);
+    });
+  }
+  function selectedIds() {
+    return Object.keys(S.selected).filter(function (id) { return S.selected[id]; });
+  }
+  function fmtDate(d) {
+    if (!d) return '';
+    var p = d.split('-').map(Number);
+    return bn(p[2]) + ' ' + MONTHS[p[1] - 1] + ' ' + bn(p[0]);
+  }
+  function fmtTime(t) {
+    if (!t) return '';
+    var p = t.split(':').map(Number), h = p[0];
+    var part = h < 5 ? 'রাত' : h < 12 ? 'সকাল' : h < 16 ? 'দুপুর' : h < 19 ? 'বিকেল' : 'রাত';
+    var h12 = h % 12 || 12;
+    return part + ' ' + bn(h12) + ':' + bn(String(p[1]).padStart(2, '0'));
+  }
+  function sendAtMs() {
+    if (S.when === 'now') return Date.now();
+    if (!S.date || !S.time) return 0;
+    var d = S.date.split('-').map(Number), t = S.time.split(':').map(Number);
+    return new Date(d[0], d[1] - 1, d[2], t[0], t[1], 0, 0).getTime();
+  }
+  function avatar(u) {
+    var src = typeof u.avatar === 'string' ? u.avatar.trim() : '';
+    var initial = esc(Array.from(String(u.name || '?'))[0] || '?');
+    var box = 'width:44px;height:44px;border-radius:9999px;background:#FEF3C7;color:#92400E;border:2px solid #059669;box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;overflow:hidden';
+    if (src) return '<span style="' + box + '"><img src="' + esc(src) + '" alt="" style="width:100%;height:100%;object-fit:cover"></span>';
+    return '<span style="' + box + '">' + initial + '</span>';
+  }
+  function previewText() {
+    var n = selectedIds().length;
+    var what = S.channel === 'call' ? 'কল' : 'SMS';
+    var whenTxt = S.when === 'now' ? 'এখনই' : (fmtDate(S.date) + ', ' + fmtTime(S.time) + '-এ');
+    var extra = '';
+    if (S.kind === 'due') extra = ' যার বাকি নেই, তার কাছে বাকির ' + what + ' যাবে না।';
+    if (S.kind === 'fine') extra = ' যার জরিমানা নেই, তার কাছে জরিমানার SMS যাবে না।';
+    if (S.kind === 'meeting') extra = ' মিটিং সেট করা না থাকলে যাবে না।';
+    if (S.kind === 'settlement') extra = ' যার পরিশোধের হিসাব নেই, তার কাছে যাবে না।';
+    var cost = S.channel === 'call'
+      ? ' খরচ: কল ধরলে প্রতি মিনিট ৳0.55 + ভয়েস তৈরির খরচ; না ধরলে/কাটছেন হলে মিনিটের খরচ নেই।'
+      : ' খরচ: প্রতি SMS ৳0.35';
+    return bn(n) + ' জন মেম্বারকে ' + kindLabel() + ' যাবে ' + whenTxt + '।' + extra + cost;
+  }
+  function render() {
+    if (!root) return;
+    var C = color();
+    var list = members();
+    var selCount = selectedIds().length;
+    var rows = list.map(function (u) {
+      var on = !!S.selected[u.id];
+      return '<button data-mid="' + esc(u.id) + '" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:'
+        + (on ? '#ECFDF5' : '#fff') + ';border:1.5px solid ' + (on ? '#059669' : '#E2E8F0')
+        + ';border-radius:16px;padding:8px 10px;box-sizing:border-box;cursor:pointer">'
+        + avatar(u)
+        + '<span style="flex:1;min-width:0"><span style="display:block;font-weight:800;font-size:14px;color:#111827;line-height:1.35">' + esc(u.name || '') + '</span>'
+        + '<span style="display:block;font-size:11px;color:#64748B;margin-top:-2px">রুমঃ ' + esc(u.room || '') + '</span></span>'
+        + '<span style="width:26px;height:26px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;'
+        + (on ? 'background:#059669;border:2px solid #059669' : 'background:#fff;border:2px solid #CBD5E1') + '">' + (on ? '✓' : '') + '</span></button>';
+    }).join('');
+    var chips = kinds().map(function (k) {
+      var on = S.kind === k[0];
+      return '<button data-kind="' + k[0] + '" style="border:1.5px solid ' + (on ? C : '#E2E8F0')
+        + ';background:' + (on ? C : '#fff') + ';color:' + (on ? '#fff' : '#334155')
+        + ';border-radius:999px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer">' + k[1] + '</button>';
+    }).join('');
+    var whenBtn = function (v, label) {
+      var on = S.when === v;
+      return '<button data-when="' + v + '" style="flex:1;border:1.5px solid ' + (on ? C : '#E2E8F0')
+        + ';background:' + (on ? C : '#fff') + ';color:' + (on ? '#fff' : '#334155')
+        + ';border-radius:999px;padding:11px 6px;font-size:13px;font-weight:800;cursor:pointer">' + label + '</button>';
+    };
+    var dateTime = S.when === 'schedule'
+      ? '<div style="display:flex;gap:8px;margin-top:10px">'
+        + '<label style="flex:1;background:' + (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5') + ';border:1.5px solid ' + (S.channel === 'call' ? '#BFDBFE' : '#A7F3D0') + ';border-radius:14px;padding:8px 10px;box-sizing:border-box"><span style="display:block;font-size:11px;font-weight:700;color:#64748B">তারিখ</span>'
+        + '<input id="manualDate" type="date" value="' + esc(S.date) + '" style="width:100%;border:0;background:transparent;font-size:14px;font-weight:800;color:#111827;outline:none;padding:2px 0"></label>'
+        + '<label style="flex:1;background:' + (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5') + ';border:1.5px solid ' + (S.channel === 'call' ? '#BFDBFE' : '#A7F3D0') + ';border-radius:14px;padding:8px 10px;box-sizing:border-box"><span style="display:block;font-size:11px;font-weight:700;color:#64748B">সময়</span>'
+        + '<input id="manualTime" type="time" value="' + esc(S.time) + '" style="width:100%;border:0;background:transparent;font-size:14px;font-weight:800;color:#111827;outline:none;padding:2px 0"></label></div>'
+        + '<div style="font-size:12px;color:#475569;margin-top:8px;line-height:1.6">তারিখে ক্লিক করলে ক্যালেন্ডার আসবে, সময়ে ক্লিক করলে ঘড়ি আসবে। ওই তারিখ-সময়ে '
+        + (S.channel === 'call' ? 'কল' : 'SMS') + ' নিজে থেকে যাবে।</div>'
+      : '';
+    root.innerHTML =
+      '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
+      + '<button id="manualBack" style="background:#1E293B;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer">← হোমে ফিরুন</button>'
+      + '<div style="display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;color:#111827;margin:14px 0 10px"><span style="color:#2563EB">➤</span>ম্যানুয়াল SMS ও কল</div>'
+      + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)">'
+      + '<div style="background:#CCFBF1;color:#0F766E;font-weight:800;font-size:14px;padding:10px 14px">শুধুমাত্র মেইন অ্যাডমিন</div>'
+      + '<div style="padding:14px">'
+      + '<div style="font-size:13px;color:#334155;line-height:1.7">Access বন্ধ থাকলেও এখান থেকে মেম্বার সিলেক্ট করে যেকোনো দিন SMS বা কল পাঠানো যাবে। এটা অটোমেটিক সিস্টেম থেকে সম্পূর্ণ আলাদা — অটোমেটিক SMS/কলের শিডিউলে কোনো বদল হবে না।</div>'
+      + '<div style="max-width:340px;margin:14px auto 0;background:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px;display:flex;box-sizing:border-box">'
+      + ['sms', 'call'].map(function (t) {
+          var on = S.channel === t;
+          return '<button data-channel="' + t + '" style="flex:1;height:30px;border:none;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer;'
+            + (on ? 'background:' + (t === 'sms' ? '#059669' : '#2563EB') + ';color:#fff' : 'background:transparent;color:#64748B')
+            + '">' + (t === 'sms' ? 'SMS' : 'কল') + '</button>';
+        }).join('')
+      + '</div>'
+      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">১. মেম্বার সিলেক্ট করুন</div>'
+      + '<input id="manualSearch" type="text" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" value="' + esc(S.search) + '" style="width:100%;box-sizing:border-box;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 12px;font-size:13px;outline:none">'
+      + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:330px;overflow-y:auto">' + (rows || '<div style="text-align:center;font-size:13px;color:#64748B;padding:14px">কোনো মেম্বার পাওয়া যায়নি।</div>') + '</div>'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">'
+      + '<button id="manualAll" style="background:none;border:0;color:#047857;font-size:13px;font-weight:800;cursor:pointer;padding:0">সবাইকে সিলেক্ট করুন</button>'
+      + '<span style="color:#047857;font-size:13px;font-weight:800">সিলেক্ট হয়েছে ' + bn(selCount) + ' জন</span></div>'
+      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">২. ' + (S.channel === 'call' ? 'কলের' : 'SMS-এর') + ' ধরন সিলেক্ট করুন</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px">' + chips + '</div>'
+      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">৩. তারিখ ও সময় সিলেক্ট করুন</div>'
+      + '<div style="display:flex;gap:8px">' + whenBtn('now', 'এখনই পাঠান') + whenBtn('schedule', 'তারিখ-সময় সিলেক্ট করুন') + '</div>'
+      + dateTime
+      + (S.channel === 'call' ? '<div style="font-size:12px;color:#475569;margin-top:10px;line-height:1.6">কল না ধরলে বা কাটছেন হলে ১০ মিনিট পরে আবার একবার কল যাবে।</div>' : '')
+      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">৪. পাঠানোর আগে দেখুন</div>'
+      + '<div style="border:1.5px dashed #CBD5E1;border-radius:14px;padding:12px;font-size:13px;color:#1E293B;line-height:1.7">' + esc(previewText()) + '</div>'
+      + '<button id="manualSend" style="width:100%;margin-top:14px;background:' + C + ';color:#fff;border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;opacity:' + (S.busy ? '.6' : '1') + '">'
+      + (S.channel === 'call' ? 'কল' : 'SMS') + (S.when === 'schedule' ? ' সিডিউল করুন (' : ' পাঠান (') + bn(selCount) + ' জন)</button>'
+      + '</div></div></div>';
+    bind();
+  }
+  function bind() {
+    root.querySelector('#manualBack').onclick = close;
+    root.querySelectorAll('[data-channel]').forEach(function (b) {
+      b.onclick = function () {
+        S.channel = b.getAttribute('data-channel');
+        if (!kinds().some(function (k) { return k[0] === S.kind; })) S.kind = 'due';
+        render();
+      };
+    });
+    root.querySelectorAll('[data-mid]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-mid');
+        S.selected[id] = !S.selected[id];
+        render();
+      };
+    });
+    root.querySelectorAll('[data-kind]').forEach(function (b) {
+      b.onclick = function () { S.kind = b.getAttribute('data-kind'); render(); };
+    });
+    root.querySelectorAll('[data-when]').forEach(function (b) {
+      b.onclick = function () {
+        S.when = b.getAttribute('data-when');
+        if (S.when === 'schedule' && !S.date) {
+          var d = new Date(Date.now() + 86400000);
+          S.date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+        render();
+      };
+    });
+    var search = root.querySelector('#manualSearch');
+    search.oninput = function () {
+      S.search = search.value;
+      var pos = search.selectionStart;
+      render();
+      var again = root.querySelector('#manualSearch');
+      again.focus();
+      try { again.setSelectionRange(pos, pos); } catch (e) {}
+    };
+    root.querySelector('#manualAll').onclick = function () {
+      var list = members();
+      var allOn = list.length && list.every(function (u) { return S.selected[u.id]; });
+      list.forEach(function (u) { S.selected[u.id] = !allOn; });
+      render();
+    };
+    var dateInput = root.querySelector('#manualDate');
+    if (dateInput) dateInput.onchange = function () { S.date = dateInput.value; render(); };
+    var timeInput = root.querySelector('#manualTime');
+    if (timeInput) timeInput.onchange = function () { S.time = timeInput.value; render(); };
+    root.querySelector('#manualSend').onclick = confirmSend;
+  }
+  function confirmSend() {
+    if (S.busy) return;
+    var ids = selectedIds();
+    if (!ids.length) { toast('আগে মেম্বার সিলেক্ট করুন।', 'error'); return; }
+    var at = sendAtMs();
+    if (S.when === 'schedule' && (!at || at <= Date.now())) {
+      toast('সামনের তারিখ ও সময় সিলেক্ট করুন।', 'error'); return;
+    }
+    var overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
+    overlay.innerHTML = '<div style="background:#fff;border-radius:20px;padding:18px;max-width:380px;width:100%;box-sizing:border-box">'
+      + '<div style="font-weight:800;font-size:16px;color:#111827;margin-bottom:8px">' + (S.when === 'schedule' ? 'সিডিউল করবেন?' : 'পাঠাবেন?') + '</div>'
+      + '<div style="font-size:13px;color:#334155;line-height:1.7">' + esc(previewText()) + '</div>'
+      + '<div style="display:flex;gap:8px;margin-top:16px">'
+      + '<button id="manualCancel" style="flex:1;background:#fff;color:#334155;border:1.5px solid #CBD5E1;border-radius:999px;padding:11px;font-size:13px;font-weight:800;cursor:pointer">বাতিল করুন</button>'
+      + '<button id="manualOk" style="flex:1;background:' + color() + ';color:#fff;border:0;border-radius:999px;padding:11px;font-size:13px;font-weight:800;cursor:pointer">' + (S.when === 'schedule' ? 'সিডিউল করুন' : 'পাঠান') + '</button>'
+      + '</div></div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('#manualCancel').onclick = function () { overlay.remove(); };
+    overlay.querySelector('#manualOk').onclick = function () {
+      overlay.remove();
+      doSend(ids, at);
+    };
+  }
+  // Pure-JS SHA-256 fallback (older WebViews without crypto.subtle).
+  function sha256Fallback(ascii) {
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var bytes = unescape(encodeURIComponent(ascii));
+    var l = bytes.length;
+    var words = [];
+    for (var i = 0; i < l; i++) words[i >> 2] = (words[i >> 2] || 0) | (bytes.charCodeAt(i) << (24 - (i % 4) * 8));
+    words[l >> 2] = (words[l >> 2] || 0) | (0x80 << (24 - (l % 4) * 8));
+    var totalWords = ((l + 9 + 63) >> 6) << 4;
+    words[totalWords - 1] = l * 8;
+    function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    for (var block = 0; block < totalWords; block += 16) {
+      var w = []; for (var wi = 0; wi < 16; wi++) w[wi] = words[block + wi] | 0;
+      for (var t = 16; t < 64; t++) {
+        var s0 = rr(w[t - 15], 7) ^ rr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+        var s1 = rr(w[t - 2], 17) ^ rr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (var t2 = 0; t2 < 64; t2++) {
+        var S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        var temp1 = (h + S1 + ch + K[t2] + (w[t2] | 0)) | 0;
+        var S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var temp2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + temp1) | 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+      }
+      H = [(H[0] + a) | 0, (H[1] + b) | 0, (H[2] + c) | 0, (H[3] + d) | 0,
+           (H[4] + e) | 0, (H[5] + f) | 0, (H[6] + g) | 0, (H[7] + h) | 0];
+    }
+    return H.map(function (x) { return (x >>> 0).toString(16).padStart(8, '0'); }).join('');
+  }
+  function sha256Hex(text) {
+    if (!window.crypto || !crypto.subtle) return Promise.resolve(sha256Fallback(text));
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+      return Array.from(new Uint8Array(buf)).map(function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+    }).catch(function () { return sha256Fallback(text); });
+  }
+  function doSend(ids, at) {
+    S.busy = true; render();
+    var id = 'mq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    var hash = state().adminPasswordHash || '';
+    sha256Hex(hash + '|' + id + '|' + at).then(function (proof) {
+      var entry = {
+        id: id, channel: S.channel, kind: S.kind, userIds: ids,
+        sendAt: at, createdAt: Date.now(), proof: proof
+      };
+      return fetch(RTDB + '/chat/manualqueue/' + id + '.json', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry)
+      });
+    }).then(function (r) {
+      S.busy = false;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var what = S.channel === 'call' ? 'কল' : 'SMS';
+      if (S.when === 'schedule') {
+        toast(what + ' সিডিউল করা হয়েছে — ' + fmtDate(S.date) + ', ' + fmtTime(S.time) + '।', 'success');
+      } else {
+        toast(what + ' পাঠানো হচ্ছে…', 'success');
+      }
+      S.selected = {};
+      render();
+    }).catch(function () {
+      S.busy = false; render();
+      toast('পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।', 'error');
+    });
+  }
+  function open() {
+    if (root) { root.style.display = 'block'; render(); return; }
+    root = document.createElement('div');
+    root.id = 'manualSmsCallPage';
+    root.style.cssText = 'position:fixed;inset:0;z-index:9000;overflow-y:auto;background:#F2F8F4';
+    document.body.appendChild(root);
+    render();
+  }
+  function close() {
+    if (root) root.style.display = 'none';
+  }
+  window.MANUALSMS = { open: open, close: close };
+})();
