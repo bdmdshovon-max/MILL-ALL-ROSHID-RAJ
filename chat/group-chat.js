@@ -1,4 +1,4 @@
-/* আলাপ + ইনবক্স (fix680) — lazy-loaded module; bridge: window.__GC
+/* আলাপ + ইনবক্স (fix681) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -171,7 +171,7 @@ function resetTransient() {
   mentionQuery = null; mentionStart = -1; mentionPicks = [];
   selectMode = false; selected = {}; showDelPopup = false; showConfirmPopup = false;
   editId = null; showAdminMenu = false;
-  if (rec) cancelRec(); if (playState.id) stopPlayback();
+  if (rec) cancelRec(true); if (playState.id) stopPlayback();
   clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false);
 }
 function switchView(v, peer) {
@@ -1151,28 +1151,29 @@ function waveBars(peaks, color, dimColor, frac) {
   var p = (peaks && peaks.length) ? peaks : [3,5,4,6,5,7,4,5,6,4,5,3,5,6,4,5,7,5,4,6,5,4,3,5,4,6,5,3];
   var n = p.length, lit = Math.round((frac || 0) * n);
   return p.map(function (v, i) {
-    var h = 4 + Math.min(9, Math.max(0, v)) * 1.7;
-    return '<span style="display:inline-block;width:2.6px;height:' + h.toFixed(1) + 'px;border-radius:2px;background:' + (i < lit ? color : dimColor) + ';vertical-align:middle"></span>';
-  }).join('<span style="display:inline-block;width:2.2px"></span>');
+    var h = 5 + Math.min(9, Math.max(0, v)) * 2.2; /* fix681: বড় বাবল/বারে ওয়েভও বড় (নমুনা ১৮) */
+    return '<span style="display:inline-block;width:3px;height:' + h.toFixed(1) + 'px;border-radius:2px;background:' + (i < lit ? color : dimColor) + ';vertical-align:middle"></span>';
+  }).join('<span style="display:inline-block;width:2.4px"></span>');
 }
 function voiceInnerHtml(msg, own) {
   var v = msg.voice || {};
   var playing = playState.id === msg.id && playState.audio && !playState.audio.paused;
-  var playColor = own ? '#fff' : '#059669';
+  var playColor = '#fff'; /* fix681: প্লে গোল সবুজ/গাঢ় — চিহ্ন সাদা */
   var waveColor = own ? '#fff' : '#059669';
   var dim = own ? 'rgba(255,255,255,.45)' : '#B7C9BE';
   var onceBadge = v.once ? '<span title="একবার শোনা যাবে" style="flex:none;width:17px;height:17px;border-radius:50%;border:1.6px dotted ' + (own ? '#fff' : '#059669') + ';color:' + (own ? '#fff' : '#059669') + ';font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1">১</span>' : '';
-  return '<div style="display:flex;align-items:center;gap:9px;min-width:212px">' +
-    '<button type="button" data-gc-play="' + msg.id + '" aria-label="ভয়েস শুনুন" onclick="GROUPCHAT.togglePlay(\'' + msg.id + '\',event)" style="flex:none;width:34px;height:34px;border-radius:50%;border:none;background:' + (own ? 'rgba(255,255,255,.22)' : '#059669') + ';color:' + playColor + ';cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' +
+  /* fix681: বাবল আরেকটু বড় (নমুনা ১৮) — বড় প্লে গোল, নিচে কাউন্টডাউন + পাঠানোর সময় */
+  return '<div style="display:flex;align-items:center;gap:10px;width:258px;max-width:100%">' +
+    '<button type="button" data-gc-play="' + msg.id + '" aria-label="ভয়েস শুনুন" onclick="GROUPCHAT.togglePlay(\'' + msg.id + '\',event)" style="flex:none;width:42px;height:42px;border-radius:50%;border:none;background:' + (own ? 'rgba(0,0,0,.20)' : '#059669') + ';color:' + playColor + ';cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' +
     (playing
-      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + playColor + '"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>'
-      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + playColor + '"><path d="M7 4.5v15l13-7.5z"/></svg>') +
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + playColor + '"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>'
+      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + playColor + '"><path d="M7 4.5v15l13-7.5z"/></svg>') +
     '</button>' +
     '<span data-gc-wave="' + msg.id + '" style="flex:1;line-height:1;white-space:nowrap;overflow:hidden">' + waveBars(v.peaks, waveColor, dim, 0) + '</span>' +
     onceBadge +
-    '<span style="flex:none;font-size:12.5px;font-weight:700;color:' + (own ? '#fff' : '#334155') + '">' + durText(v.dur) + '</span></div>' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;font-size:8px;line-height:1.2;margin-top:3px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' +
-    '<span data-gc-countdown="' + voiceExp(msg) + '">' + countdownText(voiceExp(msg)) + '</span><span>' + timeBn(msg.ts) + '</span></div>';
+    '<span style="flex:none;font-size:13.5px;font-weight:700;color:' + (own ? '#fff' : '#334155') + '">' + durText(v.dur) + '</span></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:9.5px;line-height:1.2;margin-top:5px;color:' + (own ? 'rgba(255,255,255,.80)' : '#9CA3AF') + '">' +
+    '<span data-gc-countdown="' + voiceExp(msg) + '">' + countdownText(voiceExp(msg)) + '</span><span>' + timeBn(msg.ts) + ' - পাঠানো হয়েছে</span></div>';
 }
 function voiceDocRef(id) { return B.cloudRef ? B.cloudRef('gv-' + id) : null; }
 function deleteVoiceDocs(ids) {
@@ -1267,32 +1268,34 @@ function emojiPanelHtml() {
 }
 function inputBarHtml() {
   var rbar = '<div id="gc-replybar">' + replyBarHtml() + '</div>';
-  if (rec && rec.locked) {
-    return rbar + '<div style="background:#fff;border-top:1px solid #E2E8F0;padding:8px 12px calc(8px + env(safe-area-inset-bottom))">' +
-      '<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">' +
-      '<span id="gc-rec-time" style="font-size:13px;font-weight:800;color:#0F172A;min-width:34px">0:00</span>' +
-      '<span id="gc-rec-wave" style="flex:1;line-height:1;white-space:nowrap;overflow:hidden">' + waveBars(rec.peaks, '#059669', '#CBD5E1', 1) + '</span>' +
-      '<button type="button" aria-label="একবার শোনা" onclick="GROUPCHAT.toggleOnce()" style="flex:none;width:26px;height:26px;border-radius:50%;cursor:pointer;padding:0;font-size:12px;font-weight:800;line-height:1;' +
-      (rec.once ? 'background:#059669;color:#fff;border:1.6px solid #059669' : 'background:#fff;color:#64748B;border:1.6px dotted #94A3B8') + '">১</button></div>' +
+  if (rec) { /* fix681: লম্বা বার (নমুনা ১৮) — লাল ডিলিট, Pause/Play, ওয়েভ, সময়, পাশে পাঠান */
+    var preview = rec.phase === 'preview';
+    var prevPlaying = preview && rec.audio && !rec.audio.paused;
+    var recSec = preview ? (rec.finalDur || 0) : Math.floor(recElapsed() / 1000);
+    var recTime = Math.floor(recSec / 60) + ':' + String(recSec % 60).padStart(2, '0');
+    var dimBtn = preview ? '' : ';pointer-events:none'; /* চেপে ধরা অবস্থায় ডিলিট/পাঠান দেখা যাবে, ছাড়লেই কাজ করবে */
+    return rbar + '<div style="background:#fff;border-top:1px solid #E2E8F0;padding:8px 12px calc(6px + env(safe-area-inset-bottom))">' +
       '<div style="display:flex;align-items:center;gap:10px">' +
-      '<button type="button" aria-label="বাতিল" onclick="GROUPCHAT.cancelRec()" style="flex:none;width:34px;height:34px;border-radius:50%;border:none;background:#FEE2E2;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' + trashSvg('#DC2626',16) + '</button>' +
-      '<button type="button" onclick="GROUPCHAT.togglePauseRec()" style="flex:1;height:36px;border:none;border-radius:999px;background:#F1F5F9;color:#0F172A;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px">' +
-      (rec.pauseAt
-        ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="#0F172A"><path d="M7 4.5v15l13-7.5z"/></svg>Resume'
-        : '<svg width="13" height="13" viewBox="0 0 24 24" fill="#0F172A"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>Pause') +
+      '<span style="flex:none;width:46px;display:flex;flex-direction:column;align-items:center;gap:2px' + dimBtn + '">' +
+      '<button type="button" aria-label="ডিলিট" onclick="GROUPCHAT.cancelRec()" style="width:44px;height:44px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent"><svg width="30" height="30" viewBox="0 0 24 24" fill="#DC2626"><path d="M9 3h6l1 2h4v2.2H4V5h4zM6.2 9h11.6l-1 12H7.2z"/><path d="M10 11.5v6M14 11.5v6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></button>' +
+      '<span style="font-size:11px;font-weight:800;color:#DC2626;line-height:1">ডিলিট</span></span>' +
+      '<div style="flex:1;min-width:0;height:52px;border-radius:999px;background:#059669;display:flex;align-items:center;gap:9px;padding:0 14px 0 7px">' +
+      '<button type="button" aria-label="' + (prevPlaying ? 'Pause' : 'শুনুন') + '" onclick="GROUPCHAT.togglePauseRec()" style="flex:none;width:38px;height:38px;border-radius:50%;border:none;background:#fff;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent' + (preview ? '' : ';pointer-events:none') + '">' +
+      (preview && !prevPlaying
+        ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="#059669"><path d="M7 4.5v15l13-7.5z"/></svg>'
+        : '<svg width="15" height="15" viewBox="0 0 24 24" fill="#059669"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>') +
       '</button>' +
-      '<button type="button" aria-label="পাঠান" onclick="GROUPCHAT.sendRec()" style="flex:none;width:38px;height:38px;border-radius:50%;border:none;background:#059669;color:#fff;font-size:15px;cursor:pointer;box-shadow:0 3px 10px rgba(5,150,105,.4)">➤</button>' +
-      '</div></div>';
-  }
-  if (rec) {
-    return rbar + '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
-      '<button type="button" aria-label="বাতিল" onclick="GROUPCHAT.cancelRec()" style="flex:none;width:28px;height:28px;border-radius:50%;border:none;background:#DC2626;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' +
-      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>' +
-      '<div style="flex:1;min-width:0;height:30px;border-radius:999px;background:#059669;display:flex;align-items:center;gap:7px;padding:0 11px">' +
-      '<svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>' +
-      '<span id="gc-rec-wave" style="flex:1;line-height:1;white-space:nowrap;overflow:hidden">' + waveBars(rec.peaks, '#fff', 'rgba(255,255,255,.45)', 1) + '</span>' +
-      '<span id="gc-rec-time" style="font-size:11.5px;font-weight:800;color:#fff">0:00</span></div>' +
-      '<span style="flex:none;line-height:0">' + micSvg(18, '#DC2626') + '</span></div>';
+      '<span id="gc-rec-wave" style="flex:1;line-height:1;white-space:nowrap;overflow:hidden">' + waveBars(rec.peaks, '#fff', 'rgba(255,255,255,.45)', (preview && rec.audio && rec.audio.duration && !rec.audio.paused) ? rec.audio.currentTime / rec.audio.duration : 1) + '</span>' +
+      '<span id="gc-rec-time" style="flex:none;font-size:13px;font-weight:800;color:#fff">' + recTime + '</span></div>' +
+      '<span style="flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:2px' + dimBtn + '">' +
+      '<button type="button" aria-label="পাঠান" onclick="GROUPCHAT.sendRec()" style="width:52px;height:52px;border-radius:50%;border:none;background:#059669;color:#fff;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(5,150,105,.4);-webkit-tap-highlight-color:transparent"><svg width="23" height="23" viewBox="0 0 24 24" fill="#fff"><path d="M22 2L11 13.2 9.8 21l-2.6-5.6L2 12.8z"/></svg></button>' +
+      '<span style="font-size:11px;font-weight:800;color:#059669;line-height:1">পাঠান</span></span>' +
+      '</div>' +
+      (preview
+        ? '<div style="text-align:center;margin-top:5px"><button type="button" aria-label="একবার শোনা" onclick="GROUPCHAT.toggleOnce()" style="height:24px;border-radius:999px;cursor:pointer;padding:0 11px;font-size:11px;font-weight:800;line-height:1;font-family:inherit;' +
+          (rec.once ? 'background:#059669;color:#fff;border:1.6px solid #059669' : 'background:#fff;color:#64748B;border:1.6px dotted #94A3B8') + '">১ একবার শোনা</button></div>'
+        : '<div style="text-align:center;margin-top:5px;font-size:11.5px;font-weight:800;color:#334155;line-height:1.2"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#DC2626;vertical-align:1px;margin-right:5px"></span>রেকর্ড চলছে</div>') +
+      '</div>';
   }
   return rbar + emojiPanelHtml() + '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
     (view === 'dm' ? '' : '<button type="button" id="gc-plus" aria-label="ভোট তৈরি করুন" onclick="GROUPCHAT.openPoll()" style="flex:none;width:36px;height:46px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent">' + plusSvg() + '</button>') + /* fix673: ইনবক্সে প্লাস/ভোট নেই, ইনপুট বক্স সেই জায়গাটা পায় */
@@ -1307,14 +1310,7 @@ function inputBarHtml() {
     '<button type="button" onclick="GROUPCHAT.send()" aria-label="পাঠান" style="width:46px;height:46px;border-radius:50%;background:#059669;color:#fff;border:none;font-size:18px;cursor:pointer;flex-shrink:0;box-shadow:0 3px 10px rgba(5,150,105,.4)">➤</button>' +
     '</div>';
 }
-function lockOverlayHtml() {
-  if (!rec) return '';
-  var locked = rec.locked;
-  return '<div style="position:absolute;left:0;right:0;bottom:' + (locked ? 112 : 78) + 'px;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;z-index:4">' +
-    '<span style="width:32px;height:32px;border-radius:50%;background:#fff;border:1.5px solid #D1FAE5;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(15,23,42,.12)">' +
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4" fill="#059669" stroke="none"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0' + (locked ? 'v3' : '') + '"/></svg></span>' +
-    '<span style="font-size:11.5px;font-weight:700;color:#64748B">' + (locked ? 'রেকর্ড লক হয়েছে' : 'ছেড়ে দিলে লক হবে') + '</span></div>';
-}
+function lockOverlayHtml() { return ''; } /* fix681: লক নেই */
 function paintInputBar() {
   lastReplyBarHtml = replyBarHtml();
   var el = document.getElementById('gc-inputbar');
@@ -1323,43 +1319,56 @@ function paintInputBar() {
   if (lk) lk.innerHTML = lockOverlayHtml();
   bindMic();
 }
+var suppressRecClickUntil = 0; /* fix681: ছাড়ার ক্লিকটা ডিলিট/পাঠান বাটনে লাগবে না */
 function bindMic() {
   var btn = document.getElementById('gc-mic');
   if (!btn || btn.__gcMic) return;
   btn.__gcMic = 1;
   btn.addEventListener('pointerdown', function (e) {
     e.preventDefault();
-    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
-    startRec(e.clientX, e.clientY);
-  });
-  btn.addEventListener('pointermove', function (e) {
-    if (!rec || rec.locked) return;
-    if (rec.startY - e.clientY > 70) { rec.locked = true; buzz(30); paintInputBar(); }
-    else if (rec.startX - e.clientX > 90) { cancelRec(); toast('ভয়েস বাতিল হয়েছে।', 'success'); }
-  });
-  ['pointerup', 'pointercancel'].forEach(function (ev) {
-    btn.addEventListener(ev, function () {
-      if (!rec || rec.locked) return;
-      if (recElapsed() < 600) { cancelRec(); toast('ভয়েস পাঠাতে মাইক চেপে ধরে বলুন।', 'error'); return; }
-      finishRec(true);
-    });
+    startRec(e.clientX, e.clientY, e.pointerId);
   });
   btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  /* fix681: ছাড়ার সংকেত window-এ ধরা হয় — রেকর্ড বার আঁকতে গিয়ে মাইক বাটনটা
+     বদলে গেলেও pointerup/pointercancel হারাবে না (ফোনে রেকর্ড আটকানোর কারণ ছিল এটাই) */
+  if (!window.__gcMicUp) {
+    window.__gcMicUp = 1;
+    ['pointerup', 'pointercancel'].forEach(function (ev) {
+      window.addEventListener(ev, function (e) { releaseRec(e); });
+    });
+  }
 }
-function startRec(x, y) {
+function releaseRec(e) { /* fix681: ছেড়ে দিলে পাঠানো নয় — ডিলিট/পাঠান অপশন আসবে */
+  if (!rec || rec.phase !== 'holding') return;
+  if (rec.pointerId != null && e && e.pointerId != null && e.pointerId !== rec.pointerId) return;
+  rec.released = true;
+  suppressRecClickUntil = Date.now() + 450;
+  if (!rec.started) return; /* মাইক চালু হওয়ার আগেই ছাড়া — চালু হলেই startRec সামলাবে */
+  if (recElapsed() < 600) { cancelRec(); toast('ভয়েস পাঠাতে মাইক চেপে ধরে বলুন।', 'error'); return; }
+  stopRecToPreview();
+}
+function startRec(x, y, pointerId) {
   if (rec) return;
   if (B.accessOn && !B.accessOn()) { toast('আলাপ এক্সেস বন্ধ আছে।', 'error'); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
     toast('এই ফোনে ভয়েস রেকর্ড করা যাচ্ছে না। নতুন অ্যাপ আপডেট করে দেখুন।', 'error'); return;
   }
   stopPlayback(); showEmojiPanel = false;
-  rec = { mr: null, stream: null, chunks: [], t0: Date.now(), pausedMs: 0, pauseAt: 0,
-    locked: false, once: false, peaks: [], analyser: null, timer: null,
-    startX: x || 0, startY: y || 0, cancelled: false, mime: '' };
+  rec = { mr: null, stream: null, chunks: [], t0: Date.now(), downAt: Date.now(), pausedMs: 0, pauseAt: 0,
+    phase: 'holding', started: false, released: false, pointerId: (pointerId != null ? pointerId : null),
+    once: false, peaks: [], analyser: null, timer: null, blob: null, url: null, audio: null, finalDur: 0,
+    startX: x || 0, startY: y || 0, cancelled: false, mime: '' }; /* fix681: লক নেই, ছাড়লেই অপশন */
   paintInputBar();
   navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
     .then(function (stream) {
       if (!rec || rec.cancelled) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      if (rec.released) { /* মাইক চালু হওয়ার আগেই ছেড়ে দিয়েছেন (অনুমতির পপ-আপসহ) */
+        var heldMs = Date.now() - rec.downAt;
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        rec = null; paintInputBar();
+        toast(heldMs < 600 ? 'ভয়েস পাঠাতে মাইক চেপে ধরে বলুন।' : 'মাইক চালু হতে দেরি হয়েছে — আবার চেপে ধরে বলুন।', 'error');
+        return;
+      }
       rec.stream = stream;
       var mime = '';
       ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].forEach(function (c) {
@@ -1382,6 +1391,7 @@ function startRec(x, y) {
       } catch (e) {}
       rec.t0 = Date.now();
       mr.start(250);
+      rec.started = true;
       buzz(30);
       rec.timer = setInterval(tickRec, 120);
     })
@@ -1403,59 +1413,81 @@ function tickRec() {
     rec.peaks.push(Math.min(9, Math.round(peak / 14)));
     if (rec.peaks.length > 28) rec.peaks.shift();
     var w = document.getElementById('gc-rec-wave');
-    if (w) w.innerHTML = rec.locked ? waveBars(rec.peaks, '#059669', '#CBD5E1', 1) : waveBars(rec.peaks, '#fff', 'rgba(255,255,255,.45)', 1);
+    if (w) w.innerHTML = waveBars(rec.peaks, '#fff', 'rgba(255,255,255,.45)', 1);
   }
-  if (el >= VOICE_MAX_MS) { toast('ভয়েস সর্বোচ্চ ২ মিনিট।', 'success'); finishRec(true); }
+  if (el >= VOICE_MAX_MS) { toast('ভয়েস সর্বোচ্চ ২ মিনিট।', 'success'); stopRecToPreview(); }
 }
 function cleanupRec() {
   if (!rec) return;
   clearInterval(rec.timer);
   if (rec.stream) rec.stream.getTracks().forEach(function (t) { t.stop(); });
   if (rec.audioCtx) { try { rec.audioCtx.close(); } catch (e) {} }
+  if (rec.audio) { try { rec.audio.pause(); } catch (e) {} rec.audio = null; }
+  if (rec.url) { try { URL.revokeObjectURL(rec.url); } catch (e) {} rec.url = null; }
 }
-function cancelRec() {
+function cancelRec(force) {
   if (!rec) return;
+  if (!force && rec.phase === 'preview' && Date.now() < suppressRecClickUntil) return; /* fix681 */
   rec.cancelled = true;
   var mr = rec.mr;
   cleanupRec(); rec = null; paintInputBar();
   if (mr && mr.state !== 'inactive') { try { mr.stop(); } catch (e) {} }
 }
-function togglePauseRec() {
-  if (!rec || !rec.mr) return;
+function togglePauseRec() { /* fix681: ছাড়ার পর বারেই শুনে দেখা (Pause/Play) */
+  if (!rec || rec.phase !== 'preview' || Date.now() < suppressRecClickUntil) return;
   buzz(30);
-  if (rec.pauseAt) {
-    rec.pausedMs += Date.now() - rec.pauseAt; rec.pauseAt = 0;
-    if (rec.mr.state === 'paused') rec.mr.resume();
-  } else {
-    rec.pauseAt = Date.now();
-    if (rec.mr.state === 'recording') rec.mr.pause();
+  if (!rec.audio) {
+    rec.audio = new Audio(rec.url);
+    rec.audio.ontimeupdate = function () {
+      if (!rec || !rec.audio) return;
+      var t = document.getElementById('gc-rec-time');
+      var cur = Math.floor(rec.audio.currentTime || 0);
+      if (t) t.textContent = Math.floor(cur / 60) + ':' + String(cur % 60).padStart(2, '0');
+      var w = document.getElementById('gc-rec-wave');
+      if (w && rec.audio.duration) w.innerHTML = waveBars(rec.peaks, '#fff', 'rgba(255,255,255,.45)', rec.audio.currentTime / rec.audio.duration);
+    };
+    rec.audio.onended = function () { paintInputBar(); };
   }
-  paintInputBar(); tickRec();
+  if (rec.audio.paused) rec.audio.play().catch(function () {});
+  else rec.audio.pause();
+  paintInputBar();
 }
 function toggleOnce() {
-  if (!rec) return;
-  rec.once = !rec.once; buzz(30); paintInputBar(); tickRec();
+  if (!rec || rec.phase !== 'preview') return;
+  rec.once = !rec.once; buzz(30); paintInputBar();
   toast(rec.once ? 'একবার শোনা চালু — একবার শুনলেই মুছে যাবে।' : 'একবার শোনা বন্ধ।', 'success');
 }
-function sendRec() { if (rec) finishRec(true); }
-function finishRec(sendIt) {
-  if (!rec) return;
-  rec.sendIt = !!sendIt;
+function sendRec() { /* fix681: পাঠান বাটনেই যাবে */
+  if (!rec || rec.phase !== 'preview' || Date.now() < suppressRecClickUntil) return;
+  var blob = rec.blob, dur = rec.finalDur || 1, peaks = rec.peaks.slice(-28), once = !!rec.once;
+  cleanupRec(); rec = null; paintInputBar();
+  if (!blob || !blob.size) { toast('ভয়েস পাঠানো যায়নি। আবার চেষ্টা করুন।', 'error'); return; }
+  sendVoice(blob, dur, peaks, once);
+}
+function stopRecToPreview() { /* fix681: রেকর্ড থামবে, বারেই ডিলিট/পাঠান অপশন থাকবে */
+  if (!rec || rec.phase !== 'holding') return;
+  rec.phase = 'stopping';
   rec.finalDur = Math.max(1, Math.round(recElapsed() / 1000));
+  clearInterval(rec.timer);
   var mr = rec.mr;
   if (mr && mr.state !== 'inactive') { try { mr.stop(); } catch (e) { onRecStopped(); } }
   else onRecStopped();
 }
+function finishRec(sendIt) { /* আগের নাম — এখন ছাড়লেই অপশন, পাঠানো sendRec-এ */
+  if (!rec) return;
+  if (rec.phase === 'preview') { if (sendIt) sendRec(); else cancelRec(true); return; }
+  stopRecToPreview();
+}
 function onRecStopped() {
-  var r = rec; if (!r) return;
-  var sendIt = r.sendIt && !r.cancelled;
+  var r = rec; if (!r || r.cancelled) return;
   var blob = new Blob(r.chunks, { type: r.mime || 'audio/webm' });
-  var dur = r.finalDur || Math.max(1, Math.round(recElapsed() / 1000));
-  var peaks = r.peaks.slice(-28), once = !!r.once;
-  cleanupRec(); rec = null; paintInputBar();
-  if (!sendIt) return;
-  if (!blob.size) { toast('ভয়েস পাঠানো যায়নি। আবার চেষ্টা করুন।', 'error'); return; }
-  sendVoice(blob, dur, peaks, once);
+  cleanupRec();
+  if (!blob.size) { rec = null; paintInputBar(); toast('ভয়েস পাঠানো যায়নি। আবার চেষ্টা করুন।', 'error'); return; }
+  r.blob = blob;
+  r.phase = 'preview';
+  try { r.url = URL.createObjectURL(blob); } catch (e) { r.url = null; }
+  buzz(30);
+  paintInputBar();
 }
 function sendVoice(blob, dur, peaks, once) {
   var m = me(); if (!m) return;
@@ -2282,7 +2314,7 @@ function paint() {
   var inp = document.getElementById('gc-input');
   if (inp) draft = inp.value;
   if (B.accessOn && !B.accessOn()) {
-    if (rec) cancelRec(); if (playState.id) stopPlayback(); showEmojiPanel = false; showPollForm = false; photoViewId = null; replyTo = null; mentionQuery = null; mentionStart = -1; if (showOnlineList) setOnlineList(false); if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } } /* অ্যাক্সেস বন্ধে ইনবক্সও বন্ধ */
+    if (rec) cancelRec(true); if (playState.id) stopPlayback(); showEmojiPanel = false; showPollForm = false; photoViewId = null; replyTo = null; mentionQuery = null; mentionStart = -1; if (showOnlineList) setOnlineList(false); if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } } /* অ্যাক্সেস বন্ধে ইনবক্সও বন্ধ */
     var fake = '<div aria-hidden="true" style="filter:blur(6px);opacity:.75;pointer-events:none;padding:18px 13px">' +
       '<div style="text-align:center;margin-bottom:16px"><span style="background:#E2E8F0;color:transparent;font-size:11px;padding:3px 26px;border-radius:999px">আজ</span></div>' +
       '<div style="display:flex;gap:8px;margin-bottom:18px"><div style="width:38px;height:38px;border-radius:50%;background:#FDBA74;flex-shrink:0"></div><div style="background:#fff;border-radius:6px 18px 18px 18px;padding:14px;width:62%"><div style="height:11px;background:#CBD5E1;border-radius:6px;margin-bottom:8px"></div><div style="height:11px;background:#E2E8F0;border-radius:6px;width:70%"></div></div></div>' +
@@ -2446,7 +2478,7 @@ function paint() {
 function exitChat() { /* fix676: কার্ডের বাটনেও একই পথে বেরিয়ে সরাসরি ওই পেজে */
   if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } shellMode = ''; }
   showEmojiPanel = false; showPollForm = false; photoViewId = null; replyTo = null; mentionQuery = null; mentionStart = -1;
-  if (showOnlineList) setOnlineList(false); if (rec) cancelRec(); if (playState.id) stopPlayback();
+  if (showOnlineList) setOnlineList(false); if (rec) cancelRec(true); if (playState.id) stopPlayback();
   clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false);
   reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {};
   if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } }
@@ -2487,6 +2519,6 @@ window.GROUPCHAT = {
   goHome: function () { exitChat(); },
   cardAction: function (a, ev) { if (ev) { ev.stopPropagation(); } if (selectMode) return; buzz(30); pendingAction = a; exitChat(); },
   setDraft: function (v) { draft = v; noteTyping(v); updateMention(v); },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: rec.locked, once: rec.once, paused: !!rec.pauseAt } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; }, mentionListHtml: mentionListHtml, mentionListData: mentionListData, mentionLineHtml: mentionLineHtml, mentionsForSend: mentionsForSend, updateMention: updateMention, pickMention: pickMention, paintMention: paintMention, mentionState: function () { return { q: mentionQuery, start: mentionStart, picks: mentionPicks.slice(), draft: draft }; }, pollInnerHtml: pollInnerHtml, pollFormHtml: pollFormHtml, plusSvg: plusSvg, myVote: myVote, pollState: function () { return { show: showPollForm, q: pollQ, opts: pollOpts.slice() }; }, setPoll: function (show, q, opts) { showPollForm = !!show; if (q !== undefined) pollQ = q; if (opts) pollOpts = opts.slice(); }, setMention: function (q, picks) { mentionQuery = q; mentionStart = 0; if (picks) mentionPicks = picks; }, viewState: function () { return { view: view, peer: dmPeer && dmPeer.id, unread: inboxUnreadTotal() }; }, tabsHtml: tabsHtml, inboxSearchHtml: inboxSearchHtml, inboxListHtml: inboxListHtml, inboxListData: inboxListData, setInboxQuery: setInboxQuery, inboxQuery: function () { return inboxQuery; }, groupUnreadTotal: groupUnreadTotal, inboxUnreadTotal: inboxUnreadTotal, setGroupData: function (d) { groupData = d; if (view === 'group') data = d; }, setInboxIndex: function (o) { inboxIndex = o; }, switchView: switchView, dmDocId: dmDocId, photoInnerHtml: photoInnerHtml, photoViewerHtml: photoViewerHtml, photoSvg: photoSvg, compressPhoto: compressPhoto, sendPhotoData: sendPhotoData, photoState: function () { return { view: photoViewId, cached: Object.keys(photoCache) }; }, popCardHtml: popCardHtml, popActionFor: popActionFor, pendingAction: function () { return pendingAction; }, threadSnippet: threadSnippet, setPhotoCache: function (k, v) { if (v) photoCache[k] = v; else delete photoCache[k]; }, setPhotoView: function (id) { photoViewId = id; } }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: false, phase: rec.phase, started: !!rec.started, released: !!rec.released, once: rec.once, paused: !!rec.pauseAt, hasBlob: !!(rec.blob && rec.blob.size) } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, releaseRec: releaseRec, stopRecToPreview: stopRecToPreview, sendRec: sendRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; }, mentionListHtml: mentionListHtml, mentionListData: mentionListData, mentionLineHtml: mentionLineHtml, mentionsForSend: mentionsForSend, updateMention: updateMention, pickMention: pickMention, paintMention: paintMention, mentionState: function () { return { q: mentionQuery, start: mentionStart, picks: mentionPicks.slice(), draft: draft }; }, pollInnerHtml: pollInnerHtml, pollFormHtml: pollFormHtml, plusSvg: plusSvg, myVote: myVote, pollState: function () { return { show: showPollForm, q: pollQ, opts: pollOpts.slice() }; }, setPoll: function (show, q, opts) { showPollForm = !!show; if (q !== undefined) pollQ = q; if (opts) pollOpts = opts.slice(); }, setMention: function (q, picks) { mentionQuery = q; mentionStart = 0; if (picks) mentionPicks = picks; }, viewState: function () { return { view: view, peer: dmPeer && dmPeer.id, unread: inboxUnreadTotal() }; }, tabsHtml: tabsHtml, inboxSearchHtml: inboxSearchHtml, inboxListHtml: inboxListHtml, inboxListData: inboxListData, setInboxQuery: setInboxQuery, inboxQuery: function () { return inboxQuery; }, groupUnreadTotal: groupUnreadTotal, inboxUnreadTotal: inboxUnreadTotal, setGroupData: function (d) { groupData = d; if (view === 'group') data = d; }, setInboxIndex: function (o) { inboxIndex = o; }, switchView: switchView, dmDocId: dmDocId, photoInnerHtml: photoInnerHtml, photoViewerHtml: photoViewerHtml, photoSvg: photoSvg, compressPhoto: compressPhoto, sendPhotoData: sendPhotoData, photoState: function () { return { view: photoViewId, cached: Object.keys(photoCache) }; }, popCardHtml: popCardHtml, popActionFor: popActionFor, pendingAction: function () { return pendingAction; }, threadSnippet: threadSnippet, setPhotoCache: function (k, v) { if (v) photoCache[k] = v; else delete photoCache[k]; }, setPhotoView: function (id) { photoViewId = id; } }
 };
 })();
