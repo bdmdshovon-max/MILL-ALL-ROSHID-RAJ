@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix659) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix660) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -88,6 +88,7 @@ function cardExpired(x) {
   /* fix647: পপআপ কার্ডের মেয়াদ — সাধারণ ৪৮ ঘণ্টা, মিটিং কার্ড মিটিং+১ ঘণ্টা।
      সার্ভার মুছে ফেলে; ফোনেও ঠিক সময়ে লুকিয়ে যায়। মানুষের মেসেজ নয়। */
   if (!x || !x.ts) return false;
+  if (x.voice) return Date.now() >= x.ts + 24 * 3600 * 1000; /* fix660: ভয়েস ২৪ ঘণ্টা */
   if (!x.pop) return Date.now() >= x.ts + 30 * 24 * 3600 * 1000; /* fix648: মানুষের মেসেজ ৩০ দিন */
   var exp = x.ts + 48 * 3600 * 1000; /* fix650 */
   if (x.pop.k === 'meeting') {
@@ -102,6 +103,7 @@ function cardExpired(x) {
 }
 function cardExpiry(x) {
   if (!x || !x.ts) return 0;
+  if (x.voice) return x.ts + 24 * 3600 * 1000; /* fix660 */
   if (!x.pop) return x.ts + 30 * 24 * 3600 * 1000;
   var exp = x.ts + 48 * 3600 * 1000;
   if (x.pop.k === 'meeting') {
@@ -345,12 +347,12 @@ function canDeleteForAll(m, ids) {
     return x && x.uid === m.id && withinWindow(m, x);
   });
 }
-function canEdit(m, x) { return !!(m && x && !x.pop && x.uid === m.id && withinWindow(m, x)); }
+function canEdit(m, x) { return !!(m && x && !x.pop && !x.voice && x.uid === m.id && withinWindow(m, x)); }
 function startEdit() {
   var m = me(), ids = Object.keys(selected);
   if (ids.length !== 1) return;
   var x = msgById(ids[0]);
-  if (!x || x.pop || x.uid !== m.id) return;
+  if (!x || x.pop || x.voice || x.uid !== m.id) return;
   if (!withinWindow(m, x)) { toast('১০ মিনিট পার হয়ে গেছে — এখন আর এডিট করা যাবে না।', 'error'); return; }
   editId = x.id; editDraft = x.text || ''; showDelPopup = false; paint();
   setTimeout(function () { var i = document.getElementById('gc-edit-input'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 30);
@@ -379,6 +381,7 @@ function doDelete(forAll) {
   if (!ids.length) return;
   if (forAll && !canDeleteForAll(m, ids)) { var ownExpired = ids.some(function (id) { var x = msgById(id); return x && x.uid === m.id && !withinWindow(m, x); }); toast(ownExpired ? '১০ মিনিট পার হয়ে গেছে — এখন আর সবার জন্য ডিলিট করা যাবে না।' : 'অন্যের মেসেজ সবার জন্য ডিলিট শুধু মেইন এডমিন পারবেন।', 'error'); return; }
   buzz(60);
+  if (forAll) deleteVoiceDocs(ids); /* fix660: অডিও ডকুমেন্টও মুছবে */
   showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {};
   transact(function (d) {
     if (forAll) { d.msgs = d.msgs.filter(function (x) { return ids.indexOf(x.id) === -1 || (m.role !== 'main' && (x.uid !== m.id || Date.now() - x.ts > EDIT_WINDOW)); }); }
@@ -395,6 +398,7 @@ function doClearAll() {
   var m = me(); if (!canClearAll(m)) { toast('সব SMS ডিলিট শুধু মেইন এডমিন পারবেন।', 'error'); return; }
   buzz(60);
   showClearPopup = false; showAdminMenu = false; selectMode = false; selected = {};
+  if (data) deleteVoiceDocs(data.msgs.map(function (x) { return x.id; }));
   transact(function (d) { d.msgs = []; })
     .then(function () { toast('সব SMS ডিলিট হয়েছে।', 'success'); })
     .catch(function () { toast('ডিলিট করা যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); });
@@ -544,6 +548,7 @@ function bindPress() {
   });
 }
 function tapMsg(id, ev) {
+  if (ev && ev.target && ev.target.closest && ev.target.closest('[data-gc-play]')) return; /* fix660: প্লে বাটনে ইমোজি বার নয় */
   if (longPressed) { longPressed = false; return; }
   if (pressMoved) return; /* স্ক্রল টানলে বার খুলবে না */
   if (selectMode) {
@@ -568,6 +573,327 @@ function selectAll() {
   if (!every) all.forEach(function (x) { selected[x.id] = 1; });
   else selectMode = false;
   paint();
+}
+
+
+/* ---------- fix660: ভয়েস মেসেজ ----------
+   অডিও মূল চ্যাট ডাটায় নয় — আলাদা ডকুমেন্টে (messApp/gv-<id>), ছোট বিটরেটে।
+   চ্যাট খুললে ভয়েস লোড হয় না; প্লে চাপলেই শুধু ওইটা আসে।
+   ২৪ ঘণ্টা পরে নিজে মুছে যায় (ফোনে লুকায় + পোলার সার্ভার থেকে মোছে)।
+   একবার শোনার (১) চালু থাকলে অন্য কেউ একবার শুনলেই মুছে যায়। */
+var VOICE_MAX_MS = 120000; /* সর্বোচ্চ ২ মিনিট — ডাটা ছোট থাকে */
+var rec = null; /* {mr, stream, chunks, t0, pausedMs, pauseAt, locked, once, peaks, analyser, timer, startY, startX, cancelled} */
+var playState = { id: null, audio: null, url: null, cache: {} };
+function voiceExp(x) { return x.ts + 24 * 3600 * 1000; }
+function micSvg(sz, color) {
+  return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
+}
+function durText(sec) {
+  sec = Math.max(0, Math.round(sec || 0));
+  return bn(Math.floor(sec / 60)) + ':' + bn(String(sec % 60).padStart(2, '0'));
+}
+function waveBars(peaks, color, dimColor, frac) {
+  var p = (peaks && peaks.length) ? peaks : [3,5,4,6,5,7,4,5,6,4,5,3,5,6,4,5,7,5,4,6,5,4,3,5,4,6,5,3];
+  var n = p.length, lit = Math.round((frac || 0) * n);
+  return p.map(function (v, i) {
+    var h = 4 + Math.min(9, Math.max(0, v)) * 1.7;
+    return '<span style="display:inline-block;width:2.6px;height:' + h.toFixed(1) + 'px;border-radius:2px;background:' + (i < lit ? color : dimColor) + ';vertical-align:middle"></span>';
+  }).join('<span style="display:inline-block;width:2.2px"></span>');
+}
+function voiceInnerHtml(msg, own) {
+  var v = msg.voice || {};
+  var playing = playState.id === msg.id && playState.audio && !playState.audio.paused;
+  var playColor = own ? '#fff' : '#059669';
+  var waveColor = own ? '#fff' : '#059669';
+  var dim = own ? 'rgba(255,255,255,.45)' : '#B7C9BE';
+  var onceBadge = v.once ? '<span title="একবার শোনা যাবে" style="flex:none;width:17px;height:17px;border-radius:50%;border:1.6px dotted ' + (own ? '#fff' : '#059669') + ';color:' + (own ? '#fff' : '#059669') + ';font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1">১</span>' : '';
+  return '<div style="display:flex;align-items:center;gap:9px;min-width:212px">' +
+    '<button type="button" data-gc-play="' + msg.id + '" aria-label="ভয়েস শুনুন" onclick="GROUPCHAT.togglePlay(\'' + msg.id + '\',event)" style="flex:none;width:34px;height:34px;border-radius:50%;border:none;background:' + (own ? 'rgba(255,255,255,.22)' : '#059669') + ';color:' + playColor + ';cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' +
+    (playing
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + playColor + '"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>'
+      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + playColor + '"><path d="M7 4.5v15l13-7.5z"/></svg>') +
+    '</button>' +
+    '<span data-gc-wave="' + msg.id + '" style="flex:1;line-height:1;white-space:nowrap;overflow:hidden">' + waveBars(v.peaks, waveColor, dim, 0) + '</span>' +
+    onceBadge +
+    '<span style="flex:none;font-size:12.5px;font-weight:700;color:' + (own ? '#fff' : '#334155') + '">' + durText(v.dur) + '</span></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;font-size:8px;line-height:1.2;margin-top:3px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' +
+    '<span data-gc-countdown="' + voiceExp(msg) + '">' + countdownText(voiceExp(msg)) + '</span><span>' + timeBn(msg.ts) + '</span></div>';
+}
+function voiceDocRef(id) { return B.cloudRef ? B.cloudRef('gv-' + id) : null; }
+function deleteVoiceDocs(ids) {
+  ids.forEach(function (id) {
+    var x = msgById(id);
+    if (x && x.voice) { try { var r = voiceDocRef(id); if (r && r.delete) r.delete().catch(function () {}); } catch (e) {} }
+    if (playState.cache[id]) { try { URL.revokeObjectURL(playState.cache[id]); } catch (e) {} delete playState.cache[id]; }
+  });
+}
+function stopPlayback() {
+  if (playState.audio) { try { playState.audio.pause(); } catch (e) {} }
+  var old = playState.id;
+  playState.id = null; playState.audio = null;
+  if (old) { paintDirty = true; paint(); }
+}
+function togglePlay(id, ev) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  if (B.accessOn && !B.accessOn()) return;
+  var x = msgById(id); if (!x || !x.voice) return;
+  if (playState.id === id && playState.audio) {
+    if (playState.audio.paused) playState.audio.play().catch(function () {});
+    else playState.audio.pause();
+    paintDirty = true; paint(); return;
+  }
+  stopPlayback();
+  var start = function (url) {
+    var a = new Audio(url);
+    playState.id = id; playState.audio = a;
+    a.ontimeupdate = function () {
+      var w = document.querySelector('[data-gc-wave="' + id + '"]');
+      if (w && a.duration) {
+        var own = me() && x.uid === me().id;
+        w.innerHTML = waveBars(x.voice.peaks, own ? '#fff' : '#059669', own ? 'rgba(255,255,255,.45)' : '#B7C9BE', a.currentTime / a.duration);
+      }
+    };
+    a.onended = function () {
+      var wasOnce = x.voice && x.voice.once;
+      var m = me();
+      stopPlayback();
+      /* একবার শোনা: পাঠানো ব্যক্তি ছাড়া অন্য কেউ শুনলেই মুছে যাবে */
+      if (wasOnce && m && x.uid !== m.id) {
+        deleteVoiceDocs([id]);
+        transact(function (d) { d.msgs = d.msgs.filter(function (y) { return y.id !== id; }); }).catch(function () {});
+      }
+    };
+    a.onerror = function () { toast('ভয়েস শোনা যায়নি।', 'error'); stopPlayback(); };
+    a.play().then(function () { paintDirty = true; paint(); })
+      .catch(function () { toast('ভয়েস শোনা যায়নি।', 'error'); stopPlayback(); });
+  };
+  if (playState.cache[id]) { start(playState.cache[id]); return; }
+  var r = voiceDocRef(id);
+  if (!r) { toast('ভয়েস শোনা যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); return; }
+  r.get().then(function (snap) {
+    var d = snap && snap.exists ? snap.data() : null;
+    if (!d || !d.data) { toast('ভয়েসটা আর নেই — মুছে গেছে।', 'error'); return; }
+    var bin = atob(d.data), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([bytes], { type: d.mime || 'audio/webm' }));
+    playState.cache[id] = url;
+    start(url);
+  }).catch(function () { toast('ভয়েস শোনা যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); });
+}
+/* ----- রেকর্ড ----- */
+function recElapsed() {
+  if (!rec) return 0;
+  var now = rec.pauseAt || Date.now();
+  return Math.max(0, now - rec.t0 - rec.pausedMs);
+}
+function inputBarHtml() {
+  if (rec && rec.locked) {
+    return '<div style="background:#fff;border-top:1px solid #E2E8F0;padding:10px 14px calc(10px + env(safe-area-inset-bottom))">' +
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">' +
+      '<span id="gc-rec-time" style="font-size:14px;font-weight:800;color:#0F172A;min-width:38px">0:00</span>' +
+      '<span id="gc-rec-wave" style="flex:1;line-height:1;white-space:nowrap;overflow:hidden">' + waveBars(rec.peaks, '#059669', '#CBD5E1', 1) + '</span>' +
+      '<button type="button" aria-label="একবার শোনা" onclick="GROUPCHAT.toggleOnce()" style="flex:none;width:30px;height:30px;border-radius:50%;cursor:pointer;padding:0;font-size:13px;font-weight:800;line-height:1;' +
+      (rec.once ? 'background:#059669;color:#fff;border:1.6px solid #059669' : 'background:#fff;color:#64748B;border:1.6px dotted #94A3B8') + '">১</button></div>' +
+      '<div style="display:flex;align-items:center;gap:12px">' +
+      '<button type="button" aria-label="বাতিল" onclick="GROUPCHAT.cancelRec()" style="flex:none;width:44px;height:44px;border-radius:50%;border:none;background:#FEE2E2;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' + trashSvg('#DC2626') + '</button>' +
+      '<button type="button" onclick="GROUPCHAT.togglePauseRec()" style="flex:1;height:44px;border:none;border-radius:999px;background:#F1F5F9;color:#0F172A;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px">' +
+      (rec.pauseAt
+        ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="#0F172A"><path d="M7 4.5v15l13-7.5z"/></svg>Resume'
+        : '<svg width="13" height="13" viewBox="0 0 24 24" fill="#0F172A"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>Pause') +
+      '</button>' +
+      '<button type="button" aria-label="পাঠান" onclick="GROUPCHAT.sendRec()" style="flex:none;width:46px;height:46px;border-radius:50%;border:none;background:#059669;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 3px 10px rgba(5,150,105,.4)">➤</button>' +
+      '</div></div>';
+  }
+  if (rec) {
+    return '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
+      '<button type="button" aria-label="বাতিল" onclick="GROUPCHAT.cancelRec()" style="flex:none;width:34px;height:34px;border-radius:50%;border:none;background:#DC2626;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>' +
+      '<div style="flex:1;min-width:0;height:36px;border-radius:999px;background:#059669;display:flex;align-items:center;gap:8px;padding:0 13px">' +
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>' +
+      '<span id="gc-rec-wave" style="flex:1;line-height:1;white-space:nowrap;overflow:hidden">' + waveBars(rec.peaks, '#fff', 'rgba(255,255,255,.45)', 1) + '</span>' +
+      '<span id="gc-rec-time" style="font-size:12.5px;font-weight:800;color:#fff">0:00</span></div>' +
+      '<span style="flex:none;line-height:0">' + micSvg(22, '#DC2626') + '</span></div>';
+  }
+  return '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
+    '<button type="button" id="gc-mic" aria-label="ভয়েস পাঠান — চেপে ধরে বলুন" style="flex:none;width:36px;height:46px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none">' + micSvg(22, '#64748B') + '</button>' +
+    '<input id="gc-input" type="text" maxlength="1000" placeholder="মেসেজ লিখুন…" value="' + esc(draft) + '" ' +
+    'oninput="GROUPCHAT.setDraft(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();GROUPCHAT.send();}" ' +
+    'style="flex:1;min-width:0;border:1.5px solid #CBD5E1;border-radius:999px;padding:11px 17px;font-size:14px;outline:none;font-family:inherit">' +
+    '<button type="button" onclick="GROUPCHAT.send()" aria-label="পাঠান" style="width:46px;height:46px;border-radius:50%;background:#059669;color:#fff;border:none;font-size:18px;cursor:pointer;flex-shrink:0;box-shadow:0 3px 10px rgba(5,150,105,.4)">➤</button>' +
+    '</div>';
+}
+function lockOverlayHtml() {
+  if (!rec) return '';
+  var locked = rec.locked;
+  return '<div style="position:absolute;left:0;right:0;bottom:118px;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;z-index:4">' +
+    '<span style="width:44px;height:44px;border-radius:50%;background:#fff;border:1.5px solid #D1FAE5;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(15,23,42,.12)">' +
+    '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4" fill="#059669" stroke="none"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0' + (locked ? 'v3' : '') + '"/></svg></span>' +
+    '<span style="font-size:12.5px;font-weight:700;color:#64748B">' + (locked ? 'রেকর্ড লক হয়েছে' : 'ছেড়ে দিলে লক হবে') + '</span></div>';
+}
+function paintInputBar() {
+  var el = document.getElementById('gc-inputbar');
+  if (el) el.innerHTML = inputBarHtml();
+  var lk = document.getElementById('gc-lock');
+  if (lk) lk.innerHTML = lockOverlayHtml();
+  bindMic();
+}
+function bindMic() {
+  var btn = document.getElementById('gc-mic');
+  if (!btn || btn.__gcMic) return;
+  btn.__gcMic = 1;
+  btn.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+    startRec(e.clientX, e.clientY);
+  });
+  btn.addEventListener('pointermove', function (e) {
+    if (!rec || rec.locked) return;
+    if (rec.startY - e.clientY > 70) { rec.locked = true; buzz(30); paintInputBar(); }
+    else if (rec.startX - e.clientX > 90) { cancelRec(); toast('ভয়েস বাতিল হয়েছে।', 'success'); }
+  });
+  ['pointerup', 'pointercancel'].forEach(function (ev) {
+    btn.addEventListener(ev, function () {
+      if (!rec || rec.locked) return;
+      if (recElapsed() < 600) { cancelRec(); toast('ভয়েস পাঠাতে মাইক চেপে ধরে বলুন।', 'error'); return; }
+      finishRec(true);
+    });
+  });
+  btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+}
+function startRec(x, y) {
+  if (rec) return;
+  if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+    toast('এই ফোনে ভয়েস রেকর্ড করা যাচ্ছে না। নতুন অ্যাপ আপডেট করে দেখুন।', 'error'); return;
+  }
+  stopPlayback();
+  rec = { mr: null, stream: null, chunks: [], t0: Date.now(), pausedMs: 0, pauseAt: 0,
+    locked: false, once: false, peaks: [], analyser: null, timer: null,
+    startX: x || 0, startY: y || 0, cancelled: false, mime: '' };
+  paintInputBar();
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+    .then(function (stream) {
+      if (!rec || rec.cancelled) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      rec.stream = stream;
+      var mime = '';
+      ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].forEach(function (c) {
+        if (!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c)) mime = c;
+      });
+      rec.mime = mime || 'audio/webm';
+      var mr;
+      try { mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 }); }
+      catch (e) { mr = new MediaRecorder(stream); }
+      rec.mr = mr;
+      mr.ondataavailable = function (e) { if (e.data && e.data.size) rec.chunks.push(e.data); };
+      mr.onstop = function () { onRecStopped(); };
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          var ctx = new AC(), src = ctx.createMediaStreamSource(stream);
+          rec.analyser = ctx.createAnalyser(); rec.analyser.fftSize = 256;
+          src.connect(rec.analyser); rec.audioCtx = ctx;
+        }
+      } catch (e) {}
+      rec.t0 = Date.now();
+      mr.start(250);
+      buzz(30);
+      rec.timer = setInterval(tickRec, 120);
+    })
+    .catch(function () {
+      rec = null; paintInputBar();
+      toast('মাইকের অনুমতি পাওয়া যায়নি। ফোনের সেটিংসে মাইক চালু করুন।', 'error');
+    });
+}
+function tickRec() {
+  if (!rec) return;
+  var el = recElapsed();
+  var t = document.getElementById('gc-rec-time');
+  if (t) t.textContent = Math.floor(el / 60000) + ':' + String(Math.floor(el / 1000) % 60).padStart(2, '0');
+  if (rec.analyser && !rec.pauseAt) {
+    var buf = new Uint8Array(rec.analyser.frequencyBinCount);
+    rec.analyser.getByteTimeDomainData(buf);
+    var peak = 0;
+    for (var i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i] - 128));
+    rec.peaks.push(Math.min(9, Math.round(peak / 14)));
+    if (rec.peaks.length > 28) rec.peaks.shift();
+    var w = document.getElementById('gc-rec-wave');
+    if (w) w.innerHTML = rec.locked ? waveBars(rec.peaks, '#059669', '#CBD5E1', 1) : waveBars(rec.peaks, '#fff', 'rgba(255,255,255,.45)', 1);
+  }
+  if (el >= VOICE_MAX_MS) { toast('ভয়েস সর্বোচ্চ ২ মিনিট।', 'success'); finishRec(true); }
+}
+function cleanupRec() {
+  if (!rec) return;
+  clearInterval(rec.timer);
+  if (rec.stream) rec.stream.getTracks().forEach(function (t) { t.stop(); });
+  if (rec.audioCtx) { try { rec.audioCtx.close(); } catch (e) {} }
+}
+function cancelRec() {
+  if (!rec) return;
+  rec.cancelled = true;
+  var mr = rec.mr;
+  cleanupRec(); rec = null; paintInputBar();
+  if (mr && mr.state !== 'inactive') { try { mr.stop(); } catch (e) {} }
+}
+function togglePauseRec() {
+  if (!rec || !rec.mr) return;
+  buzz(30);
+  if (rec.pauseAt) {
+    rec.pausedMs += Date.now() - rec.pauseAt; rec.pauseAt = 0;
+    if (rec.mr.state === 'paused') rec.mr.resume();
+  } else {
+    rec.pauseAt = Date.now();
+    if (rec.mr.state === 'recording') rec.mr.pause();
+  }
+  paintInputBar(); tickRec();
+}
+function toggleOnce() {
+  if (!rec) return;
+  rec.once = !rec.once; buzz(30); paintInputBar(); tickRec();
+  toast(rec.once ? 'একবার শোনা চালু — একবার শুনলেই মুছে যাবে।' : 'একবার শোনা বন্ধ।', 'success');
+}
+function sendRec() { if (rec) finishRec(true); }
+function finishRec(sendIt) {
+  if (!rec) return;
+  rec.sendIt = !!sendIt;
+  rec.finalDur = Math.max(1, Math.round(recElapsed() / 1000));
+  var mr = rec.mr;
+  if (mr && mr.state !== 'inactive') { try { mr.stop(); } catch (e) { onRecStopped(); } }
+  else onRecStopped();
+}
+function onRecStopped() {
+  var r = rec; if (!r) return;
+  var sendIt = r.sendIt && !r.cancelled;
+  var blob = new Blob(r.chunks, { type: r.mime || 'audio/webm' });
+  var dur = r.finalDur || Math.max(1, Math.round(recElapsed() / 1000));
+  var peaks = r.peaks.slice(-28), once = !!r.once;
+  cleanupRec(); rec = null; paintInputBar();
+  if (!sendIt) return;
+  if (!blob.size) { toast('ভয়েস পাঠানো যায়নি। আবার চেষ্টা করুন।', 'error'); return; }
+  sendVoice(blob, dur, peaks, once);
+}
+function sendVoice(blob, dur, peaks, once) {
+  var m = me(); if (!m) return;
+  if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
+  var msg = newMsg('ভয়েস মেসেজ', m);
+  msg.voice = { dur: dur, once: !!once, peaks: peaks };
+  var reader = new FileReader();
+  reader.onload = function () {
+    var b64 = String(reader.result || '').split(',')[1] || '';
+    var vr = voiceDocRef(msg.id);
+    if (!vr) { toast('ভয়েস পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); return; }
+    wantBottom = true;
+    vr.set({ data: b64, mime: blob.type || 'audio/webm', ts: msg.ts, uid: m.id, once: !!once, dur: dur })
+      .then(function () {
+        return transact(function (d) { d.msgs.push(msg); d.seen[m.id] = msg.ts; });
+      })
+      .then(function () { buzz(30); })
+      .catch(function () {
+        try { vr.delete().catch(function () {}); } catch (e) {}
+        toast('ভয়েস পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error');
+      });
+  };
+  reader.onerror = function () { toast('ভয়েস পাঠানো যায়নি।', 'error'); };
+  reader.readAsDataURL(blob);
 }
 
 /* ---------- রেন্ডার ---------- */
@@ -691,8 +1017,11 @@ function msgHtml(msg) {
     inner += '<div style="font-size:12.5px;font-weight:800;color:' + nameColor(msg.uid) + ';line-height:1.15;margin-top:-2px">' + esc(msg.name) +
       (msg.room ? ' <span style="color:#9CA3AF;font-weight:600;font-size:10.5px"><span style="position:relative;top:2px">•</span> রুম ' + esc(String(msg.room).replace(/^রুম[ঃ:]?\s*/, '')) + '</span>' : '') + '</div>';
   }
-  inner += '<div style="font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word">' + esc(msg.text) + '</div>';
-  inner += '<div style="text-align:right;font-size:8px;line-height:1.2;margin-top:3px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' + (msg.editedTs ? 'এডিট করা - ' + timeBn(msg.editedTs) : timeBn(msg.ts)) + '</div>';
+  if (msg.voice) inner += voiceInnerHtml(msg, own); /* fix660 */
+  else {
+    inner += '<div style="font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word">' + esc(msg.text) + '</div>';
+    inner += '<div style="text-align:right;font-size:8px;line-height:1.2;margin-top:3px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' + (msg.editedTs ? 'এডিট করা - ' + timeBn(msg.editedTs) : timeBn(msg.ts)) + '</div>';
+  }
   var corner = '';
   if (msg.role === 'sub') {
     var bw = sel ? 2 : (own ? 0 : 1);
@@ -746,7 +1075,7 @@ function delPopupHtml() {
   if (!showDelPopup) return '';
   var m = me(), ids = Object.keys(selected), n = ids.length, canAll = canDeleteForAll(m, ids);
   var single = n === 1 ? msgById(ids[0]) : null;
-  var showEdit = !!(single && !single.pop && single.uid === m.id);
+  var showEdit = !!(single && !single.pop && !single.voice && single.uid === m.id);
   var editOk = showEdit && withinWindow(m, single);
   var editIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 4.5l3 3L9 18H6v-3z"/><path d="M14.5 6.5l3 3M4 21h16"/></svg>';
   var checkIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 12.4l2.5 2.5 4.7-5.2"/></svg>';
@@ -828,7 +1157,7 @@ function msgSig(msg) {
   var isNew = unseenIds && unseenIds[msg.id] && !own;
   var pop = msg.pop ? msg.pop.k + '|' + (msg.pop.title || '') + '|' + (msg.pop.body || '') : '';
   return sigHash([own ? 1 : 0, selected[msg.id] ? (selectMode ? 2 : 1) : 0, isNew ? 1 : 0, msg.role, msg.uid, msg.name, msg.room,
-    msg.text, msg.ts, msg.editedTs || 0, pop, avatarVersion(msg.uid), msg.reacts ? JSON.stringify(msg.reacts) : ''].join('|'));
+    msg.text, msg.ts, msg.editedTs || 0, pop, avatarVersion(msg.uid), msg.reacts ? JSON.stringify(msg.reacts) : '', msg.voice ? 'v' + msg.voice.dur + (msg.voice.once ? '1' : '') : '', playState.id === msg.id && playState.audio && !playState.audio.paused ? 'playing' : ''].join('|'));
 }
 function elFromHtml(html) {
   var t = document.createElement('div');
@@ -847,6 +1176,7 @@ function paint() {
   var inp = document.getElementById('gc-input');
   if (inp) draft = inp.value;
   if (B.accessOn && !B.accessOn()) {
+    if (rec) cancelRec(); if (playState.id) stopPlayback(); /* fix660: অ্যাক্সেস বন্ধে ভয়েস নয় */
     var fake = '<div aria-hidden="true" style="filter:blur(6px);opacity:.75;pointer-events:none;padding:18px 13px">' +
       '<div style="text-align:center;margin-bottom:16px"><span style="background:#E2E8F0;color:transparent;font-size:11px;padding:3px 26px;border-radius:999px">আজ</span></div>' +
       '<div style="display:flex;gap:8px;margin-bottom:18px"><div style="width:38px;height:38px;border-radius:50%;background:#FDBA74;flex-shrink:0"></div><div style="background:#fff;border-radius:6px 18px 18px 18px;padding:14px;width:62%"><div style="height:11px;background:#CBD5E1;border-radius:6px;margin-bottom:8px"></div><div style="height:11px;background:#E2E8F0;border-radius:6px;width:70%"></div></div></div>' +
@@ -885,13 +1215,10 @@ function paint() {
       '<div id="gc-ptr" style="height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:#F2F8F4;transition:height .15s"><div style="width:26px;height:26px;border-radius:50%;border:3px solid #A7F3D0;border-top-color:#059669;opacity:0;box-sizing:border-box"></div></div>' +
       '<div id="gc-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-anchor:auto;background-color:#F2F8F4"></div>' +
       '<div id="gc-typing"></div>' +
-      '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
-      '<input id="gc-input" type="text" maxlength="1000" placeholder="মেসেজ লিখুন…" value="' + esc(draft) + '" ' +
-      'oninput="GROUPCHAT.setDraft(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();GROUPCHAT.send();}" ' +
-      'style="flex:1;min-width:0;border:1.5px solid #CBD5E1;border-radius:999px;padding:11px 17px;font-size:14px;outline:none;font-family:inherit">' +
-      '<button type="button" onclick="GROUPCHAT.send()" aria-label="পাঠান" style="width:46px;height:46px;border-radius:50%;background:#059669;color:#fff;border:none;font-size:18px;cursor:pointer;flex-shrink:0;box-shadow:0 3px 10px rgba(5,150,105,.4)">➤</button>' +
-      '</div></div><div id="gc-popups"></div>';
+      '<div style="position:relative"><div id="gc-lock"></div><div id="gc-inputbar"></div></div>' +
+      '</div><div id="gc-popups"></div>';
     bindPress();
+    paintInputBar(); /* fix660 */
   }
   var hHtml = headerHtml();
   if (hHtml !== headerSig) { headerSig = hHtml; document.getElementById('gc-header').innerHTML = hHtml; }
@@ -1000,7 +1327,7 @@ window.GROUPCHAT = {
       window.addEventListener('popstate', function () { if (!pushed) return;
         if (showDelPopup || showConfirmPopup || selectMode || editId) { showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; editId = null; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paint(); return; }
         pushed = false; notifyChatOpen(false); selectMode = false; selected = {}; if (B.goHome) B.goHome(); }); } },
-  send: send, tapMsg: tapMsg, setReact: setReact, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
+  send: send, tapMsg: tapMsg, togglePlay: togglePlay, cancelRec: cancelRec, togglePauseRec: togglePauseRec, toggleOnce: toggleOnce, sendRec: sendRec, setReact: setReact, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
   cancelEdit: function () { editId = null; paint(); }, setEditDraft: function (v) { editDraft = v; },
   askDelete: function () { if (Object.keys(selected).length) { showConfirmPopup = true; paint(); } },
   enterSelect: function () { showDelPopup = false; selectMode = true; paint(); },
@@ -1009,8 +1336,8 @@ window.GROUPCHAT = {
   closeClear: function () { showClearPopup = false; paint(); }, doClearAll: doClearAll,
   closeDel: function () { longPressed = false; showDelPopup = false; showConfirmPopup = false; if (!selectMode) selected = {}; paint(); },
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
-  goHome: function () { clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
+  goHome: function () { if (rec) cancelRec(); if (playState.id) stopPlayback(); clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
   setDraft: function (v) { draft = v; noteTyping(v); },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; } }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: rec.locked, once: rec.once, paused: !!rec.pauseAt } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, sendVoice: sendVoice, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec }
 };
 })();
