@@ -18947,13 +18947,14 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             items.push({ id: 'ntf:bazarreminder:' + tomorrow, kind: 'bazarreminder', date: today, title: 'বাজার', desc: `${namePrefix}আপনার আগামীকাল (${digitsToBn(String(tomorrowDate.getDate()))} ${MONTHS_BN[tomorrowDate.getMonth()]} ${digitsToBn(String(tomorrowDate.getFullYear()))}) আল-রশিদ ছাত্রাবাসের মাসিক বাজার` });
         }
 
-        if (state.memberMealAccess && me.role !== 'admin') {
+        if (me.role !== 'admin') {
             const hourNow = new Date().getHours();
-            if (hourNow === 22) {
+            if (hourNow === 0) items.push({ id: 'ntf:mealstart:' + tomorrow, kind: 'mealstart', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আগামীকালের মিল ON/OFF করার সময় শুরু হয়েছে।` });
+            if (hourNow === 22 && state.memberMealAccess) {
             items.push({ id: 'ntf:mealreminder:' + tomorrow, kind: 'mealreminder', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আপনার আগামীকাল (${digitsToBn(pad2(tomorrowDate.getDate()) + '/' + pad2(tomorrowDate.getMonth() + 1) + '/' + tomorrowDate.getFullYear())}) তারিখের মিল ON/OFF আজ 11:00 PM-এর ভিতর করুন` });
             } else if (hourNow === 23) {
             items.push({ id: 'ntf:mealtimeover:' + tomorrow, kind: 'mealtimeover', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আপনার আগামীকালের (${digitsToBn(pad2(tomorrowDate.getDate()) + '/' + pad2(tomorrowDate.getMonth() + 1) + '/' + tomorrowDate.getFullYear())}) তারিখের মিল ON/OFFের সময় শেষ। শেষ সময় 11:00 PM।` });
-            } else {
+            } else if (hourNow !== 22) {
             items.push({ id: 'ntf:mealtimeover:' + today, kind: 'mealtimeover', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আপনার আজকের (${digitsToBn(pad2(todayParts[2]) + '/' + pad2(todayParts[1]) + '/' + todayParts[0])}) তারিখের মিল ON/OFFের সময় শেষ। শেষ সময় 11:00 PM।` });
             }
         }
@@ -18991,7 +18992,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         }
         const dismissed = new Set(state.dismissedNotifications || []);
         const visible = items.filter(i => !dismissed.has(userId + '|' + i.id));
-        const prio = { urgent: 0, bazarreminder: 1, mealreminder: 1, mealtimeover: 1, votereminder: 1, due: 1, collectstart: 1, collectend: 1, deposit: 2, fine: 2, gasbill: 2, otherbill: 2, refund: 2, mealcollect: 2, meal: 3 };
+        const prio = { urgent: 0, bazarreminder: 1, mealstart: 1, mealreminder: 1, mealtimeover: 1, votereminder: 1, due: 1, collectstart: 1, collectend: 1, deposit: 2, fine: 2, gasbill: 2, otherbill: 2, refund: 2, mealcollect: 2, meal: 3 };
         visible.sort((a, b) => a.date !== b.date
             ? (a.date < b.date ? 1 : -1)
             : ((prio[a.kind] ?? 2) - (prio[b.kind] ?? 2)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -19017,7 +19018,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         markNotifsSeen();
         render();
         const items = getNotifications();
-        const iconFor = { meal: ICONS.utensils, deposit: ICONS.wallet, fine: ICONS.fine, gasbill: ICONS.flame, otherbill: ICONS.wallet, refund: ICONS.wallet, bazarreminder: ICONS.calendar, mealreminder: ICONS.utensils, mealtimeover: ICONS.utensils, votereminder: ICONS.percent, urgent: ICONS.bell, mealcollect: ICONS.utensils, collectstart: ICONS.utensils, collectend: ICONS.utensils, due: ICONS.wallet, settlement: ICONS.wallet };
+        const iconFor = { meal: ICONS.utensils, deposit: ICONS.wallet, fine: ICONS.fine, gasbill: ICONS.flame, otherbill: ICONS.wallet, refund: ICONS.wallet, bazarreminder: ICONS.calendar, mealstart: ICONS.utensils, mealreminder: ICONS.utensils, mealtimeover: ICONS.utensils, votereminder: ICONS.percent, urgent: ICONS.bell, mealcollect: ICONS.utensils, collectstart: ICONS.utensils, collectend: ICONS.utensils, due: ICONS.wallet, settlement: ICONS.wallet };
         const bgFor = { meal: 'bg-rose-500' };
         const bgHexFor = { deposit: '#059669', fine: '#7C3AED', gasbill: '#EA580C', otherbill: '#2563EB', refund: '#15803D', bazarreminder: '#2563EB', mealreminder: '#D97706', mealtimeover: '#DC2626', votereminder: '#EA580C', urgent: '#DC2626', mealcollect: '#D97706', collectstart: '#059669', collectend: '#DC2626', due: '#DC2626', settlement: '#059669' };
         openSidePanel(`
@@ -21382,8 +21383,6 @@ ${adminPanel ? '' : `
                 </div>
             `;
     }
-    // চাপ দিলে এটাই খোলে। এখানে শুধু যারা নতুন আবেদন পাঠিয়েছে তারাই
-    // দেখা যাবে, আর এখান থেকে শুধু অ্যাপ্রুভ করা যাবে (বাতিল নয়)।
     function renderAdminPendingRequests() {
         const viewer = getCurrentUser();
         const viewerIsMain = isMainAdmin(viewer);
@@ -26756,9 +26755,6 @@ ${drawerShowMain ? `
             perfSetAppHtml(root, isScanMealEntry() ? renderScanMealView() : isScanCollectEntry() ? renderScanCollectView() : isCollectEntry() ? renderCollectView() : renderSheetView());
             return;
         }
-        // অ্যাডমিন লিংকে লগইন/রেজিস্ট্রেশন পেজ কখনোই আসে না — মেইন
-        // অ্যাডমিন অ্যাকাউন্ট পেলেই সরাসরি প্যানেলে প্রবেশ; ক্লাউডের
-        // ডেটা আসার আগ পর্যন্ত শুধু "প্যানেল খুলছে" অবস্থা দেখায়
         if (isAdminEntry() && !state.currentUserId) {
             // অ্যাডমিন পাসওয়ার্ড গেট (2026-12-11): পাসওয়ার্ড সেট
             // থাকলে আর এই ডিভাইসে আনলক মনে রাখা না থাকলে সরাসরি
