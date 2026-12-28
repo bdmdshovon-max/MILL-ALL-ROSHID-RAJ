@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>/*fix663 auto-update: bypass 10-min cache*/(function(){function chk(){try{fetch('index.html?u='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){var e=r.headers.get('etag');if(!e)return;var old=null;try{old=localStorage.getItem('idxEtag')}catch(x){}if(old&&old!==e){try{localStorage.setItem('idxEtag',e)}catch(x){}if(sessionStorage.getItem('upd'+e))return;try{sessionStorage.setItem('upd'+e,'1')}catch(x){}var u=new URL(location.href);u.searchParams.set('u',Date.now());location.replace(u.toString());}else{try{localStorage.setItem('idxEtag',e)}catch(x){}}}).catch(function(){})}catch(x){}}setTimeout(chk,1200);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});setInterval(chk,180000);})();</script>
     <link rel="icon" href="data:,">
     <title>আল-রশিদ ছাত্রাবাস — মালোপাড়া, রাজশাহী</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13755,7 +13756,7 @@ width: 2rem;
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=662';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=663';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
         sc.onerror = () => { window.__gcLoading = 0; showToast('গ্রুপ চ্যাট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
