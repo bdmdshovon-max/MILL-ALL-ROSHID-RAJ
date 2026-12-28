@@ -623,8 +623,8 @@ function fetchPresence(force) {
   if (!force && nowMs - lastPresenceAt < 30000) return; /* fix645: ৩০ সেকেন্ডের আগে আবার নয় */
   lastPresenceAt = nowMs;
   try {
-    B.cloudRef('presence').get().then(function (snap) {
-      presenceMap = (snap && snap.exists && snap.data()) || {};
+    fetch('https://al-rashid-chhatrabas-default-rtdb.asia-southeast1.firebasedatabase.app/presence.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function (d) {
+      presenceMap = d || {};
       var now = Date.now();
       onlineCount = onlineListData().filter(function (e) { return e.online; }).length; /* fix664: বাটন আর তালিকার সংখ্যা একই */
       paintHeader();
