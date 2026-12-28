@@ -21733,7 +21733,7 @@ ${adminPanel ? '' : `
         return `<span class="inline-flex items-center gap-1.5 px-2 py-0 rounded-full text-[10px] font-extrabold shrink-0" style="border:2px solid ${color};color:${color};background:#FFFFFF"><span style="width:3px;height:3px;border-radius:9999px;background:${color};display:inline-block"></span>${sent ? 'প্রদান' : 'যায়নি'}</span>`;
     }
     let smsRtdbAt={};
-    function fetchHistRtdb(c){const mk=monthKey(state.selectedYear,state.selectedMonth),at=c?callRtdbAt:smsRtdbAt;if(at[mk]&&Date.now()-at[mk]<30000)return;at[mk]=Date.now();fetch(RTDB+'/'+(c?'calllogs':'smslogs')+'/'+mk+'.json').then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const arr=c?callLogs:(state.smsLogs=state.smsLogs||[]),ids=new Set(arr.map(l=>l.id));let ch=false;Object.values(d).forEach(l=>{if(l&&l.id&&!ids.has(l.id)){arr.push(l);ch=true}});if(ch&&state.activeTab==='smshistory')render()}).catch(()=>{})}
+    let histTimer=0;function fetchHistRtdb(c){const mk=monthKey(state.selectedYear,state.selectedMonth),at=c?callRtdbAt:smsRtdbAt;if(at[mk]&&Date.now()-at[mk]<3000)return;at[mk]=Date.now();const again=()=>{if(state.activeTab==='smshistory'){clearTimeout(histTimer);histTimer=setTimeout(()=>fetchHistRtdb(histIsCall()),3000)}};fetch(RTDB+'/'+(c?'calllogs':'smslogs')+'/'+mk+'.json').then(r=>r.ok?r.json():null).then(d=>{if(d){const arr=c?callLogs:(state.smsLogs=state.smsLogs||[]),m=new Map(arr.map(l=>[l.id,l]));let ch=false;Object.values(d).forEach(l=>{if(l&&l.id){const o=m.get(l.id);if(!o){arr.push(l);ch=true}else if(JSON.stringify(o)!==JSON.stringify(l)){Object.assign(o,l);ch=true}}});if(ch&&state.activeTab==='smshistory')render()}again()}).catch(()=>{at[mk]=0;again()})}
     function delHistRtdb(logs,c){(logs||[]).forEach(l=>{try{fetch(RTDB+'/'+(c?'calllogs':'smslogs')+'/'+monthKey(l.year,l.month)+'/'+l.id+'.json',{method:'DELETE'})}catch(e){}})}
     function smsLogUser(log) {
         return state.users.find(u => u.id === log.userId) || { id: log.userId, name: log.name || '', room: log.room || '' };
@@ -24934,7 +24934,6 @@ ${adminPanel ? '' : `
                     ${renderMonthlyIncomeExpense()}
                 </div>`;
     }
-    // খাবারের মানের প্রতিদিনের ফলাফল — মেম্বার ও অ্যাডমিন দুই পেজেই
     // একই তালিকা; ভোটের কার্ডটা শুধু মেম্বার পেজে থাকে।
     function renderFoodQualityResultsList(days, myVotes) {
         return `
@@ -25273,7 +25272,6 @@ ${adminPanel ? '' : `
         const liveTvRotateBtn = overlay.querySelector('[data-fn-click="toggleLiveTvRotate"]');
         if (liveTvRotateBtn) liveTvRotateBtn.addEventListener('click', showLiveTvBtns);
         showLiveTvBtns();
-        // সাউন্ড অটোমেটিক: mute=1 দিয়ে ভিডিও চালু হওয়ার পর YouTube প্লেয়ারকে
         // unMute কমান্ড পাঠানো হয় (fix519)।
         const sendSoundCmds = function () {
             [600, 1500, 3000, 5000].forEach(function (delay) {
