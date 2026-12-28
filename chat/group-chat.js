@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix664) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix666) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -17,6 +17,9 @@ var reactBarId = null, reactBarPos = null, longPressed = false;
 /* fix662: বড় ইমোজি পাঠানো — ২৪টা, ক্লিক দিলেই সরাসরি চলে যাবে */
 var SEND_EMOJIS = ['👍','❤️','🥰','🎉','🤝','🌹','🙏','🔥','😂','😮','😢','😭','😡','😊','👏','💐','🌙','⭐','🍚','☕','⚽','📚','✅','💚'];
 var showEmojiPanel = false;
+/* fix666: মেসেজ রিপ্লাই — সোয়াইপে ইনপুটের উপরে ছোট বক্স, পাঠালে বাবলের ভেতরে */
+var replyTo = null, lastReplyBarHtml = '';
+var swipeEl = null, swipeDx = 0, swipeActive = false, suppressClickUntil = 0, suppressId = null;
 var EDIT_WINDOW = 10 * 60 * 1000; /* fix605/606: মেম্বার এডিট/সবার-জন্য ডিলিট পাঠানোর ১০ মিনিটের ভেতরে; মেইন এডমিনের সীমা নেই */
 var unseenIds = null;     // এই ভিজিটে নতুন মেসেজের id সেট (দাগ/ডট)
 var needCapture = true;
@@ -316,6 +319,82 @@ function newMsg(text, who) {
     uid: who.id, name: who.name || '', room: who.room || '', role: who.role || 'member',
     text: text, ts: Date.now(), delFor: [] };
 }
+function replySnippet(x) {
+  if (!x) return '';
+  if (x.voice) return '🎤 ভয়েস মেসেজ (' + durText(x.voice.dur) + ')';
+  if (x.emoji && SEND_EMOJIS.indexOf(x.emoji) !== -1) return x.emoji + ' বড় ইমোজি';
+  if (x.pop) return String((x.pop.title || '') + (x.pop.body ? ' — ' + x.pop.body : '')).slice(0, 140);
+  return String(x.text || '').slice(0, 140);
+}
+function replyWho(x) {
+  if (!x) return '';
+  if (x.role === 'main') return 'মেইন এডমিন';
+  var nm = String(x.name || '').trim() || 'মেম্বার';
+  var room = String(x.room || '').replace(/^রুম[ঃ:]?\s*/, '');
+  return nm + (room ? ' • রুম ' + room : '');
+}
+function makeReply(x) {
+  return { id: x.id, uid: x.uid, name: x.name || '', room: x.room || '', role: x.role || 'member', text: replySnippet(x) };
+}
+function replyOriginal(r) {
+  if (!r || !r.id || !data) return null;
+  var x = msgById(r.id), m = me();
+  if (!x || x.delAll || cardExpired(x)) return null;
+  if (m && x.delFor && x.delFor.indexOf(m.id) !== -1) return null;
+  return x;
+}
+function setReply(id) {
+  if (B.accessOn && !B.accessOn()) return;
+  if (selectMode) return;
+  var x = replyOriginal({ id: id });
+  if (!x) return;
+  replyTo = makeReply(x); reactBarId = null; buzz(30);
+  paintInputBar();
+  setTimeout(function () { var i = document.getElementById('gc-input'); if (i) i.focus(); }, 30);
+}
+function cancelReply() { replyTo = null; paintInputBar(); }
+function goReply(id, ev) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  if (Date.now() < suppressClickUntil && id === suppressId) return; /* শুধু সোয়াইপ করা মেসেজের নিজের ক্লিক দমন */
+  var el = document.querySelector('[data-gc-id="' + id + '"]');
+  if (!el || !replyOriginal({ id: id })) { toast('আসল মেসেজটি আর নেই।', 'error'); return; }
+  progScroll = true;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(function () { progScroll = false; }, 500);
+  el.style.transition = 'background .25s';
+  el.style.background = 'rgba(5,150,105,.16)';
+  el.style.borderRadius = '16px';
+  setTimeout(function () { el.style.background = ''; }, 1300);
+}
+function quoteHtml(msg, own) {
+  var r = msg.reply;
+  if (!r || !r.id) return '';
+  var orig = replyOriginal(r);
+  var title, snip;
+  if (orig) { title = replyWho(orig); snip = replySnippet(orig); }
+  else { title = 'মেসেজটি মুছে গেছে'; snip = 'আসল মেসেজটি আর নেই'; }
+  var bg = own ? 'rgba(255,255,255,.20)' : '#F1F5F9';
+  var bar = own ? '#A7F3D0' : '#059669';
+  var tc = own ? '#fff' : '#047857';
+  var sc = own ? 'rgba(255,255,255,.92)' : '#64748B';
+  return '<div data-gc-quote="1"' + (orig ? '' : ' data-gc-quote-deleted="1"') + ' onclick="GROUPCHAT.goReply(\'' + r.id + '\',event)" style="position:relative;background:' + bg + ';border-radius:8px;padding:6px 9px 6px 13px;margin:2px 0 6px;cursor:pointer;overflow:hidden">' +
+    '<span style="position:absolute;left:0;top:0;bottom:0;width:4px;background:' + bar + '"></span>' +
+    '<div style="font-size:12px;font-weight:800;color:' + tc + ';line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(title) + '</div>' +
+    '<div style="font-size:12.5px;color:' + sc + ';line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(snip) + '</div></div>';
+}
+function replyBarHtml() {
+  if (!replyTo) return '';
+  var orig = replyOriginal(replyTo);
+  var title = orig ? replyWho(orig) + '-কে রিপ্লাই' : 'মেসেজটি মুছে গেছে';
+  var snip = orig ? replySnippet(orig) : 'আসল মেসেজটি আর নেই';
+  return '<div data-gc-replybar="1" style="padding:8px 12px 0;background:#F2F8F4">' +
+    '<div style="position:relative;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:8px 46px 8px 15px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)">' +
+    '<span style="position:absolute;left:0;top:0;bottom:0;width:5px;background:#059669"></span>' +
+    '<div style="font-size:13.5px;font-weight:800;color:#047857;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(title) + '</div>' +
+    '<div style="font-size:12.5px;color:#64748B;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(snip) + '</div>' +
+    '<button type="button" data-gc-reply-cancel="1" aria-label="রিপ্লাই বাতিল" onclick="GROUPCHAT.cancelReply()" style="position:absolute;right:9px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:none;background:#F1F5F9;color:#334155;font-size:13px;font-weight:800;cursor:pointer;padding:0;line-height:1">✕</button>' +
+    '</div></div>';
+}
 function send() {
   var m = me(); if (!m || sending) return;
   var inp = document.getElementById('gc-input');
@@ -325,10 +404,11 @@ function send() {
   buzz(30); /* fix659: পাঠানোতে শব্দ নয়, ভাইব্রেশন আগের মতো */
   clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false);
   sending = true; draft = ''; if (inp) inp.value = '';
+  var rpl = replyTo; replyTo = null; paintInputBar();
   wantBottom = true;
-  transact(function (d) { var msg = newMsg(text, m); d.msgs.push(msg); d.seen[m.id] = msg.ts; })
+  transact(function (d) { var msg = newMsg(text, m); if (rpl) msg.reply = rpl; d.msgs.push(msg); d.seen[m.id] = msg.ts; })
     .then(function () { sending = false; })
-    .catch(function () { sending = false; draft = text; toast('মেসেজ পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); paint(); });
+    .catch(function () { sending = false; draft = text; if (!replyTo) replyTo = rpl; toast('মেসেজ পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); paint(); paintInputBar(); });
 }
 /* fix662: বড় ইমোজি — লেখার বক্সে আসবে না, ক্লিকেই সরাসরি পাঠিয়ে যাবে */
 function sendEmoji(emoji) {
@@ -338,9 +418,10 @@ function sendEmoji(emoji) {
   buzz(30); /* পাঠানোতে শব্দ নয়, ভাইব্রেশন আগের মতো */
   clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false);
   sending = true; wantBottom = true;
-  transact(function (d) { var msg = newMsg(emoji, m); msg.emoji = emoji; d.msgs.push(msg); d.seen[m.id] = msg.ts; })
+  var rpl = replyTo; replyTo = null; paintInputBar();
+  transact(function (d) { var msg = newMsg(emoji, m); msg.emoji = emoji; if (rpl) msg.reply = rpl; d.msgs.push(msg); d.seen[m.id] = msg.ts; })
     .then(function () { sending = false; })
-    .catch(function () { sending = false; toast('ইমোজি পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); paint(); });
+    .catch(function () { sending = false; if (!replyTo) replyTo = rpl; toast('ইমোজি পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); paint(); paintInputBar(); });
 }
 function toggleEmojiPanel() {
   if (B.accessOn && !B.accessOn()) return;
@@ -536,15 +617,45 @@ function bindPress() {
     if (reactBarId && !(e.target.closest && e.target.closest('[data-gc-bar]')) && (!el || el.getAttribute('data-gc-id') !== reactBarId)) { reactBarId = null; paint(); }
     if (!el) return;
     pressId = el.getAttribute('data-gc-id'); pressMoved = false; pressX = e.clientX; pressY = e.clientY;
+    swipeEl = el; swipeDx = 0; swipeActive = false;
     clearTimeout(pressTimer);
     pressTimer = setTimeout(function () {
       if (!pressMoved && pressId) { longPressed = true; reactBarId = null; if (selectMode) { selected[pressId] = 1; } else { selected = {}; selected[pressId] = 1; showDelPopup = true; } paint(); if (navigator.vibrate) navigator.vibrate(30); }
     }, 500);
   });
+  function swipeReset() {
+    if (!swipeEl) return;
+    var row = swipeEl.querySelector('[data-gc-row]');
+    var icon = swipeEl.querySelector('[data-gc-reply-icon]');
+    if (row) { row.style.transition = 'transform .18s'; row.style.transform = ''; }
+    if (icon) icon.style.opacity = '0';
+    swipeEl = null; swipeDx = 0; swipeActive = false;
+  }
   root.addEventListener('pointermove', function (e) {
-    if (Math.abs(e.clientX - pressX) > 10 || Math.abs(e.clientY - pressY) > 10) { pressMoved = true; clearTimeout(pressTimer); }
+    var dx = e.clientX - pressX, dy = e.clientY - pressY;
+    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) { pressMoved = true; clearTimeout(pressTimer); }
+    /* fix666: যেকোনো দিকে টান দিলেই রিপ্লাই; উল্লম্ব টানে স্ক্রল আগের মতোই */
+    if (!swipeEl || selectMode || (B.accessOn && !B.accessOn())) return;
+    if (!swipeActive && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.4) swipeActive = true;
+    if (!swipeActive) return;
+    swipeDx = Math.max(-76, Math.min(76, dx));
+    var row = swipeEl.querySelector('[data-gc-row]');
+    var icon = swipeEl.querySelector('[data-gc-reply-icon]');
+    if (row) { row.style.transition = 'none'; row.style.transform = 'translateX(' + swipeDx + 'px)'; }
+    if (icon) {
+      icon.style.opacity = String(Math.min(1, Math.abs(swipeDx) / 52));
+      if (swipeDx >= 0) { icon.style.left = '2px'; icon.style.right = 'auto'; }
+      else { icon.style.right = '2px'; icon.style.left = 'auto'; }
+    }
   });
-  ['pointerup', 'pointercancel'].forEach(function (ev) { root.addEventListener(ev, function () { clearTimeout(pressTimer); }); });
+  root.addEventListener('pointerup', function () {
+    clearTimeout(pressTimer);
+    if (swipeActive && Math.abs(swipeDx) >= 52 && pressId) {
+      suppressClickUntil = Date.now() + 150; suppressId = pressId;
+      var id = pressId; swipeReset(); setReply(id);
+    } else swipeReset();
+  });
+  root.addEventListener('pointercancel', function () { clearTimeout(pressTimer); swipeReset(); });
   root.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-gc-id]')) e.preventDefault(); });
   /* fix609: স্ক্রল চলছে বুঝলে repaint জমিয়ে রাখা হয়; থামার ১৬০ms পর আঁকা হয় */
   function markScrolling() {
@@ -569,6 +680,7 @@ function bindPress() {
   });
 }
 function tapMsg(id, ev) {
+  if (Date.now() < suppressClickUntil) return; /* fix666: সোয়াইপের পর ক্লিক নয় */
   if (ev && ev.target && ev.target.closest && ev.target.closest('[data-gc-play]')) return; /* fix660: প্লে বাটনে ইমোজি বার নয় */
   if (longPressed) { longPressed = false; return; }
   if (pressMoved) return; /* স্ক্রল টানলে বার খুলবে না */
@@ -656,6 +768,7 @@ function stopPlayback() {
 }
 function togglePlay(id, ev) {
   if (ev && ev.stopPropagation) ev.stopPropagation();
+  if (Date.now() < suppressClickUntil) return; /* fix666 */
   if (B.accessOn && !B.accessOn()) return;
   var x = msgById(id); if (!x || !x.voice) return;
   if (playState.id === id && playState.audio) {
@@ -724,8 +837,9 @@ function emojiPanelHtml() {
     '<div style="display:grid;grid-template-columns:repeat(8,1fr)">' + btns + '</div></div></div>';
 }
 function inputBarHtml() {
+  var rbar = '<div id="gc-replybar">' + replyBarHtml() + '</div>';
   if (rec && rec.locked) {
-    return '<div style="background:#fff;border-top:1px solid #E2E8F0;padding:8px 12px calc(8px + env(safe-area-inset-bottom))">' +
+    return rbar + '<div style="background:#fff;border-top:1px solid #E2E8F0;padding:8px 12px calc(8px + env(safe-area-inset-bottom))">' +
       '<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">' +
       '<span id="gc-rec-time" style="font-size:13px;font-weight:800;color:#0F172A;min-width:34px">0:00</span>' +
       '<span id="gc-rec-wave" style="flex:1;line-height:1;white-space:nowrap;overflow:hidden">' + waveBars(rec.peaks, '#059669', '#CBD5E1', 1) + '</span>' +
@@ -742,7 +856,7 @@ function inputBarHtml() {
       '</div></div>';
   }
   if (rec) {
-    return '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
+    return rbar + '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
       '<button type="button" aria-label="বাতিল" onclick="GROUPCHAT.cancelRec()" style="flex:none;width:28px;height:28px;border-radius:50%;border:none;background:#DC2626;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' +
       '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>' +
       '<div style="flex:1;min-width:0;height:30px;border-radius:999px;background:#059669;display:flex;align-items:center;gap:7px;padding:0 11px">' +
@@ -751,7 +865,7 @@ function inputBarHtml() {
       '<span id="gc-rec-time" style="font-size:11.5px;font-weight:800;color:#fff">0:00</span></div>' +
       '<span style="flex:none;line-height:0">' + micSvg(18, '#DC2626') + '</span></div>';
   }
-  return emojiPanelHtml() + '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
+  return rbar + emojiPanelHtml() + '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
     '<button type="button" id="gc-mic" aria-label="ভয়েস পাঠান — চেপে ধরে বলুন" style="flex:none;width:36px;height:46px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none">' + micSvg(22, '#64748B') + '</button>' +
     '<span style="position:relative;flex:1;min-width:0;display:flex">' +
     '<input id="gc-input" type="text" maxlength="1000" placeholder="মেসেজ লিখুন…" value="' + esc(draft) + '" ' +
@@ -770,6 +884,7 @@ function lockOverlayHtml() {
     '<span style="font-size:11.5px;font-weight:700;color:#64748B">' + (locked ? 'রেকর্ড লক হয়েছে' : 'ছেড়ে দিলে লক হবে') + '</span></div>';
 }
 function paintInputBar() {
+  lastReplyBarHtml = replyBarHtml();
   var el = document.getElementById('gc-inputbar');
   if (el) el.innerHTML = inputBarHtml();
   var lk = document.getElementById('gc-lock');
@@ -915,6 +1030,7 @@ function sendVoice(blob, dur, peaks, once) {
   if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
   var msg = newMsg('ভয়েস মেসেজ', m);
   msg.voice = { dur: dur, once: !!once, peaks: peaks };
+  var rpl = replyTo; if (rpl) msg.reply = rpl; /* fix666 */
   var reader = new FileReader();
   reader.onload = function () {
     var b64 = String(reader.result || '').split(',')[1] || '';
@@ -925,7 +1041,7 @@ function sendVoice(blob, dur, peaks, once) {
       .then(function () {
         return transact(function (d) { d.msgs.push(msg); d.seen[m.id] = msg.ts; });
       })
-      .then(function () { buzz(30); })
+      .then(function () { buzz(30); if (rpl && replyTo === rpl) { replyTo = null; paintInputBar(); } })
       .catch(function () {
         try { vr.delete().catch(function () {}); } catch (e) {}
         toast('ভয়েস পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error');
@@ -1036,14 +1152,18 @@ function popCardHtml(msg, isNew, sel) {
     '<div style="text-align:center;font-size:12.5px;font-weight:800;color:#1E293B;line-height:1.45;margin-top:7px;white-space:pre-wrap;word-break:break-word">' + esc(msg.pop.body || '') + '</div>' +
     '<div style="display:flex;justify-content:space-between;align-items:center;font-size:8px;line-height:1.2;color:#94A3B8;margin-top:4px"><span data-gc-countdown="' + cardExpiry(msg) + '">' + countdownText(cardExpiry(msg)) + '</span><span>' + timeBn(msg.ts) + '</span></div>' + reactBadgeHtml(msg, false) + '</div>';
 }
+function replyIconHtml() {
+  return '<span data-gc-reply-icon="1" style="position:absolute;left:2px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:#D1FAE5;color:#047857;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;z-index:1">' +
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 7 7v3"/></svg></span>';
+}
 function msgHtml(msg) {
   var m = me(), own = msg.uid === m.id;
   var isNew = unseenIds && unseenIds[msg.id] && !own;
   var sel = !!selected[msg.id];
   if (msg.pop) {
-    var prow = '<div style="display:flex;justify-content:flex-start;align-items:flex-start;gap:7px">' + avatarHtml(msg, 34) + popCardHtml(msg, isNew, sel) + '</div>';
+    var prow = '<div data-gc-row="1" style="display:flex;justify-content:flex-start;align-items:flex-start;gap:7px;position:relative;z-index:2">' + avatarHtml(msg, 34) + popCardHtml(msg, isNew, sel) + '</div>';
     if (own) prow += '<div data-gc-seen="1" style="margin-right:4px">' + seenLine(msg) + '</div>';
-    return '<div data-gc-id="' + msg.id + '" onclick="GROUPCHAT.tapMsg(\'' + msg.id + '\',event)" style="margin:10px 0' + (Object.keys(reactCounts(msg)).length ? ';margin-bottom:20px' : '') + '">' + prow + '</div>';
+    return '<div data-gc-id="' + msg.id + '" onclick="GROUPCHAT.tapMsg(\'' + msg.id + '\',event)" style="position:relative;touch-action:pan-y;margin:10px 0' + (Object.keys(reactCounts(msg)).length ? ';margin-bottom:20px' : '') + '">' + replyIconHtml() + prow + '</div>';
   }
   var bubbleStyle, inner = '';
   /* সবুজ বক্সের চোখা কর্নার ডান দিকে (আগের ডিজাইন), সাদা বক্সের চোখা কর্নার বাম দিকে — দুটোই একই ডিজাইন */
@@ -1056,6 +1176,7 @@ function msgHtml(msg) {
     inner += '<div style="font-size:12.5px;font-weight:800;color:' + nameColor(msg.uid) + ';line-height:1.15;margin-top:-2px' + (msg.emoji ? ';white-space:nowrap' : '') + '">' + esc(msg.name) +
       (msg.room ? ' <span style="color:#9CA3AF;font-weight:600;font-size:10.5px"><span style="position:relative;top:2px">•</span> রুম ' + esc(String(msg.room).replace(/^রুম[ঃ:]?\s*/, '')) + '</span>' : '') + '</div>';
   }
+  inner += quoteHtml(msg, own); /* fix666 */
   if (msg.voice) inner += voiceInnerHtml(msg, own); /* fix660 */
   else if (msg.emoji && SEND_EMOJIS.indexOf(msg.emoji) !== -1) { /* fix662: বড় ইমোজি, বাবল ছাড়া */
     inner += '<div data-gc-big-emoji="1" style="font-size:64px;line-height:1.15;text-align:' + (own ? 'right' : 'left') + '">' + msg.emoji + '</div>';
@@ -1080,11 +1201,11 @@ function msgHtml(msg) {
     ? '<div style="position:relative;max-width:78%;padding:2px 4px;' + (own ? '' : 'min-width:118px;box-sizing:border-box;') + (sel ? 'border:2px solid ' + (selectMode ? '#DC2626' : '#059669') + ';border-radius:18px' : '') + '">' + dot + check + inner + reactBadgeHtml(msg, own) + '</div>'
     : '<div style="position:relative;max-width:78%;padding:8px 12px 6px;' + bubbleStyle + ';box-shadow:0 1px 2px rgba(0,0,0,.06)">' + corner + dot + check + inner + reactBadgeHtml(msg, own) + '</div>';
   var row;
-  if (own) row = '<div style="display:flex;justify-content:flex-end;align-items:flex-start;gap:7px">' + bubble + avatarHtml(msg, 34) + '</div>' +
+  if (own) row = '<div data-gc-row="1" style="display:flex;justify-content:flex-end;align-items:flex-start;gap:7px;position:relative;z-index:2">' + bubble + avatarHtml(msg, 34) + '</div>' +
     '<div data-gc-seen="1" style="margin-right:41px">' + seenLine(msg) + '</div>';
-  else row = '<div style="display:flex;justify-content:flex-start;align-items:flex-start;gap:7px">' + avatarHtml(msg, 34) + bubble + '</div>';
+  else row = '<div data-gc-row="1" style="display:flex;justify-content:flex-start;align-items:flex-start;gap:7px;position:relative;z-index:2">' + avatarHtml(msg, 34) + bubble + '</div>';
   var hasReacts = Object.keys(reactCounts(msg)).length > 0;
-  return '<div data-gc-id="' + msg.id + '" onclick="GROUPCHAT.tapMsg(\'' + msg.id + '\',event)" style="margin:10px 0' + (hasReacts ? ';margin-bottom:20px' : '') + '">' + row + '</div>';
+  return '<div data-gc-id="' + msg.id + '" onclick="GROUPCHAT.tapMsg(\'' + msg.id + '\',event)" style="position:relative;touch-action:pan-y;margin:10px 0' + (hasReacts ? ';margin-bottom:20px' : '') + '">' + replyIconHtml() + row + '</div>';
 }
 /* fix664: অনলাইন তালিকা (নমুনা ১৩) — সিরিয়াল অনুযায়ী, রুম নামের নিচে,
    ডান কোণে ছোট গোল পিল বক্স, নিচে বর্তমান অনলাইন/কতক্ষণ আগে। */
@@ -1312,7 +1433,7 @@ function msgSig(msg) {
   var isNew = unseenIds && unseenIds[msg.id] && !own;
   var pop = msg.pop ? msg.pop.k + '|' + (msg.pop.title || '') + '|' + (msg.pop.body || '') : '';
   return sigHash([own ? 1 : 0, selected[msg.id] ? (selectMode ? 2 : 1) : 0, isNew ? 1 : 0, msg.role, msg.uid, msg.name, msg.room,
-    msg.text, msg.ts, msg.editedTs || 0, pop, avatarVersion(msg.uid), msg.reacts ? JSON.stringify(msg.reacts) : '', msg.voice ? 'v' + msg.voice.dur + (msg.voice.once ? '1' : '') : '', msg.emoji || '', playState.id === msg.id && playState.audio && !playState.audio.paused ? 'playing' : ''].join('|'));
+    msg.text, msg.ts, msg.editedTs || 0, pop, avatarVersion(msg.uid), msg.reacts ? JSON.stringify(msg.reacts) : '', msg.voice ? 'v' + msg.voice.dur + (msg.voice.once ? '1' : '') : '', msg.emoji || '', msg.reply ? JSON.stringify(msg.reply) + '|' + (replyOriginal(msg.reply) ? replySnippet(replyOriginal(msg.reply)) : 'del') : '', playState.id === msg.id && playState.audio && !playState.audio.paused ? 'playing' : ''].join('|'));
 }
 function elFromHtml(html) {
   var t = document.createElement('div');
@@ -1331,7 +1452,7 @@ function paint() {
   var inp = document.getElementById('gc-input');
   if (inp) draft = inp.value;
   if (B.accessOn && !B.accessOn()) {
-    if (rec) cancelRec(); if (playState.id) stopPlayback(); showEmojiPanel = false; if (showOnlineList) setOnlineList(false); /* fix660/662/664: অ্যাক্সেস বন্ধে ভয়েস/ইমোজি/অনলাইন তালিকা নয় */
+    if (rec) cancelRec(); if (playState.id) stopPlayback(); showEmojiPanel = false; replyTo = null; if (showOnlineList) setOnlineList(false); /* fix660/662/664/666: অ্যাক্সেস বন্ধে ভয়েস/ইমোজি/অনলাইন তালিকা/রিপ্লাই নয় */
     var fake = '<div aria-hidden="true" style="filter:blur(6px);opacity:.75;pointer-events:none;padding:18px 13px">' +
       '<div style="text-align:center;margin-bottom:16px"><span style="background:#E2E8F0;color:transparent;font-size:11px;padding:3px 26px;border-radius:999px">আজ</span></div>' +
       '<div style="display:flex;gap:8px;margin-bottom:18px"><div style="width:38px;height:38px;border-radius:50%;background:#FDBA74;flex-shrink:0"></div><div style="background:#fff;border-radius:6px 18px 18px 18px;padding:14px;width:62%"><div style="height:11px;background:#CBD5E1;border-radius:6px;margin-bottom:8px"></div><div style="height:11px;background:#E2E8F0;border-radius:6px;width:70%"></div></div></div>' +
@@ -1382,6 +1503,8 @@ function paint() {
   var editFocused = editId && document.activeElement && document.activeElement.id === 'gc-edit-input';
   if (pHtml !== popupSig && !editFocused) { popupSig = pHtml; document.getElementById('gc-popups').innerHTML = pHtml; }
   paintOnlineList(); /* fix664 */
+  var rbHtml = replyBarHtml(); /* fix666: আসল মেসেজ মুছলে/এডিট হলে শুধু রিপ্লাই বার বদলাবে, ফোকাস নষ্ট নয় */
+  if (rbHtml !== lastReplyBarHtml) { lastReplyBarHtml = rbHtml; var rbEl = document.getElementById('gc-replybar'); if (rbEl) rbEl.innerHTML = rbHtml; }
   var box = document.getElementById('gc-msgs');
   var items = [];
   if (loading) items.push({ key: '__state', sig: 'loading', html: '<div style="text-align:center;color:#64748B;font-size:13px;font-weight:700;padding:42px 0">মেসেজ লোড হচ্ছে…</div>' });
@@ -1479,14 +1602,15 @@ window.GROUPCHAT = {
     setTimeout(schedulePaint, 0); /* fix645: মূল render-ও schedulePaint পথে — স্ক্রল চললে জমে থাকবে */
     return '<div id="gc-root"></div>';
   },
-  open: function () { notifyChatOpen(true); ensureTyping(); if (showOnlineList) setOnlineList(false); reactBarId = null; paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
+  open: function () { notifyChatOpen(true); ensureTyping(); if (showOnlineList) setOnlineList(false); reactBarId = null; replyTo = null; paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
     if (!pushed) { pushed = true; try { history.pushState({ gc: 1 }, ''); } catch (e) {}
       window.addEventListener('popstate', function () { if (!pushed) return;
         if (showOnlineList) { setOnlineList(false); try { history.pushState({ gc: 1 }, ''); } catch (e) {} return; }
+        if (replyTo) { replyTo = null; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paintInputBar(); return; }
         if (showEmojiPanel) { showEmojiPanel = false; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paintInputBar(); return; }
         if (showDelPopup || showConfirmPopup || selectMode || editId) { showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; editId = null; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paint(); return; }
         pushed = false; notifyChatOpen(false); selectMode = false; selected = {}; if (B.goHome) B.goHome(); }); } },
-  toggleOnlineList: setOnlineList,
+  toggleOnlineList: setOnlineList, setReply: setReply, cancelReply: cancelReply, goReply: goReply,
   send: send, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, tapMsg: tapMsg, togglePlay: togglePlay, cancelRec: cancelRec, togglePauseRec: togglePauseRec, toggleOnce: toggleOnce, sendRec: sendRec, setReact: setReact, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
   cancelEdit: function () { editId = null; paint(); }, setEditDraft: function (v) { editDraft = v; },
   askDelete: function () { if (Object.keys(selected).length) { showConfirmPopup = true; paint(); } },
@@ -1496,8 +1620,8 @@ window.GROUPCHAT = {
   closeClear: function () { showClearPopup = false; paint(); }, doClearAll: doClearAll,
   closeDel: function () { longPressed = false; showDelPopup = false; showConfirmPopup = false; if (!selectMode) selected = {}; paint(); },
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
-  goHome: function () { showEmojiPanel = false; if (showOnlineList) setOnlineList(false); if (rec) cancelRec(); if (playState.id) stopPlayback(); clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
+  goHome: function () { showEmojiPanel = false; replyTo = null; if (showOnlineList) setOnlineList(false); if (rec) cancelRec(); if (playState.id) stopPlayback(); clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
   setDraft: function (v) { draft = v; noteTyping(v); },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: rec.locked, once: rec.once, paused: !!rec.pauseAt } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: rec.locked, once: rec.once, paused: !!rec.pauseAt } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; } }
 };
 })();
