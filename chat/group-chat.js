@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix653) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix654) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -71,6 +71,43 @@ function cardExpired(x) {
     }
   }
   return Date.now() >= exp;
+}
+function cardExpiry(x) {
+  if (!x || !x.ts) return 0;
+  if (!x.pop) return x.ts + 30 * 24 * 3600 * 1000;
+  var exp = x.ts + 48 * 3600 * 1000;
+  if (x.pop.k === 'meeting') {
+    if (x.pop.meetingAt) exp = Number(x.pop.meetingAt) + 3600 * 1000;
+    else if (B.state && B.state.meeting && B.state.meeting.date && B.state.meeting.time) {
+      var q = (B.state.meeting.date + ' ' + B.state.meeting.time).split(/[- :]/).map(Number);
+      var dt = Date.UTC(q[0], q[1] - 1, q[2], q[3] - 6, q[4]);
+      if (dt > x.ts) exp = dt + 3600 * 1000;
+    }
+  }
+  return exp;
+}
+function countdownText(exp) {
+  var sec = Math.max(0, Math.floor((exp - Date.now()) / 1000));
+  var h = Math.floor(sec / 3600), mn = Math.floor((sec % 3600) / 60), ss = sec % 60;
+  return '◷ আর ' + bn(h) + ':' + bn(String(mn).padStart(2, '0')) + ':' + bn(String(ss).padStart(2, '0'));
+}
+/* fix654: কাউন্টডাউন প্রতি সেকেন্ডে শুধু লেখাটুকু বদলায় — পুরো চ্যাট আঁকা নয়,
+   স্ক্রল আটকায় না। চ্যাট বন্ধ থাকলে টাইমার বন্ধ। মেয়াদ শেষে কার্ড আগের নিয়মে মুছবে। */
+var countdownTimer = null;
+function tickCountdown() {
+  if (!document.getElementById('gc-root')) { clearInterval(countdownTimer); countdownTimer = null; return; }
+  var els = document.querySelectorAll('[data-gc-countdown]');
+  var expired = false;
+  for (var i = 0; i < els.length; i++) {
+    var exp = Number(els[i].getAttribute('data-gc-countdown'));
+    if (Date.now() >= exp) expired = true;
+    var t = countdownText(exp);
+    if (els[i].textContent !== t) els[i].textContent = t;
+  }
+  if (expired) { paintDirty = true; schedulePaint(); }
+}
+function ensureCountdownTimer() {
+  if (!countdownTimer) countdownTimer = setInterval(tickCountdown, 1000);
 }
 function visibleMsgs() {
   var m = me(); if (!data || !m) return [];
@@ -518,7 +555,7 @@ function popCardHtml(msg, isNew, sel) {
     '<div style="text-align:center;font-size:17px;font-weight:800;color:' + c + ';margin-top:5px;line-height:1.25">' + esc(msg.pop.title || '') + '</div>' +
     '<div style="text-align:center;margin-top:6px"><span style="display:inline-block;background:' + cfg[1] + ';border:1.2px solid ' + c + ';color:' + c + ';font-size:11.5px;font-weight:700;padding:2px 12px;border-radius:999px">' + fullDateBn(msg.ts) + '</span></div>' +
     '<div style="text-align:center;font-size:12.5px;font-weight:800;color:#1E293B;line-height:1.45;margin-top:7px;white-space:pre-wrap;word-break:break-word">' + esc(msg.pop.body || '') + '</div>' +
-    '<div style="text-align:right;font-size:8px;line-height:1.2;color:#94A3B8;margin-top:4px">' + timeBn(msg.ts) + '</div>' + reactBadgeHtml(msg, false) + '</div>';
+    '<div style="display:flex;justify-content:space-between;align-items:center;font-size:8px;line-height:1.2;color:#94A3B8;margin-top:4px"><span data-gc-countdown="' + cardExpiry(msg) + '">' + countdownText(cardExpiry(msg)) + '</span><span>' + timeBn(msg.ts) + '</span></div>' + reactBadgeHtml(msg, false) + '</div>';
 }
 function msgHtml(msg) {
   var m = me(), own = msg.uid === m.id;
@@ -825,7 +862,7 @@ function paint() {
 window.GROUPCHAT = {
   renderPage: function () {
     notifyChatOpen(true);
-    ensureListener(); fetchPresence();
+    ensureListener(); fetchPresence(); ensureCountdownTimer();
     if (!presenceTimer) presenceTimer = setInterval(function () { if (document.getElementById('gc-root')) fetchPresence(); }, 30000);
     setTimeout(schedulePaint, 0); /* fix645: মূল render-ও schedulePaint পথে — স্ক্রল চললে জমে থাকবে */
     return '<div id="gc-root"></div>';
@@ -844,6 +881,6 @@ window.GROUPCHAT = {
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
   goHome: function () { notifyChatOpen(false); reactBarId = null; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
   setDraft: function (v) { draft = v; },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; } }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; } }
 };
 })();
