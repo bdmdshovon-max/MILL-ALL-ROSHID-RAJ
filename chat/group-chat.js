@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix645) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix647) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -53,9 +53,24 @@ function parseDoc(snap) {
   try { var p = JSON.parse(d.data || '{}'); return { msgs: Array.isArray(p.msgs) ? p.msgs : [], seen: (p.seen && typeof p.seen === 'object') ? p.seen : {} }; }
   catch (e) { return { msgs: [], seen: {} }; }
 }
+function cardExpired(x) {
+  /* fix647: পপআপ কার্ডের মেয়াদ — সাধারণ ২৪ ঘণ্টা, মিটিং কার্ড মিটিং+১ ঘণ্টা।
+     সার্ভার মুছে ফেলে; ফোনেও ঠিক সময়ে লুকিয়ে যায়। মানুষের মেসেজ নয়। */
+  if (!x || !x.pop || !x.ts) return false;
+  var exp = x.ts + 24 * 3600 * 1000;
+  if (x.pop.k === 'meeting') {
+    if (x.pop.meetingAt) exp = Number(x.pop.meetingAt) + 3600 * 1000;
+    else if (B.state && B.state.meeting && B.state.meeting.date && B.state.meeting.time) {
+      var q = (B.state.meeting.date + ' ' + B.state.meeting.time).split(/[- :]/).map(Number);
+      var dt = Date.UTC(q[0], q[1] - 1, q[2], q[3] - 6, q[4]);
+      if (dt > x.ts) exp = dt + 3600 * 1000;
+    }
+  }
+  return Date.now() >= exp;
+}
 function visibleMsgs() {
   var m = me(); if (!data || !m) return [];
-  return data.msgs.filter(function (x) { return x && !x.delAll && !(x.delFor && x.delFor.indexOf(m.id) !== -1); });
+  return data.msgs.filter(function (x) { return x && !x.delAll && !cardExpired(x) && !(x.delFor && x.delFor.indexOf(m.id) !== -1); });
 }
 function unseenList() {
   var m = me(); if (!data || !m) return [];
@@ -575,7 +590,7 @@ function paint() {
     root.innerHTML =
       '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden">' +
       '<div id="gc-header"></div>' +
-      '<div id="gc-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background-color:#F2F8F4"></div>' +
+      '<div id="gc-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-anchor:auto;background-color:#F2F8F4"></div>' +
       '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
       '<input id="gc-input" type="text" maxlength="1000" placeholder="মেসেজ লিখুন…" value="' + esc(draft) + '" ' +
       'oninput="GROUPCHAT.setDraft(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();GROUPCHAT.send();}" ' +
@@ -699,6 +714,6 @@ window.GROUPCHAT = {
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
   goHome: function () { notifyChatOpen(false); selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
   setDraft: function (v) { draft = v; },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; } }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired }
 };
 })();
