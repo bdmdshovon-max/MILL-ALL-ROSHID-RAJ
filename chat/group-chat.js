@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট + ইনবক্স (fix672) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট + ইনবক্স (fix673) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -218,7 +218,7 @@ function cardExpired(x) {
      সার্ভার মুছে ফেলে; ফোনেও ঠিক সময়ে লুকিয়ে যায়। মানুষের মেসেজ নয়। */
   if (!x || !x.ts) return false;
   if (x.voice || x.photo) return Date.now() >= x.ts + 24 * 3600 * 1000; /* fix660/672: ভয়েস/ছবি ২৪ ঘণ্টা */
-  if (!x.pop) return Date.now() >= x.ts + 30 * 24 * 3600 * 1000; /* fix648: মানুষের মেসেজ ৩০ দিন */
+  if (!x.pop) return Date.now() >= x.ts + 60 * 24 * 3600 * 1000; /* fix673: লেখা মেসেজ ৬০ দিন (গ্রুপ+ইনবক্স) */
   var exp = x.ts + 48 * 3600 * 1000; /* fix650 */
   if (x.pop.k === 'meeting') {
     if (x.pop.meetingAt) exp = Number(x.pop.meetingAt) + 3600 * 1000;
@@ -233,7 +233,7 @@ function cardExpired(x) {
 function cardExpiry(x) {
   if (!x || !x.ts) return 0;
   if (x.voice || x.photo) return x.ts + 24 * 3600 * 1000; /* fix660/672 */
-  if (!x.pop) return x.ts + 30 * 24 * 3600 * 1000;
+  if (!x.pop) return x.ts + 60 * 24 * 3600 * 1000; /* fix673 */
   var exp = x.ts + 48 * 3600 * 1000;
   if (x.pop.k === 'meeting') {
     if (x.pop.meetingAt) exp = Number(x.pop.meetingAt) + 3600 * 1000;
@@ -722,6 +722,7 @@ function plusSvg() {
   return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 }
 function openPoll() {
+  if (view === 'dm') return; /* fix673: ইনবক্সে ভোট নয়, শুধু গ্রুপ চ্যাটে */
   if (B.accessOn && !B.accessOn()) return;
   showEmojiPanel = false; showPollForm = true; popupSig = null; pollForcePaint = true; buzz(30); paint(); paintInputBar();
   setTimeout(function () { var i = document.getElementById('gc-poll-q'); if (i) i.focus(); }, 60);
@@ -732,6 +733,7 @@ function setPollOpt(i, v) { pollOpts[i] = v; }
 function addPollOpt() { if (pollOpts.length < 6) { pollOpts.push(''); popupSig = null; pollForcePaint = true; paint(); } }
 function removePollOpt(i) { if (pollOpts.length > 2) { pollOpts.splice(i, 1); popupSig = null; pollForcePaint = true; paint(); } }
 function sendPoll() {
+  if (view === 'dm') return; /* fix673 */
   var m = me(); if (!m || sending) return;
   if (B.accessOn && !B.accessOn()) return;
   var q = String(pollQ || '').trim().slice(0, 200);
@@ -749,6 +751,7 @@ function pollVotes(msg) { return (msg && msg.poll && msg.poll.votes) || {}; }
 function myVote(msg) { var m = me(), v = pollVotes(msg); return (m && typeof v[m.id] === 'number') ? v[m.id] : -1; }
 function votePoll(id, idx, ev) {
   if (ev && ev.stopPropagation) ev.stopPropagation();
+  if (view === 'dm') return; /* fix673: ইনবক্সে ভোট নয় */
   var m = me(); if (!m) return;
   if (B.accessOn && !B.accessOn()) return;
   if (selectMode) return;
@@ -791,6 +794,7 @@ function pollInnerHtml(msg, own) {
   return head + body;
 }
 function pollFormHtml() {
+  if (view === 'dm') return ''; /* fix673 */
   if (!showPollForm) return '';
   var rows = pollOpts.map(function (o, i) {
     return '<div style="display:flex;align-items:center;gap:9px;border:1.5px solid #CBD5E1;border-radius:12px;padding:0 12px;margin-bottom:9px;background:#fff">' +
@@ -1274,7 +1278,7 @@ function inputBarHtml() {
       '<span style="flex:none;line-height:0">' + micSvg(18, '#DC2626') + '</span></div>';
   }
   return rbar + emojiPanelHtml() + '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
-    '<button type="button" id="gc-plus" aria-label="ভোট তৈরি করুন" onclick="GROUPCHAT.openPoll()" style="flex:none;width:36px;height:46px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent">' + plusSvg() + '</button>' +
+    (view === 'dm' ? '' : '<button type="button" id="gc-plus" aria-label="ভোট তৈরি করুন" onclick="GROUPCHAT.openPoll()" style="flex:none;width:36px;height:46px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent">' + plusSvg() + '</button>') + /* fix673: ইনবক্সে প্লাস/ভোট নেই, ইনপুট বক্স সেই জায়গাটা পায় */
     '<button type="button" id="gc-mic" aria-label="ভয়েস পাঠান — চেপে ধরে বলুন" style="flex:none;width:36px;height:46px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none">' + micSvg(22, '#64748B') + '</button>' +
     '<button type="button" id="gc-photo-btn" aria-label="ছবি পাঠান" onclick="GROUPCHAT.pickPhoto()" style="flex:none;width:36px;height:46px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent">' + photoSvg(22, '#64748B') + '</button>' +
     '<input type="file" id="gc-photo-file" accept="image/*" style="display:none" onchange="GROUPCHAT.onPhotoFile(this)">' +
