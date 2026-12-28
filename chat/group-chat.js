@@ -1137,8 +1137,8 @@ function onlineAvatarHtml(u, online) {
     var ch = esc(String(u.name || '?').trim().slice(0, 2));
     inner = '<div style="' + st + ';background:' + AVATAR_PASTEL[h % AVATAR_PASTEL.length] + ';color:' + nameColor(u.id) + ';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">' + ch + '</div>';
   }
-  /* ডট রিংয়ের ঠিক মাঝখানে: কেন্দ্র থেকে দূরত্ব = ব্যাসার্ধ (15px) */
-  var dot = '<span data-gc-odot="1" style="position:absolute;right:-0.5px;bottom:-0.5px;width:8px;height:8px;border-radius:50%;background:' + (online ? '#22C55E' : '#CBD5E1') + ';border:1.5px solid #CBD5E1;box-sizing:content-box;z-index:2"></span>';
+  /* fix665: ডট ছোট (মোট 6px), রিংয়ের একদম মাঝখানে: কেন্দ্রের দূরত্ব = ব্যাসার্ধ (15px) */
+  var dot = '<span data-gc-odot="1" style="position:absolute;right:1.393px;bottom:1.393px;width:6px;height:6px;border-radius:50%;background:' + (online ? '#22C55E' : '#CBD5E1') + ';border:1px solid #CBD5E1;box-sizing:border-box;z-index:2"></span>';
   return '<span data-gc-oavatar="1" style="position:relative;display:inline-block;flex-shrink:0;line-height:0">' + inner + dot + '</span>';
 }
 function onlineListHtml() {
@@ -1152,14 +1152,14 @@ function onlineListHtml() {
     return '<div data-gc-orow="1" style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #F1F5F9">' +
       onlineAvatarHtml(u, e.online) +
       '<div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:800;color:#0F172A;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(String(u.name || '').trim() || 'মেম্বার') + '</div>' +
-      '<div style="font-size:10px;color:#64748B;line-height:1.3">রুম ' + esc(String(u.room || '')) + '</div></div>' +
+      '<div style="font-size:10px;color:#64748B;line-height:1.3">রুমঃ ' + esc(String(u.room || '').replace(/^রুম[ঃ:]?\s*/, '')) + '</div></div>' +
       '<div style="text-align:right;flex-shrink:0">' + pill + sub + '</div></div>';
   }).join('');
   return '<div data-gc-onlinelist="1" style="position:fixed;left:0;right:0;top:66px;bottom:0;z-index:100000;background:rgba(15,23,42,.35)" onclick="if(event.target===this)GROUPCHAT.toggleOnlineList(false)">' +
     '<div data-gc-opanel="1" style="position:absolute;right:0;top:8px;bottom:10px;width:50%;background:#fff;border-radius:18px 0 0 18px;box-shadow:-8px 10px 30px rgba(15,23,42,.25);display:flex;flex-direction:column;overflow:hidden">' +
     '<div style="background:#E5E7EB;padding:9px 12px 8px;display:flex;align-items:flex-start;justify-content:space-between;border-radius:18px 0 0 0">' +
     '<div style="display:inline-block;text-align:center"><div style="font-size:14px;font-weight:800;color:#0F172A;line-height:1.3">অনলাইন</div>' +
-    '<div data-gc-ototal="1" style="font-size:10px;color:#475569;line-height:1.4;white-space:nowrap"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#22C55E;vertical-align:middle;margin-right:4px"></span>মোট ' + bn(n) + ' জন</div></div>' +
+    '<div data-gc-ototal="1" style="font-size:10px;color:#475569;line-height:1.4;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px"><span data-gc-ototal-dot="1" style="width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0"></span><span>মোট ' + bn(n) + ' জন</span></div></div>' +
     '<button type="button" aria-label="বন্ধ করুন" onclick="GROUPCHAT.toggleOnlineList(false)" style="width:26px;height:26px;border-radius:50%;background:#1E3A5F;color:#fff;border:none;font-size:13px;font-weight:800;cursor:pointer;line-height:1;padding:0;flex-shrink:0">✕</button>' +
     '</div>' +
     '<div data-gc-oscroll="1" style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain">' + rows + '</div>' +
@@ -1189,6 +1189,10 @@ function setOnlineList(open) {
   } else if (onlineListTimer) { clearInterval(onlineListTimer); onlineListTimer = null; }
   paintOnlineList();
 }
+/* fix665: উপরের বাটনের ডট লেখার মাঝ বরাবর + লাগাতার হালকা বলয় অ্যানিমেশন */
+function onlineBtnDotHtml() {
+  return '<span data-gc-obtn-dot="1" style="width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0;position:relative;top:-0.5px;animation:gcOnlinePulse 1.8s ease-out infinite"></span>';
+}
 function headerHtml() {
   var mm = me(), isMain = canClearAll(mm) && !(B.accessOn && !B.accessOn());
   return '<div style="background:#059669;color:#fff;padding:13px 16px;border-radius:0;position:relative">' +
@@ -1196,7 +1200,7 @@ function headerHtml() {
     '<button type="button" onclick="GROUPCHAT.goHome()" style="background:none;border:none;color:#fff;font-size:19px;font-weight:800;cursor:pointer;padding:0 2px">←</button>' +
     '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:19px;line-height:1.25">গ্রুপ চ্যাট</div>' +
     '<div style="font-size:11.5px;color:#D1FAE5">আল-রশিদ ছাত্রাবাস - সকল মেম্বার</div></div>' +
-    '<button type="button" id="gc-online" onclick="GROUPCHAT.toggleOnlineList(true)" style="background:#fff;color:#059669;border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0"></span>' + (onlineCount === null ? 'অনলাইন (…)' : 'অনলাইন (' + bn(onlineCount) + ')') + '</button>' +
+    '<button type="button" id="gc-online" onclick="GROUPCHAT.toggleOnlineList(true)" style="background:#fff;color:#059669;border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px">' + onlineBtnDotHtml() + (onlineCount === null ? 'অনলাইন (…)' : 'অনলাইন (' + bn(onlineCount) + ')') + '</button>' +
     (isMain ? '<button type="button" onclick="GROUPCHAT.toggleAdminMenu()" aria-label="আরও" style="background:none;border:none;color:#fff;font-size:20px;font-weight:800;cursor:pointer;padding:0 2px;line-height:1">⋮</button>' : '') +
     '</div>' +
     (isMain && showAdminMenu ? '<div style="position:absolute;top:calc(100% + 6px);right:12px;z-index:5;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;min-width:210px">' +
@@ -1206,7 +1210,7 @@ function headerHtml() {
 function paintHeader() {
   var el = document.getElementById('gc-online');
   if (el && onlineCount !== null)
-    el.innerHTML = '<span style="width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0"></span>অনলাইন (' + bn(onlineCount) + ')';
+    el.innerHTML = onlineBtnDotHtml() + 'অনলাইন (' + bn(onlineCount) + ')';
 }
 /* fix658: লং-প্রেসে নিচের বার (নমুনা ৩) — আগের মাঝখানের মেনু পপআপের বদলে।
    নিয়ম আগের মতোই: এডিট শুধু নিজের (পপআপ কার্ডে নয়), মেম্বার ১০ মিনিট,
@@ -1362,7 +1366,7 @@ function paint() {
     root.innerHTML =
       '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden">' +
       '<div id="gc-header"></div>' +
-      '<style>@keyframes gcPtrSpin{to{transform:rotate(360deg)}}@keyframes gcTypingDot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}[data-gc-emoji-scroll]::-webkit-scrollbar{display:none}</style>' +
+      '<style>@keyframes gcPtrSpin{to{transform:rotate(360deg)}}@keyframes gcTypingDot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}@keyframes gcOnlinePulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}70%{box-shadow:0 0 0 6px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}[data-gc-emoji-scroll]::-webkit-scrollbar{display:none}</style>' +
       '<div id="gc-ptr" style="height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:#F2F8F4;transition:height .15s"><div style="width:26px;height:26px;border-radius:50%;border:3px solid #A7F3D0;border-top-color:#059669;opacity:0;box-sizing:border-box"></div></div>' +
       '<div id="gc-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-anchor:auto;background-color:#F2F8F4"></div>' +
       '<div id="gc-typing"></div>' +
