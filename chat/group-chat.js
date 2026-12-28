@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট + ইনবক্স (fix677) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট + ইনবক্স (fix678) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -1258,7 +1258,7 @@ function emojiIconSvg() {
 function emojiPanelHtml() {
   if (!showEmojiPanel || rec) return '';
   var btns = SEND_EMOJIS.map(function (e) {
-    return '<button type="button" data-gc-send-emoji="' + e + '" aria-label="ইমোজি পাঠান" onclick="GROUPCHAT.sendEmoji(\'' + e + '\')" style="height:32px;border:none;background:none;font-size:21px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent">' + e + '</button>';
+    return '<button type="button" data-gc-send-emoji="' + e + '" aria-label="ইমোজি পাঠান" onclick="GROUPCHAT.sendEmoji(\'' + e + '\')" style="height:30px;border:none;background:none;font-size:20px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent">' + e + '</button>';
   }).join('');
   return '<div data-gc-emoji-panel="1" style="padding:8px 12px 2px;background:#F2F8F4">' +
     '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:18px;padding:11px 14px 9px;box-shadow:0 1px 3px rgba(0,0,0,.06)">' +
@@ -1849,7 +1849,7 @@ function msgHtml(msg) {
   else if (msg.photo) inner += photoInnerHtml(msg, own); /* fix672 */
   else if (msg.voice) inner += voiceInnerHtml(msg, own); /* fix660 */
   else if (msg.emoji && SEND_EMOJIS.indexOf(msg.emoji) !== -1) { /* fix662: বড় ইমোজি, বাবল ছাড়া */
-    inner += '<div data-gc-big-emoji="1" style="font-size:43px;line-height:1.15;text-align:' + (own ? 'right' : 'left') + '">' + msg.emoji + '</div>';
+    inner += '<div data-gc-big-emoji="1" style="font-size:40px;line-height:1.15;text-align:' + (own ? 'right' : 'left') + '">' + msg.emoji + '</div>';
     inner += '<div style="text-align:right;font-size:8px;line-height:1.2;margin-top:2px;color:#9CA3AF">' + timeBn(msg.ts) + '</div>';
   }
   else {
