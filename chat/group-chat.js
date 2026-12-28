@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix654) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix655) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -49,6 +49,26 @@ function userById(id) {
   return usersMap[id] || null;
 }
 function toast(m, t) { if (B.toast) B.toast(m, t); }
+/* fix655: হালকা ভাইব্রেশন + ইমোজি শব্দ (২২ নম্বর নমুনার ধাঁচে ছোট উঠতি পপ) */
+function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+var reactCtx = null;
+function reactSound() {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    if (!reactCtx) reactCtx = new AC();
+    var play = function () {
+      var t = reactCtx.currentTime, o = reactCtx.createOscillator(), g = reactCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(420, t);
+      o.frequency.exponentialRampToValueAtTime(880, t + 0.11);
+      g.gain.setValueAtTime(0.30, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      o.connect(g); g.connect(reactCtx.destination);
+      o.start(t); o.stop(t + 0.13);
+    };
+    if (reactCtx.state === 'suspended') reactCtx.resume().then(play).catch(function () {}); else play();
+  } catch (e) {}
+}
 function ref() { return B.cloudRef ? B.cloudRef('groupchat') : null; }
 function parseDoc(snap) {
   if (!snap || !snap.exists) return { msgs: [], seen: {} };
@@ -207,6 +227,7 @@ function send() {
   var text = ((inp && inp.value) || draft || '').trim().slice(0, 1000);
   if (!text) return;
   if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
+  buzz(30);
   sending = true; draft = ''; if (inp) inp.value = '';
   wantBottom = true;
   transact(function (d) { var msg = newMsg(text, m); d.msgs.push(msg); d.seen[m.id] = msg.ts; })
@@ -253,6 +274,7 @@ function saveEdit() {
   var x = msgById(editId);
   if (!x || x.uid !== m.id) { editId = null; paint(); return; }
   if (!withinWindow(m, x)) { toast('১০ মিনিট পার হয়ে গেছে — এখন আর এডিট করা যাবে না।', 'error'); editId = null; selectMode = false; selected = {}; paint(); return; }
+  buzz(30);
   var id = editId; editId = null; selectMode = false; selected = {};
   transact(function (d) {
     d.msgs.forEach(function (y) {
@@ -267,6 +289,7 @@ function doDelete(forAll) {
   var ids = Object.keys(selected);
   if (!ids.length) return;
   if (forAll && !canDeleteForAll(m, ids)) { var ownExpired = ids.some(function (id) { var x = msgById(id); return x && x.uid === m.id && !withinWindow(m, x); }); toast(ownExpired ? '১০ মিনিট পার হয়ে গেছে — এখন আর সবার জন্য ডিলিট করা যাবে না।' : 'অন্যের মেসেজ সবার জন্য ডিলিট শুধু মেইন এডমিন পারবেন।', 'error'); return; }
+  buzz(60);
   showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {};
   transact(function (d) {
     if (forAll) { d.msgs = d.msgs.filter(function (x) { return ids.indexOf(x.id) === -1 || (m.role !== 'main' && (x.uid !== m.id || Date.now() - x.ts > EDIT_WINDOW)); }); }
@@ -281,6 +304,7 @@ function doDelete(forAll) {
 function canClearAll(m) { return !!(m && m.role === 'main'); }
 function doClearAll() {
   var m = me(); if (!canClearAll(m)) { toast('সব SMS ডিলিট শুধু মেইন এডমিন পারবেন।', 'error'); return; }
+  buzz(60);
   showClearPopup = false; showAdminMenu = false; selectMode = false; selected = {};
   transact(function (d) { d.msgs = []; })
     .then(function () { toast('সব SMS ডিলিট হয়েছে।', 'success'); })
@@ -300,6 +324,7 @@ function setReact(id, emoji) {
   var x = msgById(id); if (!x) return; /* fix653: পপআপ কার্ডেও রিঅ্যাকশন */
   if (emoji && REACT_EMOJIS.indexOf(emoji) === -1) return;
   reactBarId = null;
+  buzz(30); if (emoji) reactSound();
   /* সঙ্গে সঙ্গে দেখানোর জন্য লোকাল আপডেট; স্ন্যাপশটই শেষ কথা */
   x.reacts = x.reacts || {};
   if (emoji) x.reacts[m.id] = emoji; else delete x.reacts[m.id];
@@ -357,7 +382,7 @@ function ptrMove(y, scrollTop) {
 function ptrEnd() {
   var go = ptrPull >= 56 && !ptrRefreshing;
   ptrStartY = null;
-  if (go) refreshChat(); else { ptrPull = 0; ptrIndicator(0, false); }
+  if (go) { buzz(30); refreshChat(); } else { ptrPull = 0; ptrIndicator(0, false); }
   return go;
 }
 function refreshChat() {
