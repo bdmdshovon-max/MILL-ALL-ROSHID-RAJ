@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix657) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix658) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -661,8 +661,8 @@ function popCardHtml(msg, isNew, sel) {
   var cfg = POP_CFG[msg.pop.k] || POP_CFG.urgent;
   var c = cfg[0];
   var dot = isNew ? '<span style="position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:#DC2626;border:2px solid #F2F8F4;z-index:2"></span>' : '';
-  var check = sel ? '<span style="position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:#DC2626;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2">✓</span>' : '';
-  return '<div style="position:relative;flex:none;box-sizing:border-box;width:186px;max-width:calc(100% - 48px);background:#fff;border:' + (sel ? '2px solid #DC2626' : '1.5px solid ' + c) + ';border-radius:4px 14px 14px 14px;padding:8px 11px 7px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.07)">' + dot + check +
+  var check = (sel && selectMode) ? '<span style="position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:#DC2626;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2">✓</span>' : '';
+  return '<div style="position:relative;flex:none;box-sizing:border-box;width:186px;max-width:calc(100% - 48px);background:#fff;border:' + (sel ? (selectMode ? '2px solid #DC2626' : '2px solid #059669') : '1.5px solid ' + c) + ';border-radius:4px 14px 14px 14px;padding:8px 11px 7px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.07)">' + dot + check +
     '<span style="position:absolute;top:8px;right:10px;background:#FEF3C7;color:#B45309;font-family:Arial,sans-serif;font-size:8px;font-weight:800;letter-spacing:.3px;line-height:1.25;padding:2px 6px;border-radius:999px">ADMIN</span>' +
     '<div style="display:flex;justify-content:center;margin-top:5px"><span style="width:32px;height:32px;border-radius:50%;background:' + cfg[1] + ';border:1.5px solid ' + c + ';color:' + c + ';display:flex;align-items:center;justify-content:center">' +
     '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + cfg[2] + '</svg></span></div>' +
@@ -684,7 +684,7 @@ function msgHtml(msg) {
   /* সবুজ বক্সের চোখা কর্নার ডান দিকে (আগের ডিজাইন), সাদা বক্সের চোখা কর্নার বাম দিকে — দুটোই একই ডিজাইন */
   if (own) bubbleStyle = 'background:#059669;color:#fff;border-radius:18px 6px 18px 18px';
   else bubbleStyle = 'background:#fff;color:#1E293B;border:1px solid #E2E8F0;border-radius:6px 18px 18px 18px';
-  if (sel) bubbleStyle += ';border:2px solid #DC2626';
+  if (sel) bubbleStyle += selectMode ? ';border:2px solid #DC2626' : ';border:2px solid #059669';
   if (msg.role === 'main') {
     inner += '<div style="display:flex;justify-content:flex-end;margin-bottom:3px"><span style="background:#FEF3C7;color:#B45309;font-family:Arial,sans-serif;font-size:8px;font-weight:800;letter-spacing:.3px;line-height:1.25;padding:2px 6px;border-radius:999px">ADMIN</span></div>';
   } else if (!own) {
@@ -702,7 +702,7 @@ function msgHtml(msg) {
       '<span style="position:absolute;top:' + (2 - bw) + 'px;' + side + ':' + (2 - bw) + 'px;line-height:0;pointer-events:none">' + shieldSvg(9, '#fff') + '</span>';
   }
   var dot = isNew ? '<span style="position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#DC2626;border:2px solid #F2F8F4;z-index:2"></span>' : '';
-  var check = sel ? '<span style="position:absolute;top:-8px;' + (own ? 'left:-8px' : 'right:-8px') + ';width:20px;height:20px;border-radius:50%;background:#DC2626;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2">✓</span>' : '';
+  var check = (sel && selectMode) ? '<span style="position:absolute;top:-8px;' + (own ? 'left:-8px' : 'right:-8px') + ';width:20px;height:20px;border-radius:50%;background:#DC2626;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2">✓</span>' : '';
   var bubble = '<div style="position:relative;max-width:78%;padding:8px 12px 6px;' + bubbleStyle + ';box-shadow:0 1px 2px rgba(0,0,0,.06)">' + corner + dot + check + inner + reactBadgeHtml(msg, own) + '</div>';
   var row;
   if (own) row = '<div style="display:flex;justify-content:flex-end;align-items:flex-start;gap:7px">' + bubble + avatarHtml(msg, 34) + '</div>' +
@@ -712,16 +712,6 @@ function msgHtml(msg) {
   return '<div data-gc-id="' + msg.id + '" onclick="GROUPCHAT.tapMsg(\'' + msg.id + '\',event)" style="margin:10px 0' + (hasReacts ? ';margin-bottom:20px' : '') + '">' + row + '</div>';
 }
 function headerHtml() {
-  if (selectMode) {
-    var n = Object.keys(selected).length;
-    return '<div style="background:#1F2937;color:#fff;padding:12px 14px;border-radius:0">' +
-      '<div style="display:flex;align-items:center;gap:10px">' +
-      '<button type="button" onclick="GROUPCHAT.exitSelect()" style="background:none;border:none;color:#fff;font-size:18px;font-weight:800;cursor:pointer;padding:0 2px">✕</button>' +
-      '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px">' + bn(n) + 'টা সিলেক্ট করা হয়েছে</div>' +
-      '<div style="font-size:10.5px;color:#CBD5E1">লং-প্রেস করে সিলেক্ট, ট্যাপ করে আরও যোগ করুন</div></div>' +
-      '<button type="button" onclick="GROUPCHAT.askDelete()" style="background:#DC2626;color:#fff;border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:800;cursor:pointer">ডিলিট (' + bn(n) + ')</button></div>' +
-      '<button type="button" onclick="GROUPCHAT.selectAll()" style="margin-top:9px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:700;cursor:pointer">সব সিলেক্ট</button></div>';
-  }
   var mm = me(), isMain = canClearAll(mm) && !(B.accessOn && !B.accessOn());
   return '<div style="background:#059669;color:#fff;padding:13px 16px;border-radius:0;position:relative">' +
     '<div style="display:flex;align-items:center;gap:10px">' +
@@ -739,27 +729,49 @@ function paintHeader() {
   var el = document.getElementById('gc-online');
   if (el && onlineCount !== null) el.textContent = '● ' + bn(onlineCount) + ' জন অনলাইন';
 }
+/* fix658: লং-প্রেসে নিচের বার (নমুনা ৩) — আগের মাঝখানের মেনু পপআপের বদলে।
+   নিয়ম আগের মতোই: এডিট শুধু নিজের (পপআপ কার্ডে নয়), মেম্বার ১০ মিনিট,
+   সবার জন্য ডিলিট মেইন এডমিন যেকোনো সময়/কারো। */
+function barBtn(onclick, disabled, bg, icon, label) {
+  return '<button type="button" ' + (disabled ? 'disabled' : 'onclick="' + onclick + '"') +
+    ' style="flex:1;background:none;border:none;padding:2px 2px 0;cursor:' + (disabled ? 'not-allowed' : 'pointer') +
+    ';opacity:' + (disabled ? '.45' : '1') + ';font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:5px">' +
+    '<span style="width:44px;height:44px;border-radius:50%;background:' + bg + ';display:flex;align-items:center;justify-content:center;position:relative">' + icon + '</span>' +
+    '<span style="font-size:11px;font-weight:700;color:#1E293B;line-height:1.3;text-align:center">' + label + '</span></button>';
+}
+function trashSvg(color) {
+  return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';
+}
 function delPopupHtml() {
   if (!showDelPopup) return '';
   var m = me(), ids = Object.keys(selected), n = ids.length, canAll = canDeleteForAll(m, ids);
   var single = n === 1 ? msgById(ids[0]) : null;
   var showEdit = !!(single && !single.pop && single.uid === m.id);
   var editOk = showEdit && withinWindow(m, single);
-  var ownExpired = ids.some(function (id) { var x = msgById(id); return x && x.uid === m.id && !withinWindow(m, x); });
-  var allReason = canAll ? 'সবার কাছ থেকে মুছে যাবে' + (m.role === 'main' ? '' : ' · ১০ মিনিটের ভেতরে') : (ownExpired ? '১০ মিনিট পার হয়ে গেছে' : 'অন্যের মেসেজ সবার জন্য শুধু এডমিন পারবেন');
-  return '<div style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px" onclick="if(event.target===this)GROUPCHAT.closeDel()">' +
-    '<div style="background:#fff;border-radius:22px;padding:20px;width:100%;max-width:340px;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
-    '<div style="font-weight:800;font-size:16.5px;color:#0F172A;text-align:center">মেসেজ ডিলিট করুন</div>' +
-    '<div style="font-size:12px;color:#64748B;text-align:center;margin:4px 0 14px">' + bn(n) + 'টা মেসেজ সিলেক্ট করা হয়েছে</div>' +
-    (showEdit ? '<button type="button" ' + (editOk ? 'onclick="GROUPCHAT.startEdit()"' : 'disabled') + ' style="width:100%;text-align:left;background:' + (editOk ? '#ECFDF5' : '#F8FAFC') + ';border:1.5px solid ' + (editOk ? '#A7F3D0' : '#E2E8F0') + ';border-radius:14px;padding:11px 14px;cursor:' + (editOk ? 'pointer' : 'not-allowed') + ';opacity:' + (editOk ? '1' : '.55') + ';margin-bottom:9px">' +
-    '<div style="font-weight:800;font-size:14px;color:#059669">✎ এডিট করুন</div><div style="font-size:11px;color:#64748B">' + (editOk ? (m.role === 'main' ? 'নিজের মেসেজ ঠিক করুন' : 'পাঠানোর ১০ মিনিটের ভেতরে ঠিক করুন') : '১০ মিনিট পার হয়ে গেছে') + '</div></button>' : '') +
-    '<button type="button" onclick="GROUPCHAT.doDelete(false)" style="width:100%;text-align:left;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 14px;cursor:pointer;margin-bottom:9px">' +
-    '<div style="font-weight:800;font-size:14px;color:#0F172A">শুধু আমার জন্য ডিলিট</div><div style="font-size:11px;color:#64748B">শুধু আপনার ফোন থেকে মুছবে</div></button>' +
-    '<button type="button" ' + (canAll ? 'onclick="GROUPCHAT.doDelete(true)"' : 'disabled') + ' style="width:100%;text-align:left;background:' + (canAll ? '#FEF2F2' : '#F8FAFC') + ';border:1.5px solid ' + (canAll ? '#FECACA' : '#E2E8F0') + ';border-radius:14px;padding:11px 14px;cursor:' + (canAll ? 'pointer' : 'not-allowed') + ';opacity:' + (canAll ? '1' : '.55') + ';margin-bottom:9px">' +
-    '<div style="font-weight:800;font-size:14px;color:#DC2626">সবার জন্য ডিলিট</div><div style="font-size:11px;color:#64748B">' + allReason + '</div></button>' +
-    '<button type="button" onclick="GROUPCHAT.enterSelect()" style="width:100%;text-align:left;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 14px;cursor:pointer;margin-bottom:9px">' +
-    '<div style="font-weight:800;font-size:14px;color:#0F172A">একাধিক সিলেক্ট করুন</div><div style="font-size:11px;color:#64748B">অনেকগুলো একসাথে ডিলিট করতে</div></button>' +
-    '<button type="button" onclick="GROUPCHAT.closeDel()" style="width:100%;background:#0F172A;color:#fff;border:none;border-radius:14px;padding:11px;font-size:13.5px;font-weight:800;cursor:pointer">বাতিল</button>' +
+  var editIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 4.5l3 3L9 18H6v-3z"/><path d="M14.5 6.5l3 3M4 21h16"/></svg>';
+  var checkIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 12.4l2.5 2.5 4.7-5.2"/></svg>';
+  var allIcon = trashSvg('#DC2626') + '<span style="position:absolute;top:-1px;right:-1px;width:15px;height:15px;border-radius:50%;background:#DC2626;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1">!</span>';
+  return '<div data-gc-delbar="1" style="position:fixed;inset:0;z-index:100000" onclick="if(event.target===this)GROUPCHAT.closeDel()">' +
+    '<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(15,23,42,.22);padding:8px 10px calc(14px + env(safe-area-inset-bottom))">' +
+    '<div style="width:42px;height:4px;border-radius:999px;background:#CBD5E1;margin:0 auto 12px"></div>' +
+    '<div style="display:flex;align-items:flex-start">' +
+    (showEdit ? barBtn('GROUPCHAT.startEdit()', !editOk, '#EFF6FF', editIcon, 'এডিট করুন') : '') +
+    barBtn('GROUPCHAT.doDelete(false)', false, '#FFF7ED', trashSvg('#EA580C'), 'শুধু আমার জন্য<br>ডিলিট') +
+    barBtn('GROUPCHAT.doDelete(true)', !canAll, '#FEF2F2', allIcon, 'সবার জন্য<br>ডিলিট') +
+    barBtn('GROUPCHAT.enterSelect()', false, '#ECFDF5', checkIcon, 'একাধিক<br>সিলেক্ট') +
+    '</div></div></div>';
+}
+/* fix658: একাধিক সিলেক্টে নিচের বার (নমুনা ৪) — ডিলিট (N) আর বাতিল */
+function selectBarHtml() {
+  if (!selectMode || showDelPopup || showConfirmPopup) return '';
+  var n = Object.keys(selected).length;
+  if (!n) return '';
+  return '<div data-gc-selbar="1" style="position:fixed;left:0;right:0;bottom:0;z-index:100000;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(15,23,42,.22);padding:8px 14px calc(14px + env(safe-area-inset-bottom))">' +
+    '<div style="width:42px;height:4px;border-radius:999px;background:#CBD5E1;margin:0 auto 10px"></div>' +
+    '<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" onclick="GROUPCHAT.selectAll()" style="background:#F1F5F9;color:#334155;border:1px solid #E2E8F0;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">সব সিলেক্ট</button></div>' +
+    '<div style="display:flex;gap:12px">' +
+    '<button type="button" onclick="GROUPCHAT.askDelete()" style="flex:1;background:#DC2626;color:#fff;border:none;border-radius:12px;padding:11px 6px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px">' + trashSvg('#fff') + 'ডিলিট (' + bn(n) + ')</button>' +
+    '<button type="button" onclick="GROUPCHAT.exitSelect()" style="flex:1;background:#fff;color:#0F172A;border:1.5px solid #CBD5E1;border-radius:12px;padding:11px 6px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">বাতিল</button>' +
     '</div></div>';
 }
 function confirmPopupHtml() {
@@ -815,7 +827,7 @@ function msgSig(msg) {
   var m = me(), own = msg.uid === m.id;
   var isNew = unseenIds && unseenIds[msg.id] && !own;
   var pop = msg.pop ? msg.pop.k + '|' + (msg.pop.title || '') + '|' + (msg.pop.body || '') : '';
-  return sigHash([own ? 1 : 0, selected[msg.id] ? 1 : 0, isNew ? 1 : 0, msg.role, msg.uid, msg.name, msg.room,
+  return sigHash([own ? 1 : 0, selected[msg.id] ? (selectMode ? 2 : 1) : 0, isNew ? 1 : 0, msg.role, msg.uid, msg.name, msg.room,
     msg.text, msg.ts, msg.editedTs || 0, pop, avatarVersion(msg.uid), msg.reacts ? JSON.stringify(msg.reacts) : ''].join('|'));
 }
 function elFromHtml(html) {
@@ -883,7 +895,7 @@ function paint() {
   }
   var hHtml = headerHtml();
   if (hHtml !== headerSig) { headerSig = hHtml; document.getElementById('gc-header').innerHTML = hHtml; }
-  var pHtml = delPopupHtml() + confirmPopupHtml() + clearPopupHtml() + editPopupHtml() + reactBarHtml();
+  var pHtml = delPopupHtml() + selectBarHtml() + confirmPopupHtml() + clearPopupHtml() + editPopupHtml() + reactBarHtml();
   var editFocused = editId && document.activeElement && document.activeElement.id === 'gc-edit-input';
   if (pHtml !== popupSig && !editFocused) { popupSig = pHtml; document.getElementById('gc-popups').innerHTML = pHtml; }
   var box = document.getElementById('gc-msgs');
@@ -985,7 +997,9 @@ window.GROUPCHAT = {
   },
   open: function () { notifyChatOpen(true); ensureTyping(); reactBarId = null; paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
     if (!pushed) { pushed = true; try { history.pushState({ gc: 1 }, ''); } catch (e) {}
-      window.addEventListener('popstate', function () { if (pushed) { pushed = false; notifyChatOpen(false); selectMode = false; selected = {}; if (B.goHome) B.goHome(); } }); } },
+      window.addEventListener('popstate', function () { if (!pushed) return;
+        if (showDelPopup || showConfirmPopup || selectMode || editId) { showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; editId = null; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paint(); return; }
+        pushed = false; notifyChatOpen(false); selectMode = false; selected = {}; if (B.goHome) B.goHome(); }); } },
   send: send, tapMsg: tapMsg, setReact: setReact, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
   cancelEdit: function () { editId = null; paint(); }, setEditDraft: function (v) { editDraft = v; },
   askDelete: function () { if (Object.keys(selected).length) { showConfirmPopup = true; paint(); } },
@@ -995,8 +1009,8 @@ window.GROUPCHAT = {
   closeClear: function () { showClearPopup = false; paint(); }, doClearAll: doClearAll,
   closeDel: function () { longPressed = false; showDelPopup = false; showConfirmPopup = false; if (!selectMode) selected = {}; paint(); },
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
-  goHome: function () { clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
+  goHome: function () { clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
   setDraft: function (v) { draft = v; noteTyping(v); },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; } }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; } }
 };
 })();
