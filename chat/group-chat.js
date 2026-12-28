@@ -1,4 +1,4 @@
-/* আলাপ + ইনবক্স (fix682) — lazy-loaded module; bridge: window.__GC
+/* আলাপ + ইনবক্স (fix683) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -1268,28 +1268,32 @@ function emojiPanelHtml() {
 }
 function inputBarHtml() {
   var rbar = '<div id="gc-replybar">' + replyBarHtml() + '</div>';
-  if (rec) { /* fix681: লম্বা বার (নমুনা ১৮) — লাল ডিলিট, Pause/Play, ওয়েভ, সময়, পাশে পাঠান */
+  if (rec) { /* fix683: ভয়েস বার ২২ নম্বর নমুনা — রেকর্ডে বামে মাইক, পজ/বন্ধে লাল গোল ডিলিট;
+     বাটন ছোট ও বক্সের ঠিক মাঝখানে (লেবেল নিচে absolute, বাটনের কেন্দ্র = বারের কেন্দ্র);
+     বার সাদা, চারদিকে সবুজ বর্ডার, উচ্চতা কম, প্রস্থ অল্প বেশি; সময়/বাটন সবুজ, ওয়েভ অ্যাশ */
     var preview = rec.phase === 'preview';
     var prevPlaying = preview && rec.audio && !rec.audio.paused;
     var recSec = preview ? (rec.finalDur || 0) : Math.floor(recElapsed() / 1000);
     var recTime = Math.floor(recSec / 60) + ':' + String(recSec % 60).padStart(2, '0');
-    var dimBtn = preview ? '' : ';pointer-events:none'; /* চেপে ধরা অবস্থায় ডিলিট/পাঠান দেখা যাবে, ছাড়লেই কাজ করবে */
+    var dimBtn = preview ? '' : ';pointer-events:none'; /* চেপে ধরা অবস্থায় পাঠান দেখা যাবে, ছাড়লেই কাজ করবে */
+    var sideLbl = function (txt, color) { return '<span style="position:absolute;left:0;right:0;top:calc(100% + 2px);text-align:center;font-size:11px;font-weight:800;color:' + color + ';line-height:1">' + txt + '</span>'; };
+    var leftBtn = preview
+      ? '<button type="button" aria-label="ডিলিট" onclick="GROUPCHAT.cancelRec()" style="width:42px;height:42px;border-radius:50%;border:none;background:#DC2626;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M9 3h6l1 2h4v2.2H4V5h4zM6.2 9h11.6l-1 12H7.2z"/><path d="M10 11.5v6M14 11.5v6" stroke="#DC2626" stroke-width="1.6" stroke-linecap="round"/></svg></button>' + sideLbl('ডিলিট', '#DC2626')
+      : '<span aria-label="মাইক্রোফোন" style="width:42px;height:42px;border-radius:50%;background:#059669;display:flex;align-items:center;justify-content:center">' + micSvg(20, '#fff') + '</span>' + sideLbl('মাইক', '#059669');
     return rbar + '<div style="background:#fff;border-top:1px solid #E2E8F0;padding:8px 12px calc(6px + env(safe-area-inset-bottom))">' +
-      '<div style="display:flex;align-items:center;gap:10px">' +
-      '<span style="flex:none;width:46px;display:flex;flex-direction:column;align-items:center;gap:2px' + dimBtn + '">' +
-      '<button type="button" aria-label="ডিলিট" onclick="GROUPCHAT.cancelRec()" style="width:44px;height:44px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent"><svg width="30" height="30" viewBox="0 0 24 24" fill="#DC2626"><path d="M9 3h6l1 2h4v2.2H4V5h4zM6.2 9h11.6l-1 12H7.2z"/><path d="M10 11.5v6M14 11.5v6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></button>' +
-      '<span style="font-size:11px;font-weight:800;color:#DC2626;line-height:1">ডিলিট</span></span>' +
-      '<div style="flex:1;min-width:0;height:52px;border-radius:999px;background:#059669;display:flex;align-items:center;gap:9px;padding:0 14px 0 7px">' +
-      '<button type="button" aria-label="' + (prevPlaying ? 'Pause' : 'শুনুন') + '" onclick="GROUPCHAT.togglePauseRec()" style="flex:none;width:38px;height:38px;border-radius:50%;border:none;background:#fff;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent' + (preview ? '' : ';pointer-events:none') + '">' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+      '<span style="position:relative;flex:none;width:42px;display:flex;justify-content:center' + dimBtn + '">' + leftBtn + '</span>' +
+      '<div style="flex:1;min-width:0;height:44px;box-sizing:border-box;border:2px solid #059669;border-radius:999px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px 0 4px">' +
+      '<button type="button" aria-label="' + (prevPlaying ? 'Pause' : 'শুনুন') + '" onclick="GROUPCHAT.togglePauseRec()" style="flex:none;width:36px;height:36px;border-radius:50%;border:none;background:#059669;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent' + (preview ? '' : ';pointer-events:none') + '">' +
       (preview && !prevPlaying
-        ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="#059669"><path d="M7 4.5v15l13-7.5z"/></svg>'
-        : '<svg width="15" height="15" viewBox="0 0 24 24" fill="#059669"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>') +
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l13-7.5z"/></svg>'
+        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>') +
       '</button>' +
-      '<span id="gc-rec-wave" style="flex:1;line-height:1;white-space:nowrap;overflow:hidden">' + waveBars(rec.peaks, '#fff', 'rgba(255,255,255,.45)', (preview && rec.audio && rec.audio.duration && !rec.audio.paused) ? rec.audio.currentTime / rec.audio.duration : 1) + '</span>' +
-      '<span id="gc-rec-time" style="flex:none;font-size:13px;font-weight:800;color:#fff">' + recTime + '</span></div>' +
-      '<span style="flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:2px' + dimBtn + '">' +
-      '<button type="button" aria-label="পাঠান" onclick="GROUPCHAT.sendRec()" style="width:52px;height:52px;border-radius:50%;border:none;background:#059669;color:#fff;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(5,150,105,.4);-webkit-tap-highlight-color:transparent"><svg width="23" height="23" viewBox="0 0 24 24" fill="#fff"><path d="M22 2L11 13.2 9.8 21l-2.6-5.6L2 12.8z"/></svg></button>' +
-      '<span style="font-size:11px;font-weight:800;color:#059669;line-height:1">পাঠান</span></span>' +
+      '<span id="gc-rec-wave" style="flex:1;line-height:1;white-space:nowrap;overflow:hidden">' + waveBars(rec.peaks, '#94A3B8', '#D7DEE6', (preview && rec.audio && rec.audio.duration && !rec.audio.paused) ? rec.audio.currentTime / rec.audio.duration : 1) + '</span>' +
+      '<span id="gc-rec-time" style="flex:none;font-size:13px;font-weight:800;color:#059669">' + recTime + '</span></div>' +
+      '<span style="position:relative;flex:none;width:42px;display:flex;justify-content:center' + dimBtn + '">' +
+      '<button type="button" aria-label="পাঠান" onclick="GROUPCHAT.sendRec()" style="width:42px;height:42px;border-radius:50%;border:none;background:#059669;color:#fff;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(5,150,105,.4);-webkit-tap-highlight-color:transparent"><svg width="19" height="19" viewBox="0 0 24 24" fill="#fff"><path d="M22 2L11 13.2 9.8 21l-2.6-5.6L2 12.8z"/></svg></button>' +
+      sideLbl('পাঠান', '#059669') + '</span>' +
       '</div>' +
       (preview
         ? '<div style="text-align:center;margin-top:5px"><button type="button" aria-label="একবার শোনা" onclick="GROUPCHAT.toggleOnce()" style="height:24px;border-radius:999px;cursor:pointer;padding:0 11px;font-size:11px;font-weight:800;line-height:1;font-family:inherit;' +
@@ -1413,7 +1417,7 @@ function tickRec() {
     rec.peaks.push(Math.min(9, Math.round(peak / 14)));
     if (rec.peaks.length > 28) rec.peaks.shift();
     var w = document.getElementById('gc-rec-wave');
-    if (w) w.innerHTML = waveBars(rec.peaks, '#fff', 'rgba(255,255,255,.45)', 1);
+    if (w) w.innerHTML = waveBars(rec.peaks, '#94A3B8', '#D7DEE6', 1); /* fix683: ওয়েভ অ্যাশ */
   }
   if (el >= VOICE_MAX_MS) { toast('ভয়েস সর্বোচ্চ ২ মিনিট।', 'success'); stopRecToPreview(); }
 }
@@ -1444,7 +1448,7 @@ function togglePauseRec() { /* fix681: ছাড়ার পর বারেই
       var cur = Math.floor(rec.audio.currentTime || 0);
       if (t) t.textContent = Math.floor(cur / 60) + ':' + String(cur % 60).padStart(2, '0');
       var w = document.getElementById('gc-rec-wave');
-      if (w && rec.audio.duration) w.innerHTML = waveBars(rec.peaks, '#fff', 'rgba(255,255,255,.45)', rec.audio.currentTime / rec.audio.duration);
+      if (w && rec.audio.duration) w.innerHTML = waveBars(rec.peaks, '#94A3B8', '#D7DEE6', rec.audio.currentTime / rec.audio.duration); /* fix683 */
     };
     rec.audio.onended = function () { paintInputBar(); };
   }
