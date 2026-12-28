@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix707-->
+<!--fix708-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -21727,7 +21727,7 @@ ${adminPanel ? '' : `
     function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;const c=histIsCall();appConfirmDelete(smsOuterSelectedUsers.length+' জন মেম্বারের সব '+(c?'কল':'SMS')+' হিস্ট্রি ডিলিট করবেন?',()=>{const logs=histAllLogs().filter(l=>smsOuterSelectedUsers.includes(l.userId));delHistRtdb(logs,c);if(c)callLogs=callLogs.filter(l=>!smsOuterSelectedUsers.includes(l.userId));else{markDeletedIds(logs.map(l=>l.id));state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));saveData();}smsOuterSelectedUsers=[];render();});} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;const c=histIsCall();appConfirmDelete(smsSelectedIds.length+'টি '+(c?'কল':'SMS')+' হিস্ট্রি ডিলিট করবেন?',()=>{delHistRtdb(histAllLogs().filter(l=>smsSelectedIds.includes(l.id)),c);if(c)callLogs=callLogs.filter(l=>!smsSelectedIds.includes(l.id));else{markDeletedIds(smsSelectedIds.slice());state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));saveData();}smsSelectedIds=[];render();});}
     function smsLogKindLabel(kind) { if(histIsCall())return kind==='bazar'?'বাজারের কল':kind==='meeting'?'মিটিংয়ের কল':'বাকির কল'; return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : kind === 'meeting' ? 'মিটিংয়ের SMS' : 'বাকির SMS'; }
     function smsLogBadge(l) {
-        if(histIsCall()){const t=l.status,ok=t==='answered'||t==='sent'||t==='delivered',amt=Number(l.amount??l.cost??l.charge);return (l.attempt==2?'<span style="display:inline-block;vertical-align:middle;font-size:8px;font-weight:700;color:#2563EB;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:99px;padding:1px 5px;margin-right:6px">দ্বিতীয়</span>':'')+`<span class="text-sm font-extrabold shrink-0" style="color:${ok?'#059669':t==='rejected'?'#DC2626':'#EAB308'}">${ok?(isNaN(amt)?'প্রদান':'৳'+amt.toFixed(2)):t==='rejected'?'কেটেছে':'ধরেননি'}</span>`;}
+        if(histIsCall()){const t=l.status,ok=t==='answered'||t==='sent'||t==='delivered',amt=Number(l.amount??l.cost??l.charge),d=Number(l.duration||l.durationSeconds),b=(x,s)=>`<span style="display:inline-block;vertical-align:middle;font-size:8px;font-weight:700;border-radius:99px;padding:1px 5px;margin-right:6px;${s}">${x}</span>`;return (l.attempt==2?b('দ্বিতীয়','color:#2563EB;background:#EFF6FF;border:1px solid #BFDBFE'):'')+(ok&&d>0?b(Math.round(d)+' সেকেন্ড','color:#64748B;background:#F1F5F9;border:1px solid #E2E8F0'):'')+`<span class="text-sm font-extrabold shrink-0" style="color:${ok?'#059669':t==='rejected'?'#DC2626':'#EAB308'}">${ok?(isNaN(amt)?'প্রদান':'৳'+amt.toFixed(2)):t==='rejected'?'কাটছেন':'ধরেননি'}</span>`;}
         const sent = l.status === 'sent';
         const color = sent ? '#059669' : '#DC2626';
         return `<span class="inline-flex items-center gap-1.5 px-2 py-0 rounded-full text-[10px] font-extrabold shrink-0" style="border:2px solid ${color};color:${color};background:#FFFFFF"><span style="width:3px;height:3px;border-radius:9999px;background:${color};display:inline-block"></span>${sent ? 'প্রদান' : 'যায়নি'}</span>`;
@@ -27108,7 +27108,6 @@ ${drawerShowMain ? `
         window.__pendingConfirmAction = null;
         if (typeof action === 'function') action();
     }
-    // Avatar image fallback: hide a broken image and show the silhouette tile.
     function avatarImgError(img) {
         if (!img) return;
         img.style.display = 'none';
