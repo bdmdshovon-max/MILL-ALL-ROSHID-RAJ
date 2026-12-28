@@ -1,4 +1,4 @@
-/* আলাপ + ইনবক্স (fix692) — lazy-loaded module; bridge: window.__GC
+/* আলাপ + ইনবক্স (fix694) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
