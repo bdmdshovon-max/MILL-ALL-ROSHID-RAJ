@@ -21688,8 +21688,8 @@ ${adminPanel ? '' : `
     }
 
     // SMS/কল হিস্ট্রি (শুধু মেইন অ্যাডমিন): RTDB smslogs/calllogs থেকে পড়ে দেখায়।
-    let smsHistoryUserId = null;
-    let histTab='sms',callLogs=[],callRtdbAt={};function setHistTab(t){histTab=t;smsHistoryUserId=null;smsSelectedIds=[];smsOuterSelectedUsers=[];render();}function histIsCall(){return histTab==='call';}function histAllLogs(){return histIsCall()?callLogs:(state.smsLogs||[]);}
+    let smsHistoryUserId=(function(){try{return localStorage.getItem('histUser')||null}catch(e){return null}})();
+    let histTab=(function(){try{return localStorage.getItem('histTab')==='call'?'call':'sms'}catch(e){return 'sms'}})(),callLogs=[],callRtdbAt={};function setHistTab(t){histTab=t;try{localStorage.setItem('histTab',t);localStorage.removeItem('histUser')}catch(e){}smsHistoryUserId=null;smsSelectedIds=[];smsOuterSelectedUsers=[];render();}function histIsCall(){return histTab==='call';}function histAllLogs(){return histIsCall()?callLogs:(state.smsLogs||[]);}
     function recMemberAmt(r,uid){const v=(r.memberAmounts||{})[uid];return Number(v===undefined?r.amount:v)||0;}
     function recTotalAmt(r){return (r.memberIds||[]).reduce((t,id)=>t+recMemberAmt(r,id),0);}
     function histSummaryBox(title,color,icon,records,histKind){const people=new Set();let total=0;records.forEach(r=>{(r.memberIds||[]).forEach(id=>people.add(id));total+=recTotalAmt(r);});
@@ -21743,10 +21743,10 @@ ${adminPanel ? '' : `
     function openSmsHistoryMember(userId, logId) { if(smsOuterSelectedUsers.length){const i=smsOuterSelectedUsers.indexOf(userId);if(i>=0)smsOuterSelectedUsers.splice(i,1);else smsOuterSelectedUsers.push(userId);render();return;}
         if (!isMainAdmin(getCurrentUser())) return;
         if (smsSelectedIds.length && logId) { toggleSmsSelect(logId); return; }
-        smsHistoryUserId = userId;
+        smsHistoryUserId = userId;try{localStorage.setItem('histUser',userId)}catch(e){}
         render();
     }
-    function closeSmsHistoryMember() { smsHistoryUserId = null; smsSelectedIds=[]; render(); }
+    function closeSmsHistoryMember() { smsHistoryUserId = null;try{localStorage.removeItem('histUser')}catch(e){} smsSelectedIds=[]; render(); }
     function renderAdminSmsHistory() {
         const backBtn = `
 <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
@@ -26021,7 +26021,7 @@ ${adminPanel ? '' : `
             showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
             return;
         }
-        smsHistoryUserId = null;histTab='sms';smsSelectedIds=[];smsOuterSelectedUsers=[];
+        smsHistoryUserId = null;histTab='sms';try{localStorage.setItem('histTab','sms');localStorage.removeItem('histUser')}catch(e){}smsSelectedIds=[];smsOuterSelectedUsers=[];
         sideMenuOpen = false;
         setActiveTab('smshistory');
     }
