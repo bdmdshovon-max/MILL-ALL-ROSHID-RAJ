@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট + ইনবক্স (fix671) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট + ইনবক্স (fix672) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -17,6 +17,9 @@ var reactBarId = null, reactBarPos = null, longPressed = false;
 /* fix662: বড় ইমোজি পাঠানো — ২৪টা, ক্লিক দিলেই সরাসরি চলে যাবে */
 var SEND_EMOJIS = ['👍','❤️','🥰','🎉','🤝','🌹','🙏','🔥','😂','😮','😢','😭','😡','😊','👏','💐','🌙','⭐','🍚','☕','⚽','📚','✅','💚'];
 var showEmojiPanel = false;
+/* fix672: ছবি পাঠানো — ছবির ডাটা আলাদা ডকুমেন্টে (gp-<id> বড়, gt-<id> ছোট),
+   বাবলে শুধু ছোটটা লোড হয়, ক্লিকে বড়টা। ঠিক ২৪ ঘণ্টায় মুছে যায়। */
+var photoCache = {}, photoLoading = {}, photoViewId = null, photoSending = false;
 /* fix666: মেসেজ রিপ্লাই — সোয়াইপে ইনপুটের উপরে ছোট বক্স, পাঠালে বাবলের ভেতরে */
 var replyTo = null, lastReplyBarHtml = '';
 /* fix667: মেনশন — @ লিখলে তালিকা (সবার উপরে সবাই, প্রোফাইলে @ চিহ্ন),
@@ -114,6 +117,7 @@ function parseIndex(snap) {
 function threadSnippet(x) {
   if (!x) return '';
   if (x.voice) return '🎤 ভয়েস মেসেজ';
+  if (x.photo) return '🖼️ ছবি';
   if (x.emoji && SEND_EMOJIS.indexOf(x.emoji) !== -1) return x.emoji + ' বড় ইমোজি';
   if (x.poll) return '📊 ভোট: ' + String(x.poll.q || '').slice(0, 60);
   return String(x.text || '').slice(0, 80);
@@ -160,7 +164,7 @@ function markInboxRead(peerId) {
   }).catch(function () {});
 }
 function resetTransient() {
-  showEmojiPanel = false; showPollForm = false; reactBarId = null; replyTo = null;
+  showEmojiPanel = false; showPollForm = false; photoViewId = null; reactBarId = null; replyTo = null;
   mentionQuery = null; mentionStart = -1; mentionPicks = [];
   selectMode = false; selected = {}; showDelPopup = false; showConfirmPopup = false;
   editId = null; showAdminMenu = false;
@@ -213,7 +217,7 @@ function cardExpired(x) {
   /* fix647: পপআপ কার্ডের মেয়াদ — সাধারণ ৪৮ ঘণ্টা, মিটিং কার্ড মিটিং+১ ঘণ্টা।
      সার্ভার মুছে ফেলে; ফোনেও ঠিক সময়ে লুকিয়ে যায়। মানুষের মেসেজ নয়। */
   if (!x || !x.ts) return false;
-  if (x.voice) return Date.now() >= x.ts + 24 * 3600 * 1000; /* fix660: ভয়েস ২৪ ঘণ্টা */
+  if (x.voice || x.photo) return Date.now() >= x.ts + 24 * 3600 * 1000; /* fix660/672: ভয়েস/ছবি ২৪ ঘণ্টা */
   if (!x.pop) return Date.now() >= x.ts + 30 * 24 * 3600 * 1000; /* fix648: মানুষের মেসেজ ৩০ দিন */
   var exp = x.ts + 48 * 3600 * 1000; /* fix650 */
   if (x.pop.k === 'meeting') {
@@ -228,7 +232,7 @@ function cardExpired(x) {
 }
 function cardExpiry(x) {
   if (!x || !x.ts) return 0;
-  if (x.voice) return x.ts + 24 * 3600 * 1000; /* fix660 */
+  if (x.voice || x.photo) return x.ts + 24 * 3600 * 1000; /* fix660/672 */
   if (!x.pop) return x.ts + 30 * 24 * 3600 * 1000;
   var exp = x.ts + 48 * 3600 * 1000;
   if (x.pop.k === 'meeting') {
@@ -496,6 +500,7 @@ function newMsg(text, who) {
 function replySnippet(x) {
   if (!x) return '';
   if (x.voice) return '🎤 ভয়েস মেসেজ (' + durText(x.voice.dur) + ')';
+  if (x.photo) return '🖼️ ছবি';
   if (x.emoji && SEND_EMOJIS.indexOf(x.emoji) !== -1) return x.emoji + ' বড় ইমোজি';
   if (x.poll) return '📊 ভোট: ' + String(x.poll.q || '').slice(0, 120);
   if (x.pop) return String((x.pop.title || '') + (x.pop.body ? ' — ' + x.pop.body : '')).slice(0, 140);
@@ -833,12 +838,12 @@ function canDeleteForAll(m, ids) {
     return x && x.uid === m.id && withinWindow(m, x);
   });
 }
-function canEdit(m, x) { return !!(m && x && !x.pop && !x.poll && !x.voice && !x.emoji && x.uid === m.id && withinWindow(m, x)); }
+function canEdit(m, x) { return !!(m && x && !x.pop && !x.poll && !x.voice && !x.photo && !x.emoji && x.uid === m.id && withinWindow(m, x)); }
 function startEdit() {
   var m = me(), ids = Object.keys(selected);
   if (ids.length !== 1) return;
   var x = msgById(ids[0]);
-  if (!x || x.pop || x.poll || x.voice || x.emoji || x.uid !== m.id) return;
+  if (!x || x.pop || x.poll || x.voice || x.photo || x.emoji || x.uid !== m.id) return;
   if (!withinWindow(m, x)) { toast('১০ মিনিট পার হয়ে গেছে — এখন আর এডিট করা যাবে না।', 'error'); return; }
   editId = x.id; editDraft = x.text || ''; showDelPopup = false; paint();
   setTimeout(function () { var i = document.getElementById('gc-edit-input'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 30);
@@ -855,7 +860,7 @@ function saveEdit() {
   var id = editId; editId = null; selectMode = false; selected = {};
   transact(function (d) {
     d.msgs.forEach(function (y) {
-      if (y.id === id && y.uid === m.id && !y.pop && (m.role === 'main' || Date.now() - y.ts <= EDIT_WINDOW)) {
+      if (y.id === id && y.uid === m.id && !y.pop && !y.photo && !y.voice && !y.poll && !y.emoji && (m.role === 'main' || Date.now() - y.ts <= EDIT_WINDOW)) {
         y.text = text; y.editedTs = Date.now();
         if (y.mentions) { y.mentions = y.mentions.filter(function (pk) { return pk && text.indexOf('@' + pk.name) !== -1; }); if (!y.mentions.length) delete y.mentions; }
       }
@@ -1077,6 +1082,7 @@ function bindPress() {
 function tapMsg(id, ev) {
   if (Date.now() < suppressClickUntil) return; /* fix666: সোয়াইপের পর ক্লিক নয় */
   if (ev && ev.target && ev.target.closest && ev.target.closest('[data-gc-play]')) return; /* fix660: প্লে বাটনে ইমোজি বার নয় */
+  if (!selectMode && ev && ev.target && ev.target.closest && ev.target.closest('[data-gc-photo]')) return; /* fix672: ছবিতে ক্লিক = বড় ছবি, ইমোজি বার নয় */
   if (longPressed) { longPressed = false; return; }
   if (pressMoved) return; /* স্ক্রল টানলে বার খুলবে না */
   if (selectMode) {
@@ -1152,6 +1158,13 @@ function deleteVoiceDocs(ids) {
   ids.forEach(function (id) {
     var x = msgById(id);
     if (x && x.voice) { try { var r = voiceDocRef(id); if (r && r.delete) r.delete().catch(function () {}); } catch (e) {} }
+    if (x && x.photo) { /* fix672: ছবির বড়+ছোট ডাটাও মুছবে */
+      ['gp-', 'gt-'].forEach(function (pre) {
+        try { var pr = B.cloudRef ? B.cloudRef(pre + id) : null; if (pr && pr.delete) pr.delete().catch(function () {}); } catch (e) {}
+      });
+      delete photoCache[id]; delete photoCache['t' + id];
+      if (photoViewId === id) photoViewId = null;
+    }
     if (playState.cache[id]) { try { URL.revokeObjectURL(playState.cache[id]); } catch (e) {} delete playState.cache[id]; }
   });
 }
@@ -1263,6 +1276,8 @@ function inputBarHtml() {
   return rbar + emojiPanelHtml() + '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
     '<button type="button" id="gc-plus" aria-label="ভোট তৈরি করুন" onclick="GROUPCHAT.openPoll()" style="flex:none;width:36px;height:46px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent">' + plusSvg() + '</button>' +
     '<button type="button" id="gc-mic" aria-label="ভয়েস পাঠান — চেপে ধরে বলুন" style="flex:none;width:36px;height:46px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none">' + micSvg(22, '#64748B') + '</button>' +
+    '<button type="button" id="gc-photo-btn" aria-label="ছবি পাঠান" onclick="GROUPCHAT.pickPhoto()" style="flex:none;width:36px;height:46px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent">' + photoSvg(22, '#64748B') + '</button>' +
+    '<input type="file" id="gc-photo-file" accept="image/*" style="display:none" onchange="GROUPCHAT.onPhotoFile(this)">' +
     '<span style="position:relative;flex:1;min-width:0;display:flex">' +
     '<input id="gc-input" type="text" maxlength="1000" placeholder="মেসেজ লিখুন…" value="' + esc(draft) + '" ' +
     'oninput="GROUPCHAT.setDraft(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();GROUPCHAT.send();}" ' +
@@ -1447,6 +1462,189 @@ function sendVoice(blob, dur, peaks, once) {
   reader.readAsDataURL(blob);
 }
 
+
+/* ---------- fix672: ছবি পাঠানো ----------
+   ৩ নম্বর নমুনা: ইনপুট সারিতে ছবির আলাদা বাটন (মাইকের পাশে, একই মাপ),
+   বাবলে ছবি + বামে ছোট কাউন্টডাউন + ডানে সময়, ক্লিকে পুরো পর্দায় বড় ছবি।
+   পাঠানোর আগে ছোট করে সংকুচিত; বড় ছবি gp-<id>, ছোট ছবি gt-<id> ডকুমেন্টে —
+   চ্যাট খুললে শুধু দেখা-যাওয়া বাবলের ছোট ছবিটাই লোড হয়, বড়টা ক্লিকেই আসে।
+   ঠিক ২৪ ঘণ্টায় ফোনে লুকায় + পোলার সার্ভার থেকে মেসেজ ও ছবির ডাটা মোছে। */
+function photoSvg(sz, color) {
+  return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.6" cy="9.6" r="1.7"/><path d="M4 17.5l4.6-4.6 3.2 3.2 2.8-2.8L20 18.7"/></svg>';
+}
+function photoExp(x) { return x.ts + 24 * 3600 * 1000; }
+function photoDocRef(id, thumb) { return B.cloudRef ? B.cloudRef((thumb ? 'gt-' : 'gp-') + id) : null; }
+function photoDispSize(msg) {
+  var w = Number(msg.photo && msg.photo.w) || 4, h = Number(msg.photo && msg.photo.h) || 3;
+  var sc = Math.min(250 / w, 300 / h, 1);
+  if (sc >= 1) { sc = Math.min(250 / w, 300 / h); }
+  return { w: Math.max(120, Math.round(w * sc)), h: Math.max(80, Math.round(h * sc)) };
+}
+function photoInnerHtml(msg, own) {
+  var sz = photoDispSize(msg);
+  var src = photoCache['t' + msg.id] || '';
+  var media = src
+    ? '<img data-gc-photo-img="' + msg.id + '" src="' + src + '" alt="ছবি" style="display:block;width:100%;height:100%;object-fit:cover">'
+    : '<span data-gc-photo-loading="' + msg.id + '" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;height:100%;color:#94A3B8;font-size:11px;font-weight:700">' + photoSvg(30, '#94A3B8') + 'ছবি আসছে…</span>';
+  return '<div data-gc-photo="' + msg.id + '" onclick="GROUPCHAT.openPhoto(\'' + msg.id + '\',event)" style="width:' + sz.w + 'px;max-width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent">' +
+    '<div style="width:100%;height:' + sz.h + 'px;border-radius:12px;overflow:hidden;background:' + (own ? 'rgba(255,255,255,.18)' : '#E8EEF2') + '">' + media + '</div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;font-size:8px;line-height:1.2;margin-top:3px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' +
+    '<span data-gc-countdown="' + photoExp(msg) + '">' + countdownText(photoExp(msg)) + '</span><span>' + timeBn(msg.ts) + '</span></div></div>';
+}
+function loadPhotoData(id, thumb) {
+  var key = (thumb ? 't' : '') + id;
+  if (photoCache[key]) return Promise.resolve(photoCache[key]);
+  if (photoLoading[key]) return photoLoading[key];
+  var r = photoDocRef(id, thumb);
+  if (!r) return Promise.reject(new Error('offline'));
+  photoLoading[key] = r.get().then(function (snap) {
+    delete photoLoading[key];
+    var d = snap && snap.exists ? snap.data() : null;
+    if (!d || !d.data) throw new Error('gone');
+    var url = 'data:' + (d.mime || 'image/jpeg') + ';base64,' + d.data;
+    photoCache[key] = url;
+    return url;
+  }).catch(function (e) { delete photoLoading[key]; throw e; });
+  return photoLoading[key];
+}
+/* বাবল পর্দায় এলেই শুধু ওই ছোট ছবিটা লোড হবে */
+var photoObserver = null;
+function ensurePhotoObserver() {
+  if (photoObserver || typeof IntersectionObserver === 'undefined') return;
+  photoObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var id = en.target.getAttribute('data-gc-photo');
+      photoObserver.unobserve(en.target);
+      if (!id || photoCache['t' + id]) return;
+      if (B.accessOn && !B.accessOn()) return;
+      loadPhotoData(id, true).then(function () { paintDirty = true; paint(); }).catch(function () {
+        var el = document.querySelector('[data-gc-photo-loading="' + id + '"]');
+        if (el) el.innerHTML = photoSvg(30, '#94A3B8') + 'ছবিটা আর নেই';
+      });
+    });
+  }, { rootMargin: '240px' });
+}
+function observePhotos() {
+  ensurePhotoObserver();
+  var els = document.querySelectorAll('[data-gc-photo]');
+  for (var i = 0; i < els.length; i++) {
+    var id = els[i].getAttribute('data-gc-photo');
+    if (photoCache['t' + id]) continue;
+    if (photoObserver) photoObserver.observe(els[i]);
+    else loadPhotoData(id, true).then(function () { paintDirty = true; paint(); }).catch(function () {});
+  }
+}
+function openPhoto(id, ev) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  if (Date.now() < suppressClickUntil && id === suppressId) return; /* সোয়াইপ রিপ্লাইয়ের ক্লিক নয় */
+  if (longPressed) { longPressed = false; return; }
+  if (pressMoved || selectMode) return;
+  if (B.accessOn && !B.accessOn()) return;
+  var x = msgById(id); if (!x || !x.photo || cardExpired(x)) { toast('ছবিটা আর নেই — মুছে গেছে।', 'error'); return; }
+  photoViewId = id; reactBarId = null; buzz(30); paint();
+  if (!photoCache[id]) loadPhotoData(id, false).then(function () { if (photoViewId === id) paint(); })
+    .catch(function () { if (photoViewId === id) { photoViewId = null; paint(); toast('ছবিটা আর নেই — মুছে গেছে।', 'error'); } });
+}
+function closePhoto() { photoViewId = null; paint(); }
+function photoViewerHtml() {
+  if (!photoViewId) return '';
+  var x = msgById(photoViewId);
+  if (!x || !x.photo) return '';
+  var who = x.role === 'main' ? 'মেইন এডমিন' : (String(x.name || 'মেম্বার') + (x.room ? ' - রুম ' + String(x.room).replace(/^রুম[ঃ:]?\s*/, '') : ''));
+  var src = photoCache[x.id] || photoCache['t' + x.id] || '';
+  var media = src
+    ? '<img data-gc-photo-full="1" src="' + src + '" alt="ছবি" style="max-width:100%;max-height:100%;object-fit:contain;display:block">'
+    : '<div style="color:#CBD5E1;font-size:13px;font-weight:700;text-align:center">' + photoSvg(44, '#64748B') + '<div style="margin-top:8px">ছবি আসছে…</div></div>';
+  return '<div data-gc-photo-viewer="1" style="position:fixed;inset:0;z-index:100002;background:#000;display:flex;flex-direction:column">' +
+    '<div style="padding:14px 16px 8px;color:#fff">' +
+    '<button type="button" aria-label="ফিরুন" onclick="GROUPCHAT.closePhoto()" style="background:none;border:none;color:#fff;font-size:17px;font-weight:800;cursor:pointer;padding:0;font-family:inherit;display:flex;align-items:center;gap:10px"><span style="font-size:21px;line-height:1">‹</span>' + esc(who) + '</button>' +
+    '<div style="font-size:11.5px;color:#CBD5E1;margin-top:3px;margin-left:24px">' + timeBn(x.ts) + ' · <span data-gc-countdown="' + photoExp(x) + '">' + countdownText(photoExp(x)) + '</span></div></div>' +
+    '<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 0 calc(14px + env(safe-area-inset-bottom))">' + media + '</div></div>';
+}
+function pickPhoto() {
+  if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
+  if (photoSending) { toast('ছবি পাঠানো হচ্ছে…', 'success'); return; }
+  var f = document.getElementById('gc-photo-file');
+  if (f) f.click();
+}
+function onPhotoFile(inp) {
+  var file = inp && inp.files && inp.files[0];
+  if (inp) inp.value = '';
+  if (!file) return;
+  if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
+  if (!/^image\//.test(file.type || '')) { toast('শুধু ছবি পাঠানো যাবে।', 'error'); return; }
+  photoSending = true;
+  toast('ছবি পাঠানো হচ্ছে…', 'success');
+  compressPhoto(file).then(function (out) {
+    return sendPhotoData(out);
+  }).then(function () {
+    photoSending = false;
+  }).catch(function () {
+    photoSending = false;
+    toast('ছবি পাঠানো যায়নি — আবার চেষ্টা করুন।', 'error');
+  });
+}
+/* ছোট করে সংকুচিত: বড়টা সর্বোচ্চ ১২৮০px, ছোটটা ৩৬০px, JPEG।
+   ডাটা বেশি হলে মান/মাপ ধাপে ধাপে কমিয়ে হালকা রাখা হয়। */
+function compressPhoto(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var ow = img.naturalWidth || img.width, oh = img.naturalHeight || img.height;
+        if (!ow || !oh) throw new Error('bad');
+        var make = function (maxDim, quality) {
+          var sc = Math.min(1, maxDim / Math.max(ow, oh));
+          var w = Math.max(1, Math.round(ow * sc)), h = Math.max(1, Math.round(oh * sc));
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          return { dataUrl: c.toDataURL('image/jpeg', quality), w: w, h: h };
+        };
+        var full = make(1280, 0.72);
+        var tries = [[1280, 0.6], [1024, 0.62], [900, 0.58], [760, 0.55]];
+        for (var i = 0; full.dataUrl.length > 680000 && i < tries.length; i++) full = make(tries[i][0], tries[i][1]);
+        var thumb = make(360, 0.62);
+        if (thumb.dataUrl.length > 120000) thumb = make(280, 0.55);
+        URL.revokeObjectURL(url);
+        resolve({ full: full.dataUrl.split(',')[1], thumb: thumb.dataUrl.split(',')[1],
+          w: full.w, h: full.h, fullUrl: full.dataUrl, thumbUrl: thumb.dataUrl });
+      } catch (e) { URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('bad')); };
+    img.src = url;
+  });
+}
+function sendPhotoData(out) {
+  var m = me(); if (!m) return Promise.reject(new Error('no-me'));
+  if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return Promise.reject(new Error('off')); }
+  var msg = newMsg('ছবি', m);
+  msg.photo = { w: out.w, h: out.h };
+  var rpl = replyTo; if (rpl) msg.reply = rpl; /* fix666: ছবিও রিপ্লাই হিসেবে যাবে */
+  var scope = view === 'dm' ? 'dm' : 'group';
+  var fr = photoDocRef(msg.id, false), tr = photoDocRef(msg.id, true);
+  if (!fr || !tr) { toast('ছবি পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); return Promise.reject(new Error('offline')); }
+  wantBottom = true;
+  photoCache[msg.id] = out.fullUrl; photoCache['t' + msg.id] = out.thumbUrl;
+  var base = { mime: 'image/jpeg', ts: msg.ts, uid: m.id, scope: scope, w: out.w, h: out.h };
+  return fr.set(Object.assign({ data: out.full }, base))
+    .then(function () { return tr.set(Object.assign({ data: out.thumb }, base)); })
+    .then(function () { return transact(function (d) { d.msgs.push(msg); d.seen[m.id] = msg.ts; }); })
+    .then(function () {
+      buzz(30);
+      if (rpl && replyTo === rpl) { replyTo = null; paintInputBar(); }
+      toast('ছবি পাঠানো হয়েছে।', 'success');
+    })
+    .catch(function (e) {
+      [fr, tr].forEach(function (r) { try { r.delete().catch(function () {}); } catch (err) {} });
+      delete photoCache[msg.id]; delete photoCache['t' + msg.id];
+      throw e;
+    });
+}
+
 /* ---------- রেন্ডার ---------- */
 var NAME_COLORS = ['#2563EB', '#EA580C', '#DB2777', '#059669', '#7C3AED', '#D97706', '#0891B2', '#DC2626'];
 function nameColor(uid) { var h = 0; for (var i = 0; i < uid.length; i++) h = (h * 31 + uid.charCodeAt(i)) >>> 0; return NAME_COLORS[h % NAME_COLORS.length]; }
@@ -1575,6 +1773,7 @@ function msgHtml(msg) {
   inner += mentionLineHtml(msg, own); /* fix667 */
   inner += quoteHtml(msg, own); /* fix666 */
   if (msg.poll) inner += pollInnerHtml(msg, own); /* fix668 */
+  else if (msg.photo) inner += photoInnerHtml(msg, own); /* fix672 */
   else if (msg.voice) inner += voiceInnerHtml(msg, own); /* fix660 */
   else if (msg.emoji && SEND_EMOJIS.indexOf(msg.emoji) !== -1) { /* fix662: বড় ইমোজি, বাবল ছাড়া */
     inner += '<div data-gc-big-emoji="1" style="font-size:64px;line-height:1.15;text-align:' + (own ? 'right' : 'left') + '">' + msg.emoji + '</div>';
@@ -1907,7 +2106,7 @@ function delPopupHtml() {
   if (!showDelPopup) return '';
   var m = me(), ids = Object.keys(selected), n = ids.length, canAll = canDeleteForAll(m, ids);
   var single = n === 1 ? msgById(ids[0]) : null;
-  var showEdit = !!(single && !single.pop && !single.poll && !single.voice && !single.emoji && single.uid === m.id);
+  var showEdit = !!(single && !single.pop && !single.poll && !single.voice && !single.photo && !single.emoji && single.uid === m.id);
   var editOk = showEdit && withinWindow(m, single);
   var editIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 4.5l3 3L9 18H6v-3z"/><path d="M14.5 6.5l3 3M4 21h16"/></svg>';
   var checkIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 12.4l2.5 2.5 4.7-5.2"/></svg>';
@@ -1989,7 +2188,7 @@ function msgSig(msg) {
   var isNew = unseenIds && unseenIds[msg.id] && !own;
   var pop = msg.pop ? msg.pop.k + '|' + (msg.pop.title || '') + '|' + (msg.pop.body || '') : '';
   return sigHash([own ? 1 : 0, selected[msg.id] ? (selectMode ? 2 : 1) : 0, isNew ? 1 : 0, msg.role, msg.uid, msg.name, msg.room,
-    msg.text, msg.ts, msg.editedTs || 0, pop, avatarVersion(msg.uid), msg.reacts ? JSON.stringify(msg.reacts) : '', msg.voice ? 'v' + msg.voice.dur + (msg.voice.once ? '1' : '') : '', msg.emoji || '', msg.poll ? JSON.stringify(msg.poll) : '', msg.mentions ? JSON.stringify(msg.mentions) : '', msg.reply ? JSON.stringify(msg.reply) + '|' + (replyOriginal(msg.reply) ? replySnippet(replyOriginal(msg.reply)) : 'del') : '', playState.id === msg.id && playState.audio && !playState.audio.paused ? 'playing' : ''].join('|'));
+    msg.text, msg.ts, msg.editedTs || 0, pop, avatarVersion(msg.uid), msg.reacts ? JSON.stringify(msg.reacts) : '', msg.voice ? 'v' + msg.voice.dur + (msg.voice.once ? '1' : '') : '', msg.photo ? 'p' + (msg.photo.w || 0) + 'x' + (msg.photo.h || 0) + (photoCache['t' + msg.id] ? 'L' : '') : '', msg.emoji || '', msg.poll ? JSON.stringify(msg.poll) : '', msg.mentions ? JSON.stringify(msg.mentions) : '', msg.reply ? JSON.stringify(msg.reply) + '|' + (replyOriginal(msg.reply) ? replySnippet(replyOriginal(msg.reply)) : 'del') : '', playState.id === msg.id && playState.audio && !playState.audio.paused ? 'playing' : ''].join('|'));
 }
 function elFromHtml(html) {
   var t = document.createElement('div');
@@ -2008,7 +2207,7 @@ function paint() {
   var inp = document.getElementById('gc-input');
   if (inp) draft = inp.value;
   if (B.accessOn && !B.accessOn()) {
-    if (rec) cancelRec(); if (playState.id) stopPlayback(); showEmojiPanel = false; showPollForm = false; replyTo = null; mentionQuery = null; mentionStart = -1; if (showOnlineList) setOnlineList(false); if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } } /* অ্যাক্সেস বন্ধে ইনবক্সও বন্ধ */
+    if (rec) cancelRec(); if (playState.id) stopPlayback(); showEmojiPanel = false; showPollForm = false; photoViewId = null; replyTo = null; mentionQuery = null; mentionStart = -1; if (showOnlineList) setOnlineList(false); if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } } /* অ্যাক্সেস বন্ধে ইনবক্সও বন্ধ */
     var fake = '<div aria-hidden="true" style="filter:blur(6px);opacity:.75;pointer-events:none;padding:18px 13px">' +
       '<div style="text-align:center;margin-bottom:16px"><span style="background:#E2E8F0;color:transparent;font-size:11px;padding:3px 26px;border-radius:999px">আজ</span></div>' +
       '<div style="display:flex;gap:8px;margin-bottom:18px"><div style="width:38px;height:38px;border-radius:50%;background:#FDBA74;flex-shrink:0"></div><div style="background:#fff;border-radius:6px 18px 18px 18px;padding:14px;width:62%"><div style="height:11px;background:#CBD5E1;border-radius:6px;margin-bottom:8px"></div><div style="height:11px;background:#E2E8F0;border-radius:6px;width:70%"></div></div></div>' +
@@ -2069,7 +2268,7 @@ function paint() {
       }
     }
   }
-  var pHtml = delPopupHtml() + selectBarHtml() + confirmPopupHtml() + clearPopupHtml() + editPopupHtml() + reactBarHtml() + pollFormHtml();
+  var pHtml = delPopupHtml() + selectBarHtml() + confirmPopupHtml() + clearPopupHtml() + editPopupHtml() + reactBarHtml() + pollFormHtml() + photoViewerHtml();
   var editFocused = (editId && document.activeElement && document.activeElement.id === 'gc-edit-input') || (showPollForm && document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-gc-poll-input'));
   if (pHtml !== popupSig && (!editFocused || pollForcePaint)) { pollForcePaint = false; popupSig = pHtml; document.getElementById('gc-popups').innerHTML = pHtml; }
   paintOnlineList(); /* fix664 */
@@ -2166,6 +2365,7 @@ function paint() {
   }
   paintDirty = false;
   paintTyping();
+  observePhotos(); /* fix672 */
 }
 
 window.GROUPCHAT = {
@@ -2176,9 +2376,10 @@ window.GROUPCHAT = {
     setTimeout(schedulePaint, 0); /* fix645: মূল render-ও schedulePaint পথে — স্ক্রল চললে জমে থাকবে */
     return '<div id="gc-root"></div>';
   },
-  open: function () { notifyChatOpen(true); ensureTyping(); ensureInboxListener(); if (showOnlineList) setOnlineList(false); showPollForm = false; reactBarId = null; replyTo = null; mentionQuery = null; mentionStart = -1; if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } shellMode = ''; } paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
+  open: function () { notifyChatOpen(true); ensureTyping(); ensureInboxListener(); if (showOnlineList) setOnlineList(false); showPollForm = false; photoViewId = null; reactBarId = null; replyTo = null; mentionQuery = null; mentionStart = -1; if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } shellMode = ''; } paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
     if (!pushed) { pushed = true; try { history.pushState({ gc: 1 }, ''); } catch (e) {}
       window.addEventListener('popstate', function () { if (!pushed) return;
+        if (photoViewId) { photoViewId = null; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paint(); return; }
         if (showPollForm) { showPollForm = false; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paint(); return; }
         if (showOnlineList) { setOnlineList(false); try { history.pushState({ gc: 1 }, ''); } catch (e) {} return; }
         if (mentionQuery !== null) { mentionQuery = null; mentionStart = -1; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paintMention(); return; }
@@ -2189,7 +2390,7 @@ window.GROUPCHAT = {
         if (view === 'inbox') { try { history.pushState({ gc: 1 }, ''); } catch (e) {} switchView('group'); return; }
         pushed = false; notifyChatOpen(false); selectMode = false; selected = {}; if (B.goHome) B.goHome(); }); } },
   toggleOnlineList: setOnlineList, setInboxQuery: setInboxQuery, openInbox: openInbox, openGroup: openGroup, openDm: openDm, backToInbox: backToInbox, pickMention: pickMention, setReply: setReply, cancelReply: cancelReply, goReply: goReply,
-  send: send, sendEmoji: sendEmoji, openPoll: openPoll, closePoll: closePoll, setPollQ: setPollQ, setPollOpt: setPollOpt, addPollOpt: addPollOpt, removePollOpt: removePollOpt, sendPoll: sendPoll, votePoll: votePoll, toggleEmojiPanel: toggleEmojiPanel, tapMsg: tapMsg, togglePlay: togglePlay, cancelRec: cancelRec, togglePauseRec: togglePauseRec, toggleOnce: toggleOnce, sendRec: sendRec, setReact: setReact, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
+  send: send, sendEmoji: sendEmoji, pickPhoto: pickPhoto, onPhotoFile: onPhotoFile, openPhoto: openPhoto, closePhoto: closePhoto, openPoll: openPoll, closePoll: closePoll, setPollQ: setPollQ, setPollOpt: setPollOpt, addPollOpt: addPollOpt, removePollOpt: removePollOpt, sendPoll: sendPoll, votePoll: votePoll, toggleEmojiPanel: toggleEmojiPanel, tapMsg: tapMsg, togglePlay: togglePlay, cancelRec: cancelRec, togglePauseRec: togglePauseRec, toggleOnce: toggleOnce, sendRec: sendRec, setReact: setReact, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
   cancelEdit: function () { editId = null; paint(); }, setEditDraft: function (v) { editDraft = v; },
   askDelete: function () { if (Object.keys(selected).length) { showConfirmPopup = true; paint(); } },
   enterSelect: function () { showDelPopup = false; selectMode = true; paint(); },
@@ -2198,8 +2399,8 @@ window.GROUPCHAT = {
   closeClear: function () { showClearPopup = false; paint(); }, doClearAll: doClearAll,
   closeDel: function () { longPressed = false; showDelPopup = false; showConfirmPopup = false; if (!selectMode) selected = {}; paint(); },
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
-  goHome: function () { if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } shellMode = ''; } showEmojiPanel = false; showPollForm = false; replyTo = null; mentionQuery = null; mentionStart = -1; if (showOnlineList) setOnlineList(false); if (rec) cancelRec(); if (playState.id) stopPlayback(); clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
+  goHome: function () { if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } shellMode = ''; } showEmojiPanel = false; showPollForm = false; photoViewId = null; replyTo = null; mentionQuery = null; mentionStart = -1; if (showOnlineList) setOnlineList(false); if (rec) cancelRec(); if (playState.id) stopPlayback(); clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
   setDraft: function (v) { draft = v; noteTyping(v); updateMention(v); },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: rec.locked, once: rec.once, paused: !!rec.pauseAt } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; }, mentionListHtml: mentionListHtml, mentionListData: mentionListData, mentionLineHtml: mentionLineHtml, mentionsForSend: mentionsForSend, updateMention: updateMention, pickMention: pickMention, paintMention: paintMention, mentionState: function () { return { q: mentionQuery, start: mentionStart, picks: mentionPicks.slice(), draft: draft }; }, pollInnerHtml: pollInnerHtml, pollFormHtml: pollFormHtml, plusSvg: plusSvg, myVote: myVote, pollState: function () { return { show: showPollForm, q: pollQ, opts: pollOpts.slice() }; }, setPoll: function (show, q, opts) { showPollForm = !!show; if (q !== undefined) pollQ = q; if (opts) pollOpts = opts.slice(); }, setMention: function (q, picks) { mentionQuery = q; mentionStart = 0; if (picks) mentionPicks = picks; }, viewState: function () { return { view: view, peer: dmPeer && dmPeer.id, unread: inboxUnreadTotal() }; }, tabsHtml: tabsHtml, inboxSearchHtml: inboxSearchHtml, inboxListHtml: inboxListHtml, inboxListData: inboxListData, setInboxQuery: setInboxQuery, inboxQuery: function () { return inboxQuery; }, groupUnreadTotal: groupUnreadTotal, inboxUnreadTotal: inboxUnreadTotal, setGroupData: function (d) { groupData = d; if (view === 'group') data = d; }, setInboxIndex: function (o) { inboxIndex = o; }, switchView: switchView, dmDocId: dmDocId }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: rec.locked, once: rec.once, paused: !!rec.pauseAt } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; }, mentionListHtml: mentionListHtml, mentionListData: mentionListData, mentionLineHtml: mentionLineHtml, mentionsForSend: mentionsForSend, updateMention: updateMention, pickMention: pickMention, paintMention: paintMention, mentionState: function () { return { q: mentionQuery, start: mentionStart, picks: mentionPicks.slice(), draft: draft }; }, pollInnerHtml: pollInnerHtml, pollFormHtml: pollFormHtml, plusSvg: plusSvg, myVote: myVote, pollState: function () { return { show: showPollForm, q: pollQ, opts: pollOpts.slice() }; }, setPoll: function (show, q, opts) { showPollForm = !!show; if (q !== undefined) pollQ = q; if (opts) pollOpts = opts.slice(); }, setMention: function (q, picks) { mentionQuery = q; mentionStart = 0; if (picks) mentionPicks = picks; }, viewState: function () { return { view: view, peer: dmPeer && dmPeer.id, unread: inboxUnreadTotal() }; }, tabsHtml: tabsHtml, inboxSearchHtml: inboxSearchHtml, inboxListHtml: inboxListHtml, inboxListData: inboxListData, setInboxQuery: setInboxQuery, inboxQuery: function () { return inboxQuery; }, groupUnreadTotal: groupUnreadTotal, inboxUnreadTotal: inboxUnreadTotal, setGroupData: function (d) { groupData = d; if (view === 'group') data = d; }, setInboxIndex: function (o) { inboxIndex = o; }, switchView: switchView, dmDocId: dmDocId, photoInnerHtml: photoInnerHtml, photoViewerHtml: photoViewerHtml, photoSvg: photoSvg, compressPhoto: compressPhoto, sendPhotoData: sendPhotoData, photoState: function () { return { view: photoViewId, cached: Object.keys(photoCache) }; }, setPhotoCache: function (k, v) { if (v) photoCache[k] = v; else delete photoCache[k]; }, setPhotoView: function (id) { photoViewId = id; } }
 };
 })();
