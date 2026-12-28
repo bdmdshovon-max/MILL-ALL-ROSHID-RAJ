@@ -565,12 +565,12 @@ function mhDayHtml(day,y,m){
 function mhSheetHtml(u,date,pageNo){
  mhInjectCss();
  var r=mhData(u,date),mess=(B.state&&B.state.messName)||'আল-রশিদ ছাত্রাবাস';
- var bc=B.barcode?B.barcode(r.code,'24px'):'';
+ var bc=bl?'':(B.barcode?B.barcode(r.code,'24px'):'');
  var bl=!!u.__blankSerial;
  var idc=bl?'':(B.idcode?B.idcode(u):'');
  var mv=function(v){return bl?'':money(v)};
  var h='<div class="mh-page">'
-  +'<div class="mh-bc">'+bc+'<div class="code">'+r.code+'</div></div>'
+  +(bl?'':'<div class="mh-bc">'+bc+'<div class="code">'+r.code+'</div></div>')
   +'<div class="mh-h1">'+esc(mess)+', মালোপাড়া, রাজশাহী</div>'
   +'<div class="mh-hrow"><div class="mh-hbox" style="width:300px"><div class="lb" style="width:58px">হিসাব</div><div class="vl">01/'+pad(r.m+1)+'/'+r.y+' থেকে '+pad(r.last)+'/'+pad(r.m+1)+'/'+r.y+'</div></div>'
   +'<div class="mh-sub">মিলের সর্বমোট হিসাব || '+MONTHS[r.m]+'-'+bn(r.y)+'</div>'
@@ -593,11 +593,8 @@ function mhSheetHtml(u,date,pageNo){
  var st=r.slotTot;
  h+='<div class="mh-bottom"><div class="mh-bdays">'+r.days.slice(24,31).map(function(d){return mhDayHtml(d,r.y,r.m)}).join('')+'</div>'
   +'<div class="mh-btotal"><div class="hd">সর্বমোট খরচ</div><div class="bd">'
-  +(bl?'<div>দুপুর&nbsp;&nbsp;&nbsp;:</div><div>রাত&nbsp;&nbsp;&nbsp;:</div><div>সকাল&nbsp;&nbsp;&nbsp;:</div>'
-      +'<div class="ln"></div><div style="font-weight:700">মোট&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</div>'
-      +'<div>গেস্ট&nbsp;&nbsp;&nbsp;:</div>'
-      +'<div class="ln"></div><div style="font-weight:800">সর্বমোট&nbsp;&nbsp;&nbsp;:</div>'
-     :'<div>দুপুর ('+bn(st[0].count)+')&nbsp;&nbsp;&nbsp;: '+money(st[0].amount)+'</div>'
+  +(bl?'':
+     '<div>দুপুর ('+bn(st[0].count)+')&nbsp;&nbsp;&nbsp;: '+money(st[0].amount)+'</div>'
       +'<div>রাত ('+bn(st[1].count)+')&nbsp;&nbsp;&nbsp;: '+money(st[1].amount)+'</div>'
       +'<div>সকাল ('+bn(st[2].count)+')&nbsp;&nbsp;&nbsp;: '+money(st[2].amount)+'</div>'
       +'<div class="ln"></div><div style="font-weight:700">মোট&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: '+money(r.mealBase)+'</div>'
@@ -611,7 +608,9 @@ function mhSheetHtml(u,date,pageNo){
   +'<div class="mh-sum-row"><div class="lb">অন্যান্য + জরিমানা :</div><div class="vl">'+mv(r.other+r.fine)+'</div></div>'
   +'<div class="mh-sum-row"><div class="lb">সর্বমোট খরচ :</div><div class="vl" style="font-weight:800">'+mv(r.total)+'</div></div>'
   +'<div class="mh-sum-row"><div class="lb">অবশিষ্ট / বাঁকি :</div><div class="vl">'+(bl?'':'<span class="tag">'+(r.net<0?'(বাঁকি)':'(অবশিষ্ট)')+'</span>'+money(r.net))+'</div></div>'
-  +'</div></div></div>';
+  +'</div></div>'
+  +(bl?'<div style="position:absolute;left:50%;top:484px;transform:translate(-50%,-50%);background:#fff;border:1px solid #D1D5DB;border-radius:12px;padding:10px 28px;font-size:20px;color:#94A3B8;white-space:nowrap;z-index:2">এই সিরিয়ালটি এখনো ফাঁকা</div>':'')
+  +'</div>';
  return h;
 }
 function mhSelected(){var ms=mhMembers();return mhAllList().filter(function(u){return u.id===mhSelId})[0]||ms[0]||null}
@@ -742,8 +741,8 @@ function mhDraw(u,date,pageNo,bcImg){
  function fillRect(rx,ry,rw,rh,color){x.fillStyle=color;x.fillRect(rx,ry,rw,rh)}
  function line(x1,y1,x2,y2,color){x.lineWidth=1;x.strokeStyle=color||'#333';x.beginPath();x.moveTo(x1,y1+.5);x.lineTo(x2,y2+.5);x.stroke()}
  var mess=(B.state&&B.state.messName)||'আল-রশিদ ছাত্রাবাস';
- if(bcImg)x.drawImage(bcImg,1123-176-150,16,150,24);
- txt(r.code,1123-176-75,16+24+6,400,10);
+ if(bcImg&&!u.__blankSerial)x.drawImage(bcImg,1123-176-150,16,150,24);
+ if(!u.__blankSerial)txt(r.code,1123-176-75,16+24+6,400,10);
  txt(mess+', মালোপাড়া, রাজশাহী',561.5,15+15,800,24);
  var y=15+30+8;
  box(15,y,300,24,9,'#fff');
@@ -859,14 +858,16 @@ function mhDraw(u,date,pageNo,bcImg){
  fillRect(bx2+1,y+1,166,37,'#E5E7EB');line(bx2,y+38,bx2+168,y+38,'#333');
  txt('সর্বমোট খরচ',bx2+84,y+19,800,15);
  var st=r.slotTot,ly2=y+38+17,lh2=19;
- txt(bl?'দুপুর   :':'দুপুর ('+bn(st[0].count)+')   : '+money(st[0].amount),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
- txt(bl?'রাত   :':'রাত ('+bn(st[1].count)+')   : '+money(st[1].amount),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
- txt(bl?'সকাল   :':'সকাল ('+bn(st[2].count)+')   : '+money(st[2].amount),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
+ if(!bl){
+ txt('দুপুর ('+bn(st[0].count)+')   : '+money(st[0].amount),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
+ txt('রাত ('+bn(st[1].count)+')   : '+money(st[1].amount),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
+ txt('সকাল ('+bn(st[2].count)+')   : '+money(st[2].amount),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
  line(bx2+12,ly2-10,bx2+156,ly2-10);ly2+=5;
- txt(bl?'মোট         :':'মোট         : '+money(r.mealBase),bx2+12,ly2,700,12.5,'left');ly2+=lh2;
- txt(bl?'গেস্ট   :':'গেস্ট ('+bn(r.guestCount)+')   : '+money(r.guest),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
+ txt('মোট         : '+money(r.mealBase),bx2+12,ly2,700,12.5,'left');ly2+=lh2;
+ txt('গেস্ট ('+bn(r.guestCount)+')   : '+money(r.guest),bx2+12,ly2,400,12.5,'left');ly2+=lh2;
  line(bx2+12,ly2-10,bx2+156,ly2-10);ly2+=5;
- txt(bl?'সর্বমোট   :':'সর্বমোট   : '+money(r.mealGuest),bx2+12,ly2,800,12.5,'left');
+ txt('সর্বমোট   : '+money(r.mealGuest),bx2+12,ly2,800,12.5,'left');
+ }
  /* ছয় সারি */
  var sx=bx2+168+12,sw=1123-15-sx;
  box(sx,y,sw,rowH,10,'#fff');
@@ -883,6 +884,7 @@ function mhDraw(u,date,pageNo,bcImg){
   if(i===5&&!bl)txt(r.net<0?'(বাঁকি)':'(অবশিষ্ট)',sx+sw-104+8,cy,400,10.5,'left','#475569');
   txt(row[1],sx+sw-12,cy,row[2],13.5,'right');
  });
+ if(bl){rr(561.5-170,484-22,340,44,12);x.fillStyle='#fff';x.fill();x.lineWidth=1;x.strokeStyle='#D1D5DB';x.stroke();txt('এই সিরিয়ালটি এখনো ফাঁকা',561.5,484,400,20,'center','#94A3B8')}
  return c;
 }
 function mhTargets(){
