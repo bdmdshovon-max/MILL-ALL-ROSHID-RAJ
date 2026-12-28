@@ -57,6 +57,8 @@ function rowsData(date){
   totals.deposit+=r.deposit;totals.meal+=r.meal;totals.gas+=r.gas;totals.other+=r.other;
   totals.fine+=r.fine;totals.guest+=r.guest;totals.total+=r.total;totals.left+=r.left;totals.due+=r.due;
  }
+ var pt=slice.purgedTotals||((B.state&&B.state.purgedTotalsByMonth)||{})[y+'-'+pad(m+1)];
+ if(pt)['deposit','meal','gas','other','fine','guest','total','left','due'].forEach(function(k){totals[k]+=(Number(pt[k])||0)});
  return {date:date,y:y,m:m,pages:pages,rows:rows,totals:totals,code:'HS-'+String(date).replace(/-/g,'')};
 }
 
@@ -407,6 +409,7 @@ function mhBlank(sn){return{id:'__blank'+sn,name:'',room:'',mobile:'',avatar:'',
 function mhAllList(){
  var ms=mhMembers(),by={},max=0;
  ms.forEach(function(u){var sn=mhSerial(u);if(sn>=1){by[sn]=u;if(sn>max)max=sn}});
+ ((B.state&&B.state.deletedMembers)||[]).forEach(function(e){var sn=parseInt(String(e&&e.serialNo||'').replace(/[^0-9]/g,''),10);if(sn>=1&&sn>max)max=sn});
  var out=[];for(var i=1;i<=max;i++)out.push(by[i]||mhBlank(i));
  return out;
 }
