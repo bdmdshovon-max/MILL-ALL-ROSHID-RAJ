@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট + ইনবক্স (fix670) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট + ইনবক্স (fix671) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -1669,11 +1669,15 @@ function onlineListHtml() {
   if (!showOnlineList) return '';
   var entries = onlineListData();
   var n = entries.filter(function (e) { return e.online; }).length;
+  var myId = me() && me().id;
   var rows = entries.map(function (e) {
     var u = e.u;
     var pill = '<span data-gc-opill="1" style="display:inline-block;background:' + (e.online ? '#059669' : '#94A3B8') + ';color:#fff;font-size:8px;font-weight:800;line-height:1;padding:3px 7px;border-radius:999px;white-space:nowrap">' + (e.online ? 'অনলাইন' : 'অফলাইন') + '</span>';
     var sub = '<div data-gc-osub="1" style="font-size:8.5px;color:#94A3B8;line-height:1.3;margin-top:2px;white-space:nowrap">' + (e.online ? 'বর্তমান অনলাইন' : lastSeenText(e.ts)) + '</div>';
-    return '<div data-gc-orow="1" style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #F1F5F9">' +
+    /* fix671: কারো আইডিতে ক্লিক করলেই তার সঙ্গে ইনবক্স চ্যাট খুলবে;
+       নিজের আইডিতে ক্লিক করলে কিছু হবে না। ডিজাইন আগের মতোই। */
+    var click = u.id === myId ? '' : ' onclick="GROUPCHAT.openDm(\'' + esc(u.id) + '\')"';
+    return '<div data-gc-orow="1" data-gc-orow-id="' + esc(u.id) + '"' + click + ' style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #F1F5F9' + (u.id === myId ? '' : ';cursor:pointer;-webkit-tap-highlight-color:transparent') + '">' +
       onlineAvatarHtml(u, e.online) +
       '<div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:800;color:#0F172A;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(String(u.name || '').trim() || 'মেম্বার') + '</div>' +
       '<div style="font-size:10px;color:#64748B;line-height:1.3">রুমঃ ' + esc(String(u.room || '').replace(/^রুম[ঃ:]?\s*/, '')) + '</div></div>' +
