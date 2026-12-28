@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix647) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix648) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -56,7 +56,8 @@ function parseDoc(snap) {
 function cardExpired(x) {
   /* fix647: পপআপ কার্ডের মেয়াদ — সাধারণ ২৪ ঘণ্টা, মিটিং কার্ড মিটিং+১ ঘণ্টা।
      সার্ভার মুছে ফেলে; ফোনেও ঠিক সময়ে লুকিয়ে যায়। মানুষের মেসেজ নয়। */
-  if (!x || !x.pop || !x.ts) return false;
+  if (!x || !x.ts) return false;
+  if (!x.pop) return Date.now() >= x.ts + 30 * 24 * 3600 * 1000; /* fix648: মানুষের মেসেজ ৩০ দিন */
   var exp = x.ts + 24 * 3600 * 1000;
   if (x.pop.k === 'meeting') {
     if (x.pop.meetingAt) exp = Number(x.pop.meetingAt) + 3600 * 1000;
