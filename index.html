@@ -13756,7 +13756,7 @@ width: 2rem;
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=673';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=674';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
         sc.onerror = () => { window.__gcLoading = 0; showToast('গ্রুপ চ্যাট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
