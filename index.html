@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix715-->
+<!--fix716-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -26009,7 +26009,7 @@ ${adminPanel ? '' : `
         sideMenuOpen = false; render(); setTimeout(saveSavedTab, 700);
         window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial };
         if (window.MANUALSMS) { window.MANUALSMS.open(); return; }
-        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=715';
+        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=716';
         sc.onload = () => window.MANUALSMS && window.MANUALSMS.open();
         sc.onerror = () => showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error');
         document.head.appendChild(sc);
