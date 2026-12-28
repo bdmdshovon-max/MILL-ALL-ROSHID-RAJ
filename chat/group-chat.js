@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট + ইনবক্স (fix678) — lazy-loaded module; bridge: window.__GC
+/* আলাপ + ইনবক্স (fix679) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -29,7 +29,7 @@ var replyTo = null, lastReplyBarHtml = '';
 var mentionPicks = [], mentionQuery = null, mentionStart = -1, mentionSig = null;
 /* fix668: ভোট (পোল) — প্লাস চিহ্নে ভোট তৈরি, একজন এক ভোট, বদলানো যাবে */
 var showPollForm = false, pollQ = '', pollOpts = ['', '', ''], pollForcePaint = false;
-/* fix669: ইনবক্স — গ্রুপ চ্যাটের পাশাপাশি একজনের সঙ্গে আলাদা চ্যাট।
+/* fix669: ইনবক্স — আলাপের পাশাপাশি একজনের সঙ্গে আলাদা চ্যাট।
    ডাটা আলাদা ডকুমেন্টে: dm-<দুজনের id> (শুধু ওই কথোপকথন লোড হয়),
    inbox-<নিজের id> (তালিকার শেষ মেসেজ/না-পড়া), dmnotify (জানানের সারি)।
    view: 'group' | 'inbox' | 'dm'; dm-এ data ওই কথোপকথনেরটাই থাকে। */
@@ -130,7 +130,7 @@ function inboxUnreadTotal() {
   Object.keys(th).forEach(function (k) { n += Number(th[k] && th[k].unread) || 0; });
   return n;
 }
-/* fix670: গ্রুপ চ্যাট বাটনের সংখ্যা — গ্রুপে থাকলে দেখা হচ্ছে, তাই ০ */
+/* fix670: আলাপ বাটনের সংখ্যা — গ্রুপে থাকলে দেখা হচ্ছে, তাই ০ */
 function groupUnreadTotal() {
   var m = me(); if (!m || !groupData || view === 'group') return 0;
   var seenTs = Number(groupData.seen && groupData.seen[m.id]) || 0;
@@ -696,7 +696,7 @@ function send() {
   var inp = document.getElementById('gc-input');
   var text = ((inp && inp.value) || draft || '').trim().slice(0, 1000);
   if (!text) return;
-  if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
+  if (B.accessOn && !B.accessOn()) { toast('আলাপ এক্সেস বন্ধ আছে।', 'error'); return; }
   buzz(30); /* fix659: পাঠানোতে শব্দ নয়, ভাইব্রেশন আগের মতো */
   clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false);
   sending = true; draft = ''; if (inp) inp.value = '';
@@ -712,7 +712,7 @@ function send() {
 function sendEmoji(emoji) {
   var m = me(); if (!m || sending) return;
   if (SEND_EMOJIS.indexOf(emoji) === -1) return;
-  if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
+  if (B.accessOn && !B.accessOn()) { toast('আলাপ এক্সেস বন্ধ আছে।', 'error'); return; }
   buzz(30); /* পাঠানোতে শব্দ নয়, ভাইব্রেশন আগের মতো */
   clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false);
   sending = true; wantBottom = true; showEmojiPanel = false; /* fix677: ইমোজি দেওয়ার পর বক্স সরে যাবে */
@@ -727,7 +727,7 @@ function plusSvg() {
   return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 }
 function openPoll() {
-  if (view === 'dm') return; /* fix673: ইনবক্সে ভোট নয়, শুধু গ্রুপ চ্যাটে */
+  if (view === 'dm') return; /* fix673: ইনবক্সে ভোট নয়, শুধু আলাপে */
   if (B.accessOn && !B.accessOn()) return;
   showEmojiPanel = false; showPollForm = true; popupSig = null; pollForcePaint = true; buzz(30); paint(); paintInputBar();
   setTimeout(function () { var i = document.getElementById('gc-poll-q'); if (i) i.focus(); }, 60);
@@ -1348,7 +1348,7 @@ function bindMic() {
 }
 function startRec(x, y) {
   if (rec) return;
-  if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
+  if (B.accessOn && !B.accessOn()) { toast('আলাপ এক্সেস বন্ধ আছে।', 'error'); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
     toast('এই ফোনে ভয়েস রেকর্ড করা যাচ্ছে না। নতুন অ্যাপ আপডেট করে দেখুন।', 'error'); return;
   }
@@ -1459,7 +1459,7 @@ function onRecStopped() {
 }
 function sendVoice(blob, dur, peaks, once) {
   var m = me(); if (!m) return;
-  if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
+  if (B.accessOn && !B.accessOn()) { toast('আলাপ এক্সেস বন্ধ আছে।', 'error'); return; }
   var msg = newMsg('ভয়েস মেসেজ', m);
   msg.voice = { dur: dur, once: !!once, peaks: peaks };
   var rpl = replyTo; if (rpl) msg.reply = rpl; /* fix666 */
@@ -1599,7 +1599,7 @@ function photoViewerHtml() {
     '<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 0 calc(14px + env(safe-area-inset-bottom))">' + media + '</div></div>';
 }
 function pickPhoto() {
-  if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
+  if (B.accessOn && !B.accessOn()) { toast('আলাপ এক্সেস বন্ধ আছে।', 'error'); return; }
   if (photoSending) { toast('ছবি পাঠানো হচ্ছে…', 'success'); return; }
   var f = document.getElementById('gc-photo-file');
   if (f) f.click();
@@ -1608,7 +1608,7 @@ function onPhotoFile(inp) {
   var file = inp && inp.files && inp.files[0];
   if (inp) inp.value = '';
   if (!file) return;
-  if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
+  if (B.accessOn && !B.accessOn()) { toast('আলাপ এক্সেস বন্ধ আছে।', 'error'); return; }
   if (!/^image\//.test(file.type || '')) { toast('শুধু ছবি পাঠানো যাবে।', 'error'); return; }
   photoSending = true;
   toast('ছবি পাঠানো হচ্ছে…', 'success');
@@ -1656,7 +1656,7 @@ function compressPhoto(file) {
 }
 function sendPhotoData(out) {
   var m = me(); if (!m) return Promise.reject(new Error('no-me'));
-  if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return Promise.reject(new Error('off')); }
+  if (B.accessOn && !B.accessOn()) { toast('আলাপ এক্সেস বন্ধ আছে।', 'error'); return Promise.reject(new Error('off')); }
   var msg = newMsg('ছবি', m);
   msg.photo = { w: out.w, h: out.h };
   var rpl = replyTo; if (rpl) msg.reply = rpl; /* fix666: ছবিও রিপ্লাই হিসেবে যাবে */
@@ -1994,7 +1994,7 @@ function onlineBtnDotHtml() {
   return '<span data-gc-obtn-dot="1" style="width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0;position:relative;top:-0.5px;animation:gcOnlinePulse 1.8s ease-out infinite"></span>';
 }
 /* fix669: উপরের জোড়া বাটন — ১ নম্বর নমুনার সিস্টেম, চওড়া কম,
-   উচ্চতা সামান্য কম, লেখা ছোট। গ্রুপ চ্যাট বাছাই হলে সবুজ,
+   উচ্চতা সামান্য কম, লেখা ছোট। আলাপ বাছাই হলে সবুজ,
    ইনবক্স বাছাই হলে নীল; না-বাছাইটা আগের মতোই হালকা।
    fix670 (২০ নম্বর নমুনা): সংখ্যা গ্রুপের বাম শেষে, ইনবক্সের ডান শেষে,
    একটু বড়; মেসেজ না এলে ছাই গোলে ০, এলে লাল। */
@@ -2014,7 +2014,7 @@ function tabsHtml() {
   };
   return '<div data-gc-tabs="1" style="background:#F2F8F4;padding:8px 12px 2px">' +
     '<div style="max-width:340px;margin:0 auto;background:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px;display:flex;box-sizing:border-box">' +
-    btn('group', 'গ্রুপ চ্যাট', '#059669', tabBadgeHtml('group', groupUnreadTotal())) +
+    btn('group', 'আলাপ', '#059669', tabBadgeHtml('group', groupUnreadTotal())) +
     btn('inbox', 'ইনবক্স', '#2563EB', tabBadgeHtml('inbox', inboxUnreadTotal())) +
     '</div></div>';
 }
@@ -2133,7 +2133,7 @@ function headerHtml() {
   var mm = me(), isMain = canClearAll(mm) && !(B.accessOn && !B.accessOn());
   if (view === 'dm' && dmPeer) {
     var on = isOnline(dmPeer.id);
-    /* অনলাইন বাটন গ্রুপ চ্যাটেরটার হুবহু মাপে — একই padding/ফন্ট/ডট */
+    /* অনলাইন বাটন আলাপেরটার হুবহু মাপে — একই padding/ফন্ট/ডট */
     var pill = '<span data-gc-dm-online="1" style="background:#fff;color:' + (on ? '#059669' : '#64748B') + ';border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap;font-family:inherit;display:inline-flex;align-items:center;gap:5px">' +
       (on ? onlineBtnDotHtml() : '<span data-gc-obtn-dot="1" style="width:7px;height:7px;border-radius:50%;background:#CBD5E1;flex-shrink:0;position:relative;top:-0.5px"></span>') +
       (on ? 'অনলাইন' : 'অফলাইন') + '</span>';
@@ -2149,7 +2149,7 @@ function headerHtml() {
   return '<div style="background:#059669;color:#fff;padding:13px 16px;border-radius:0;position:relative">' +
     '<div style="display:flex;align-items:center;gap:10px">' +
     '<button type="button" onclick="GROUPCHAT.goHome()" style="background:none;border:none;color:#fff;font-size:19px;font-weight:800;cursor:pointer;padding:0 2px">←</button>' +
-    '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:19px;line-height:1.25">গ্রুপ চ্যাট</div>' +
+    '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:19px;line-height:1.25">আলাপ</div>' +
     '<div style="font-size:11.5px;color:#D1FAE5">আল-রশিদ ছাত্রাবাস - সকল মেম্বার</div></div>' +
     '<button type="button" id="gc-online" onclick="GROUPCHAT.toggleOnlineList(true)" style="background:#fff;color:#059669;border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px">' + onlineBtnDotHtml() + (onlineCount === null ? 'অনলাইন (…)' : 'অনলাইন (' + bn(onlineCount) + ')') + '</button>' +
     (isMain ? '<button type="button" onclick="GROUPCHAT.toggleAdminMenu()" aria-label="আরও" style="background:none;border:none;color:#fff;font-size:20px;font-weight:800;cursor:pointer;padding:0 2px;line-height:1">⋮</button>' : '') +
@@ -2226,7 +2226,7 @@ function clearPopupHtml() {
     '<div style="background:#fff;border-radius:26px;padding:26px 22px 22px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center">' +
     '<div style="width:64px;height:64px;margin:0 auto;border-radius:50%;background:#FEF2F2;border:2px solid #FECACA;color:#DC2626;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center">!</div>' +
     '<div style="font-weight:800;font-size:19px;color:#0F172A;margin-top:14px">সব SMS ডিলিট করবেন?</div>' +
-    '<div style="font-size:13.5px;color:#334155;line-height:1.65;margin-top:9px">গ্রুপ চ্যাটের <span style="color:#DC2626;font-weight:800">সব মেসেজ</span> সবার কাছ থেকে মুছে যাবে।<br>এই কাজ আর ফেরত আনা যাবে না।</div>' +
+    '<div style="font-size:13.5px;color:#334155;line-height:1.65;margin-top:9px">আলাপের <span style="color:#DC2626;font-weight:800">সব মেসেজ</span> সবার কাছ থেকে মুছে যাবে।<br>এই কাজ আর ফেরত আনা যাবে না।</div>' +
     '<div style="display:flex;gap:11px;margin-top:20px">' +
     '<button type="button" onclick="GROUPCHAT.closeClear()" style="flex:1;background:#fff;color:#334155;border:1.5px solid #CBD5E1;border-radius:999px;padding:12px 6px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit">বাতিল করুন</button>' +
     '<button type="button" onclick="GROUPCHAT.doClearAll()" style="flex:1.25;background:#DC2626;color:#fff;border:none;border-radius:999px;padding:12px 6px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit">হ্যাঁ, সব ডিলিট করুন</button>' +
