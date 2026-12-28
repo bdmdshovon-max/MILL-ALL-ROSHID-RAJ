@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix652) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix653) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -260,7 +260,7 @@ function reactCounts(msg) {
 function setReact(id, emoji) {
   var m = me(); if (!m) return;
   if (B.accessOn && !B.accessOn()) return;
-  var x = msgById(id); if (!x || x.pop) return;
+  var x = msgById(id); if (!x) return; /* fix653: পপআপ কার্ডেও রিঅ্যাকশন */
   if (emoji && REACT_EMOJIS.indexOf(emoji) === -1) return;
   reactBarId = null;
   /* সঙ্গে সঙ্গে দেখানোর জন্য লোকাল আপডেট; স্ন্যাপশটই শেষ কথা */
@@ -269,7 +269,7 @@ function setReact(id, emoji) {
   paintDirty = true; paint();
   transact(function (d) {
     d.msgs.forEach(function (y) {
-      if (y.id === id && !y.pop) { y.reacts = y.reacts || {}; if (emoji) y.reacts[m.id] = emoji; else delete y.reacts[m.id]; }
+      if (y.id === id) { y.reacts = y.reacts || {}; if (emoji) y.reacts[m.id] = emoji; else delete y.reacts[m.id]; }
     });
   }).catch(function () { toast('রিঅ্যাকশন দেওয়া যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); refreshChat(); });
 }
@@ -284,7 +284,7 @@ function noneSvg(color) {
 }
 function reactBarHtml() {
   if (!reactBarId || !reactBarPos) return '';
-  var x = msgById(reactBarId); if (!x || x.pop) return '';
+  var x = msgById(reactBarId); if (!x) return '';
   var mine = myReact(x);
   var btns = REACT_EMOJIS.map(function (e) {
     var sel = mine === e;
@@ -401,7 +401,7 @@ function tapMsg(id, ev) {
     paint(); return;
   }
   var x = msgById(id);
-  if (!x || x.pop) { if (reactBarId) { reactBarId = null; paint(); } return; }
+  if (!x) { if (reactBarId) { reactBarId = null; paint(); } return; }
   if (reactBarId === id) { reactBarId = null; paint(); return; }
   var el = ev && ev.currentTarget ? ev.currentTarget : document.querySelector('[data-gc-id="' + id + '"]');
   var r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : { top: 120, bottom: 180, left: 13 };
@@ -518,7 +518,7 @@ function popCardHtml(msg, isNew, sel) {
     '<div style="text-align:center;font-size:17px;font-weight:800;color:' + c + ';margin-top:5px;line-height:1.25">' + esc(msg.pop.title || '') + '</div>' +
     '<div style="text-align:center;margin-top:6px"><span style="display:inline-block;background:' + cfg[1] + ';border:1.2px solid ' + c + ';color:' + c + ';font-size:11.5px;font-weight:700;padding:2px 12px;border-radius:999px">' + fullDateBn(msg.ts) + '</span></div>' +
     '<div style="text-align:center;font-size:12.5px;font-weight:800;color:#1E293B;line-height:1.45;margin-top:7px;white-space:pre-wrap;word-break:break-word">' + esc(msg.pop.body || '') + '</div>' +
-    '<div style="text-align:right;font-size:8px;line-height:1.2;color:#94A3B8;margin-top:4px">' + timeBn(msg.ts) + '</div></div>';
+    '<div style="text-align:right;font-size:8px;line-height:1.2;color:#94A3B8;margin-top:4px">' + timeBn(msg.ts) + '</div>' + reactBadgeHtml(msg, false) + '</div>';
 }
 function msgHtml(msg) {
   var m = me(), own = msg.uid === m.id;
@@ -527,7 +527,7 @@ function msgHtml(msg) {
   if (msg.pop) {
     var prow = '<div style="display:flex;justify-content:flex-start;align-items:flex-start;gap:7px">' + avatarHtml(msg, 34) + popCardHtml(msg, isNew, sel) + '</div>';
     if (own) prow += '<div data-gc-seen="1" style="margin-right:4px">' + seenLine(msg) + '</div>';
-    return '<div data-gc-id="' + msg.id + '" onclick="GROUPCHAT.tapMsg(\'' + msg.id + '\',event)" style="margin:10px 0">' + prow + '</div>';
+    return '<div data-gc-id="' + msg.id + '" onclick="GROUPCHAT.tapMsg(\'' + msg.id + '\',event)" style="margin:10px 0' + (Object.keys(reactCounts(msg)).length ? ';margin-bottom:20px' : '') + '">' + prow + '</div>';
   }
   var bubbleStyle, inner = '';
   /* সবুজ বক্সের চোখা কর্নার ডান দিকে (আগের ডিজাইন), সাদা বক্সের চোখা কর্নার বাম দিকে — দুটোই একই ডিজাইন */
