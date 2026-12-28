@@ -13764,21 +13764,21 @@ width: 2rem;
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=678';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=679';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
-        sc.onerror = () => { window.__gcLoading = 0; showToast('গ্রুপ চ্যাট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
+        sc.onerror = () => { window.__gcLoading = 0; showToast('আলাপ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
     }
     function renderGroupChatTab() {
-        if (!window.GROUPCHAT) { loadGroupChatModule(); return '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:14px;font-weight:800;color:#475569">গ্রুপ চ্যাট লোড হচ্ছে…</div>'; }
+        if (!window.GROUPCHAT) { loadGroupChatModule(); return '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:14px;font-weight:800;color:#475569">আলাপ লোড হচ্ছে…</div>'; }
         return window.GROUPCHAT.renderPage();
     }
     function menuGoGroupChat() { sideMenuOpen = false; loadGroupChatModule(() => window.GROUPCHAT.open()); setActiveTab('groupchat'); }
     function toggleGroupChatAccess() {
-        if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, গ্রুপ চ্যাট এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
+        if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, আলাপ এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
         state.groupChatAccess = state.groupChatAccess === false ? true : false;
         saveData();
-        showToast(state.groupChatAccess ? 'গ্রুপ চ্যাট এক্সেস চালু করা হয়েছে।' : 'গ্রুপ চ্যাট এক্সেস বন্ধ করা হয়েছে।', 'success');
+        showToast(state.groupChatAccess ? 'আলাপ এক্সেস চালু করা হয়েছে।' : 'আলাপ এক্সেস বন্ধ করা হয়েছে।', 'success');
         render();
     }
     function gcPostNotice(text, pop) { if (state.groupChatAccess === false || !text) return; loadGroupChatModule(() => window.GROUPCHAT.postAsMain(text, pop)); }
@@ -19160,7 +19160,7 @@ ${adminPanel ? '' : `
                     </button>`}
                     <button data-fn-click="menuGoGroupChat"
                         class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl shadow-sm text-sm font-extrabold text-white transition" style="background:#059669">
-                        ${ICONS.sms} গ্রুপ চ্যাট ${gcBadgeHtml()}
+                        ${ICONS.sms} আলাপ ${gcBadgeHtml()}
                     </button>`;
     }
     function setEmergencyContactDraft(field, value) {
@@ -19421,15 +19421,15 @@ ${adminPanel ? '' : `
                         <p class="text-xs text-slate-500 leading-relaxed">${bazarOn ? 'মেম্বাররা নিজে ফাঁকা বাজার ডেট নিতে পারবে।' : 'মেম্বাররা বাজার ডেট নিতে পারবে না — ফাঁকা তারিখে "বাজার ডেট নেওয়া বন্ধ আছে" দেখাবে।'}</p>
                     </div>
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #A7F3D0">
-                        <div class="access-head" style="background:#D1FAE5;color:#047857">${ICONS.sms} গ্রুপ চ্যাট এক্সেস</div>
-                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বাররা গ্রুপ চ্যাট ব্যবহার করতে পারবে কিনা।</p>
+                        <div class="access-head" style="background:#D1FAE5;color:#047857">${ICONS.sms} আলাপ এক্সেস</div>
+                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বাররা আলাপ ব্যবহার করতে পারবে কিনা।</p>
                         <div class="flex items-center justify-between gap-2 pt-1">
                             <span class="text-xs font-bold ${chatOn ? 'text-emerald-700' : 'text-rose-600'}">${chatOn ? 'চালু আছে' : 'বন্ধ আছে'}</span>
-                            <button type="button" role="switch" aria-checked="${chatOn}" aria-label="গ্রুপ চ্যাট এক্সেস চালু বা বন্ধ করুন" data-fn-click="toggleGroupChatAccess" class="w-11 h-6 rounded-full p-0.5 transition-colors ${chatOn ? 'bg-emerald-600' : 'bg-rose-500'}">
+                            <button type="button" role="switch" aria-checked="${chatOn}" aria-label="আলাপ এক্সেস চালু বা বন্ধ করুন" data-fn-click="toggleGroupChatAccess" class="w-11 h-6 rounded-full p-0.5 transition-colors ${chatOn ? 'bg-emerald-600' : 'bg-rose-500'}">
                                 <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${chatOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                             </button>
                         </div>
-                        <p class="text-xs text-slate-500 leading-relaxed">${chatOn ? 'মেম্বাররা গ্রুপ চ্যাটে মেসেজ পাঠাতে পারবে।' : 'বাটন থাকবে, কিন্তু ভেতরের চ্যাট ব্লার হয়ে বন্ধ থাকবে।'}</p>
+                        <p class="text-xs text-slate-500 leading-relaxed">${chatOn ? 'মেম্বাররা আলাপে মেসেজ পাঠাতে পারবে।' : 'বাটন থাকবে, কিন্তু ভেতরের চ্যাট ব্লার হয়ে বন্ধ থাকবে।'}</p>
                     </div>
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #DBEAFE">
                         <div class="access-head" style="background:#DBEAFE;color:#1D4ED8">${ICONS.utensils} মিল ক্যারি-ফরওয়ার্ড</div>
@@ -25816,7 +25816,7 @@ ${adminPanel ? '' : `
             { id: 'ledger', label: 'আমার জমা-খরচ', icon: ICONS.wallet },
             { id: 'newspaper', label: 'দৈনিক খবর', icon: ICONS.newspaper, color: '#2563EB' },
             { id: 'prayer', label: 'নামাজ আর রমজান', icon: ICONS.moon, color: '#0F766E' },
-            { id: 'groupchat', label: 'গ্রুপ চ্যাট', icon: ICONS.sms, color: '#059669' }
+            { id: 'groupchat', label: 'আলাপ', icon: ICONS.sms, color: '#059669' }
         ];
         const unreadNotifCount = getUnreadNotifCount();
         // মেম্বার হোম (activeTab 'home' — ঢোকার সময় এটাই থাকে): শুধু
@@ -26298,7 +26298,7 @@ ${adminPanel ? '' : `
                                 <span class="drawer-circle-icon" style="background:#0F766E">${ICONS.moon}</span> নামাজ আর রমজান
                             </button>
                             <button data-fn-click="menuGoGroupChat" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
-                                <span class="drawer-circle-icon" style="background:#059669">${ICONS.sms}</span> গ্রুপ চ্যাট ${gcBadgeHtml()}
+                                <span class="drawer-circle-icon" style="background:#059669">${ICONS.sms}</span> আলাপ ${gcBadgeHtml()}
                             </button>
                             <button data-fn-click="menuGoFoodMenu" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
                                 <span class="drawer-circle-icon" style="background:#059669">${ICONS.utensils}</span> খাবার মেনু
