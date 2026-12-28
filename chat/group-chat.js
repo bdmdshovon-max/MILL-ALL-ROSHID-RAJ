@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix660) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix661) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -688,31 +688,31 @@ function recElapsed() {
 }
 function inputBarHtml() {
   if (rec && rec.locked) {
-    return '<div style="background:#fff;border-top:1px solid #E2E8F0;padding:10px 14px calc(10px + env(safe-area-inset-bottom))">' +
-      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">' +
-      '<span id="gc-rec-time" style="font-size:14px;font-weight:800;color:#0F172A;min-width:38px">0:00</span>' +
+    return '<div style="background:#fff;border-top:1px solid #E2E8F0;padding:8px 12px calc(8px + env(safe-area-inset-bottom))">' +
+      '<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">' +
+      '<span id="gc-rec-time" style="font-size:13px;font-weight:800;color:#0F172A;min-width:34px">0:00</span>' +
       '<span id="gc-rec-wave" style="flex:1;line-height:1;white-space:nowrap;overflow:hidden">' + waveBars(rec.peaks, '#059669', '#CBD5E1', 1) + '</span>' +
-      '<button type="button" aria-label="একবার শোনা" onclick="GROUPCHAT.toggleOnce()" style="flex:none;width:30px;height:30px;border-radius:50%;cursor:pointer;padding:0;font-size:13px;font-weight:800;line-height:1;' +
+      '<button type="button" aria-label="একবার শোনা" onclick="GROUPCHAT.toggleOnce()" style="flex:none;width:26px;height:26px;border-radius:50%;cursor:pointer;padding:0;font-size:12px;font-weight:800;line-height:1;' +
       (rec.once ? 'background:#059669;color:#fff;border:1.6px solid #059669' : 'background:#fff;color:#64748B;border:1.6px dotted #94A3B8') + '">১</button></div>' +
-      '<div style="display:flex;align-items:center;gap:12px">' +
-      '<button type="button" aria-label="বাতিল" onclick="GROUPCHAT.cancelRec()" style="flex:none;width:44px;height:44px;border-radius:50%;border:none;background:#FEE2E2;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' + trashSvg('#DC2626') + '</button>' +
-      '<button type="button" onclick="GROUPCHAT.togglePauseRec()" style="flex:1;height:44px;border:none;border-radius:999px;background:#F1F5F9;color:#0F172A;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px">' +
+      '<div style="display:flex;align-items:center;gap:10px">' +
+      '<button type="button" aria-label="বাতিল" onclick="GROUPCHAT.cancelRec()" style="flex:none;width:34px;height:34px;border-radius:50%;border:none;background:#FEE2E2;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' + trashSvg('#DC2626',16) + '</button>' +
+      '<button type="button" onclick="GROUPCHAT.togglePauseRec()" style="flex:1;height:36px;border:none;border-radius:999px;background:#F1F5F9;color:#0F172A;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px">' +
       (rec.pauseAt
         ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="#0F172A"><path d="M7 4.5v15l13-7.5z"/></svg>Resume'
         : '<svg width="13" height="13" viewBox="0 0 24 24" fill="#0F172A"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>Pause') +
       '</button>' +
-      '<button type="button" aria-label="পাঠান" onclick="GROUPCHAT.sendRec()" style="flex:none;width:46px;height:46px;border-radius:50%;border:none;background:#059669;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 3px 10px rgba(5,150,105,.4)">➤</button>' +
+      '<button type="button" aria-label="পাঠান" onclick="GROUPCHAT.sendRec()" style="flex:none;width:38px;height:38px;border-radius:50%;border:none;background:#059669;color:#fff;font-size:15px;cursor:pointer;box-shadow:0 3px 10px rgba(5,150,105,.4)">➤</button>' +
       '</div></div>';
   }
   if (rec) {
-    return '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
-      '<button type="button" aria-label="বাতিল" onclick="GROUPCHAT.cancelRec()" style="flex:none;width:34px;height:34px;border-radius:50%;border:none;background:#DC2626;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' +
-      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>' +
-      '<div style="flex:1;min-width:0;height:36px;border-radius:999px;background:#059669;display:flex;align-items:center;gap:8px;padding:0 13px">' +
-      '<svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>' +
+    return '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
+      '<button type="button" aria-label="বাতিল" onclick="GROUPCHAT.cancelRec()" style="flex:none;width:28px;height:28px;border-radius:50%;border:none;background:#DC2626;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' +
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>' +
+      '<div style="flex:1;min-width:0;height:30px;border-radius:999px;background:#059669;display:flex;align-items:center;gap:7px;padding:0 11px">' +
+      '<svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg>' +
       '<span id="gc-rec-wave" style="flex:1;line-height:1;white-space:nowrap;overflow:hidden">' + waveBars(rec.peaks, '#fff', 'rgba(255,255,255,.45)', 1) + '</span>' +
-      '<span id="gc-rec-time" style="font-size:12.5px;font-weight:800;color:#fff">0:00</span></div>' +
-      '<span style="flex:none;line-height:0">' + micSvg(22, '#DC2626') + '</span></div>';
+      '<span id="gc-rec-time" style="font-size:11.5px;font-weight:800;color:#fff">0:00</span></div>' +
+      '<span style="flex:none;line-height:0">' + micSvg(18, '#DC2626') + '</span></div>';
   }
   return '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
     '<button type="button" id="gc-mic" aria-label="ভয়েস পাঠান — চেপে ধরে বলুন" style="flex:none;width:36px;height:46px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none">' + micSvg(22, '#64748B') + '</button>' +
@@ -725,10 +725,10 @@ function inputBarHtml() {
 function lockOverlayHtml() {
   if (!rec) return '';
   var locked = rec.locked;
-  return '<div style="position:absolute;left:0;right:0;bottom:118px;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;z-index:4">' +
-    '<span style="width:44px;height:44px;border-radius:50%;background:#fff;border:1.5px solid #D1FAE5;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(15,23,42,.12)">' +
-    '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4" fill="#059669" stroke="none"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0' + (locked ? 'v3' : '') + '"/></svg></span>' +
-    '<span style="font-size:12.5px;font-weight:700;color:#64748B">' + (locked ? 'রেকর্ড লক হয়েছে' : 'ছেড়ে দিলে লক হবে') + '</span></div>';
+  return '<div style="position:absolute;left:0;right:0;bottom:' + (locked ? 112 : 78) + 'px;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;z-index:4">' +
+    '<span style="width:32px;height:32px;border-radius:50%;background:#fff;border:1.5px solid #D1FAE5;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(15,23,42,.12)">' +
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4" fill="#059669" stroke="none"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0' + (locked ? 'v3' : '') + '"/></svg></span>' +
+    '<span style="font-size:11.5px;font-weight:700;color:#64748B">' + (locked ? 'রেকর্ড লক হয়েছে' : 'ছেড়ে দিলে লক হবে') + '</span></div>';
 }
 function paintInputBar() {
   var el = document.getElementById('gc-inputbar');
@@ -1068,8 +1068,9 @@ function barBtn(onclick, disabled, bg, icon, label) {
     '<span style="width:44px;height:44px;border-radius:50%;background:' + bg + ';display:flex;align-items:center;justify-content:center;position:relative">' + icon + '</span>' +
     '<span style="font-size:11px;font-weight:700;color:#1E293B;line-height:1.3;text-align:center">' + label + '</span></button>';
 }
-function trashSvg(color) {
-  return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';
+function trashSvg(color, sz) {
+  sz = sz || 20;
+  return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';
 }
 function delPopupHtml() {
   if (!showDelPopup) return '';
