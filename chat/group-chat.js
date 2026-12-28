@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix658) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix659) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -53,8 +53,9 @@ function userById(id) {
   return usersMap[id] || null;
 }
 function toast(m, t) { if (B.toast) B.toast(m, t); }
-/* fix655: হালকা ভাইব্রেশন + ইমোজি শব্দ (২২ নম্বর নমুনার ধাঁচে ছোট উঠতি পপ)
-   fix657: পাঠানোতে ২৬ নম্বর, রিফ্রেশে ১৯ নম্বর নমুনার ধাঁচে শব্দ — একই ওয়েব অডিও পপ */
+/* fix655: হালকা ভাইব্রেশন + ইমোজি শব্দ (ছোট উঠতি পপ)
+   fix657: রিফ্রেশে ১৯ নম্বর নমুনার ধাঁচে শব্দ — একই ওয়েব অডিও পপ
+   fix659: পাঠানোতে কোনো শব্দ নয়; ইমোজিতে ২৬ নম্বর নমুনার ধাঁচে শব্দ */
 function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 var reactCtx = null;
 function chatPop(f1, f2, dur, vol) {
@@ -74,8 +75,7 @@ function chatPop(f1, f2, dur, vol) {
     if (reactCtx.state === 'suspended') reactCtx.resume().then(play).catch(function () {}); else play();
   } catch (e) {}
 }
-function reactSound() { chatPop(420, 880, 0.11, 0.30); }
-function sendSound() { chatPop(520, 800, 0.09, 0.27); }
+function reactSound() { chatPop(520, 800, 0.09, 0.27); } /* fix659: ২৬ নম্বর নমুনার ধাঁচে */
 function refreshSound() { chatPop(930, 550, 0.14, 0.30); }
 function ref() { return B.cloudRef ? B.cloudRef('groupchat') : null; }
 function parseDoc(snap) {
@@ -315,7 +315,7 @@ function send() {
   var text = ((inp && inp.value) || draft || '').trim().slice(0, 1000);
   if (!text) return;
   if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
-  buzz(30); sendSound();
+  buzz(30); /* fix659: পাঠানোতে শব্দ নয়, ভাইব্রেশন আগের মতো */
   clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false);
   sending = true; draft = ''; if (inp) inp.value = '';
   wantBottom = true;
