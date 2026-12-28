@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix710-->
+<!--fix711-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -26014,7 +26014,7 @@ ${adminPanel ? '' : `
         sideMenuOpen = false; render();
         window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial };
         if (window.MANUALSMS) { window.MANUALSMS.open(); return; }
-        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=710';
+        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=711';
         sc.onload = () => window.MANUALSMS && window.MANUALSMS.open();
         sc.onerror = () => showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error');
         document.head.appendChild(sc);
@@ -26520,7 +26520,7 @@ ${drawerShowMain ? `
                             <div class="flex items-center gap-2.5">
                                 <span class="shrink-0" style="width:38px;height:38px;border-radius:10px;background:#2563EB;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
                                 <div class="min-w-0">
-                                    <div class="font-bold text-sm" style="color:#2563EB">ম্যানুয়াল SMS ও কল</div>
+                                    <div class="font-bold text-sm" style="color:#2563EB">ADMIN SMS &amp; CALL</div>
                                     <div class="text-[11px] opacity-85 mt-0.5">মেম্বার সিলেক্ট করে নিজে SMS / কল পাঠান</div>
                                 </div>
                             </div>
