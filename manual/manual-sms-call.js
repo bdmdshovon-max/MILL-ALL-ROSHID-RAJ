@@ -1,8 +1,9 @@
-/* fix714 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+/* fix715 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
  * অটোমেটিক সিস্টেম থেকে সম্পূর্ণ আলাদা: Access বন্ধ থাকলেও
- * এখান থেকে মেম্বার সিলেক্ট করে এখনই বা তারিখ-সময় দিয়ে
- * SMS/কল পাঠানো যায়। পাঠানোর কাজ সার্ভার (poller) করে
- * RTDB chat/manualqueue থেকে; এই পেজ শুধু অর্ডারটা লিখে দেয়। */
+ * এখান থেকে ধরন ও তারিখ-সময় সিলেক্ট করে, আলাদা পেজে
+ * মেম্বার সিলেক্ট করে এখনই বা তারিখ-সময় দিয়ে SMS/কল
+ * পাঠানো যায়। পাঠানোর কাজ সার্ভার (poller) করে RTDB
+ * chat/manualqueue থেকে; এই পেজ শুধু অর্ডারটা লিখে দেয়। */
 (function () {
   'use strict';
   var RTDB = 'https://al-rashid-chhatrabas-default-rtdb.asia-southeast1.firebasedatabase.app';
@@ -12,7 +13,7 @@
   ];
   var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল']];
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
-  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false };
+  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main' };
   var root = null;
 
   function ctx() { return window.__MANUAL || {}; }
@@ -86,8 +87,9 @@
       : ' খরচ: প্রতি SMS ৳0.35';
     return bn(n) + ' জন মেম্বারকে ' + kindLabel() + ' যাবে ' + whenTxt + '।' + extra + cost;
   }
-  function render() {
+  function render(keepScroll) {
     if (!root) return;
+    var prevScroll = root.scrollTop;
     var C = color();
     var list = members();
     var selCount = selectedIds().length;
@@ -123,46 +125,70 @@
         + '<div style="font-size:12px;color:#475569;margin-top:8px;line-height:1.6">তারিখে ক্লিক করলে ক্যালেন্ডার আসবে, সময়ে ক্লিক করলে ঘড়ি আসবে। ওই তারিখ-সময়ে '
         + (S.channel === 'call' ? 'কল' : 'SMS') + ' নিজে থেকে যাবে।</div>'
       : '';
-    root.innerHTML =
-      '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
-      + '<button id="manualBack" style="background:#1E293B;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer">← হোমে ফিরুন</button>'
-      + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-top:14px">'
+    var headingBox =
+      '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-top:14px">'
       + '<div style="background:#CCFBF1;display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;color:#111827;padding:12px 14px"><span style="color:#2563EB">➤</span>ADMIN SMS &amp; CALL</div>'
       + '<div style="padding:14px">'
       + '<div style="color:#0F766E;font-weight:800;font-size:14px">শুধুমাত্র মেইন অ্যাডমিন</div>'
       + '<div style="font-size:13px;color:#334155;line-height:1.7;margin-top:8px">Access বন্ধ থাকলেও এখান থেকে মেম্বার সিলেক্ট করে যেকোনো দিন SMS বা কল পাঠানো যাবে। এটা অটোমেটিক সিস্টেম থেকে সম্পূর্ণ আলাদা — অটোমেটিক SMS/কলের শিডিউলে কোনো বদল হবে না।</div>'
-      + '</div></div>'
-      + '<div style="max-width:340px;margin:14px auto 0;background:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px;display:flex;box-sizing:border-box">'
+      + '</div></div>';
+    var channelPill =
+      '<div style="max-width:340px;margin:14px auto 0;background:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px;display:flex;box-sizing:border-box">'
       + ['sms', 'call'].map(function (t) {
           var on = S.channel === t;
           return '<button data-channel="' + t + '" style="flex:1;height:30px;border:none;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer;'
             + (on ? 'background:' + (t === 'sms' ? '#059669' : '#2563EB') + ';color:#fff' : 'background:transparent;color:#64748B')
             + '">' + (t === 'sms' ? 'SMS' : 'কল') + '</button>';
         }).join('')
-      + '</div>'
+      + '</div>';
+    var mainHtml =
+      '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
+      + '<button id="manualBack" style="background:#1E293B;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer">← হোমে ফিরুন</button>'
+      + headingBox
+      + channelPill
       + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-top:14px">'
       + '<div style="padding:14px">'
-      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:0 0 8px">১. মেম্বার সিলেক্ট করুন</div>'
-      + '<input id="manualSearch" type="text" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" value="' + esc(S.search) + '" style="width:100%;box-sizing:border-box;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 12px;font-size:13px;outline:none">'
-      + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:330px;overflow-y:auto">' + (rows || '<div style="text-align:center;font-size:13px;color:#64748B;padding:14px">কোনো মেম্বার পাওয়া যায়নি।</div>') + '</div>'
-      + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">'
-      + '<button id="manualAll" style="background:none;border:0;color:#047857;font-size:13px;font-weight:800;cursor:pointer;padding:0">সবাইকে সিলেক্ট করুন</button>'
-      + '<span style="color:#047857;font-size:13px;font-weight:800">সিলেক্ট হয়েছে ' + bn(selCount) + ' জন</span></div>'
-      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">২. ' + (S.channel === 'call' ? 'কলের' : 'SMS-এর') + ' ধরন সিলেক্ট করুন</div>'
+      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:0 0 8px">১. ' + (S.channel === 'call' ? 'কলের' : 'SMS-এর') + ' ধরন সিলেক্ট করুন</div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:8px">' + chips + '</div>'
-      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">৩. তারিখ ও সময় সিলেক্ট করুন</div>'
+      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">২. তারিখ ও সময় সিলেক্ট করুন</div>'
       + '<div style="display:flex;gap:8px">' + whenBtn('now', 'এখনই পাঠান') + whenBtn('schedule', 'তারিখ-সময় সিলেক্ট করুন') + '</div>'
       + dateTime
       + (S.channel === 'call' ? '<div style="font-size:12px;color:#475569;margin-top:10px;line-height:1.6">কল না ধরলে বা কাটছেন হলে ১০ মিনিট পরে আবার একবার কল যাবে।</div>' : '')
-      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">৪. পাঠানোর আগে দেখুন</div>'
-      + '<div style="border:1.5px dashed #CBD5E1;border-radius:14px;padding:12px;font-size:13px;color:#1E293B;line-height:1.7">' + esc(previewText()) + '</div>'
+      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">৩. মেম্বার সিলেক্ট করুন</div>'
+      + '<button id="manualPickMembers" style="width:100%;background:#fff;color:' + C + ';border:1.5px solid ' + C + ';border-radius:14px;padding:13px;font-size:14px;font-weight:800;cursor:pointer">মেম্বার সিলেক্ট করুন</button>'
+      + '<div style="display:flex;justify-content:flex-end;align-items:center;margin-top:10px">'
+      + '<span style="color:#047857;font-size:13px;font-weight:800">সিলেক্ট হয়েছে ' + bn(selCount) + ' জন</span></div>'
       + '<button id="manualSend" style="width:100%;margin-top:14px;background:' + C + ';color:#fff;border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;opacity:' + (S.busy ? '.6' : '1') + '">'
       + (S.channel === 'call' ? 'কল' : 'SMS') + (S.when === 'schedule' ? ' সিডিউল করুন (' : ' পাঠান (') + bn(selCount) + ' জন)</button>'
       + '</div></div></div>';
+    var membersHtml =
+      '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
+      + '<button id="manualMembersBack" style="background:#1E293B;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer">← ফিরুন</button>'
+      + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-top:14px">'
+      + '<div style="background:#CCFBF1;display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;color:#111827;padding:12px 14px"><span style="color:#2563EB">➤</span>মেম্বার সিলেক্ট করুন</div>'
+      + '<div style="padding:14px">'
+      + '<input id="manualSearch" type="text" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" value="' + esc(S.search) + '" style="width:100%;box-sizing:border-box;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 12px;font-size:13px;outline:none">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">'
+      + '<button id="manualAll" style="background:none;border:0;color:#047857;font-size:13px;font-weight:800;cursor:pointer;padding:0">সবাইকে সিলেক্ট করুন</button>'
+      + '<span style="color:#047857;font-size:13px;font-weight:800">সিলেক্ট হয়েছে ' + bn(selCount) + ' জন</span></div>'
+      + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' + (rows || '<div style="text-align:center;font-size:13px;color:#64748B;padding:14px">কোনো মেম্বার পাওয়া যায়নি।</div>') + '</div>'
+      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">৪. পাঠানোর আগে দেখুন</div>'
+      + '<div style="border:1.5px dashed #CBD5E1;border-radius:14px;padding:12px;font-size:13px;color:#1E293B;line-height:1.7">' + esc(previewText()) + '</div>'
+      + '<button id="manualMembersDone" style="width:100%;margin-top:14px;background:' + C + ';color:#fff;border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:800;cursor:pointer">ঠিক আছে (' + bn(selCount) + ' জন সিলেক্ট হয়েছে)</button>'
+      + '</div></div></div>';
+    root.innerHTML = S.view === 'members' ? membersHtml : mainHtml;
     bind();
+    root.scrollTop = keepScroll === false ? 0 : prevScroll;
   }
   function bind() {
-    root.querySelector('#manualBack').onclick = close;
+    var back = root.querySelector('#manualBack');
+    if (back) back.onclick = close;
+    var pick = root.querySelector('#manualPickMembers');
+    if (pick) pick.onclick = function () { S.view = 'members'; render(false); };
+    var membersBack = root.querySelector('#manualMembersBack');
+    if (membersBack) membersBack.onclick = function () { S.view = 'main'; render(false); };
+    var membersDone = root.querySelector('#manualMembersDone');
+    if (membersDone) membersDone.onclick = function () { S.view = 'main'; render(false); };
     root.querySelectorAll('[data-channel]').forEach(function (b) {
       b.onclick = function () {
         S.channel = b.getAttribute('data-channel');
@@ -191,15 +217,18 @@
       };
     });
     var search = root.querySelector('#manualSearch');
-    search.oninput = function () {
+    if (search) search.oninput = function () {
       S.search = search.value;
       var pos = search.selectionStart;
       render();
       var again = root.querySelector('#manualSearch');
-      again.focus();
-      try { again.setSelectionRange(pos, pos); } catch (e) {}
+      if (again) {
+        again.focus();
+        try { again.setSelectionRange(pos, pos); } catch (e) {}
+      }
     };
-    root.querySelector('#manualAll').onclick = function () {
+    var all = root.querySelector('#manualAll');
+    if (all) all.onclick = function () {
       var list = members();
       var allOn = list.length && list.every(function (u) { return S.selected[u.id]; });
       list.forEach(function (u) { S.selected[u.id] = !allOn; });
@@ -209,7 +238,8 @@
     if (dateInput) dateInput.onchange = function () { S.date = dateInput.value; render(); };
     var timeInput = root.querySelector('#manualTime');
     if (timeInput) timeInput.onchange = function () { S.time = timeInput.value; render(); };
-    root.querySelector('#manualSend').onclick = confirmSend;
+    var send = root.querySelector('#manualSend');
+    if (send) send.onclick = confirmSend;
   }
   function confirmSend() {
     if (S.busy) return;
@@ -308,7 +338,8 @@
     });
   }
   function open() {
-    if (root) { root.style.display = 'block'; render(); return; }
+    S.view = 'main';
+    if (root) { root.style.display = 'block'; render(false); return; }
     root = document.createElement('div');
     root.id = 'manualSmsCallPage';
     root.style.cssText = 'position:fixed;inset:0;z-index:9000;overflow-y:auto;background:#F2F8F4';
