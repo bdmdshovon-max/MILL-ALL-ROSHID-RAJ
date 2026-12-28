@@ -1260,6 +1260,10 @@ function emojiIconSvg() {
     '<circle cx="8.6" cy="10" r="1.35" fill="#fff"/><circle cx="15.4" cy="10" r="1.35" fill="#fff"/>' +
     '<path d="M7.6 14.2a5.6 5.6 0 0 0 8.8 0" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>';
 }
+/* fix685: পাঠানোর আইকন — অফিসিয়াল Material send আকৃতি, তিনটা বাটনেই হুবহু একই SVG */
+function sendIconSvg() {
+  return '<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>';
+}
 function emojiPanelHtml() {
   if (!showEmojiPanel || rec) return '';
   var btns = SEND_EMOJIS.map(function (e) {
@@ -1297,7 +1301,7 @@ function inputBarHtml() {
       '<span id="gc-rec-wave" style="flex:1;line-height:1;white-space:nowrap;overflow:hidden">' + waveBars(rec.peaks, '#94A3B8', '#D7DEE6', (preview && rec.audio && rec.audio.duration && !rec.audio.paused) ? rec.audio.currentTime / rec.audio.duration : 1) + '</span>' +
       '<span id="gc-rec-time" style="flex:none;font-size:13px;font-weight:800;color:#059669">' + recTime + '</span></div>' +
       '<span style="position:relative;flex:none;width:42px;display:flex;justify-content:center' + dimBtn + '">' +
-      '<button type="button" aria-label="পাঠান" onclick="GROUPCHAT.sendRec()" style="width:42px;height:42px;border-radius:50%;border:none;background:#059669;color:#fff;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(5,150,105,.4);-webkit-tap-highlight-color:transparent"><svg width="19" height="19" viewBox="0 0 24 24" fill="#fff"><path d="M22 2L11 13.2 9.8 21l-2.6-5.6L2 12.8z"/></svg></button>' +
+      '<button type="button" aria-label="পাঠান" onclick="GROUPCHAT.sendRec()" style="width:42px;height:42px;border-radius:50%;border:none;background:#059669;color:#fff;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(5,150,105,.4);-webkit-tap-highlight-color:transparent">' + sendIconSvg() + '</button>' +
       sideLbl('পাঠান', '#059669') + '</span>' +
       '</div>' +
       (preview
@@ -1316,7 +1320,7 @@ function inputBarHtml() {
     'oninput="GROUPCHAT.setDraft(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();GROUPCHAT.send();}" ' +
     'style="flex:1;min-width:0;width:100%;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:999px;padding:11px 42px 11px 17px;font-size:14px;outline:none;font-family:inherit">' +
     '<button type="button" id="gc-emoji-btn" aria-label="ইমোজি পাঠান" onclick="GROUPCHAT.toggleEmojiPanel()" style="position:absolute;right:5px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:none;background:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent">' + emojiIconSvg() + '</button></span>' +
-    '<button type="button" onclick="GROUPCHAT.send()" aria-label="পাঠান" style="width:46px;height:46px;border-radius:50%;background:#059669;color:#fff;border:none;font-size:18px;cursor:pointer;flex-shrink:0;box-shadow:0 3px 10px rgba(5,150,105,.4)">➤</button>' +
+    '<button type="button" onclick="GROUPCHAT.send()" aria-label="পাঠান" style="width:42px;height:42px;border-radius:50%;background:#059669;color:#fff;border:none;cursor:pointer;flex-shrink:0;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(5,150,105,.4);-webkit-tap-highlight-color:transparent">' + sendIconSvg() + '</button>' +
     '</div>';
 }
 function lockOverlayHtml() { return ''; } /* fix681: লক নেই */
@@ -2342,7 +2346,7 @@ function paint() {
       '<div style="flex:1;min-height:0;position:relative;overflow:hidden;background-color:#F2F8F4">' + fake + card + '</div>' +
       '<div aria-hidden="true" style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0;filter:blur(4px);opacity:.8;pointer-events:none">' +
       '<div style="flex:1;border:1.5px solid #CBD5E1;border-radius:999px;padding:11px 17px;font-size:14px;color:#94A3B8">মেসেজ লিখুন…</div>' +
-      '<div style="width:46px;height:46px;border-radius:50%;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">➤</div>' +
+      '<div style="width:42px;height:42px;border-radius:50%;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + sendIconSvg() + '</div>' +
       '</div></div>';
     if (shellMode === 'off' && root.__gcHtml === offHtml) { paintDirty = false; return; }
     shellMode = 'off'; rendered = {}; headerSig = null; popupSig = null; typingSig = null;
