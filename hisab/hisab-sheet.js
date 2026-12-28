@@ -468,15 +468,15 @@ var MH_CSS='.mh-sheet{font-family:"PdfBangla","AdorshoDigits","Hind Siliguri",sa
 +'.mh-sheet *{box-sizing:border-box}.mh-ash{background:#E5E7EB;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
 +'.mh-lash{background:#F1F5F9;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
 +'.mh-h1{text-align:center;font-size:24px;font-weight:800;line-height:30px}'
-+'.mh-hrow{display:flex;align-items:center;margin-top:8px}'
++'.mh-hrow{display:flex;align-items:center;margin-top:8px;position:relative}'
 +'.mh-hbox{display:flex;border:1px solid #333;border-radius:9px;overflow:hidden;height:24px;font-size:12.5px;background:#fff}'
 +'.mh-hbox .lb{background:#E5E7EB;flex:none;display:flex;align-items:center;justify-content:center;padding-top:3px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
 +'.mh-hbox .vl{flex:1;display:flex;align-items:center;justify-content:center;padding-top:3px;white-space:nowrap;overflow:hidden}'
-+'.mh-sub{width:440px;height:24px;margin:0 auto;border:1px solid #333;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12.5px;background:#fff;padding-top:3px}'
++'.mh-sub{position:absolute;left:50%;top:0;transform:translateX(-50%);width:302px;height:24px;margin:0;border:1px solid #333;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12.5px;background:#fff;padding-top:3px}'
 +'.mh-pageno{margin-left:auto;width:150px;height:24px;border:1px solid #333;border-radius:9px;display:flex;overflow:hidden;font-size:11px;background:#fff}'
 +'.mh-pageno .lb{background:#E5E7EB;flex:1;display:flex;align-items:center;justify-content:center;padding-top:2px;print-color-adjust:exact;-webkit-print-color-adjust:exact}'
 +'.mh-pageno .vl{width:52px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;padding-top:2px}'
-+'.mh-bc{position:absolute;top:16px;right:176px;width:150px;text-align:center}.mh-bc .code{font-size:10px;line-height:12px;letter-spacing:.5px}'
++'.mh-bc{position:absolute;top:24px;right:176px;width:150px;text-align:center}.mh-bc .code{font-size:10px;line-height:12px;letter-spacing:.5px}'
 +'.mh-info{display:flex;gap:12px;margin-top:12px}'
 +'.mh-mem{width:348px;height:116px;border:1px solid #333;border-radius:10px;overflow:hidden;display:flex;background:#fff}'
 +'.mh-serial{width:64px;flex:none;display:flex;flex-direction:column;border-right:1px solid #D1D5DB}'
@@ -741,15 +741,15 @@ function mhDraw(u,date,pageNo,bcImg){
  function fillRect(rx,ry,rw,rh,color){x.fillStyle=color;x.fillRect(rx,ry,rw,rh)}
  function line(x1,y1,x2,y2,color){x.lineWidth=1;x.strokeStyle=color||'#333';x.beginPath();x.moveTo(x1,y1+.5);x.lineTo(x2,y2+.5);x.stroke()}
  var mess=(B.state&&B.state.messName)||'আল-রশিদ ছাত্রাবাস';
- if(bcImg&&!u.__blankSerial)x.drawImage(bcImg,1123-176-150,16,150,24);
- if(!u.__blankSerial)txt(r.code,1123-176-75,16+24+6,400,10);
+ if(bcImg&&!u.__blankSerial)x.drawImage(bcImg,1123-176-150,24,150,24);
+ if(!u.__blankSerial)txt(r.code,1123-176-75,24+24+6,400,10);
  txt(mess+', মালোপাড়া, রাজশাহী',561.5,15+15,800,24);
  var y=15+30+8;
  box(15,y,300,24,9,'#fff');
  clipBox(15,y,300,24,9,function(){fillRect(15,y,58,24,'#E5E7EB')});
  txt('হিসাব',15+29,y+12,400,12.5);
  txt('01/'+pad(r.m+1)+'/'+r.y+' থেকে '+pad(r.last)+'/'+pad(r.m+1)+'/'+r.y,15+58+(300-58)/2,y+12,400,12.5);
- box(341.5,y,440,24,9,'#fff');
+ box(410.5,y,302,24,9,'#fff');
  txt('মিলের সর্বমোট হিসাব || '+MONTHS[r.m]+'-'+bn(r.y),561.5,y+12,400,12.5);
  box(958,y,150,24,9,'#fff');
  clipBox(958,y,150,24,9,function(){fillRect(958,y,98,24,'#E5E7EB')});
