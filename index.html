@@ -5066,6 +5066,7 @@ width: 2rem;
         subAdminGrant: null,
         panelMode: 'admin', adminViewKind: 'main',
         blockedUsers: [],
+        deletedMembers: [], purgedTotalsByMonth: {}, purgedMealCountsByMonth: {},
         userLicenses: [],
         ownerMessages: [],
         monthsIndex: [],
@@ -5480,7 +5481,7 @@ width: 2rem;
     let lastSetSheetPassword = '';
     let lastSetAdminPassword = '';
 
-    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d'];
+    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'deletedMembers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d'];
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections', 'smsLogs'];
 
     const MONTH_STATS_KEY = STORAGE_KEY + '_monthstats';
@@ -5574,6 +5575,7 @@ width: 2rem;
     }
     function buildSharedPayload() {
         const p = sharedPayloadFromObject(state);
+        try{const _purged=new Set((p.deletedMembers||[]).filter(e=>e&&e.id&&e.purgedAt).map(e=>e.id));if(_purged.size&&Array.isArray(p.users))p.users=p.users.filter(u=>!(u&&_purged.has(u.id)));}catch(e){}
 
         const _knownHash = knownMealSheetPasswordHash();
         if (_knownHash) p.mealSheetPasswordHash = _knownHash;
@@ -5607,7 +5609,8 @@ width: 2rem;
     }
 
     function deletedIdSet(){const set=new Set();for(let i=0;i<arguments.length;i++){const a=arguments[i];if(Array.isArray(a))a.forEach(id=>{if(id)set.add(String(id));});}return set;}
-    function stripDeletedFromMonth(o,set){if(!o||!set||!set.size)return o;MONTH_FIELDS.forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].filter(it=>!(it&&it.id&&set.has(String(it.id))));});['fines','otherBills'].forEach(k=>{(o[k]||[]).forEach(r=>{if(r&&Array.isArray(r.memberIds))r.memberIds=r.memberIds.filter(uid=>!set.has(r.id+'|'+uid));});});return o;}
+    function stripDeletedFromMonth(o,set){if(!o||!set||!set.size)return o;MONTH_FIELDS.forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].filter(it=>!(it&&it.id&&set.has(String(it.id))));});['fines','otherBills'].forEach(k=>{(o[k]||[]).forEach(r=>{if(r&&Array.isArray(r.memberIds))r.memberIds=r.memberIds.filter(uid=>!set.has(r.id+'|'+uid));});});set.forEach(id=>{if(String(id).indexOf('member:')!==0)return;const uid=String(id).slice(7);(o.meals||[]).forEach(m=>{if(m.records)delete m.records[uid];if(m.guestRecords)delete m.guestRecords[uid];});['transactions','bazarSchedule','dailyBazarLogs','foodQualityVotes','mealCollections','memberMealChoices','correctionNotices','smsLogs'].forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].filter(it=>!(it&&it.userId===uid));});['otherBills','fines'].forEach(k=>{(o[k]||[]).forEach(r=>{if(r&&Array.isArray(r.memberIds))r.memberIds=r.memberIds.filter(x=>x!==uid);if(r&&r.memberAmounts)delete r.memberAmounts[uid];});});});return o;}
+    function purgedMemberIdSet(){const set=new Set();(state.deletedMembers||[]).forEach(e=>{if(e&&e.id&&e.purgedAt)set.add(e.id);});return set;}
     function markDeletedIds(ids,year,month){try{const key=monthKey(year===undefined?state.selectedYear:year,month===undefined?state.selectedMonth:month);if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={};const cur=new Set(state.deletedIdsByMonth[key]||[]);(ids||[]).forEach(id=>{if(id)cur.add(String(id));});state.deletedIdsByMonth[key]=Array.from(cur);}catch(e){}}
     function buildMonthPayload(year, month) {
         const key = monthKey(year, month);
@@ -5674,6 +5677,9 @@ width: 2rem;
         else if (monthCache[_hidKey] && monthCache[_hidKey].ledgerHiddenAll === true) _ledHidden = true;
         else if (base && base.ledgerHiddenAll === true) _ledHidden = true;
         if (_ledHidden) out.ledgerHiddenAll = true;
+        const _pt=(state.purgedTotalsByMonth&&state.purgedTotalsByMonth[key])||(monthCache[key]&&monthCache[key].purgedTotals)||(base&&base.purgedTotals);if(_pt)out.purgedTotals=_pt;
+        const _pmc=(state.purgedMealCountsByMonth&&state.purgedMealCountsByMonth[key])||(monthCache[key]&&monthCache[key].purgedMealCounts)||(base&&base.purgedMealCounts);if(_pmc)out.purgedMealCounts=_pmc;
+        const _pf=(monthCache[key]&&monthCache[key].purgedFor)||(base&&base.purgedFor);if(Array.isArray(_pf)&&_pf.length)out.purgedFor=_pf.slice();
         const _delSet=deletedIdSet(base&&base.deletedIds,state.deletedIdsByMonth&&state.deletedIdsByMonth[key],monthCache[key]&&monthCache[key].deletedIds,out.deletedIds);
         if((isSelected||monthCache[key])&&lastCloudJsonByDoc[key]){try{const _cloud=JSON.parse(lastCloudJsonByDoc[key]);( _cloud.deletedIds||[]).forEach(id=>_delSet.add(String(id)));['fines','otherBills'].forEach(k=>{(_cloud[k]||[]).forEach(cr=>{const lr=(out[k]||[]).find(r=>r&&r.id===cr.id);if(lr)(cr.memberIds||[]).forEach(uid=>{if(!(lr.memberIds||[]).includes(uid))_delSet.add(cr.id+'|'+uid);});});});}catch(e){}}
         try{(out.otherBills||[]).filter(b=>b&&(b.kind==='gas'||(b.title||'').indexOf('গ্যাস')!==-1)).forEach(b=>{(out.transactions||[]).forEach(tx=>{if(tx&&tx.type==='other_bill'&&tx.date===b.date&&(tx.description||'').indexOf('গ্যাস')!==-1&&!(b.memberIds||[]).includes(tx.userId)&&!_delSet.has(b.id+'|'+tx.userId)&&!_delSet.has(tx.id)){b.memberIds=b.memberIds||[];b.memberIds.push(tx.userId);if(Math.abs(Number(tx.amount)||0)!==Number(b.amount)){b.memberAmounts=b.memberAmounts||{};b.memberAmounts[tx.userId]=Math.abs(Number(tx.amount)||0);}}});});}catch(e){}
@@ -6673,6 +6679,7 @@ width: 2rem;
             (cloudPayload.users || []).forEach(u => { if (u && u.id) cloudFcmTokensById[u.id] = normalizeFcmTokens(u.fcmTokens); });
             let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload,
             ['users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'emergencyContacts', 'dismissedNotifications']);
+            try{const _dm={};(localPayload.deletedMembers||[]).concat(cloudPayload.deletedMembers||[]).forEach(e=>{if(!e||!e.id)return;const cur=_dm[e.id];if(!cur||(e.purgedAt&&!cur.purgedAt)||(e.aggregatedAt&&!cur.aggregatedAt))_dm[e.id]={...cur,...e};});const _dmArr=Object.values(_dm);if(JSON.stringify(_dmArr)!==JSON.stringify(cloudPayload.deletedMembers||[])){cloudPayload.deletedMembers=_dmArr;changed=true;}const _purged=new Set(_dmArr.filter(e=>e.purgedAt).map(e=>e.id));if(_purged.size){const _bu=cloudPayload.users.length;cloudPayload.users=cloudPayload.users.filter(u=>!(u&&_purged.has(u.id)));if(cloudPayload.users.length!==_bu)changed=true;}_dmArr.forEach(e=>{if(e.purgedAt)return;const u=cloudPayload.users.find(x=>x&&x.id===e.id);if(u&&u.status!=='deleted'){u.status='deleted';u.deletedAt=e.deletedAt;u.purgeAt=e.purgeAt;changed=true;}});}catch(e){}
             if (mergeFcmTokensIntoUsers(cloudPayload, localPayload, cloudFcmTokensById)) changed = true;
             const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || []));
             if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
@@ -10026,7 +10033,10 @@ width: 2rem;
 
         const _ledHidden = false;
         if (_ledHidden && !(parsed && parsed.ledgerHiddenAll === true)) assignMonthExtrasMerged = true;
-        monthCache[key] = { ...finalArrs, hiddenLedgerTxIdsByUser: _hidMap, ledgerHiddenAll: _ledHidden, deletedIds: Array.from(_delSetA) }; if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={}; state.deletedIdsByMonth[key]=Array.from(_delSetA);
+        monthCache[key] = { ...finalArrs, hiddenLedgerTxIdsByUser: _hidMap, ledgerHiddenAll: _ledHidden, deletedIds: Array.from(_delSetA) };
+        if(parsed&&parsed.purgedTotals){monthCache[key].purgedTotals=parsed.purgedTotals;if(!state.purgedTotalsByMonth)state.purgedTotalsByMonth={};state.purgedTotalsByMonth[key]=parsed.purgedTotals;}
+        if(parsed&&parsed.purgedMealCounts){monthCache[key].purgedMealCounts=parsed.purgedMealCounts;if(!state.purgedMealCountsByMonth)state.purgedMealCountsByMonth={};state.purgedMealCountsByMonth[key]=parsed.purgedMealCounts;}
+        if(parsed&&Array.isArray(parsed.purgedFor))monthCache[key].purgedFor=parsed.purgedFor.slice(); if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={}; state.deletedIdsByMonth[key]=Array.from(_delSetA);
         updateMonthStatsCache(year, month, finalArrs);
         try { localStorage.setItem(monthLocalKey(key), JSON.stringify({ updateTime: (parsed && parsed.updateTime) || Date.now(), ...finalArrs, hiddenLedgerTxIdsByUser: _hidMap, ledgerHiddenAll: _ledHidden })); } catch (e) {   }
         if (assignMonthExtrasMerged) {
@@ -10563,6 +10573,11 @@ width: 2rem;
 
             saveMyRequest(user);
             showToast('আপনার রেজিস্ট্রেশন এখনো অ্যাডমিন অ্যাপ্রুভ করেননি। নিচে আপনার আবেদনটি পেন্ডিং অবস্থায় দেখা যাচ্ছে — অনুগ্রহ করে অপেক্ষা করুন।', 'info');
+            render();
+            return;
+        }
+        if (user.status === 'deleted') {
+            showToast('আপনার আইডি বন্ধ করা হয়েছে। মেইন অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error');
             render();
             return;
         }
@@ -11491,27 +11506,35 @@ width: 2rem;
             return loadMonthDoc(y, m).then(() => k).catch(() => k);
         }));
     }
+    function addMonthsMs649(ms, months) {
+        const d = new Date(ms); const day = d.getDate();
+        d.setDate(1); d.setMonth(d.getMonth() + months);
+        const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        d.setDate(Math.min(day, last)); return d.getTime();
+    }
+    // fix649: ডিলিট করলেই তালিকা/লগইন বন্ধ; হিসাব ভিতরে ৩ মাস থেকে
     function deleteMember(userId) {
         if (!canDeleteMembers(getCurrentUser())) {
             showToast('দুঃখিত, মেম্বার ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
         }
         const u = getUserById(userId);
-        if (!u || u.role === 'admin') return;
+        if (!u || u.role === 'admin' || u.status === 'deleted') return;
+        const bal = getDerivedBalance(userId, null, null);
+        const balNote = bal !== 0 ? ` তার বর্তমান ব্যালেন্স ৳${Math.abs(bal)} ${bal < 0 ? 'বাকি' : 'জমা'} আছে — হিসাব পরিশোধ করে ডিলিট করুন।` : '';
         openConfirmModal(
             'মেম্বার ডিলিট করবেন?',
-            `${u.name} (${u.mobile})-কে মেম্বার তালিকা থেকে স্থায়ীভাবে মুছে ফেলা হবে। তার লগইন বন্ধ হয়ে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+            `${u.name} (${u.mobile}) মেম্বার তালিকা থেকে সরে যাবেন, তার লগইন বন্ধ হয়ে যাবে। তার হিসাব ভিতরে ৩ মাস থাকবে, তারপর স্থায়ীভাবে মুছে যাবে।${balNote} এই কাজটি আর ফেরানো যাবে না।`,
             'হ্যাঁ, ডিলিট করুন',
             'bg-rose-600 hover:bg-rose-700',
             () => {
-            state.users = state.users.filter(item => item.id !== userId);
-
-            const affectedMonthKeys = new Set([monthKey(state.selectedYear, state.selectedMonth)]);
-            scrubMemberFromArrays(state, userId);
-            Object.keys(monthCache).forEach(k => {
-                if (scrubMemberFromArrays(monthCache[k], userId)) affectedMonthKeys.add(k);
-            });
-
+            const now = Date.now();
+            u.status = 'deleted'; u.deletedAt = now; u.purgeAt = addMonthsMs649(now, 3);
+            delete u.subAdminMonths; u.isMasterAdmin = false; u.fcmTokens = [];
+            if (!Array.isArray(state.deletedMembers)) state.deletedMembers = [];
+            if (!state.deletedMembers.some(e => e && e.id === userId)) {
+                state.deletedMembers.push({ id: userId, deletedAt: now, purgeAt: u.purgeAt, serialNo: u.serialNo || '' });
+            }
             state.blockedUsers = (state.blockedUsers || []).filter(b => b && b.userId !== userId);
             state.userLicenses = (state.userLicenses || []).filter(l => l && l.userId !== userId);
             state.ownerMessages = (state.ownerMessages || []).filter(m => m && m.userId !== userId);
@@ -11523,16 +11546,19 @@ width: 2rem;
             });
             if (state.billDraft.memberToggles) delete state.billDraft.memberToggles[userId];
             if (state.fineDraft.memberToggles) delete state.fineDraft.memberToggles[userId];
-            saveData({ months: Array.from(affectedMonthKeys), shared: true });
-            ensureAllMonthsLoaded().then(loadedKeys => {
-                const more = [];
-                (loadedKeys || []).forEach(key => {
-    if (affectedMonthKeys.has(key)) return;
-    if (scrubMemberFromArrays(monthCache[key], userId)) more.push(key);
-                });
-                if (more.length > 0) saveData({ months: more, shared: false });
-            });
-            showToast(`${u.name}-কে মেম্বার তালিকা থেকে ডিলিট করা হয়েছে।`, 'info');
+            const today = getTodayStr();
+            const affected = new Set();
+            const scrubFuture = (A, key) => {
+                const b1 = (A.bazarSchedule || []).length;
+                A.bazarSchedule = (A.bazarSchedule || []).filter(b => !(b.userId === userId && b.date >= today));
+                const b2 = (A.memberMealChoices || []).length;
+                A.memberMealChoices = (A.memberMealChoices || []).filter(c => !(c.userId === userId && c.date >= today));
+                if (A.bazarSchedule.length !== b1 || A.memberMealChoices.length !== b2) affected.add(key);
+            };
+            scrubFuture(state, monthKey(state.selectedYear, state.selectedMonth));
+            Object.keys(monthCache).forEach(k => scrubFuture(monthCache[k], k));
+            saveData({ months: Array.from(affected), shared: true });
+            showToast(`${u.name}-কে ডিলিট করা হয়েছে। ৩ মাস পর তার হিসাব স্থায়ীভাবে মুছে যাবে।`, 'info');
             render();
             }
         );
@@ -12330,8 +12356,6 @@ width: 2rem;
         const meta = {
             sub: { label: 'সাব-অ্যাডমিন প্যানেলে যান', bg: '#7C3AED', ring: '#EDE9FE', icon: ICONS.shield, fn: 'togglePanelMode', args: ' data-args-click="s:sub"' },
             main: { label: 'মেইন অ্যাডমিন প্যানেলে যান', bg: '#B45309', ring: '#FEF3C7', icon: ICONS.shield, fn: 'togglePanelMode', args: ' data-args-click="s:main"' },
-            // No-arg delegated handlers receive the click event, so the member
-            // button uses menuGoMemberView (which calls togglePanelMode()).
             member: { label: 'মেম্বার প্যানেলে যান', bg: '#059669', ring: '#D1FAE5', icon: ICONS.users, fn: 'menuGoMemberView', args: '' }
         };
         return targets.map(kind => {
@@ -13614,6 +13638,7 @@ width: 2rem;
             if (v) total[sk] += v;
             });
         });
+        try{const _pmc=state.purgedMealCountsByMonth&&state.purgedMealCountsByMonth[dateStr.slice(0,7)];const _day=_pmc&&_pmc[dateStr];if(_day)MEAL_PDF_SLOTS.forEach(sk=>{total[sk]+=Number(_day[sk])||0;});}catch(e){}
         const rec = getExtraMealRecord(dateStr);
         const extra = {
             lunch: sanitizeExtraMealCount(rec ? rec.lunch : 0),
@@ -13805,7 +13830,7 @@ width: 2rem;
 function menuGoPdfHub() { sideMenuOpen = false; setActiveTab('pdfhub'); }
 function pdfHubGoMeal() { openMealPdfSheet(getTodayStr(), 'pdfhub'); }
 function pdfHubGoBazar() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarPdfReturn = 'hub'; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); loadBazarListModule(); setActiveTab('bazarlistpdf'); }
-function loadHisabModule(){loadBazarListModule();if(window.HISABSHEET||window.__hsLoading)return;window.__hsLoading=1;window.__HS={get state(){return state;},render:render,esc:escapeHtml,barcode:idCardBarcodeSvg,today:getTodayStr,toast:showToast,ensureMonth:ensureCollectMonthLoaded,canDate:d=>!subAdminDateBlocked(d,1),safeDate:d=>subAdminDateBlocked(d,1)?getDefaultDateForMonth(state.selectedYear,state.selectedMonth):d,goTab:t=>setActiveTab(t),sheetTab:t=>setSheetTab(t),decode:decodeBarcodeFromVideo,members:()=>sortMembersBySerial(getApprovedMembers()),serial:getMemberSerial,summary:getMemberMonthSummary,slice:monthArraysOrEmpty,logo:()=>renderMessLogo('w-12 h-12','rounded-2xl'),idcode:memberIdCardCode};const sc=document.createElement('script');sc.src='hisab/hisab-sheet.js?v=644';sc.onload=()=>{window.__hsLoading=0;render();};sc.onerror=()=>{window.__hsLoading=0;showToast('হিসাব শিট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};document.head.appendChild(sc);}
+function loadHisabModule(){loadBazarListModule();if(window.HISABSHEET||window.__hsLoading)return;window.__hsLoading=1;window.__HS={get state(){return state;},render:render,esc:escapeHtml,barcode:idCardBarcodeSvg,today:getTodayStr,toast:showToast,ensureMonth:ensureCollectMonthLoaded,canDate:d=>!subAdminDateBlocked(d,1),safeDate:d=>subAdminDateBlocked(d,1)?getDefaultDateForMonth(state.selectedYear,state.selectedMonth):d,goTab:t=>setActiveTab(t),sheetTab:t=>setSheetTab(t),decode:decodeBarcodeFromVideo,members:()=>sortMembersBySerial(getApprovedMembers()),serial:getMemberSerial,summary:getMemberMonthSummary,slice:monthArraysOrEmpty,logo:()=>renderMessLogo('w-12 h-12','rounded-2xl'),idcode:memberIdCardCode};const sc=document.createElement('script');sc.src='hisab/hisab-sheet.js?v=649';sc.onload=()=>{window.__hsLoading=0;render();};sc.onerror=()=>{window.__hsLoading=0;showToast('হিসাব শিট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};document.head.appendChild(sc);}
 function pdfHubGoHisab(){sideMenuOpen=false;state.hisabReturn='hub';if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getDefaultDateForMonth(state.selectedYear,state.selectedMonth);loadHisabModule();setActiveTab('hisabpdf');}
 function menuGoHisabPdf(){sideMenuOpen=false;state.hisabReturn='home';if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getTodayStr();loadHisabModule();setActiveTab('hisabpdf');}
 function pdfHubGoMember(){sideMenuOpen=false;if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getDefaultDateForMonth(state.selectedYear,state.selectedMonth);loadHisabModule();setActiveTab('memberhisabpdf');} function renderHisabTab(link,scan,member){if(!window.HISABSHEET){loadHisabModule();return '<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">হিসাব শিট লোড হচ্ছে…</div>';}return scan?window.HISABSHEET.renderScanPage(link):member?window.HISABSHEET.renderMemberPage(link):window.HISABSHEET.renderPage(link,state.hisabReturn);}
@@ -17230,12 +17255,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                     </div>
                 </div>`;
     }
-    // কার্ডের মাপ হুবহু ATM/CR80: 85.60mm × 53.98mm (অনুপাত 85.6/53.98),
-    // প্রিভিউ/PNG/প্রিন্ট/PDF সব জায়গায় একই অনুপাত, ছোট-বড় নয়।
-    // বারকোড: Code 128 (subset B), বাইরের লাইব্রেরি ছাড়া নিজস্ব এনকোডার।
-    // যেমন AR-110-05-K7X2। হ্যাশ থাকায় পরে অন্য মেম্বার একই রুম+সিরিয়াল
-    // পেলেও পুরনো কার্ড তার সঙ্গে মিলবে না। রুম/সিরিয়াল বদলালে নতুন
-    // কার্ড ডাউনলোড করতে হবে (পুরনো কার্ড আর মিলবে না)।
     const CODE128_PATTERNS = ('212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 ' +
         '221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 ' +
         '221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 ' +
@@ -17325,7 +17344,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             '</div>' +
             '<div style="position:absolute;top:14.4cqw;left:0;right:0;height:0.6cqw;background:#045C54"></div>';
     }
-    // খাড়া বারকোড: একই Code128, ৯০° ঘোরানো, quiet zoneসহ।
     function idCardBarcodeVerticalSvg(code) {
         const modules = code128Modules(code);
         const quiet = 10;
@@ -17408,8 +17426,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             '<div style="position:absolute;top:57.6cqw;left:0;right:0;text-align:center;font-weight:700;font-size:3.14cqw;color:#FFFFFF;line-height:1.3">যোগাযোগ: 09606-159595</div>' +
         '</div>';
     }
-    // অ্যাডমিন আইডি কার্ড (fix449): লিস্টে ছোট মেম্বার বক্স + একটাই
-    // 'আইডি কার্ড' বাটন; ক্লিক করলে ওই মেম্বারের কার্ড ইন্টারফেস।
     let idCardDetailUserId = null;
     let idCardListScrollY = 0;
     let idCardListSearchQ = '';
@@ -17503,9 +17519,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                     </div>
                 </div>`;
     }
-    // মেম্বার প্যানেল: শুধু নিজের আইডি কার্ড (fix446)।
-    // কার্ড সবসময় লগইন করা মেম্বারের নিজের — অন্য কারো কার্ড এখানে
-    // দেখা/ডাউনলোডের কোনো পথ নেই (পিকার/সার্চ নেই)।
     function renderMemberIdCard() {
         const me = getCurrentUser();
         const mine = me ? getApprovedMembers().find(u => u.id === me.id) : null;
@@ -17561,7 +17574,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         }
         return s;
     }
-    // ক্যানভাসে নমুনার (1020×643) মাপেই আঁকা হয়, তারপর ATM অনুপাতে স্কেল।
     function idCardCanvasGraphics(ctx, y0) {
         ctx.save();
         ctx.fillStyle = '#F0FDFA';
@@ -17655,10 +17667,8 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 5; ctx.stroke();
             ctx.restore();
         };
-        // সামনের দিক
         drawSide(0, () => {
             idCardCanvasHeadline(ctx, 0, mess, sub);
-            // ছবি (একটাই বর্ডার, লেখার ব্লকের মাঝখানে)
             const px = 64, py = 228, pw = 220, ph = 260;
             idCardRoundRect(ctx, px, py, pw, ph, 22);
             ctx.fillStyle = '#CCFBF1'; ctx.fill();
@@ -17676,7 +17686,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             }
             idCardRoundRect(ctx, px, py, pw, ph, 22);
             ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 5; ctx.stroke();
-            // নাম (শুধু নাম বোল্ড)
             ctx.textAlign = 'left';
             ctx.fillStyle = '#0A1940';
             idCardFitFont(ctx, user.name || '', '700', 58, 520);
@@ -17684,7 +17693,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             ctx.fillStyle = '#0D9488';
             ctx.fillRect(330, 300, 240, 6);
             ctx.beginPath(); ctx.arc(585, 303, 7, 0, Math.PI * 2); ctx.fill();
-            // তথ্যের বক্স, ফোঁটা এক লাইনে, মান বোল্ড নয়
             const rows = [['আইডি', code],
                 ['মোবাইল', mobile],
                 ['জয়েন', idCardJoinDate(user)]];
@@ -17708,7 +17716,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                 ctx.fillText(r[1], 550, ry + 32);
             }
             });
-            // খাড়া বারকোড ডান পাশে
             idCardRoundRect(ctx, 880, 230, 96, 343, 16);
             ctx.fillStyle = '#FFFFFF'; ctx.fill();
             ctx.strokeStyle = '#0D9488'; ctx.lineWidth = 3; ctx.stroke();
@@ -17725,7 +17732,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             ctx.fillStyle = '#FFFFFF';
             ctx.fillText('মেম্বার আইডি কার্ড', 85, 586);
         });
-        // পেছনের দিক
         drawSide(H + GAP, () => {
             idCardCanvasHeadline(ctx, 0, 'মেম্বার আইডি কার্ড', mess + ', ' + sub, true);
             ctx.textAlign = 'center';
@@ -17821,10 +17827,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
     function doPrintIdCards() {
         if (typeof window !== 'undefined' && window.print) window.print();
     }
-    // আসল PDF বানানো: কার্ড হুবহু ATM/CR80
-    // 85.60mm × 53.98mm = 242.65pt × 153.01pt, চারপাশে 5mm (14.17pt)
-    // সাদা ফাঁকা মার্জিন (fix457), পেজ 270.99pt × 181.35pt।
-    // সামনের দিক ১ম পেজ, পেছনের দিক ২য় পেজ।
     function idCardPdfBytes(jpegs) {
         const enc = new TextEncoder();
         const parts = [];
@@ -17920,8 +17922,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         else start();
     }
 
-    // সবার কার্ড একসঙ্গে (fix449): PDF = প্রতি মেম্বার সামনে+পেছনে,
-    // প্রতিটি পেজ হুবহু ATM মাপ; ছবি = প্রতি মেম্বারের PNG এক ZIP ফাইলে।
     let idCardAllBusy = false;
     function idCardPhotoPromise(user) {
         return new Promise(resolve => {
@@ -17962,8 +17962,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }
 
-    // A4 শিট: 210×297mm পেজে ২ কলাম × ৫ সারি = ১০ কার্ড,
-    // প্রতিটি কার্ড হুবহু ATM 85.60×53.98mm (242.65×153.01pt)।
     const IDCARD_A4 = { w: 595.28, h: 841.89, cardW: 242.65, cardH: 153.01,
                 gapX: 14.17, gapY: 7.09 };
     IDCARD_A4.marginX = (IDCARD_A4.w - IDCARD_A4.cardW * 2 - IDCARD_A4.gapX) / 2;
@@ -17984,8 +17982,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             if (typeof body === 'function') body(); else push(body);
             push('\nendobj\n');
         };
-        // object layout: 1 catalog, 2 pages, then per page:
-        // page obj, content obj, then one image obj per card
         let nextObj = 3;
         const pageObjs = pages.map(pg => {
             const rec = { page: nextObj++, content: nextObj++, images: pg.map(() => nextObj++) };
@@ -18025,8 +18021,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         parts.forEach(b => { out.set(b, at); at += b.length; });
         return out;
     }
-    // এক ব্যাচের (সর্বোচ্চ ১০ জন) সামনে/পেছনে শিট আইটেম।
-    // পেছনের পেজে কলাম আয়না-ক্রমে (বাম↔ডান), যাতে দুই পাশে ছাপালে
     function idCardSheetItems(fronts, backs) {
         const items = [];
         fronts.forEach((jpeg, row) => {
@@ -18053,7 +18047,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             const fronts = [], backs = [];
             for (const u of members) {
             const photo = await idCardPhotoPromise(u);
-            // অর্ধেক স্কেলেও ~317dpi, ফাইল হালকা থাকে
             const sides = idCardSideJpegs(drawIdCardCanvas(u, photo), 0.5);
             fronts.push(sides[0]);
             backs.push(sides[1]);
@@ -18070,7 +18063,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         }
         idCardAllBusy = false;
     }
-    // ZIP (store, compression ছাড়া) — লাইব্রেরি ছাড়া নিজের বানানো
     function idCardZipBytes(files) {
         const table = idCardZipBytes._t || (idCardZipBytes._t = (() => {
             const t = new Uint32Array(256);
@@ -18128,8 +18120,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         showToast('সবার কার্ডের ছবি তৈরি হচ্ছে...', 'success');
         try {
             if (document.fonts && document.fonts.ready) await document.fonts.ready;
-            // PDF-এর মতোই A4 শিট ছবি: প্রতি শিটে ১০ কার্ড (২×৫),
-            // সামনের শিটের পর পেছনের শিট (কলাম আয়না-ক্রমে), ZIP-এ।
             const canvases = [];
             for (const u of members) {
             const photo = await idCardPhotoPromise(u);
@@ -18370,7 +18360,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         render();
     }
 
-    // ---- fix490: মিটিং ডেট + অ্যাপে ঢুকলেই বড় পপ-আপ ----
     function meetingIdFor(date, time, place) {
         let h = 5381; const t = date + '|' + time + '|' + place;
         for (let i = 0; i < t.length; i++) h = (((h << 5) + h + t.charCodeAt(i)) >>> 0);
@@ -18444,7 +18433,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         showToast('মিটিং ডেট মুছে ফেলা হয়েছে।', 'info');
         render();
     }
-    // fix496: ২১ নম্বর নমুনার 3D গাঢ় বেগুনি তিনজন মানুষের আইকন
     function meetingPeople3dSvg(size, uid) {
         return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" aria-hidden="true"><defs><radialGradient id="mp3h${uid}" cx="35%" cy="28%" r="80%"><stop offset="0%" stop-color="#E9D5FF"/><stop offset="45%" stop-color="#A855F7"/><stop offset="100%" stop-color="#6D28D9"/></radialGradient><linearGradient id="mp3b${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C084FC"/><stop offset="55%" stop-color="#7E22CE"/><stop offset="100%" stop-color="#581C87"/></linearGradient></defs><ellipse cx="50" cy="92" rx="34" ry="5" fill="#7E22CE" opacity="0.18"/><path d="M6 88c0-15 8-23 17-23s17 8 17 23z" fill="url(#mp3b${uid})"/><path d="M60 88c0-15 8-23 17-23s17 8 17 23z" fill="url(#mp3b${uid})"/><circle cx="23" cy="46" r="13" fill="url(#mp3h${uid})"/><circle cx="77" cy="46" r="13" fill="url(#mp3h${uid})"/><path d="M21 90c0-21 13-34 29-34s29 13 29 34z" fill="url(#mp3b${uid})"/><circle cx="50" cy="34" r="18" fill="url(#mp3h${uid})"/><ellipse cx="43" cy="26" rx="6" ry="4" fill="#FFFFFF" opacity="0.55" transform="rotate(-24 43 26)"/><ellipse cx="18" cy="40" rx="4" ry="2.6" fill="#FFFFFF" opacity="0.5" transform="rotate(-24 18 40)"/><ellipse cx="72" cy="40" rx="4" ry="2.6" fill="#FFFFFF" opacity="0.5" transform="rotate(-24 72 40)"/></svg>`;
     }
@@ -18493,9 +18481,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                     </div>
                 </div>`;
     }
-    // অ্যাপে প্রথম ঢুকলেই বড় পপ-আপ: জরুরি ঘোষণা / সারাদিনের মিল OFF /
-    // মিটিংয়ের দিন / মিটিং রিমাইন্ডার (২ ঘণ্টা আগে)। প্রতিটা একবারই
-    // দেখায় (ডিভাইসে মনে রাখা হয়), একটার পর একটা আসে।
     const ENTRY_POPUP_SEEN_KEY = 'mess_entry_popup_v1';
     let entryPopupQueue = [];
     let entryPopupShowing = false;
@@ -18622,7 +18607,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
     }
     setInterval(function () { const u = getCurrentUser(); if (u) maybeShowEntryPopups(u); }, 20000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { const u = getCurrentUser(); if (u) maybeShowEntryPopups(u); } });
-    // ---- fix491: মেম্বার ব্যালেন্স অ্যাড/মাইনাস ----
     let balanceAddMinusMode = 'add';
     let balanceAddMinusAmounts = {};
     let lastBamKey = '';
@@ -21212,9 +21196,6 @@ ${adminPanel ? '' : `
         if (isFine) {
             const { date, amount } = state.fineDraft;
             const isOther = (state.fineDraft.kind || 'fine') === 'other';
-            // রং পিন করা hex (2026-12-11, file D): নীল Tailwind
-            // ক্লাসগুলো কম্পাইল করা CSS-এ নেই বলে অন্যান্য মোড
-            // অদৃশ্য হতো — তাই এই পেজের সব রং inline style-এ পিন করা।
             const fc = isOther
             ? { text: 'color:#2563EB', on: 'background-color:#059669', off: 'background-color:#DC2626', card: 'border-color:#2563EB;background-color:#EFF6FF', btn: 'background-color:#2563EB' }
             : { text: 'color:#DC2626', on: 'background-color:#059669', off: 'background-color:#DC2626', card: 'border-color:#DC2626;background-color:#FEF2F2', btn: 'background-color:#DC2626' };
@@ -21532,7 +21513,7 @@ ${adminPanel ? '' : `
                                         ${viewerIsMain ? `
                                         <div class="flex flex-wrap gap-2">
                                             <button data-fn-click="askToggleMemberBlock" data-args-click="s:${u.id}" class="px-3.5 py-2 rounded-xl text-xs font-bold transition" style="background:#EAB308;color:#111827">আনব্লক করুন</button>
-                                            <button data-fn-click="deleteMember" data-args-click="s:${u.id}" class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition">${ICONS.trash} স্থায়ীভাবে ডিলিট</button>
+                                            <button data-fn-click="deleteMember" data-args-click="s:${u.id}" class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition">${ICONS.trash} মেম্বার ডিলিট</button>
                                         </div>` : ''}
                                     </div>
                                 `).join('')}
@@ -21542,11 +21523,6 @@ ${adminPanel ? '' : `
                 </div>
             `;
     }
-    // মেম্বার অনলাইন অবস্থা (শুধুমাত্র মেইন অ্যাডমিন দেখতে পাবেন):
-    // আলাদা Firestore ডকুমেন্ট messApp/presence-এ যায় (userId -> epoch
-    // ms ম্যাপ), merge দিয়ে শুধু নিজের ফিল্ডটাই বদলায় — মূল ডকুমেন্ট
-    // (messApp/main) প্রতি মিনিটে আবার সেভ হয় না। SDK না থাকলে বা
-    // মেইন অ্যাডমিন নিজে সংকেত পাঠান না এবং তালিকাতেও থাকেন না।
     const PRESENCE_ONLINE_MS = 150000; // শেষ সংকেত ১৫০ সেকেন্ডের মধ্যে হলে অনলাইন
     let presenceMap = null; // null = এখনো আনা হয়নি; {} = আনা হয়েছে, কেউ নেই
     let presenceLoadError = false;
@@ -21582,7 +21558,6 @@ ${adminPanel ? '' : `
     function stopPresenceHeartbeatTimer() {
         if (presenceHeartbeatTimer) { clearInterval(presenceHeartbeatTimer); presenceHeartbeatTimer = null; }
     }
-    // render() প্রতিবার ডাকে — লগইন/লগআউট/ব্যবহারকারী বদল নিজে থেকেই
     // ধরা পড়ে। পেজ পেছনে গেলে (hidden) টাইমার থামে, সামনে এলে
     // সাথে সাথে একবার পাঠিয়ে আবার ৬০ সেকেন্ডের টাইমার চালু হয়।
     function ensurePresenceHeartbeat() {
