@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট + ইনবক্স (fix676) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট + ইনবক্স (fix677) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -220,7 +220,7 @@ function cardExpired(x) {
   /* fix647: পপআপ কার্ডের মেয়াদ — সাধারণ ৪৮ ঘণ্টা, মিটিং কার্ড মিটিং+১ ঘণ্টা।
      সার্ভার মুছে ফেলে; ফোনেও ঠিক সময়ে লুকিয়ে যায়। মানুষের মেসেজ নয়। */
   if (!x || !x.ts) return false;
-  if (x.voice || x.photo) return Date.now() >= x.ts + 24 * 3600 * 1000; /* fix660/672: ভয়েস/ছবি ২৪ ঘণ্টা */
+  if (x.voice || x.photo || x.poll) return Date.now() >= x.ts + 24 * 3600 * 1000; /* fix660/672/677: ভয়েস/ছবি/ভোট ২৪ ঘণ্টা */
   if (!x.pop) return Date.now() >= x.ts + 60 * 24 * 3600 * 1000; /* fix673: লেখা মেসেজ ৬০ দিন (গ্রুপ+ইনবক্স) */
   if (x.pop.personal) return Date.now() >= x.ts + 12 * 3600 * 1000; /* fix674: ইনবক্সের ব্যক্তিগত কার্ড ১২ ঘণ্টা */
   var exp = x.ts + 48 * 3600 * 1000; /* fix650 */
@@ -236,7 +236,7 @@ function cardExpired(x) {
 }
 function cardExpiry(x) {
   if (!x || !x.ts) return 0;
-  if (x.voice || x.photo) return x.ts + 24 * 3600 * 1000; /* fix660/672 */
+  if (x.voice || x.photo || x.poll) return x.ts + 24 * 3600 * 1000; /* fix660/672/677 */
   if (!x.pop) return x.ts + 60 * 24 * 3600 * 1000; /* fix673 */
   if (x.pop.personal) return x.ts + 12 * 3600 * 1000; /* fix674 */
   var exp = x.ts + 48 * 3600 * 1000;
@@ -715,7 +715,7 @@ function sendEmoji(emoji) {
   if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
   buzz(30); /* পাঠানোতে শব্দ নয়, ভাইব্রেশন আগের মতো */
   clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false);
-  sending = true; wantBottom = true;
+  sending = true; wantBottom = true; showEmojiPanel = false; /* fix677: ইমোজি দেওয়ার পর বক্স সরে যাবে */
   var rpl = replyTo; replyTo = null; paintInputBar();
   transact(function (d) { var msg = newMsg(emoji, m); msg.emoji = emoji; if (rpl) msg.reply = rpl; d.msgs.push(msg); d.seen[m.id] = msg.ts; })
     .then(function () { sending = false; })
@@ -784,7 +784,7 @@ function pollInnerHtml(msg, own) {
         '<span style="word-break:break-word">' + esc(o) + '</span>' +
         '<span style="flex:none;width:17px;height:17px;border-radius:50%;border:2px solid ' + (own ? 'rgba(255,255,255,.8)' : '#94A3B8') + ';box-sizing:border-box"></span></button>';
     }).join('') +
-    '<div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:' + (own ? 'rgba(255,255,255,.8)' : '#64748B') + '"><span>একটা অপশনে ক্লিক করলেই ভোট হবে</span><span style="font-size:8px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' + timeBn(msg.ts) + '</span></div>';
+    '<div style="font-size:10.5px;color:' + (own ? 'rgba(255,255,255,.8)' : '#64748B') + '"><span>একটা অপশনে ক্লিক করলেই ভোট হবে</span></div>';
   } else {
     body = opts.map(function (o, i) {
       var pct = total ? Math.round(counts[i] * 100 / total) : 0;
@@ -794,9 +794,10 @@ function pollInnerHtml(msg, own) {
         '<span data-gc-poll-pct="' + i + '">' + bn(pct) + '%</span></span>' +
         '<span style="display:block;height:9px;border-radius:999px;background:' + (own ? 'rgba(255,255,255,.35)' : '#E2E8F0') + ';margin-top:4px;overflow:hidden"><span data-gc-poll-bar="' + i + '" style="display:block;height:100%;width:' + pct + '%;border-radius:999px;background:' + (own ? '#fff' : '#059669') + '"></span></span></button>';
     }).join('') +
-    '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:' + (own ? 'rgba(255,255,255,.85)' : '#64748B') + '"><span data-gc-poll-total="1">মোট ' + bn(total) + ' জন ভোট দিয়েছেন</span><span style="font-size:8px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' + timeBn(msg.ts) + '</span></div>';
+    '<div style="font-size:11px;color:' + (own ? 'rgba(255,255,255,.85)' : '#64748B') + '"><span data-gc-poll-total="1">মোট ' + bn(total) + ' জন ভোট দিয়েছেন</span></div>';
   }
-  return head + body;
+  /* fix677: ভোট ২৪ ঘণ্টায় মুছবে — নিচে বামে কাউন্টডাউন, ডানে সময় (আগের সারির সময় এখানে) */
+  return head + body + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:8px;line-height:1.2;margin-top:3px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '"><span data-gc-countdown="' + cardExpiry(msg) + '">' + countdownText(cardExpiry(msg)) + '</span><span>' + timeBn(msg.ts) + '</span></div>';
 }
 function pollFormHtml() {
   if (view === 'dm') return ''; /* fix673 */
@@ -1257,7 +1258,7 @@ function emojiIconSvg() {
 function emojiPanelHtml() {
   if (!showEmojiPanel || rec) return '';
   var btns = SEND_EMOJIS.map(function (e) {
-    return '<button type="button" data-gc-send-emoji="' + e + '" aria-label="ইমোজি পাঠান" onclick="GROUPCHAT.sendEmoji(\'' + e + '\')" style="height:44px;border:none;background:none;font-size:30px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent">' + e + '</button>';
+    return '<button type="button" data-gc-send-emoji="' + e + '" aria-label="ইমোজি পাঠান" onclick="GROUPCHAT.sendEmoji(\'' + e + '\')" style="height:32px;border:none;background:none;font-size:21px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent">' + e + '</button>';
   }).join('');
   return '<div data-gc-emoji-panel="1" style="padding:8px 12px 2px;background:#F2F8F4">' +
     '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:18px;padding:11px 14px 9px;box-shadow:0 1px 3px rgba(0,0,0,.06)">' +
@@ -1848,7 +1849,7 @@ function msgHtml(msg) {
   else if (msg.photo) inner += photoInnerHtml(msg, own); /* fix672 */
   else if (msg.voice) inner += voiceInnerHtml(msg, own); /* fix660 */
   else if (msg.emoji && SEND_EMOJIS.indexOf(msg.emoji) !== -1) { /* fix662: বড় ইমোজি, বাবল ছাড়া */
-    inner += '<div data-gc-big-emoji="1" style="font-size:64px;line-height:1.15;text-align:' + (own ? 'right' : 'left') + '">' + msg.emoji + '</div>';
+    inner += '<div data-gc-big-emoji="1" style="font-size:43px;line-height:1.15;text-align:' + (own ? 'right' : 'left') + '">' + msg.emoji + '</div>';
     inner += '<div style="text-align:right;font-size:8px;line-height:1.2;margin-top:2px;color:#9CA3AF">' + timeBn(msg.ts) + '</div>';
   }
   else {
