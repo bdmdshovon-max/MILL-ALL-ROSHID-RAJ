@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix656) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix657) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -53,26 +53,30 @@ function userById(id) {
   return usersMap[id] || null;
 }
 function toast(m, t) { if (B.toast) B.toast(m, t); }
-/* fix655: হালকা ভাইব্রেশন + ইমোজি শব্দ (২২ নম্বর নমুনার ধাঁচে ছোট উঠতি পপ) */
+/* fix655: হালকা ভাইব্রেশন + ইমোজি শব্দ (২২ নম্বর নমুনার ধাঁচে ছোট উঠতি পপ)
+   fix657: পাঠানোতে ২৬ নম্বর, রিফ্রেশে ১৯ নম্বর নমুনার ধাঁচে শব্দ — একই ওয়েব অডিও পপ */
 function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 var reactCtx = null;
-function reactSound() {
+function chatPop(f1, f2, dur, vol) {
   try {
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     if (!reactCtx) reactCtx = new AC();
     var play = function () {
       var t = reactCtx.currentTime, o = reactCtx.createOscillator(), g = reactCtx.createGain();
       o.type = 'sine';
-      o.frequency.setValueAtTime(420, t);
-      o.frequency.exponentialRampToValueAtTime(880, t + 0.11);
-      g.gain.setValueAtTime(0.30, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      o.frequency.setValueAtTime(f1, t);
+      o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur + 0.01);
       o.connect(g); g.connect(reactCtx.destination);
-      o.start(t); o.stop(t + 0.13);
+      o.start(t); o.stop(t + dur + 0.02);
     };
     if (reactCtx.state === 'suspended') reactCtx.resume().then(play).catch(function () {}); else play();
   } catch (e) {}
 }
+function reactSound() { chatPop(420, 880, 0.11, 0.30); }
+function sendSound() { chatPop(520, 800, 0.09, 0.27); }
+function refreshSound() { chatPop(930, 550, 0.14, 0.30); }
 function ref() { return B.cloudRef ? B.cloudRef('groupchat') : null; }
 function parseDoc(snap) {
   if (!snap || !snap.exists) return { msgs: [], seen: {} };
@@ -311,7 +315,7 @@ function send() {
   var text = ((inp && inp.value) || draft || '').trim().slice(0, 1000);
   if (!text) return;
   if (B.accessOn && !B.accessOn()) { toast('গ্রুপ চ্যাট এক্সেস বন্ধ আছে।', 'error'); return; }
-  buzz(30);
+  buzz(30); sendSound();
   clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false);
   sending = true; draft = ''; if (inp) inp.value = '';
   wantBottom = true;
@@ -467,7 +471,7 @@ function ptrMove(y, scrollTop) {
 function ptrEnd() {
   var go = ptrPull >= 56 && !ptrRefreshing;
   ptrStartY = null;
-  if (go) { buzz(30); refreshChat(); } else { ptrPull = 0; ptrIndicator(0, false); }
+  if (go) { buzz(30); refreshSound(); refreshChat(); } else { ptrPull = 0; ptrIndicator(0, false); }
   return go;
 }
 function refreshChat() {
