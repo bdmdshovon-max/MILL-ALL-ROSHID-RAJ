@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট + ইনবক্স (fix673) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট + ইনবক্স (fix674) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -116,6 +116,7 @@ function parseIndex(snap) {
 }
 function threadSnippet(x) {
   if (!x) return '';
+  if (x.pop) return String((x.pop.title || '') + (x.pop.body ? ' — ' + x.pop.body : '')).slice(0, 80); /* fix674 */
   if (x.voice) return '🎤 ভয়েস মেসেজ';
   if (x.photo) return '🖼️ ছবি';
   if (x.emoji && SEND_EMOJIS.indexOf(x.emoji) !== -1) return x.emoji + ' বড় ইমোজি';
@@ -158,7 +159,7 @@ function markInboxRead(peerId) {
   db.runTransaction(function (tx) {
     return tx.get(r).then(function (snap) {
       var idx = parseIndex(snap);
-      if (idx.threads[peerId]) idx.threads[peerId].unread = 0;
+      if (idx.threads[peerId]) { idx.threads[peerId].unread = 0; idx.threads[peerId].popUnreadKeys = []; } /* fix674 */
       tx.set(r, { data: JSON.stringify(idx), updatedAt: Date.now() });
     });
   }).catch(function () {});
@@ -202,8 +203,8 @@ function switchView(v, peer) {
 }
 function openInbox() { buzz(30); switchView('inbox'); }
 function openGroup() { buzz(30); switchView('group'); }
-function openDm(peerId) {
-  var u = userById(peerId); if (!u || (me() && u.id === me().id)) return;
+function openDm(peerId, fromInbox) {
+  var u = userById(peerId); if (!u || (me() && u.id === me().id && !fromInbox)) return; /* fix674: নিজের নোটিশ শুধু ইনবক্স তালিকা থেকে */
   buzz(30); switchView('dm', u);
 }
 function backToInbox() { buzz(30); switchView('inbox'); }
@@ -219,6 +220,7 @@ function cardExpired(x) {
   if (!x || !x.ts) return false;
   if (x.voice || x.photo) return Date.now() >= x.ts + 24 * 3600 * 1000; /* fix660/672: ভয়েস/ছবি ২৪ ঘণ্টা */
   if (!x.pop) return Date.now() >= x.ts + 60 * 24 * 3600 * 1000; /* fix673: লেখা মেসেজ ৬০ দিন (গ্রুপ+ইনবক্স) */
+  if (x.pop.personal) return Date.now() >= x.ts + 12 * 3600 * 1000; /* fix674: ইনবক্সের ব্যক্তিগত কার্ড ১২ ঘণ্টা */
   var exp = x.ts + 48 * 3600 * 1000; /* fix650 */
   if (x.pop.k === 'meeting') {
     if (x.pop.meetingAt) exp = Number(x.pop.meetingAt) + 3600 * 1000;
@@ -234,6 +236,7 @@ function cardExpiry(x) {
   if (!x || !x.ts) return 0;
   if (x.voice || x.photo) return x.ts + 24 * 3600 * 1000; /* fix660/672 */
   if (!x.pop) return x.ts + 60 * 24 * 3600 * 1000; /* fix673 */
+  if (x.pop.personal) return x.ts + 12 * 3600 * 1000; /* fix674 */
   var exp = x.ts + 48 * 3600 * 1000;
   if (x.pop.k === 'meeting') {
     if (x.pop.meetingAt) exp = Number(x.pop.meetingAt) + 3600 * 1000;
@@ -361,22 +364,22 @@ function transact(mut, forceGroup) {
           var x = d.msgs[i];
           if (x && !x.delAll && !cardExpired(x)) { last = x; break; }
         }
-        var myIdx = parseIndex(snaps[1]), peerIdx = parseIndex(snaps[2]);
+        var myIdx = parseIndex(snaps[1]), peerIdx = (peer.id === m.id ? myIdx : parseIndex(snaps[2])); /* fix674: নিজের নোটিশে একটাই সূচি */
         var summary = last ? { ts: last.ts, text: threadSnippet(last), from: last.uid } : null;
         var changed = false;
-        [[myIdx, peer.id, true], [peerIdx, m.id, false]].forEach(function (cfg) {
+        (peer.id === m.id ? [[myIdx, peer.id, true]] : [[myIdx, peer.id, true], [peerIdx, m.id, false]]).forEach(function (cfg) { /* fix674 */
           var idx = cfg[0], key = cfg[1], mine = cfg[2];
           var prev = idx.threads[key] || {};
-          var next = summary ? { ts: summary.ts, text: summary.text, from: summary.from, unread: Number(prev.unread) || 0 } : null;
+          var next = summary ? { ts: summary.ts, text: summary.text, from: summary.from, unread: Number(prev.unread) || 0, popKeys: Array.isArray(prev.popKeys) ? prev.popKeys.slice(-50) : [], popUnreadKeys: Array.isArray(prev.popUnreadKeys) ? prev.popUnreadKeys.slice(-50) : [] } : null; /* fix674: কার্ডের ডবল-রোধের চিহ্ন থাকে */
           if (next && fresh.length) next.unread = mine ? 0 : (Number(prev.unread) || 0) + fresh.length;
           if (JSON.stringify(prev) !== JSON.stringify(next || {})) changed = true;
           if (next) idx.threads[key] = next; else delete idx.threads[key];
         });
         if (changed) {
           tx.set(myIdxRef, { data: JSON.stringify(myIdx), updatedAt: Date.now() });
-          tx.set(peerIdxRef, { data: JSON.stringify(peerIdx), updatedAt: Date.now() });
+          if (peer.id !== m.id) tx.set(peerIdxRef, { data: JSON.stringify(peerIdx), updatedAt: Date.now() });
         }
-        if (fresh.length && notifyRef) {
+        if (fresh.length && notifyRef && peer.id !== m.id) { /* fix674: নিজের নোটিশে জানান নয় */
           var nq = { items: [] };
           try { nq = JSON.parse(((snaps[3] && snaps[3].exists && snaps[3].data()) || {}).data || '{}'); } catch (e) {}
           if (!Array.isArray(nq.items)) nq.items = [];
@@ -1727,7 +1730,28 @@ var POP_CFG = {
   'meal-onoff-start': ['#059669', '#ECFDF5', '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="16.5" cy="12" r="2.6" fill="currentColor" stroke="none"/>'],
   'meal-onoff-end': ['#DC2626', '#FEF2F2', '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="7.5" cy="12" r="2.6" fill="currentColor" stroke="none"/>'],
   'allday-off': ['#DC2626', '#FEF2F2', '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="7.5" cy="12" r="2.6" fill="currentColor" stroke="none"/>'],
-  'vote': ['#D97706', '#FFFBEB', '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>']
+  'vote': ['#D97706', '#FFFBEB', '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'],
+  /* fix674: ব্যক্তিগত পপ-আপ কার্ড — গ্রুপ কার্ডের হুবহু মাপ/ডিজাইন, শুধু রঙ/চিহ্ন ধরন অনুযায়ী */
+  'deposit': ['#059669', '#ECFDF5', '<path d="M4 7h16v10H4z"/><path d="M4 10h16M8 15h4"/>'],
+  'due': ['#DC2626', '#FEF2F2', '<path d="M4 7h16v10H4z"/><path d="M4 10h16M8 15h4"/>'],
+  'fine': ['#7C3AED', '#F5F3FF', '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'],
+  'gasbill': ['#EA580C', '#FFF7ED', '<path d="M12 3c1 4-4 5-4 9a4.5 4.5 0 0 0 9 0c0-2-1-3-2-5-.3 1.5-1 2.5-2 3 .5-2.5 0-5-1-7z"/>'],
+  'otherbill': ['#2563EB', '#EFF6FF', '<path d="M4 7h16v10H4z"/><path d="M4 10h16M8 15h4"/>'],
+  'deduct': ['#0891B2', '#ECFEFF', '<path d="M4 7h16v10H4z"/><path d="M4 10h16M8 15h4"/>'],
+  'correction': ['#15803D', '#F0FDF4', '<path d="M4 7h16v10H4z"/><path d="M4 10h16M8 15h4"/>'],
+  'settlement': ['#059669', '#ECFDF5', '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'],
+  'meal': ['#E11D48', '#FFF1F2', '<path d="M6 3v7M3.5 3v4a2.5 2.5 0 0 0 5 0V3M6 12v9M17 3c-2 2-2 6 0 8v10M17 3v18"/>'],
+  'mealcollect': ['#D97706', '#FFFBEB', '<path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><circle cx="12" cy="8" r="1.4"/><path d="M3 20h18"/>'],
+  'bazar': ['#2563EB', '#EFF6FF', '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
+  'votereminder': ['#EA580C', '#FFF7ED', '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'],
+  'collectstart': ['#0F766E', '#F0FDF9', '<path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><circle cx="12" cy="8" r="1.4"/><path d="M3 20h18"/>'],
+  'collectend': ['#DC2626', '#FEF2F2', '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M16.5 4.5L19 2M17.5 7l2.5-1"/>'],
+  'mealwindow_start': ['#059669', '#ECFDF5', '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="16.5" cy="12" r="2.6" fill="currentColor" stroke="none"/>'],
+  'mealwindow_remind': ['#DB2777', '#FDF2F8', '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="16.5" cy="12" r="2.6" fill="currentColor" stroke="none"/>'],
+  'mealwindow_closed': ['#DC2626', '#FEF2F2', '<rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="7.5" cy="12" r="2.6" fill="currentColor" stroke="none"/>'],
+  'admin_registration': ['#7C3AED', '#F5F3FF', '<circle cx="10" cy="8" r="3.5"/><path d="M4 20c.7-3.5 3-5 6-5s5.3 1.5 6 5M18 5v6M15 8h6"/>'],
+  'admin_bazar': ['#2563EB', '#EFF6FF', '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
+  'admin_mealchoice': ['#E11D48', '#FFF1F2', '<path d="M6 3v7M3.5 3v4a2.5 2.5 0 0 0 5 0V3M6 12v9M17 3c-2 2-2 6 0 8v10M17 3v18"/>']
 };
 POP_CFG['collect-lunch-end'] = POP_CFG['collect-dinner-end'] = POP_CFG['collect-morning-end'] =
   ['#DC2626', '#FEF2F2', '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M16.5 4.5L19 2M17.5 7l2.5-1"/>'];
@@ -1760,7 +1784,7 @@ function msgHtml(msg) {
   var sel = !!selected[msg.id];
   if (msg.pop) {
     var prow = '<div data-gc-row="1" style="display:flex;justify-content:flex-start;align-items:flex-start;gap:7px;position:relative;z-index:2">' + avatarHtml(msg, 34) + popCardHtml(msg, isNew, sel) + '</div>';
-    if (own) prow += '<div data-gc-seen="1" style="margin-right:4px">' + seenLine(msg) + '</div>';
+    if (own && !(view === 'dm' && dmPeer && dmPeer.id === m.id)) prow += '<div data-gc-seen="1" style="margin-right:4px">' + seenLine(msg) + '</div>'; /* fix674: নিজের নোটিশে সিন লাইন নয় */
     return '<div data-gc-id="' + msg.id + '" onclick="GROUPCHAT.tapMsg(\'' + msg.id + '\',event)" style="position:relative;touch-action:pan-y;margin:10px 0' + (Object.keys(reactCounts(msg)).length ? ';margin-bottom:20px' : '') + '">' + replyIconHtml() + prow + '</div>';
   }
   var bubbleStyle, inner = '';
@@ -1963,11 +1987,13 @@ function setInboxQuery(v) {
   paintDirty = true; paint();
 }
 function peerDisplayName(u) {
+  if (u && me() && u.id === me().id) return 'আমার নোটিশ'; /* fix674 */
   var nm = String((u && u.name) || '').trim();
   if (u && u.role === 'admin') return nm || 'মেইন এডমিন';
   return nm || 'মেম্বার';
 }
 function peerSubText(u) {
+  if (u && me() && u.id === me().id) return 'ব্যক্তিগত নোটিশ'; /* fix674 */
   if (u && u.role === 'admin') return 'মেইন এডমিন';
   var room = String((u && u.room) || '').replace(/^রুম[ঃ:]?\s*/, '');
   return room ? 'রুমঃ ' + room : '';
@@ -1983,7 +2009,7 @@ function inboxMatches(u, q) {
     String((u && u.room) || '').replace(/^রুম[ঃ:]?\s*/, ''),
     u && u.serialNo, ser === null ? '' : String(ser),
     ser === null ? '' : String(ser).padStart(2, '0'),
-    u && u.role === 'admin' ? 'মেইন এডমিন admin' : ''];
+    u && u.role === 'admin' ? 'মেইন এডমিন admin' : '', u && me() && u.id === me().id ? 'আমার নোটিশ ব্যক্তিগত নোটিশ' : '']; /* fix674 */
   return fields.some(function (f) { return inboxNorm(f).indexOf(q) !== -1; });
 }
 function inboxListData() {
@@ -1993,7 +2019,7 @@ function inboxListData() {
   /* fix670: সবার আইডি নয় — সার্চ খালি থাকলে শুধু যাদের সঙ্গে কথা হয়েছে;
      সার্চ করলে নাম/রুম/সিরিয়াল মিলিয়ে যাকে পাঠাবে তাকে পাওয়া যাবে */
   var list = users().filter(function (u) {
-    return u && u.id && u.id !== m.id && (q ? inboxMatches(u, q) : !!th[u.id]);
+    return u && u.id && (u.id !== m.id ? (q ? inboxMatches(u, q) : !!th[u.id]) : (!!th[u.id] && (!q || inboxMatches(u, q)))); /* fix674: নিজের নোটিশ থাকলেই তালিকায় */
   });
   list.sort(function (a, b) {
     var ta = Number(th[a.id] && th[a.id].ts) || 0, tb = Number(th[b.id] && th[b.id].ts) || 0;
@@ -2021,7 +2047,7 @@ function inboxListHtml() {
   var rows = inboxListData().map(function (e) {
     var u = e.u, th = e.th;
     var unread = Number(th && th.unread) || 0;
-    var last = th && th.text ? ((th.from === (m && m.id) ? 'আপনি: ' : '') + th.text) : '';
+    var last = th && th.text ? (((th.from === (m && m.id) && u.id !== (m && m.id)) ? 'আপনি: ' : '') + th.text) : ''; /* fix674 */
     /* অনলাইন তালিকার পিলের একই মাপের বক্স; ভিতরে ছোট অ্যানিমেশন ডট,
        লেখা ছোট — বক্স আলাদা/বড় হবে না */
     var pill = '<span data-gc-inbox-pill="1" style="display:inline-flex;align-items:center;justify-content:center;gap:3px;background:' +
@@ -2035,7 +2061,7 @@ function inboxListHtml() {
       (unread ? '#DC2626' : '#CBD5E1') +
       ';color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;padding:0 5px;border-radius:999px;box-sizing:border-box;flex-shrink:0;line-height:1">' +
       bn(unread ? (unread > 99 ? '99+' : unread) : 0) + '</span>';
-    return '<button type="button" data-gc-inbox-row="' + esc(u.id) + '" onclick="GROUPCHAT.openDm(\'' + esc(u.id) + '\')" style="width:100%;display:flex;align-items:flex-start;gap:10px;padding:8px 12px 7px;border:none;border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer;font-family:inherit;text-align:left;box-sizing:border-box;margin:0 0 8px;-webkit-tap-highlight-color:transparent">' +
+    return '<button type="button" data-gc-inbox-row="' + esc(u.id) + '" onclick="GROUPCHAT.openDm(\'' + esc(u.id) + '\',1)" style="width:100%;display:flex;align-items:flex-start;gap:10px;padding:8px 12px 7px;border:none;border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer;font-family:inherit;text-align:left;box-sizing:border-box;margin:0 0 8px;-webkit-tap-highlight-color:transparent">' +
       onlineAvatarHtml(u, e.online, 42) +
       '<span style="flex:1;min-width:0;display:block">' +
       '<span style="display:flex;align-items:flex-start;gap:8px">' +
@@ -2405,6 +2431,6 @@ window.GROUPCHAT = {
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
   goHome: function () { if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } shellMode = ''; } showEmojiPanel = false; showPollForm = false; photoViewId = null; replyTo = null; mentionQuery = null; mentionStart = -1; if (showOnlineList) setOnlineList(false); if (rec) cancelRec(); if (playState.id) stopPlayback(); clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
   setDraft: function (v) { draft = v; noteTyping(v); updateMention(v); },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: rec.locked, once: rec.once, paused: !!rec.pauseAt } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; }, mentionListHtml: mentionListHtml, mentionListData: mentionListData, mentionLineHtml: mentionLineHtml, mentionsForSend: mentionsForSend, updateMention: updateMention, pickMention: pickMention, paintMention: paintMention, mentionState: function () { return { q: mentionQuery, start: mentionStart, picks: mentionPicks.slice(), draft: draft }; }, pollInnerHtml: pollInnerHtml, pollFormHtml: pollFormHtml, plusSvg: plusSvg, myVote: myVote, pollState: function () { return { show: showPollForm, q: pollQ, opts: pollOpts.slice() }; }, setPoll: function (show, q, opts) { showPollForm = !!show; if (q !== undefined) pollQ = q; if (opts) pollOpts = opts.slice(); }, setMention: function (q, picks) { mentionQuery = q; mentionStart = 0; if (picks) mentionPicks = picks; }, viewState: function () { return { view: view, peer: dmPeer && dmPeer.id, unread: inboxUnreadTotal() }; }, tabsHtml: tabsHtml, inboxSearchHtml: inboxSearchHtml, inboxListHtml: inboxListHtml, inboxListData: inboxListData, setInboxQuery: setInboxQuery, inboxQuery: function () { return inboxQuery; }, groupUnreadTotal: groupUnreadTotal, inboxUnreadTotal: inboxUnreadTotal, setGroupData: function (d) { groupData = d; if (view === 'group') data = d; }, setInboxIndex: function (o) { inboxIndex = o; }, switchView: switchView, dmDocId: dmDocId, photoInnerHtml: photoInnerHtml, photoViewerHtml: photoViewerHtml, photoSvg: photoSvg, compressPhoto: compressPhoto, sendPhotoData: sendPhotoData, photoState: function () { return { view: photoViewId, cached: Object.keys(photoCache) }; }, setPhotoCache: function (k, v) { if (v) photoCache[k] = v; else delete photoCache[k]; }, setPhotoView: function (id) { photoViewId = id; } }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: rec.locked, once: rec.once, paused: !!rec.pauseAt } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; }, mentionListHtml: mentionListHtml, mentionListData: mentionListData, mentionLineHtml: mentionLineHtml, mentionsForSend: mentionsForSend, updateMention: updateMention, pickMention: pickMention, paintMention: paintMention, mentionState: function () { return { q: mentionQuery, start: mentionStart, picks: mentionPicks.slice(), draft: draft }; }, pollInnerHtml: pollInnerHtml, pollFormHtml: pollFormHtml, plusSvg: plusSvg, myVote: myVote, pollState: function () { return { show: showPollForm, q: pollQ, opts: pollOpts.slice() }; }, setPoll: function (show, q, opts) { showPollForm = !!show; if (q !== undefined) pollQ = q; if (opts) pollOpts = opts.slice(); }, setMention: function (q, picks) { mentionQuery = q; mentionStart = 0; if (picks) mentionPicks = picks; }, viewState: function () { return { view: view, peer: dmPeer && dmPeer.id, unread: inboxUnreadTotal() }; }, tabsHtml: tabsHtml, inboxSearchHtml: inboxSearchHtml, inboxListHtml: inboxListHtml, inboxListData: inboxListData, setInboxQuery: setInboxQuery, inboxQuery: function () { return inboxQuery; }, groupUnreadTotal: groupUnreadTotal, inboxUnreadTotal: inboxUnreadTotal, setGroupData: function (d) { groupData = d; if (view === 'group') data = d; }, setInboxIndex: function (o) { inboxIndex = o; }, switchView: switchView, dmDocId: dmDocId, photoInnerHtml: photoInnerHtml, photoViewerHtml: photoViewerHtml, photoSvg: photoSvg, compressPhoto: compressPhoto, sendPhotoData: sendPhotoData, photoState: function () { return { view: photoViewId, cached: Object.keys(photoCache) }; }, popCardHtml: popCardHtml, threadSnippet: threadSnippet, setPhotoCache: function (k, v) { if (v) photoCache[k] = v; else delete photoCache[k]; }, setPhotoView: function (id) { photoViewId = id; } }
 };
 })();
