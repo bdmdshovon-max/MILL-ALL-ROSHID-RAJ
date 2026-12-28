@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix595-->
+<!--fix695-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -5093,7 +5093,7 @@ width: 2rem;
         bazarDateAccess: true,
         groupChatAccess: true,
         mealCarryForward: false,
-        smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true}, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093',
+        smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true,meeting:true}, callAccess: false, callKinds: {due:true,bazar:true,meeting:true}, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093',
         mealSheetPasswordHash: '',
         adminPasswordHash: '',
         adminFcmTokens: [],
@@ -5484,7 +5484,7 @@ width: 2rem;
     let lastSetSheetPassword = '';
     let lastSetAdminPassword = '';
 
-    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'deletedMembers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d'];
+    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'deletedMembers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'callAccess', 'callKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d'];
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections', 'smsLogs'];
 
     const MONTH_STATS_KEY = STORAGE_KEY + '_monthstats';
@@ -6686,7 +6686,7 @@ width: 2rem;
             if (mergeFcmTokensIntoUsers(cloudPayload, localPayload, cloudFcmTokensById)) changed = true;
             const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || []));
             if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
-            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
+            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'callAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
 
             if ((key === 'mealSheetPasswordHash' || key === 'adminPasswordHash' || key === 'adminRecoveryCodeHash') && !localPayload[key] && cloudPayload[key]) return;
             const baseVal = basePayload ? basePayload[key] : undefined;
@@ -6695,6 +6695,7 @@ width: 2rem;
                 changed = true;
             }
             });
+            ['smsKinds','callKinds'].forEach(key=>{const b=JSON.stringify(basePayload?basePayload[key]||null:null),l=JSON.stringify(localPayload[key]||null),c=JSON.stringify(cloudPayload[key]||null);if(l!==b&&l!==c){cloudPayload[key]=localPayload[key];changed=true;}});
 
             const meetingBase = JSON.stringify(normalizeMeeting(basePayload ? basePayload.meeting : null));
             const meetingLocal = JSON.stringify(normalizeMeeting(localPayload.meeting));
@@ -9951,7 +9952,7 @@ width: 2rem;
         state.bazarDateAccess = parsed.bazarDateAccess !== false;
         state.groupChatAccess = parsed.groupChatAccess !== false;
         state.mealCarryForward = parsed.mealCarryForward === true;
-        state.smsAccess = parsed.smsAccess === true; state.smsKinds = parsed.smsKinds || {registration:true,due:true,bazar:true,settlement:true}; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
+        state.smsAccess = parsed.smsAccess === true; state.smsKinds = parsed.smsKinds || {registration:true,due:true,bazar:true,settlement:true,meeting:true}; state.callAccess = parsed.callAccess === true; state.callKinds = parsed.callKinds || {due:true,bazar:true,meeting:true}; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
 
         if (typeof parsed.mealSheetPasswordHash === 'string' && parsed.mealSheetPasswordHash) state.mealSheetPasswordHash = parsed.mealSheetPasswordHash;
         else if (!state.mealSheetPasswordHash) state.mealSheetPasswordHash = '';
@@ -19336,6 +19337,10 @@ ${adminPanel ? '' : `
                 </div>
             `;
     }
+    function serviceAccessCard(icon,title,desc,on,field,kinds,items,note) {
+        const rows = on ? items.map(([k,label])=>{const kon=!kinds||kinds[k]!==false;return `<div class="flex items-center justify-between gap-2 pt-1"><span class="text-xs font-bold ${kon?'text-emerald-700':'text-rose-600'}">${label} — ${kon?'চালু':'বন্ধ'}</span><button type="button" role="switch" aria-checked="${kon}" data-fn-click="toggleAccessKind" data-args-click="s:${field}Kinds|s:${k}" class="w-11 h-6 rounded-full p-0.5 transition-colors ${kon?'bg-emerald-600':'bg-rose-500'}"><div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${kon?'translate-x-5':'translate-x-0'}"></div></button></div>`;}).join('') : '';
+        return `<div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #CCFBF1"><div class="access-head" style="background:#CCFBF1;color:#0F766E">${icon} ${title}</div><p class="text-xs text-slate-500 leading-relaxed">${desc}</p><div class="flex items-center justify-between gap-2 pt-1"><span class="text-xs font-bold ${on?'text-emerald-700':'text-rose-600'}">${on?'চালু আছে':'বন্ধ আছে'}</span><button type="button" role="switch" aria-checked="${on}" aria-label="${title} চালু বা বন্ধ করুন" data-fn-click="toggleServiceAccess" data-args-click="s:${field}Access" class="w-11 h-6 rounded-full p-0.5 transition-colors ${on?'bg-emerald-600':'bg-rose-500'}"><div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${on?'translate-x-5':'translate-x-0'}"></div></button></div><p class="text-xs text-slate-500 leading-relaxed">${note}</p>${rows}</div>`;
+    }
     function renderAdminMealAccess() {
         const viewer = getCurrentUser();
         const viewerIsMain = isMainAdmin(viewer);
@@ -19356,6 +19361,7 @@ ${adminPanel ? '' : `
         const chatOn = state.groupChatAccess !== false;
         const carryOn = state.mealCarryForward === true;
         const smsOn = state.smsAccess === true;
+        const callOn = state.callAccess === true;
         const hasSheetPw = !!state.mealSheetPasswordHash;
         const hasAdminPw = !!state.adminPasswordHash;
         const adminUnlockedHere = isAdminPanelUnlocked();
@@ -19448,18 +19454,8 @@ ${adminPanel ? '' : `
                             </button>
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${carryOn ? 'নতুন তারিখে আগের দিনের মিল ভরা থাকবে।' : 'নতুন তারিখ খালি (সব OFF) থেকে শুরু হবে।'}</p>                    </div>
-                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #CCFBF1">
-                        <div class="access-head" style="background:#CCFBF1;color:#0F766E">${ICONS.bell} SMS সার্ভিস</div>
-                        <p class="text-xs text-slate-500 leading-relaxed">বাকি ও বাজারের SMS মেম্বারদের মোবাইলে যাবে কিনা।</p>
-                        <div class="flex items-center justify-between gap-2 pt-1">
-                            <span class="text-xs font-bold ${smsOn ? 'text-emerald-700' : 'text-rose-600'}">${smsOn ? 'চালু আছে' : 'বন্ধ আছে'}</span>
-                            <button type="button" role="switch" aria-checked="${smsOn}" aria-label="SMS সার্ভিস চালু বা বন্ধ করুন" data-fn-click="toggleSmsAccess" class="w-11 h-6 rounded-full p-0.5 transition-colors ${smsOn ? 'bg-emerald-600' : 'bg-rose-500'}">
-                                <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${smsOn ? 'translate-x-5' : 'translate-x-0'}"></div>
-                            </button>
-                        </div>
-                        <p class="text-xs text-slate-500 leading-relaxed">${smsOn ? 'বাকি থাকলে ৫, ১০, ১৫, ২০, ২৫, ৩০ তারিখে ও বাজারের আগের দিন রাত ৮টায় SMS যাবে।' : 'কোনো SMS যাবে না।'}</p>
-                        ${smsOn ? [['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','পরিশোধ SMS']].map(([k,label])=>{const kon=!state.smsKinds||state.smsKinds[k]!==false;return `<div class="flex items-center justify-between gap-2 pt-1"><span class="text-xs font-bold ${kon?'text-emerald-700':'text-rose-600'}">${label} — ${kon?'চালু':'বন্ধ'}</span><button type="button" role="switch" aria-checked="${kon}" data-fn-click="toggleSmsKind" data-args-click="s:${k}" class="w-11 h-6 rounded-full p-0.5 transition-colors ${kon?'bg-emerald-600':'bg-rose-500'}"><div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${kon?'translate-x-5':'translate-x-0'}"></div></button></div>`;}).join('') : ''}
-                    </div>
+                    ${serviceAccessCard(ICONS.bell,'SMS সার্ভিস','বাকি ও বাজারের SMS মেম্বারদের মোবাইলে যাবে কিনা।',smsOn,'sms',state.smsKinds,[['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','পরিশোধ SMS'],['meeting','মিটিংয়ের SMS']],smsOn?'বাকি থাকলে ৫, ১০, ১৫, ২০, ২৫, ৩০ তারিখে ও বাজারের আগের দিন রাত ৮টায় SMS যাবে।':'কোনো SMS যাবে না।')}
+                    ${serviceAccessCard(ICONS.phone.replace('w-3.5 h-3.5','w-5 h-5'),'কল এক্সেস','বাকি, বাজার ও মিটিংয়ের কল মেম্বারদের মোবাইলে যাবে কিনা।',callOn,'call',state.callKinds,[['due','বাকির কল'],['bazar','বাজারের কল'],['meeting','মিটিংয়ের কল']],callOn?'চালু থাকা ধরনগুলোর কল মেম্বারদের মোবাইলে যাবে।':'কোনো কল যাবে না।')}
                     ` : ''}
                     ${apTab === 'password' ? `
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #EDE9FE">
@@ -26039,10 +26035,7 @@ ${adminPanel ? '' : `
         sideMenuOpen = false;
         setActiveTab('smshistory');
     }
-    // মিল এক্সেস মাস্টার সুইচ (শুধুমাত্র মেইন অ্যাডমিন) — শেয়ার করা
-    // সেটিং state.memberMealAccess উল্টে saveData() ডাকা হয়; মাসের
-    // ডেটা বদলায়নি বলে মাসের ডক ক্লাউডে আবার লেখা হয় না, শুধু
-    // শেয়ার করা (main) ডক আপডেট হয়।
+    // বাজার ডেট এক্সেস সুইচ (শুধুমাত্র মেইন অ্যাডমিন)
     function toggleBazarDateAccess() {
         if (!isMainAdmin(getCurrentUser())) {
             showToast('দুঃখিত, বাজার ডেট এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -26063,13 +26056,7 @@ ${adminPanel ? '' : `
         showToast(state.memberMealAccess ? 'মিল এক্সেস চালু করা হয়েছে।' : 'মিল এক্সেস বন্ধ করা হয়েছে।', 'success');
         render();
     }
-    // মিল ক্যারি-ফরওয়ার্ড সুইচ (শুধুমাত্র মেইন অ্যাডমিন — পেজটাই
-    // মেইন অ্যাডমিন-শুধু, তাই কার্ডে আলাদা গেট নেই; হ্যান্ডলারেও
-    // গেট আছে) — শেয়ার করা সেটিং state.mealCarryForward উল্টে
-    // saveData() ডাকা হয়; মাসের ডেটা বদলায়নি বলে মাসের ডক
-    // ক্লাউডে আবার লেখা হয় না, শুধু শেয়ার করা (main) ডক আপডেট
-    // হয়। চালু থাকলে নতুন তারিখের খসড়া গত দিনের মিল থেকে ভরে;
-    // বন্ধ থাকলে সব OFF থেকে শুরু হয়।
+    // মিল ক্যারি-ফরওয়ার্ড সুইচ (শুধুমাত্র মেইন অ্যাডমিন)
     function toggleMealCarryForward() {
         if (!isMainAdmin(getCurrentUser())) {
             showToast('দুঃখিত, মিল ক্যারি-ফরওয়ার্ড বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -26080,22 +26067,10 @@ ${adminPanel ? '' : `
         showToast(state.mealCarryForward ? 'মিল ক্যারি-ফরওয়ার্ড চালু করা হয়েছে।' : 'মিল ক্যারি-ফরওয়ার্ড বন্ধ করা হয়েছে।', 'success');
         render();
     }
-    // SMS সার্ভিস সুইচ (শুধুমাত্র মেইন অ্যাডমিন, মিল এক্সেস পেজে)
-    function toggleSmsKind(kind){if(!isMainAdmin(getCurrentUser()))return;if(!state.smsKinds)state.smsKinds={registration:true,due:true,bazar:true,settlement:true};state.smsKinds[kind]=!state.smsKinds[kind];saveData({shared:true});render();}
-    function toggleSmsAccess() {
-        if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, SMS সার্ভিস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        state.smsAccess = !state.smsAccess;
-        saveData();
-        showToast(state.smsAccess ? 'SMS সার্ভিস চালু করা হয়েছে।' : 'SMS সার্ভিস বন্ধ করা হয়েছে।', 'success');
-        render();
-    }
-    // মিলশীট প্রিন্টের পাসওয়ার্ড সেভ (শুধুমাত্র মেইন অ্যাডমিন) —
-    // নতুন পাসওয়ার্ডের হ্যাশ শেয়ার করা সেটিংয়ে যায়; খালি রাখলে
-    // আগের পাসওয়ার্ড বহাল থাকে; বদলালেই পুরনো পাসওয়ার্ড অচল হয়
-    // আর মনে রাখা আনলকগুলো হ্যাশ না মেলায় আবার লক হয়
+    // SMS/কল সার্ভিস সুইচ (শুধুমাত্র মেইন অ্যাডমিন, মিল এক্সেস পেজে)
+    function toggleAccessKind(field,kind){if(!isMainAdmin(getCurrentUser()))return;if(!state[field])state[field]={};state[field][kind]=state[field][kind]===false;saveData({shared:true});render();}
+    function toggleServiceAccess(field){const label=field==='smsAccess'?'SMS সার্ভিস':'কল এক্সেস';if(!isMainAdmin(getCurrentUser())){showToast('দুঃখিত, '+label+' বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।','error');return;}state[field]=!state[field];saveData();showToast(label+(state[field]?' চালু করা হয়েছে।':' বন্ধ করা হয়েছে।'),'success');render();}
+    // মিলশীট প্রিন্টের পাসওয়ার্ড সেভ (শুধুমাত্র মেইন অ্যাডমিন)
     function saveMealSheetPassword(ev) {
         if (ev && ev.preventDefault) ev.preventDefault();
         if (!isMainAdmin(getCurrentUser())) {
@@ -27026,7 +27001,7 @@ ${drawerShowMain ? `
         askAdminCollectEdit: askAdminCollectEdit,
         menuGoAdminMealCollect: menuGoAdminMealCollect,
         toggleMealCarryForward: toggleMealCarryForward,
-        toggleSmsAccess: toggleSmsAccess, toggleSmsKind: toggleSmsKind,
+        toggleServiceAccess: toggleServiceAccess, toggleAccessKind: toggleAccessKind,
         runNazardariScan: runNazardariScan,
         askNazardariDeleteDuplicates: askNazardariDeleteDuplicates,
         clearAnnouncement: clearAnnouncement,
