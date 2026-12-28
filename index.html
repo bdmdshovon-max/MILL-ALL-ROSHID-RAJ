@@ -1079,6 +1079,7 @@ text-shadow: none !important;
 #app .member-nav-btn--bazar_log { --nav-tint: #EFF6FF; --nav-border: #2563EB; }
 #app .member-nav-btn--ledger { --nav-tint: #F5F3FF; --nav-border: #7C3AED; }
 #app .member-nav-btn--gas { --nav-tint: #FFFBEB; --nav-border: #D97706; }
+.member-nav-btn--memberinfo { --nav-tint: #F5F3FF; --nav-border: #7C3AED; }
 #app .member-nav-btn--other { --nav-tint: #ECFEFF; --nav-border: #0891B2; }
 #app .member-nav-btn:hover { background-color: var(--nav-tint) !important; filter: none; }
 #app .member-nav-btn.is-active,
@@ -13764,7 +13765,7 @@ width: 2rem;
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=686';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=687';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
         sc.onerror = () => { window.__gcLoading = 0; showToast('আলাপ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -19150,14 +19151,16 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                         <span class="text-rose-600">${ICONS.phone}</span> জরুরি যোগাযোগ
                     </button>
 ${adminPanel ? '' : `
+                    <div style="display:flex;gap:8px">
                     <button data-fn-click="menuGoNewspaper"
-                        class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
+                        class="flex-1 min-w-0 flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
                         <span class="text-blue-600">${ICONS.newspaper}</span> দৈনিক খবর
                     </button>
                     <button data-fn-click="setActiveTab" data-args-click="s:prayer"
-                        class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
+                        class="flex-1 min-w-0 flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
                         <span class="text-teal-700"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/><path d="M17.8 3.2l.7 1.7 1.8.2-1.4 1.2.4 1.8-1.5-1-1.6 1 .4-1.8-1.3-1.2 1.8-.2z"/></svg></span> নামাজ ও রমজান
-                    </button>`}
+                    </button>
+                    </div>`}
                     <button data-fn-click="menuGoGroupChat"
                         class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl shadow-sm text-sm font-extrabold text-white transition" style="background:#059669">
                         ${ICONS.sms} আলাপ ${gcBadgeHtml()}
@@ -25801,7 +25804,7 @@ ${adminPanel ? '' : `
     }
     function renderMemberLayout(user) {
         const navItems = [
-            { id: 'mealcollect', label: 'মিল ON/OFF / মিল সংগ্রহ', icon: ICONS.utensils, color: '#DC2626' },
+            { id: 'mealcollect', label: 'মিল ON/OFF – মিল সংগ্রহ', icon: ICONS.utensils, color: '#DC2626' },
             { id: 'foodquality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
             { id: 'foodmenu', label: 'খাবার মেনু', icon: ICONS.utensils, color: '#059669' },
             { id: 'meals', label: 'মিল হিস্ট্রি', icon: ICONS.clock, color: '#DB2777' },
@@ -25811,7 +25814,7 @@ ${adminPanel ? '' : `
             { id: 'gas', label: 'গ্যাস ক্রয় হিসাব', icon: ICONS.flame, color: '#D97706' },
             { id: 'other', label: 'অন্যান্য খরচ', icon: ICONS.expense, color: '#0891B2' },
             { id: 'fine', label: 'আমার অন্যান্য বিল', icon: ICONS.cash, color: '#059669' },
-            { id: 'memberinfo', label: 'মেম্বার মোবাইল নাম্বার', icon: ICONS.users },
+            { id: 'memberinfo', label: 'মেম্বার মোবাইল নাম্বার', icon: ICONS.users, color: '#7C3AED' },
             { id: 'emergencycontacts', label: 'জরুরি যোগাযোগ', icon: ICONS.phone },
             { id: 'ledger', label: 'আমার জমা-খরচ', icon: ICONS.wallet },
             { id: 'newspaper', label: 'দৈনিক খবর', icon: ICONS.newspaper, color: '#2563EB' },
@@ -25934,7 +25937,7 @@ ${adminPanel ? '' : `
                     ${isMemberHome ? renderHomeFoodQualityAvgBox() : ''}
                     ${isMemberHome ? `
                     <div class="member-nav-grid grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
-                        ${navItems.filter(item => item.id !== 'memberinfo' && item.id !== 'emergencycontacts' && item.id !== 'ledger' && item.id !== 'newspaper' && item.id !== 'prayer' && item.id !== 'groupchat').map((item, idx) => `
+                        ${navItems.filter(item => item.id !== 'emergencycontacts' && item.id !== 'ledger' && item.id !== 'newspaper' && item.id !== 'prayer' && item.id !== 'groupchat').map((item, idx) => `
                             <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"${!memberHomeAnimPlayed ? ' style="animation-delay: ' + (idx * 60) + 'ms"' : ''}
                                 class="member-nav-btn member-nav-btn--${item.id}${!memberHomeAnimPlayed ? ' member-menu-anim' : ''} py-2.5 px-2 rounded-xl text-xs font-bold flex items-center ${item.id === 'mealcollect' ? 'justify-center col-span-2 sm:col-span-3' : 'justify-start'} gap-1.5 transition ${
                 activeMemberTab === item.id ? 'is-active' : 'text-slate-600 hover:bg-slate-100'
