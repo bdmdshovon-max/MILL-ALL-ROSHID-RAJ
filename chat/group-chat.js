@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix666) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix667) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -19,6 +19,9 @@ var SEND_EMOJIS = ['👍','❤️','🥰','🎉','🤝','🌹','🙏','🔥','�
 var showEmojiPanel = false;
 /* fix666: মেসেজ রিপ্লাই — সোয়াইপে ইনপুটের উপরে ছোট বক্স, পাঠালে বাবলের ভেতরে */
 var replyTo = null, lastReplyBarHtml = '';
+/* fix667: মেনশন — @ লিখলে তালিকা (সবার উপরে সবাই, প্রোফাইলে @ চিহ্ন),
+   বাছলে মেসেজের কোণে ছোট নীল #নাম - রুম, জানান পোলার থেকে পুশে যাবে */
+var mentionPicks = [], mentionQuery = null, mentionStart = -1, mentionSig = null;
 var swipeEl = null, swipeDx = 0, swipeActive = false, suppressClickUntil = 0, suppressId = null;
 var EDIT_WINDOW = 10 * 60 * 1000; /* fix605/606: মেম্বার এডিট/সবার-জন্য ডিলিট পাঠানোর ১০ মিনিটের ভেতরে; মেইন এডমিনের সীমা নেই */
 var unseenIds = null;     // এই ভিজিটে নতুন মেসেজের id সেট (দাগ/ডট)
@@ -395,6 +398,116 @@ function replyBarHtml() {
     '<button type="button" data-gc-reply-cancel="1" aria-label="রিপ্লাই বাতিল" onclick="GROUPCHAT.cancelReply()" style="position:absolute;right:9px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:none;background:#F1F5F9;color:#334155;font-size:13px;font-weight:800;cursor:pointer;padding:0;line-height:1">✕</button>' +
     '</div></div>';
 }
+function mentionRoom(u) { var r = String((u && u.room) || '').replace(/^রুম[ঃ:]?\s*/, ''); return r === 'ADMIN' ? '' : r; }
+function mentionName(u) { return String((u && u.name) || '').trim() || 'মেম্বার'; }
+function mentionListData() {
+  if (mentionQuery === null) return [];
+  var q = mentionQuery.trim().toLowerCase(), out = [];
+  if (!q || 'সবাই'.indexOf(q) === 0 || 'sobai'.indexOf(q) === 0 || 'all'.indexOf(q) === 0)
+    out.push({ id: 'all', name: 'সবাই', room: '', all: true });
+  var list = users().slice();
+  list.sort(function (a, b) {
+    var sa = serialOf(a), sb = serialOf(b);
+    if (sa === null && sb === null) return 0;
+    if (sa === null) return 1;
+    if (sb === null) return -1;
+    return sa - sb;
+  });
+  list.forEach(function (u) {
+    if (!u || !u.id) return;
+    var nm = mentionName(u), room = mentionRoom(u);
+    if (q && nm.toLowerCase().indexOf(q) === -1 && room.toLowerCase().indexOf(q) === -1) return;
+    out.push({ id: u.id, name: nm, room: room, role: u.role || 'member', avatar: u.avatar });
+  });
+  return out.slice(0, 30);
+}
+function mentionAvatarHtml(e) {
+  var size = 38;
+  var st = 'width:' + size + 'px;height:' + size + 'px;border-radius:50%;flex-shrink:0;box-sizing:border-box';
+  if (e.all)
+    return '<span data-gc-mention-all-avatar="1" style="' + st + ';background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;line-height:1">@</span>';
+  var src = typeof e.avatar === 'string' ? e.avatar.trim() : '';
+  if (src) return '<img src="' + esc(src) + '" alt="" style="' + st + ';object-fit:cover;border:1.5px solid #A7F3D0;display:block" onerror="this.style.display=\'none\'">';
+  var h = 0; for (var i = 0; i < e.id.length; i++) h = (h * 31 + e.id.charCodeAt(i)) >>> 0;
+  return '<span style="' + st + ';background:' + AVATAR_PASTEL[h % AVATAR_PASTEL.length] + ';color:' + nameColor(e.id) + ';display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800">' + esc(e.name.slice(0, 2)) + '</span>';
+}
+function mentionListHtml() {
+  if (mentionQuery === null || (B.accessOn && !B.accessOn())) return '';
+  var entries = mentionListData();
+  if (!entries.length) return '';
+  var rows = entries.map(function (e, i) {
+    var sub = e.all ? 'সকল মেম্বার' : (e.room ? 'রুমঃ ' + esc(e.room) : (e.role === 'admin' ? 'মেইন এডমিন' : 'মেম্বার'));
+    var at = '@' + esc(e.name.split(/\s+/).slice(-1)[0] || e.name);
+    return '<button type="button" data-gc-mention-row="' + esc(e.id) + '" onclick="GROUPCHAT.pickMention(\'' + esc(e.id) + '\')" style="width:100%;display:flex;align-items:center;gap:10px;padding:7px 12px;border:none;border-bottom:1px solid #F1F5F9;background:' + (i === 0 ? '#ECFDF5' : '#fff') + ';cursor:pointer;font-family:inherit;text-align:left;box-sizing:border-box">' +
+      mentionAvatarHtml(e) +
+      '<span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:800;color:#0F172A;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(e.name) + '</span>' +
+      '<span style="display:block;font-size:11.5px;color:#64748B;line-height:1.3">' + sub + '</span></span>' +
+      '<span style="flex-shrink:0;font-size:13px;font-weight:800;color:#059669">' + at + '</span></button>';
+  }).join('');
+  return '<div data-gc-mention-list="1" style="padding:8px 12px 0;background:#F2F8F4">' +
+    '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px rgba(15,23,42,.10);max-height:264px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain">' + rows + '</div></div>';
+}
+function paintMention() {
+  var el = document.getElementById('gc-mention');
+  if (!el) return;
+  var html = mentionListHtml();
+  if (html === mentionSig) return;
+  mentionSig = html;
+  el.innerHTML = html;
+}
+function updateMention(v) {
+  mentionQuery = null; mentionStart = -1;
+  if (!(B.accessOn && !B.accessOn())) {
+    var inp = document.getElementById('gc-input');
+    var caret = inp && typeof inp.selectionStart === 'number' ? inp.selectionStart : v.length;
+    var before = v.slice(0, caret);
+    var at = before.lastIndexOf('@');
+    if (at !== -1 && (at === 0 || /\s/.test(before.charAt(at - 1)))) {
+      var q = before.slice(at + 1);
+      if (!/\s/.test(q) && q.length <= 30) { mentionQuery = q; mentionStart = at; }
+    }
+  }
+  mentionPicks = mentionPicks.filter(function (pk) { return v.indexOf('@' + pk.name) !== -1; });
+  paintMention();
+}
+function pickMention(id) {
+  if (B.accessOn && !B.accessOn()) return;
+  var e = mentionListData().filter(function (x) { return x.id === id; })[0];
+  if (!e || mentionStart < 0) return;
+  var inp = document.getElementById('gc-input');
+  var v = (inp && inp.value) || draft || '';
+  var caret = inp && typeof inp.selectionStart === 'number' ? inp.selectionStart : v.length;
+  var insert = '@' + e.name + ' ';
+  draft = v.slice(0, mentionStart) + insert + v.slice(caret);
+  if (e.all) mentionPicks = [{ id: 'all', name: 'সবাই', room: '' }];
+  else {
+    mentionPicks = mentionPicks.filter(function (pk) { return pk.id !== 'all' && pk.id !== e.id; });
+    mentionPicks.push({ id: e.id, name: e.name, room: e.room || '' });
+  }
+  var pos = mentionStart + insert.length;
+  mentionQuery = null; mentionStart = -1;
+  buzz(30); paintMention();
+  if (inp) {
+    inp.value = draft;
+    inp.focus();
+    try { inp.setSelectionRange(pos, pos); } catch (err) {}
+  }
+  noteTyping(draft);
+}
+function mentionsForSend(text) {
+  var out = mentionPicks.filter(function (pk) { return text.indexOf('@' + pk.name) !== -1; });
+  return out.length ? out.map(function (pk) { return { id: pk.id, name: pk.name, room: pk.room || '' }; }) : null;
+}
+function mentionLineHtml(msg, own) {
+  if (!msg.mentions || !msg.mentions.length) return '';
+  var parts = msg.mentions.map(function (pk) {
+    if (!pk || !pk.name) return '';
+    var label = '#' + pk.name + (pk.id !== 'all' && pk.room ? ' - রুমঃ ' + String(pk.room).replace(/^রুম[ঃ:]?\s*/, '') : '');
+    return '<span data-gc-mention-tag="' + esc(pk.id || '') + '">' + esc(label) + '</span>';
+  }).filter(Boolean);
+  if (!parts.length) return '';
+  return '<div data-gc-mention-line="1" style="font-size:11.5px;font-weight:800;line-height:1.3;margin-bottom:1px;color:' + (own ? '#BFDBFE' : '#2563EB') + ';word-break:break-word">' + parts.join('&nbsp;&nbsp;') + '</div>';
+}
 function send() {
   var m = me(); if (!m || sending) return;
   var inp = document.getElementById('gc-input');
@@ -405,10 +518,12 @@ function send() {
   clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false);
   sending = true; draft = ''; if (inp) inp.value = '';
   var rpl = replyTo; replyTo = null; paintInputBar();
+  var mts = mentionsForSend(text), picksKeep = mentionPicks;
+  mentionPicks = []; mentionQuery = null; mentionStart = -1; paintMention();
   wantBottom = true;
-  transact(function (d) { var msg = newMsg(text, m); if (rpl) msg.reply = rpl; d.msgs.push(msg); d.seen[m.id] = msg.ts; })
+  transact(function (d) { var msg = newMsg(text, m); if (rpl) msg.reply = rpl; if (mts) msg.mentions = mts; d.msgs.push(msg); d.seen[m.id] = msg.ts; })
     .then(function () { sending = false; })
-    .catch(function () { sending = false; draft = text; if (!replyTo) replyTo = rpl; toast('মেসেজ পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); paint(); paintInputBar(); });
+    .catch(function () { sending = false; draft = text; if (!replyTo) replyTo = rpl; if (!mentionPicks.length) mentionPicks = picksKeep; toast('মেসেজ পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); paint(); paintInputBar(); });
 }
 /* fix662: বড় ইমোজি — লেখার বক্সে আসবে না, ক্লিকেই সরাসরি পাঠিয়ে যাবে */
 function sendEmoji(emoji) {
@@ -471,7 +586,10 @@ function saveEdit() {
   var id = editId; editId = null; selectMode = false; selected = {};
   transact(function (d) {
     d.msgs.forEach(function (y) {
-      if (y.id === id && y.uid === m.id && !y.pop && (m.role === 'main' || Date.now() - y.ts <= EDIT_WINDOW)) { y.text = text; y.editedTs = Date.now(); }
+      if (y.id === id && y.uid === m.id && !y.pop && (m.role === 'main' || Date.now() - y.ts <= EDIT_WINDOW)) {
+        y.text = text; y.editedTs = Date.now();
+        if (y.mentions) { y.mentions = y.mentions.filter(function (pk) { return pk && text.indexOf('@' + pk.name) !== -1; }); if (!y.mentions.length) delete y.mentions; }
+      }
     });
   }).then(function () { toast('মেসেজ এডিট হয়েছে।', 'success'); })
     .catch(function () { toast('এডিট করা যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); });
@@ -1176,6 +1294,7 @@ function msgHtml(msg) {
     inner += '<div style="font-size:12.5px;font-weight:800;color:' + nameColor(msg.uid) + ';line-height:1.15;margin-top:-2px' + (msg.emoji ? ';white-space:nowrap' : '') + '">' + esc(msg.name) +
       (msg.room ? ' <span style="color:#9CA3AF;font-weight:600;font-size:10.5px"><span style="position:relative;top:2px">•</span> রুম ' + esc(String(msg.room).replace(/^রুম[ঃ:]?\s*/, '')) + '</span>' : '') + '</div>';
   }
+  inner += mentionLineHtml(msg, own); /* fix667 */
   inner += quoteHtml(msg, own); /* fix666 */
   if (msg.voice) inner += voiceInnerHtml(msg, own); /* fix660 */
   else if (msg.emoji && SEND_EMOJIS.indexOf(msg.emoji) !== -1) { /* fix662: বড় ইমোজি, বাবল ছাড়া */
@@ -1433,7 +1552,7 @@ function msgSig(msg) {
   var isNew = unseenIds && unseenIds[msg.id] && !own;
   var pop = msg.pop ? msg.pop.k + '|' + (msg.pop.title || '') + '|' + (msg.pop.body || '') : '';
   return sigHash([own ? 1 : 0, selected[msg.id] ? (selectMode ? 2 : 1) : 0, isNew ? 1 : 0, msg.role, msg.uid, msg.name, msg.room,
-    msg.text, msg.ts, msg.editedTs || 0, pop, avatarVersion(msg.uid), msg.reacts ? JSON.stringify(msg.reacts) : '', msg.voice ? 'v' + msg.voice.dur + (msg.voice.once ? '1' : '') : '', msg.emoji || '', msg.reply ? JSON.stringify(msg.reply) + '|' + (replyOriginal(msg.reply) ? replySnippet(replyOriginal(msg.reply)) : 'del') : '', playState.id === msg.id && playState.audio && !playState.audio.paused ? 'playing' : ''].join('|'));
+    msg.text, msg.ts, msg.editedTs || 0, pop, avatarVersion(msg.uid), msg.reacts ? JSON.stringify(msg.reacts) : '', msg.voice ? 'v' + msg.voice.dur + (msg.voice.once ? '1' : '') : '', msg.emoji || '', msg.mentions ? JSON.stringify(msg.mentions) : '', msg.reply ? JSON.stringify(msg.reply) + '|' + (replyOriginal(msg.reply) ? replySnippet(replyOriginal(msg.reply)) : 'del') : '', playState.id === msg.id && playState.audio && !playState.audio.paused ? 'playing' : ''].join('|'));
 }
 function elFromHtml(html) {
   var t = document.createElement('div');
@@ -1452,7 +1571,7 @@ function paint() {
   var inp = document.getElementById('gc-input');
   if (inp) draft = inp.value;
   if (B.accessOn && !B.accessOn()) {
-    if (rec) cancelRec(); if (playState.id) stopPlayback(); showEmojiPanel = false; replyTo = null; if (showOnlineList) setOnlineList(false); /* fix660/662/664/666: অ্যাক্সেস বন্ধে ভয়েস/ইমোজি/অনলাইন তালিকা/রিপ্লাই নয় */
+    if (rec) cancelRec(); if (playState.id) stopPlayback(); showEmojiPanel = false; replyTo = null; mentionQuery = null; mentionStart = -1; if (showOnlineList) setOnlineList(false); /* fix660/662/664/666/667: অ্যাক্সেস বন্ধে ভয়েস/ইমোজি/অনলাইন তালিকা/রিপ্লাই/মেনশন নয় */
     var fake = '<div aria-hidden="true" style="filter:blur(6px);opacity:.75;pointer-events:none;padding:18px 13px">' +
       '<div style="text-align:center;margin-bottom:16px"><span style="background:#E2E8F0;color:transparent;font-size:11px;padding:3px 26px;border-radius:999px">আজ</span></div>' +
       '<div style="display:flex;gap:8px;margin-bottom:18px"><div style="width:38px;height:38px;border-radius:50%;background:#FDBA74;flex-shrink:0"></div><div style="background:#fff;border-radius:6px 18px 18px 18px;padding:14px;width:62%"><div style="height:11px;background:#CBD5E1;border-radius:6px;margin-bottom:8px"></div><div style="height:11px;background:#E2E8F0;border-radius:6px;width:70%"></div></div></div>' +
@@ -1483,7 +1602,7 @@ function paint() {
   /* fix609: খোলস (হেডার/মেসেজ জায়গা/ইনপুট) একবারই বানানো হয়; পরে শুধু
      বদলানো অংশ বদলায় — স্ক্রলের জায়গা আর গতি কখনো নষ্ট হয় না। */
   if (shellMode !== 'on' || !document.getElementById('gc-msgs')) {
-    shellMode = 'on'; rendered = {}; headerSig = null; popupSig = null; typingSig = null;
+    shellMode = 'on'; rendered = {}; headerSig = null; popupSig = null; typingSig = null; mentionSig = null;
     root.innerHTML =
       '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden">' +
       '<div id="gc-header"></div>' +
@@ -1491,6 +1610,7 @@ function paint() {
       '<div id="gc-ptr" style="height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:#F2F8F4;transition:height .15s"><div style="width:26px;height:26px;border-radius:50%;border:3px solid #A7F3D0;border-top-color:#059669;opacity:0;box-sizing:border-box"></div></div>' +
       '<div id="gc-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-anchor:auto;background-color:#F2F8F4"></div>' +
       '<div id="gc-typing"></div>' +
+      '<div id="gc-mention"></div>' +
       '<div style="position:relative"><div id="gc-lock"></div><div id="gc-inputbar"></div></div>' +
       '</div><div id="gc-popups"></div><div id="gc-onlinelist"></div>';
     onlineListSig = null;
@@ -1602,15 +1722,16 @@ window.GROUPCHAT = {
     setTimeout(schedulePaint, 0); /* fix645: মূল render-ও schedulePaint পথে — স্ক্রল চললে জমে থাকবে */
     return '<div id="gc-root"></div>';
   },
-  open: function () { notifyChatOpen(true); ensureTyping(); if (showOnlineList) setOnlineList(false); reactBarId = null; replyTo = null; paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
+  open: function () { notifyChatOpen(true); ensureTyping(); if (showOnlineList) setOnlineList(false); reactBarId = null; replyTo = null; mentionQuery = null; mentionStart = -1; paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
     if (!pushed) { pushed = true; try { history.pushState({ gc: 1 }, ''); } catch (e) {}
       window.addEventListener('popstate', function () { if (!pushed) return;
         if (showOnlineList) { setOnlineList(false); try { history.pushState({ gc: 1 }, ''); } catch (e) {} return; }
+        if (mentionQuery !== null) { mentionQuery = null; mentionStart = -1; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paintMention(); return; }
         if (replyTo) { replyTo = null; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paintInputBar(); return; }
         if (showEmojiPanel) { showEmojiPanel = false; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paintInputBar(); return; }
         if (showDelPopup || showConfirmPopup || selectMode || editId) { showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; editId = null; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paint(); return; }
         pushed = false; notifyChatOpen(false); selectMode = false; selected = {}; if (B.goHome) B.goHome(); }); } },
-  toggleOnlineList: setOnlineList, setReply: setReply, cancelReply: cancelReply, goReply: goReply,
+  toggleOnlineList: setOnlineList, pickMention: pickMention, setReply: setReply, cancelReply: cancelReply, goReply: goReply,
   send: send, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, tapMsg: tapMsg, togglePlay: togglePlay, cancelRec: cancelRec, togglePauseRec: togglePauseRec, toggleOnce: toggleOnce, sendRec: sendRec, setReact: setReact, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
   cancelEdit: function () { editId = null; paint(); }, setEditDraft: function (v) { editDraft = v; },
   askDelete: function () { if (Object.keys(selected).length) { showConfirmPopup = true; paint(); } },
@@ -1620,8 +1741,8 @@ window.GROUPCHAT = {
   closeClear: function () { showClearPopup = false; paint(); }, doClearAll: doClearAll,
   closeDel: function () { longPressed = false; showDelPopup = false; showConfirmPopup = false; if (!selectMode) selected = {}; paint(); },
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
-  goHome: function () { showEmojiPanel = false; replyTo = null; if (showOnlineList) setOnlineList(false); if (rec) cancelRec(); if (playState.id) stopPlayback(); clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
-  setDraft: function (v) { draft = v; noteTyping(v); },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: rec.locked, once: rec.once, paused: !!rec.pauseAt } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; } }
+  goHome: function () { showEmojiPanel = false; replyTo = null; mentionQuery = null; mentionStart = -1; if (showOnlineList) setOnlineList(false); if (rec) cancelRec(); if (playState.id) stopPlayback(); clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
+  setDraft: function (v) { draft = v; noteTyping(v); updateMention(v); },
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: rec.locked, once: rec.once, paused: !!rec.pauseAt } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; }, mentionListHtml: mentionListHtml, mentionListData: mentionListData, mentionLineHtml: mentionLineHtml, mentionsForSend: mentionsForSend, updateMention: updateMention, pickMention: pickMention, paintMention: paintMention, mentionState: function () { return { q: mentionQuery, start: mentionStart, picks: mentionPicks.slice(), draft: draft }; }, setMention: function (q, picks) { mentionQuery = q; mentionStart = 0; if (picks) mentionPicks = picks; } }
 };
 })();
