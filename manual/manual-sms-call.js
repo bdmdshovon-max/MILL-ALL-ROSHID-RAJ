@@ -1,4 +1,4 @@
-/* fix710: ম্যানুয়াল SMS ও কল (শুধুমাত্র মেইন অ্যাডমিন)।
+/* fix711: ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
  * অটোমেটিক সিস্টেম থেকে সম্পূর্ণ আলাদা: Access বন্ধ থাকলেও
  * এখান থেকে মেম্বার সিলেক্ট করে এখনই বা তারিখ-সময় দিয়ে
  * SMS/কল পাঠানো যায়। পাঠানোর কাজ সার্ভার (poller) করে
@@ -126,7 +126,7 @@
     root.innerHTML =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
       + '<button id="manualBack" style="background:#1E293B;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer">← হোমে ফিরুন</button>'
-      + '<div style="display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;color:#111827;margin:14px 0 10px"><span style="color:#2563EB">➤</span>ম্যানুয়াল SMS ও কল</div>'
+      + '<div style="display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;color:#111827;margin:14px 0 10px"><span style="color:#2563EB">➤</span>ADMIN SMS &amp; CALL</div>'
       + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)">'
       + '<div style="background:#CCFBF1;color:#0F766E;font-weight:800;font-size:14px;padding:10px 14px">শুধুমাত্র মেইন অ্যাডমিন</div>'
       + '<div style="padding:14px">'
