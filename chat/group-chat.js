@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix609) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix645) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -21,6 +21,13 @@ var wantBottom = true;
 var scrolling = false, scrollIdleTimer = null, pendingPaint = false, progScroll = false;
 var shellMode = '', rendered = {}, headerSig = null, popupSig = null, avatarVer = {};
 var pushed = false;
+/* fix645: স্ক্রল আটকানো ঠিক — ডেটা না বদলালে paint নয়, presence ৩০ সেকেন্ডে একবার,
+   মেম্বার map ও seen তালিকা প্রতি paint-এ একবারই বানানো হয়। */
+var paintDirty = true, lastAccess = null, lastPresenceAt = 0, paintCount = 0;
+var usersMap = null, seenEntries = null, seenEntriesFor = null;
+function notifyChatOpen(open) {
+  try { if (window.MessAppBridge && window.MessAppBridge.setChatOpen) window.MessAppBridge.setChatOpen(!!open); } catch (e) {}
+}
 var lastMarkTs = 0;
 try { var _c = JSON.parse(localStorage.getItem('gcCache598') || 'null');
   if (_c && Array.isArray(_c.msgs)) { data = { msgs: _c.msgs, seen: _c.seen || {} }; loading = false; } } catch (e) {}
@@ -30,7 +37,14 @@ function esc(s) { return B.esc ? B.esc(s) : String(s == null ? '' : s).replace(/
 function bn(v) { return B.bn ? B.bn(String(v)) : String(v); }
 function me() { return B.me ? B.me() : null; }
 function users() { return B.users ? B.users() : []; }
-function userById(id) { var us = users(); for (var i = 0; i < us.length; i++) if (us[i].id === id) return us[i]; return null; }
+function refreshUsersMap() {
+  usersMap = {};
+  users().forEach(function (u) { usersMap[u.id] = u; });
+}
+function userById(id) {
+  if (!usersMap) refreshUsersMap();
+  return usersMap[id] || null;
+}
 function toast(m, t) { if (B.toast) B.toast(m, t); }
 function ref() { return B.cloudRef ? B.cloudRef('groupchat') : null; }
 function parseDoc(snap) {
@@ -53,7 +67,12 @@ function unseenList() {
 /* fix609: স্ক্রল চলার সময় repaint থামিয়ে রাখা হয় — স্ক্রল থামলেই আঁকা হয়,
    তাই আঙুলের গতি (momentum) মরে না, স্ক্রল আটকায় না। */
 function schedulePaint() {
+  var acc = !(B.accessOn && !B.accessOn());
+  if (acc !== lastAccess) paintDirty = true;
   if (scrolling) { pendingPaint = true; return; }
+  /* fix645: কিছু না বদলালে আবার আঁকা নয় — মূল render/seen প্রতিধ্বনিতে
+     স্ক্রলের মাঝে ভারী paint ঢুকবে না। খোলস না থাকলে অবশ্যই আঁকতে হবে। */
+  if (!paintDirty && (document.getElementById('gc-msgs') || shellMode === 'off')) return;
   paint();
 }
 function ensureListener() {
@@ -70,9 +89,10 @@ function ensureListener() {
     var mSelf = me();
     if (mSelf && data.msgs.some(function (x) { return x.uid === mSelf.id && !oldIds[x.id]; })) wantBottom = true;
     if (needCapture) { captureUnseen(); }
+    paintDirty = true;
     schedulePaint();
     markSeen();
-  }, function () { loading = false; if (!data) loadErr = true; schedulePaint(); });
+  }, function () { loading = false; if (!data) loadErr = true; paintDirty = true; schedulePaint(); });
 }
 function captureUnseen() {
   needCapture = false;
@@ -103,6 +123,9 @@ function transact(mut) {
 }
 function fetchPresence() {
   if (!B.cloudRef) return;
+  var nowMs = Date.now();
+  if (nowMs - lastPresenceAt < 30000) return; /* fix645: ৩০ সেকেন্ডের আগে আবার নয় */
+  lastPresenceAt = nowMs;
   try {
     B.cloudRef('presence').get().then(function (snap) {
       presenceMap = (snap && snap.exists && snap.data()) || {};
@@ -111,7 +134,7 @@ function fetchPresence() {
       var mSelf = me(); if (mSelf && !counted[mSelf.id]) n++;
       onlineCount = n; paintHeader();
       var key = Object.keys(presenceMap).filter(function (id) { return now - Number(presenceMap[id]) < 150000; }).sort().join(',');
-      if (key !== presenceKey) { presenceKey = key; if (document.getElementById('gc-root')) schedulePaint(); }
+      if (key !== presenceKey) { presenceKey = key; paintDirty = true; if (document.getElementById('gc-root')) schedulePaint(); }
     }).catch(function () {});
   } catch (e) {}
 }
@@ -294,14 +317,23 @@ function dateLabel(ts) {
   var months = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
   return bn(d.getDate()) + ' ' + months[d.getMonth()] + ' ' + bn(d.getFullYear());
 }
-function seenNames(msg) {
-  var names = [];
-  Object.keys(data.seen).forEach(function (uid) {
-    if (uid === msg.uid || Number(data.seen[uid]) < msg.ts) return;
+function buildSeenEntries() {
+  if (!data) { seenEntries = []; seenEntriesFor = null; return; }
+  if (seenEntriesFor === data.seen && seenEntries) return;
+  seenEntriesFor = data.seen;
+  seenEntries = Object.keys(data.seen).map(function (uid) {
     var u = userById(uid);
     var nm = (uid === 'main-admin' || (u && (u.role === 'admin' || u.role === 'main'))) ? 'মেইন এডমিন'
       : (u && String(u.name || '').trim() ? String(u.name).trim() : '');
-    if (nm && names.indexOf(nm) === -1) names.push(nm);
+    return { uid: uid, ts: Number(data.seen[uid]) || 0, name: nm };
+  });
+}
+function seenNames(msg) {
+  buildSeenEntries();
+  var names = [];
+  seenEntries.forEach(function (e) {
+    if (e.uid === msg.uid || e.ts < msg.ts || !e.name) return;
+    if (names.indexOf(e.name) === -1) names.push(e.name);
   });
   return names;
 }
@@ -503,6 +535,9 @@ function elFromHtml(html) {
 function paint() {
   var root = document.getElementById('gc-root');
   if (!root) return;
+  paintCount++;
+  refreshUsersMap();
+  lastAccess = !(B.accessOn && !B.accessOn());
   var inp = document.getElementById('gc-input');
   if (inp) draft = inp.value;
   if (B.accessOn && !B.accessOn()) {
@@ -526,10 +561,11 @@ function paint() {
       '<div style="flex:1;border:1.5px solid #CBD5E1;border-radius:999px;padding:11px 17px;font-size:14px;color:#94A3B8">মেসেজ লিখুন…</div>' +
       '<div style="width:46px;height:46px;border-radius:50%;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">➤</div>' +
       '</div></div>';
-    if (shellMode === 'off' && root.__gcHtml === offHtml) return;
+    if (shellMode === 'off' && root.__gcHtml === offHtml) { paintDirty = false; return; }
     shellMode = 'off'; rendered = {}; headerSig = null; popupSig = null;
     root.__gcHtml = offHtml;
     root.innerHTML = offHtml;
+    paintDirty = false;
     return;
   }
   /* fix609: খোলস (হেডার/মেসেজ জায়গা/ইনপুট) একবারই বানানো হয়; পরে শুধু
@@ -539,7 +575,7 @@ function paint() {
     root.innerHTML =
       '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden">' +
       '<div id="gc-header"></div>' +
-      '<div id="gc-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch;background-color:#F2F8F4"></div>' +
+      '<div id="gc-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background-color:#F2F8F4"></div>' +
       '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
       '<input id="gc-input" type="text" maxlength="1000" placeholder="মেসেজ লিখুন…" value="' + esc(draft) + '" ' +
       'oninput="GROUPCHAT.setDraft(this.value)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();GROUPCHAT.send();}" ' +
@@ -638,18 +674,20 @@ function paint() {
     box.scrollTop = box.scrollHeight;
     setTimeout(function () { progScroll = false; }, 60);
   }
+  paintDirty = false;
 }
 
 window.GROUPCHAT = {
   renderPage: function () {
+    notifyChatOpen(true);
     ensureListener(); fetchPresence();
     if (!presenceTimer) presenceTimer = setInterval(function () { if (document.getElementById('gc-root')) fetchPresence(); }, 30000);
-    setTimeout(paint, 0);
+    setTimeout(schedulePaint, 0); /* fix645: মূল render-ও schedulePaint পথে — স্ক্রল চললে জমে থাকবে */
     return '<div id="gc-root"></div>';
   },
-  open: function () { needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
+  open: function () { notifyChatOpen(true); paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
     if (!pushed) { pushed = true; try { history.pushState({ gc: 1 }, ''); } catch (e) {}
-      window.addEventListener('popstate', function () { if (pushed) { pushed = false; selectMode = false; selected = {}; if (B.goHome) B.goHome(); } }); } },
+      window.addEventListener('popstate', function () { if (pushed) { pushed = false; notifyChatOpen(false); selectMode = false; selected = {}; if (B.goHome) B.goHome(); } }); } },
   send: send, tapMsg: tapMsg, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
   cancelEdit: function () { editId = null; paint(); }, setEditDraft: function (v) { editDraft = v; },
   askDelete: function () { if (Object.keys(selected).length) { showConfirmPopup = true; paint(); } },
@@ -659,8 +697,8 @@ window.GROUPCHAT = {
   closeClear: function () { showClearPopup = false; paint(); }, doClearAll: doClearAll,
   closeDel: function () { showDelPopup = false; showConfirmPopup = false; if (!selectMode) selected = {}; paint(); },
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
-  goHome: function () { selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
+  goHome: function () { notifyChatOpen(false); selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
   setDraft: function (v) { draft = v; },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; } }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; } }
 };
 })();
