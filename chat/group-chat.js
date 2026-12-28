@@ -247,6 +247,60 @@ function doClearAll() {
     .catch(function () { toast('ডিলিট করা যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); });
   paint();
 }
+/* fix651: চ্যাটের নিজস্ব pull-to-refresh — একদম উপরে টানলেই শুধু চ্যাট
+   রিফ্রেশ (মেসেজ/seen/online), মূল অ্যাপ/পেজ রিলোড নয়। */
+var ptrStartY = null, ptrPull = 0, ptrRefreshing = false, ptrRefreshCount = 0;
+function ptrIndicator(pull, spinning) {
+  var el = document.getElementById('gc-ptr'); if (!el) return;
+  el.style.height = (spinning ? 44 : pull) + 'px';
+  var sp = el.firstChild;
+  if (sp) {
+    sp.style.opacity = pull > 4 || spinning ? '1' : '0';
+    sp.style.transform = spinning ? '' : 'rotate(' + Math.round(pull * 4) + 'deg)';
+    sp.style.animation = spinning ? 'gcPtrSpin .7s linear infinite' : 'none';
+  }
+}
+function ptrStart(y, scrollTop) { ptrStartY = scrollTop <= 0 ? y : null; ptrPull = 0; }
+function ptrMove(y, scrollTop) {
+  if (ptrStartY === null || ptrRefreshing) return 0;
+  var dy = y - ptrStartY;
+  if (dy <= 0 || scrollTop > 0) { ptrPull = 0; ptrIndicator(0, false); return 0; }
+  ptrPull = Math.min(dy * 0.5, 90);
+  ptrIndicator(ptrPull, false);
+  return ptrPull;
+}
+function ptrEnd() {
+  var go = ptrPull >= 56 && !ptrRefreshing;
+  ptrStartY = null;
+  if (go) refreshChat(); else { ptrPull = 0; ptrIndicator(0, false); }
+  return go;
+}
+function refreshChat() {
+  if (ptrRefreshing) return Promise.resolve(false);
+  ptrRefreshing = true; ptrRefreshCount++;
+  ptrIndicator(44, true);
+  var box = document.getElementById('gc-msgs');
+  var keepTop = box ? box.scrollTop : 0;
+  var started = Date.now();
+  var done = function () {
+    var wait = Math.max(0, 500 - (Date.now() - started));
+    setTimeout(function () {
+      ptrRefreshing = false; ptrPull = 0; ptrIndicator(0, false);
+      var b2 = document.getElementById('gc-msgs');
+      if (b2) b2.scrollTop = keepTop;
+    }, wait);
+  };
+  lastPresenceAt = 0; fetchPresence();
+  var r = null; try { r = ref(); } catch (e) {}
+  if (!r || !r.get) { done(); return Promise.resolve(true); }
+  return r.get().then(function (snap) {
+    data = parseDoc(snap); loading = false; loadErr = false; saveCache();
+    wantBottom = false; paintDirty = true; paint();
+    var b2 = document.getElementById('gc-msgs');
+    if (b2) b2.scrollTop = keepTop;
+    markSeen(); done(); return true;
+  }).catch(function () { done(); return false; });
+}
 /* ---------- সিলেক্ট মোড (লং-প্রেস) ---------- */
 var pressTimer = null, pressId = null, pressMoved = false, pressX = 0, pressY = 0;
 function bindPress() {
@@ -278,6 +332,15 @@ function bindPress() {
   }
   root.addEventListener('scroll', markScrolling, { passive: true });
   root.addEventListener('touchmove', markScrolling, { passive: true });
+  root.addEventListener('touchstart', function (e) {
+    if (e.touches && e.touches[0]) ptrStart(e.touches[0].clientY, root.scrollTop);
+  }, { passive: true });
+  root.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches[0] && ptrMove(e.touches[0].clientY, root.scrollTop) > 4) e.preventDefault();
+  }, { passive: false });
+  ['touchend', 'touchcancel'].forEach(function (ev) {
+    root.addEventListener(ev, function () { ptrEnd(); }, { passive: true });
+  });
 }
 function tapMsg(id) {
   if (!selectMode) return;
@@ -591,6 +654,8 @@ function paint() {
     root.innerHTML =
       '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden">' +
       '<div id="gc-header"></div>' +
+      '<style>@keyframes gcPtrSpin{to{transform:rotate(360deg)}}</style>' +
+      '<div id="gc-ptr" style="height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:#F2F8F4;transition:height .15s"><div style="width:26px;height:26px;border-radius:50%;border:3px solid #A7F3D0;border-top-color:#059669;opacity:0;box-sizing:border-box"></div></div>' +
       '<div id="gc-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-anchor:auto;background-color:#F2F8F4"></div>' +
       '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
       '<input id="gc-input" type="text" maxlength="1000" placeholder="মেসেজ লিখুন…" value="' + esc(draft) + '" ' +
@@ -715,6 +780,6 @@ window.GROUPCHAT = {
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
   goHome: function () { notifyChatOpen(false); selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
   setDraft: function (v) { draft = v; },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; } }
 };
 })();
