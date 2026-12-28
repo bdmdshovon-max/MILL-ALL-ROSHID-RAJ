@@ -1889,7 +1889,7 @@ function msgHtml(msg) {
       (msg.room ? ' <span style="color:#9CA3AF;font-weight:600;font-size:10.5px"><span style="position:relative;top:2px">•</span> রুম ' + esc(String(msg.room).replace(/^রুম[ঃ:]?\s*/, '')) + '</span>' : '') + '</div>';
   }
   inner += mentionLineHtml(msg, own); /* fix667 */
-  inner += quoteHtml(msg, own); /* fix666 */
+  inner += quoteHtml(msg, own && !(msg.emoji && SEND_EMOJIS.indexOf(msg.emoji) !== -1)); /* fix666/686: নিজের বড় ইমোজিতে সবুজ বাবল থাকে না, রিপ্লাই বাক্স গাঢ় লেখায় */
   if (msg.poll) inner += pollInnerHtml(msg, own); /* fix668 */
   else if (msg.photo) inner += photoInnerHtml(msg, own); /* fix672 */
   else if (msg.voice) inner += voiceInnerHtml(msg, own); /* fix660 */
