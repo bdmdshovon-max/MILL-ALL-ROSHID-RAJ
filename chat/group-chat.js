@@ -54,11 +54,11 @@ function parseDoc(snap) {
   catch (e) { return { msgs: [], seen: {} }; }
 }
 function cardExpired(x) {
-  /* fix647: পপআপ কার্ডের মেয়াদ — সাধারণ ২৪ ঘণ্টা, মিটিং কার্ড মিটিং+১ ঘণ্টা।
+  /* fix647: পপআপ কার্ডের মেয়াদ — সাধারণ ৪৮ ঘণ্টা, মিটিং কার্ড মিটিং+১ ঘণ্টা।
      সার্ভার মুছে ফেলে; ফোনেও ঠিক সময়ে লুকিয়ে যায়। মানুষের মেসেজ নয়। */
   if (!x || !x.ts) return false;
   if (!x.pop) return Date.now() >= x.ts + 30 * 24 * 3600 * 1000; /* fix648: মানুষের মেসেজ ৩০ দিন */
-  var exp = x.ts + 24 * 3600 * 1000;
+  var exp = x.ts + 48 * 3600 * 1000; /* fix650 */
   if (x.pop.k === 'meeting') {
     if (x.pop.meetingAt) exp = Number(x.pop.meetingAt) + 3600 * 1000;
     else if (B.state && B.state.meeting && B.state.meeting.date && B.state.meeting.time) {
