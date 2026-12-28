@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix648) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট (fix652) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -11,6 +11,9 @@ var draft = '', sending = false;
 var selectMode = false, selected = {}, showDelPopup = false, showConfirmPopup = false;
 var showAdminMenu = false, showClearPopup = false;
 var editId = null, editDraft = '';
+/* fix652: মেসেজ রিঅ্যাকশন — পজিটিভ ইমোজি আগে, নেগেটিভ একদম শেষে (স্ক্রল করে যেতে হয়) */
+var REACT_EMOJIS = ['👍','❤️','🥰','🎉','🤝','🌹','🙏','🔥','😂','😮','😢','😭','😡'];
+var reactBarId = null, reactBarPos = null, longPressed = false;
 var EDIT_WINDOW = 10 * 60 * 1000; /* fix605/606: মেম্বার এডিট/সবার-জন্য ডিলিট পাঠানোর ১০ মিনিটের ভেতরে; মেইন এডমিনের সীমা নেই */
 var unseenIds = null;     // এই ভিজিটে নতুন মেসেজের id সেট (দাগ/ডট)
 var needCapture = true;
@@ -247,6 +250,51 @@ function doClearAll() {
     .catch(function () { toast('ডিলিট করা যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); });
   paint();
 }
+/* fix652: রিঅ্যাকশন — msg.reacts {uid: emoji}, একজন এক মেসেজে একটাই */
+function myReact(msg) { var m = me(); return (m && msg && msg.reacts && msg.reacts[m.id]) || ''; }
+function reactCounts(msg) {
+  var c = {};
+  if (msg && msg.reacts) Object.keys(msg.reacts).forEach(function (uid) { var e = msg.reacts[uid]; if (REACT_EMOJIS.indexOf(e) !== -1) c[e] = (c[e] || 0) + 1; });
+  return c;
+}
+function setReact(id, emoji) {
+  var m = me(); if (!m) return;
+  if (B.accessOn && !B.accessOn()) return;
+  var x = msgById(id); if (!x || x.pop) return;
+  if (emoji && REACT_EMOJIS.indexOf(emoji) === -1) return;
+  reactBarId = null;
+  /* সঙ্গে সঙ্গে দেখানোর জন্য লোকাল আপডেট; স্ন্যাপশটই শেষ কথা */
+  x.reacts = x.reacts || {};
+  if (emoji) x.reacts[m.id] = emoji; else delete x.reacts[m.id];
+  paintDirty = true; paint();
+  transact(function (d) {
+    d.msgs.forEach(function (y) {
+      if (y.id === id && !y.pop) { y.reacts = y.reacts || {}; if (emoji) y.reacts[m.id] = emoji; else delete y.reacts[m.id]; }
+    });
+  }).catch(function () { toast('রিঅ্যাকশন দেওয়া যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); refreshChat(); });
+}
+function reactBadgeHtml(msg, own) {
+  var c = reactCounts(msg), parts = [];
+  REACT_EMOJIS.forEach(function (e) { if (c[e]) parts.push('<span style="white-space:nowrap">' + e + ' <span style="font-size:10.5px;font-weight:700;color:#475569">' + bn(c[e]) + '</span></span>'); });
+  if (!parts.length) return '';
+  return '<span data-gc-reacts="1" style="position:absolute;bottom:-11px;' + (own ? 'left:10px' : 'right:10px') + ';z-index:3;background:#fff;border:1px solid #E2E8F0;border-radius:999px;padding:1px 8px 2px;font-size:12.5px;line-height:1.35;box-shadow:0 1px 3px rgba(0,0,0,.12);display:inline-flex;gap:7px;pointer-events:none">' + parts.join('') + '</span>';
+}
+function noneSvg(color) {
+  return '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M6.2 6.2l11.6 11.6"/></svg>';
+}
+function reactBarHtml() {
+  if (!reactBarId || !reactBarPos) return '';
+  var x = msgById(reactBarId); if (!x || x.pop) return '';
+  var mine = myReact(x);
+  var btns = REACT_EMOJIS.map(function (e) {
+    var sel = mine === e;
+    return '<button type="button" data-gc-emoji="' + e + '" onclick="GROUPCHAT.setReact(\'' + x.id + '\',\'' + e + '\')" style="flex:none;width:38px;height:38px;border:none;border-radius:50%;background:' + (sel ? '#E2E8F0' : 'transparent') + ';font-size:22px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' + e + '</button>';
+  }).join('');
+  return '<div data-gc-bar="1" style="position:fixed;z-index:100001;top:' + reactBarPos.top + 'px;left:' + reactBarPos.left + 'px;background:#fff;border:1px solid #E2E8F0;border-radius:999px;box-shadow:0 8px 26px rgba(15,23,42,.22);padding:4px 6px;display:flex;align-items:center;max-width:calc(100vw - 16px)">' +
+    '<button type="button" data-gc-none="1" aria-label="রিঅ্যাকশন তুলুন" onclick="GROUPCHAT.setReact(\'' + x.id + '\',\'\')" style="flex:none;width:38px;height:38px;border:none;border-radius:50%;background:transparent;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">' + noneSvg(mine ? '#DC2626' : '#9CA3AF') + '</button>' +
+    '<span style="flex:none;width:1px;height:24px;background:#E2E8F0;margin:0 3px"></span>' +
+    '<div data-gc-emoji-scroll="1" style="display:flex;overflow-x:auto;overflow-y:hidden;width:228px;max-width:calc(100vw - 84px);scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x">' + btns + '</div></div>';
+}
 /* fix651: চ্যাটের নিজস্ব pull-to-refresh — একদম উপরে টানলেই শুধু চ্যাট
    রিফ্রেশ (মেসেজ/seen/online), মূল অ্যাপ/পেজ রিলোড নয়। */
 var ptrStartY = null, ptrPull = 0, ptrRefreshing = false, ptrRefreshCount = 0;
@@ -307,12 +355,14 @@ function bindPress() {
   var root = document.getElementById('gc-msgs'); if (!root || root.__gcBound) return;
   root.__gcBound = 1;
   root.addEventListener('pointerdown', function (e) {
+    longPressed = false;
     var el = e.target.closest ? e.target.closest('[data-gc-id]') : null;
+    if (reactBarId && !(e.target.closest && e.target.closest('[data-gc-bar]')) && (!el || el.getAttribute('data-gc-id') !== reactBarId)) { reactBarId = null; paint(); }
     if (!el) return;
     pressId = el.getAttribute('data-gc-id'); pressMoved = false; pressX = e.clientX; pressY = e.clientY;
     clearTimeout(pressTimer);
     pressTimer = setTimeout(function () {
-      if (!pressMoved && pressId) { if (selectMode) { selected[pressId] = 1; } else { selected = {}; selected[pressId] = 1; showDelPopup = true; } paint(); if (navigator.vibrate) navigator.vibrate(30); }
+      if (!pressMoved && pressId) { longPressed = true; reactBarId = null; if (selectMode) { selected[pressId] = 1; } else { selected = {}; selected[pressId] = 1; showDelPopup = true; } paint(); if (navigator.vibrate) navigator.vibrate(30); }
     }, 500);
   });
   root.addEventListener('pointermove', function (e) {
@@ -342,10 +392,23 @@ function bindPress() {
     root.addEventListener(ev, function () { ptrEnd(); }, { passive: true });
   });
 }
-function tapMsg(id) {
-  if (!selectMode) return;
-  if (selected[id]) delete selected[id]; else selected[id] = 1;
-  if (!Object.keys(selected).length) selectMode = false;
+function tapMsg(id, ev) {
+  if (longPressed) { longPressed = false; return; }
+  if (pressMoved) return; /* স্ক্রল টানলে বার খুলবে না */
+  if (selectMode) {
+    if (selected[id]) delete selected[id]; else selected[id] = 1;
+    if (!Object.keys(selected).length) selectMode = false;
+    paint(); return;
+  }
+  var x = msgById(id);
+  if (!x || x.pop) { if (reactBarId) { reactBarId = null; paint(); } return; }
+  if (reactBarId === id) { reactBarId = null; paint(); return; }
+  var el = ev && ev.currentTarget ? ev.currentTarget : document.querySelector('[data-gc-id="' + id + '"]');
+  var r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : { top: 120, bottom: 180, left: 13 };
+  var top = r.top - 56; if (top < 66) top = r.bottom + 8;
+  var mSelf = me(), ownMsg = mSelf && x.uid === mSelf.id;
+  var left = ownMsg ? Math.max(8, window.innerWidth - 300) : Math.max(8, Math.min(r.left + 34, window.innerWidth - 292));
+  reactBarId = id; reactBarPos = { top: Math.round(top), left: Math.round(left) };
   paint();
 }
 function selectAll() {
@@ -464,7 +527,7 @@ function msgHtml(msg) {
   if (msg.pop) {
     var prow = '<div style="display:flex;justify-content:flex-start;align-items:flex-start;gap:7px">' + avatarHtml(msg, 34) + popCardHtml(msg, isNew, sel) + '</div>';
     if (own) prow += '<div data-gc-seen="1" style="margin-right:4px">' + seenLine(msg) + '</div>';
-    return '<div data-gc-id="' + msg.id + '" onclick="GROUPCHAT.tapMsg(\'' + msg.id + '\')" style="margin:10px 0">' + prow + '</div>';
+    return '<div data-gc-id="' + msg.id + '" onclick="GROUPCHAT.tapMsg(\'' + msg.id + '\',event)" style="margin:10px 0">' + prow + '</div>';
   }
   var bubbleStyle, inner = '';
   /* সবুজ বক্সের চোখা কর্নার ডান দিকে (আগের ডিজাইন), সাদা বক্সের চোখা কর্নার বাম দিকে — দুটোই একই ডিজাইন */
@@ -489,12 +552,13 @@ function msgHtml(msg) {
   }
   var dot = isNew ? '<span style="position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#DC2626;border:2px solid #F2F8F4;z-index:2"></span>' : '';
   var check = sel ? '<span style="position:absolute;top:-8px;' + (own ? 'left:-8px' : 'right:-8px') + ';width:20px;height:20px;border-radius:50%;background:#DC2626;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2">✓</span>' : '';
-  var bubble = '<div style="position:relative;max-width:78%;padding:8px 12px 6px;' + bubbleStyle + ';box-shadow:0 1px 2px rgba(0,0,0,.06)">' + corner + dot + check + inner + '</div>';
+  var bubble = '<div style="position:relative;max-width:78%;padding:8px 12px 6px;' + bubbleStyle + ';box-shadow:0 1px 2px rgba(0,0,0,.06)">' + corner + dot + check + inner + reactBadgeHtml(msg, own) + '</div>';
   var row;
   if (own) row = '<div style="display:flex;justify-content:flex-end;align-items:flex-start;gap:7px">' + bubble + avatarHtml(msg, 34) + '</div>' +
     '<div data-gc-seen="1" style="margin-right:41px">' + seenLine(msg) + '</div>';
   else row = '<div style="display:flex;justify-content:flex-start;align-items:flex-start;gap:7px">' + avatarHtml(msg, 34) + bubble + '</div>';
-  return '<div data-gc-id="' + msg.id + '" onclick="GROUPCHAT.tapMsg(\'' + msg.id + '\')" style="margin:10px 0">' + row + '</div>';
+  var hasReacts = Object.keys(reactCounts(msg)).length > 0;
+  return '<div data-gc-id="' + msg.id + '" onclick="GROUPCHAT.tapMsg(\'' + msg.id + '\',event)" style="margin:10px 0' + (hasReacts ? ';margin-bottom:20px' : '') + '">' + row + '</div>';
 }
 function headerHtml() {
   if (selectMode) {
@@ -601,7 +665,7 @@ function msgSig(msg) {
   var isNew = unseenIds && unseenIds[msg.id] && !own;
   var pop = msg.pop ? msg.pop.k + '|' + (msg.pop.title || '') + '|' + (msg.pop.body || '') : '';
   return sigHash([own ? 1 : 0, selected[msg.id] ? 1 : 0, isNew ? 1 : 0, msg.role, msg.uid, msg.name, msg.room,
-    msg.text, msg.ts, msg.editedTs || 0, pop, avatarVersion(msg.uid)].join('|'));
+    msg.text, msg.ts, msg.editedTs || 0, pop, avatarVersion(msg.uid), msg.reacts ? JSON.stringify(msg.reacts) : ''].join('|'));
 }
 function elFromHtml(html) {
   var t = document.createElement('div');
@@ -654,7 +718,7 @@ function paint() {
     root.innerHTML =
       '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden">' +
       '<div id="gc-header"></div>' +
-      '<style>@keyframes gcPtrSpin{to{transform:rotate(360deg)}}</style>' +
+      '<style>@keyframes gcPtrSpin{to{transform:rotate(360deg)}}[data-gc-emoji-scroll]::-webkit-scrollbar{display:none}</style>' +
       '<div id="gc-ptr" style="height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:#F2F8F4;transition:height .15s"><div style="width:26px;height:26px;border-radius:50%;border:3px solid #A7F3D0;border-top-color:#059669;opacity:0;box-sizing:border-box"></div></div>' +
       '<div id="gc-msgs" style="flex:1;min-height:0;overflow-y:auto;padding:6px 13px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-anchor:auto;background-color:#F2F8F4"></div>' +
       '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #E2E8F0">' +
@@ -667,7 +731,7 @@ function paint() {
   }
   var hHtml = headerHtml();
   if (hHtml !== headerSig) { headerSig = hHtml; document.getElementById('gc-header').innerHTML = hHtml; }
-  var pHtml = delPopupHtml() + confirmPopupHtml() + clearPopupHtml() + editPopupHtml();
+  var pHtml = delPopupHtml() + confirmPopupHtml() + clearPopupHtml() + editPopupHtml() + reactBarHtml();
   var editFocused = editId && document.activeElement && document.activeElement.id === 'gc-edit-input';
   if (pHtml !== popupSig && !editFocused) { popupSig = pHtml; document.getElementById('gc-popups').innerHTML = pHtml; }
   var box = document.getElementById('gc-msgs');
@@ -766,20 +830,20 @@ window.GROUPCHAT = {
     setTimeout(schedulePaint, 0); /* fix645: মূল render-ও schedulePaint পথে — স্ক্রল চললে জমে থাকবে */
     return '<div id="gc-root"></div>';
   },
-  open: function () { notifyChatOpen(true); paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
+  open: function () { notifyChatOpen(true); reactBarId = null; paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
     if (!pushed) { pushed = true; try { history.pushState({ gc: 1 }, ''); } catch (e) {}
       window.addEventListener('popstate', function () { if (pushed) { pushed = false; notifyChatOpen(false); selectMode = false; selected = {}; if (B.goHome) B.goHome(); } }); } },
-  send: send, tapMsg: tapMsg, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
+  send: send, tapMsg: tapMsg, setReact: setReact, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
   cancelEdit: function () { editId = null; paint(); }, setEditDraft: function (v) { editDraft = v; },
   askDelete: function () { if (Object.keys(selected).length) { showConfirmPopup = true; paint(); } },
   enterSelect: function () { showDelPopup = false; selectMode = true; paint(); },
   toggleAdminMenu: function () { if (canClearAll(me())) { showAdminMenu = !showAdminMenu; paint(); } },
   askClearAll: function () { if (canClearAll(me())) { showAdminMenu = false; showClearPopup = true; paint(); } },
   closeClear: function () { showClearPopup = false; paint(); }, doClearAll: doClearAll,
-  closeDel: function () { showDelPopup = false; showConfirmPopup = false; if (!selectMode) selected = {}; paint(); },
+  closeDel: function () { longPressed = false; showDelPopup = false; showConfirmPopup = false; if (!selectMode) selected = {}; paint(); },
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
-  goHome: function () { notifyChatOpen(false); selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
+  goHome: function () { notifyChatOpen(false); reactBarId = null; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
   setDraft: function (v) { draft = v; },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; } }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; } }
 };
 })();
