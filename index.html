@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix708-->
+<!--fix710-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -21600,7 +21600,6 @@ ${adminPanel ? '' : `
             // তালিকা এর মধ্যে ডিফল্ট অবস্থায় দেখা যাবে, আটকে থাকবে না।
             presenceFetchInFlight = true;
             let settled = false;
-            // ৫ সেকেন্ডে উত্তর না এলে তালিকা ডিফল্ট অবস্থায় দেখিয়ে দাও;
             // পরে উত্তর এলে তালিকা নিজে থেকেই হালনাগাদ হবে।
             const timeoutId = setTimeout(function () {
             if (settled) return;
@@ -21725,7 +21724,7 @@ ${adminPanel ? '' : `
     function toggleSmsSelectIfActive(id){if(smsSelectedIds.length)toggleSmsSelect(id);}
     function toggleSmsSelect(id){const i=smsSelectedIds.indexOf(id);if(i>=0)smsSelectedIds.splice(i,1);else smsSelectedIds.push(id);const row=document.querySelector('[data-sms-row="'+id+'"]');const mark=row?row.querySelector('[data-sms-mark]'):null;if(mark&&smsSelectedIds.length){const on=smsSelectedIds.includes(id);mark.textContent=on?'✓':'';mark.style.background=on?'#DC2626':'#fff';const btn=document.querySelector('[data-sms-delete-btn]');if(btn)btn.textContent='ডিলিট ('+smsSelectedIds.length+')';}else render();}
     function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;const c=histIsCall();appConfirmDelete(smsOuterSelectedUsers.length+' জন মেম্বারের সব '+(c?'কল':'SMS')+' হিস্ট্রি ডিলিট করবেন?',()=>{const logs=histAllLogs().filter(l=>smsOuterSelectedUsers.includes(l.userId));delHistRtdb(logs,c);if(c)callLogs=callLogs.filter(l=>!smsOuterSelectedUsers.includes(l.userId));else{markDeletedIds(logs.map(l=>l.id));state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));saveData();}smsOuterSelectedUsers=[];render();});} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;const c=histIsCall();appConfirmDelete(smsSelectedIds.length+'টি '+(c?'কল':'SMS')+' হিস্ট্রি ডিলিট করবেন?',()=>{delHistRtdb(histAllLogs().filter(l=>smsSelectedIds.includes(l.id)),c);if(c)callLogs=callLogs.filter(l=>!smsSelectedIds.includes(l.id));else{markDeletedIds(smsSelectedIds.slice());state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));saveData();}smsSelectedIds=[];render();});}
-    function smsLogKindLabel(kind) { if(histIsCall())return kind==='bazar'?'বাজারের কল':kind==='meeting'?'মিটিংয়ের কল':'বাকির কল'; return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : kind === 'meeting' ? 'মিটিংয়ের SMS' : 'বাকির SMS'; }
+    function smsLogKindLabel(kind) { if(histIsCall())return kind==='bazar'?'বাজারের কল':kind==='meeting'?'মিটিংয়ের কল':'বাকির কল'; return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : kind === 'meeting' ? 'মিটিংয়ের SMS' : kind === 'fine' ? 'জরিমানার SMS' : 'বাকির SMS'; }
     function smsLogBadge(l) {
         if(histIsCall()){const t=l.status,ok=t==='answered'||t==='sent'||t==='delivered',amt=Number(l.amount??l.cost??l.charge),d=Number(l.duration||l.durationSeconds),b=(x,s)=>`<span style="display:inline-block;vertical-align:middle;font-size:8px;font-weight:700;border-radius:99px;padding:1px 5px;margin-right:6px;${s}">${x}</span>`;return (l.attempt==2?b('দ্বিতীয়','color:#2563EB;background:#EFF6FF;border:1px solid #BFDBFE'):'')+(ok&&d>0?b(Math.round(d)+' সেকেন্ড','color:#64748B;background:#F1F5F9;border:1px solid #E2E8F0'):'')+`<span class="text-sm font-extrabold shrink-0" style="color:${ok?'#059669':t==='rejected'?'#DC2626':'#EAB308'}">${ok?(isNaN(amt)?'প্রদান':'৳'+amt.toFixed(2)):t==='rejected'?'কাটছেন':'ধরেননি'}</span>`;}
         const sent = l.status === 'sent';
@@ -21774,7 +21773,7 @@ ${adminPanel ? '' : `
 <span class="text-xs font-extrabold shrink-0" style="color:#111827">${timeBN(l.ts)}</span>
 </div>
 <div class="flex items-center justify-between gap-2" style="padding:7px 10px;min-height:36px">
-<span class="text-sm font-extrabold" style="color:#111827">${smsLogKindLabel(l.kind)}</span>
+<span class="text-sm font-extrabold" style="color:#111827">${smsLogKindLabel(l.kind)}${l.manual?'<span style="display:inline-block;vertical-align:middle;font-size:8px;font-weight:700;border-radius:99px;padding:1px 5px;margin-left:6px;color:#B45309;background:#FEF3C7;border:1px solid #FDE68A">ADMIN</span>':''}</span>
 <span style="margin-right:${smsSelectedIds.length?'28px':'0'}">${smsLogBadge(l)}</span>
 </div>${smsSelectedIds.length?`<span data-sms-mark="1" style="position:absolute;bottom:12px;right:12px;width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;${smsSelectedIds.includes(l.id)?'background:#DC2626;border:2px solid #DC2626':'background:#fff;border:2px solid #DC2626'}">${smsSelectedIds.includes(l.id)?'✓':''}</span>`:``}
 </div>`).join('')
@@ -22030,7 +22029,6 @@ ${adminPanel ? '' : `
     }
     /* */
     // মেম্বার মিল ON/OFF (2026-12-10, ওয়ার্কস্ট্রিম ২): মেম্বার নিজে
-    // তার মিলের পছন্দ জানায় — অ্যাডমিন কনফার্ম না করা পর্যন্ত টাকা
     // কাটে না। পছন্দ state.memberMealChoices-এ থাকে (কোর
     // ওয়ার্কস্ট্রিমের saveMemberMealChoices সেভ করে); বিলড রেকর্ড
     // (state.meals) অপরিবর্তিত থাকে।
@@ -22243,7 +22241,6 @@ ${adminPanel ? '' : `
         render();
         showMemberMealUpdatedPopup(user, savedDraft);
     }
-    // এডিট: অপেক্ষমাণ পছন্দ থাকা তারিখের এডিটর আবার এডিটযোগ্য করা —
     // তবুও প্রতিরক্ষা হিসেবে)। খসড়া বদলায় না, শুধু ওই তারিখের
     function editMemberMealChoice() {
         const draft = state.memberMealDraft;
@@ -22566,7 +22563,6 @@ ${adminPanel ? '' : `
         const t = status === 'collected' ? 'সংগৃহীত ✓' : status === 'pending' ? 'সংগ্রহ বাকি' : noEntry ? 'মিল এন্ট্রি হয়নি' : 'মিল অফ';
         return `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap" style="background:#FFFFFF;border:1.5px solid ${c};color:${c}">${t}</span>`;
     }
-    // সিরিয়াল ক্রমে মেম্বার সারি — editable হলে এডিট বোতামও (মিল অফে নয়)
     function renderCollectRows(dateStr, slot, editable) {
         const q = (state.collectSearch || '').trim().toLowerCase();
         const qd = digitsToEn(q).replace(/\D/g, '');
@@ -24637,7 +24633,6 @@ ${adminPanel ? '' : `
         const monthFines = state.fines
             .filter(f => f.year === state.selectedYear && f.month === state.selectedMonth)
             .sort((a, b) => a.date.localeCompare(b.date));
-        // বিল সমূহের জরিমানা/অন্যান্য সেকশন (fix33: only দিয়ে একটাই দেখায়)।
         // kind 'other'-ই অন্যান্য; গ্যাস state.otherBills-এ থাকে, এখানে
         // আসে না — তবু বিবরণে 'গ্যাস' থাকা রেকর্ড অন্যান্য থেকে বাদ।
         const fineList = monthFines.filter(f => fineRecordKind(f) === 'fine');
@@ -24768,7 +24763,6 @@ ${adminPanel ? '' : `
         }
         return rows;
     }
-    // লেজার সারির আইকন — নোটিফিকেশনের মতো রঙিন গোল বৃত্তে সাদা আইকন
     // (2026-12-09): প্রতিটা হিসাবের ধরন অনুযায়ী আইকন ও রং। রং পিন করা
     // hex — থিম ক্লাস বদলে দিতে পারে বলে Tailwind bg ক্লাস ব্যবহার করা হয়নি।
     function ledgerRowIconHtml(kind) {
@@ -24887,7 +24881,6 @@ ${adminPanel ? '' : `
     // খাবারের মান (ভোট) — 'দৈনিক লেনদেন' পেজের জায়গায়। মেম্বাররা
     // আজকের খাবারকে ১–১০০% দিতে পারে; একজন মেম্বার একদিনে একটাই
     // ভোট দিতে পারে, আবার ভোট দিলে আগেরটা বদলে যায়। ফলাফল
-    // মাসভিত্তিক: নির্বাচিত মাসের প্রতিটা দিনের গড় % ও ভোটার সংখ্যা
     // সব মেম্বার দেখতে পায়।
     // খাবারের মানের রঙের ধাপ (2026-12-09): ৩০-এর নিচে লাল, ৩০–৪৯ কমলা,
     // ৫০–৭৯ নীল, ৮০ বা তার বেশি সবুজ। পিন করা hex — থিম ক্লাস বদলে
@@ -24926,7 +24919,6 @@ ${adminPanel ? '' : `
         return { avg, days: days.length, votes };
     }
     // মেম্বার প্যানেলের 'পুরো মাসের আয় ব্যয়' পেজ (2026-12-09): অ্যাডমিন
-    // হোমের মাসিক আয়-ব্যয় হিসাবটাই মেম্বারদের দেখায় — একই ফাংশন,
     // একই হিসাব; ট্যাবের শিরোনাম লেআউট থেকে আসে (navItem label)।
     function renderMemberMonthlyIncome() {
         return `
@@ -25255,7 +25247,6 @@ ${adminPanel ? '' : `
             + '<button type="button" data-fn-click="toggleLiveTvRotate" aria-label="রোটেট" style="position:absolute;bottom:60px;right:16px;z-index:2;background:#FFFFFF;color:#000000;border:2px solid rgba(0,0,0,.18);box-shadow:0 2px 12px rgba(0,0,0,.45);border-radius:999px;padding:11px 24px;font-size:15px;font-weight:800;cursor:pointer;transition:opacity .35s">⟳ রোটেট</button>'
             + '</div>';
         document.body.appendChild(overlay);
-        // ফিরুন/রোটেট কিছুক্ষণ পর নিজে লুকিয়ে যাবে, স্ক্রিনে চাপ দিলে
         // আবার দেখা যাবে (fix525)।
         const liveTvBtns = overlay.querySelectorAll('button');
         const liveTvTap = document.getElementById('live-tv-tap');
@@ -25840,7 +25831,6 @@ ${adminPanel ? '' : `
         // দেখায়; নতুন খরচ হলে মাসের নিট আবার বাকি/জমা হয়, তাই এই
         // অবস্থা নিজে থেকেই সরে যায়।
         const heroIsSettled = heroMonthNet === 0 && hasSettledDue(user.id, state.selectedYear, state.selectedMonth);
-        // জমা−খরচই এখানে মূল ব্যালেন্স — এক মাসের ব্যালেন্স অন্য মাসে
         // দেখানো হয় না, সব মাস মিলিয়ে মোট ব্যালেন্স এখানে আসে না
         const isPositive = heroMonthNet >= 0;
         return `
@@ -25952,7 +25942,6 @@ ${adminPanel ? '' : `
     const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
     /* */
     // লগআউট মেনু খুললে ডান দিক থেকে স্লাইড করে আসা ড্রয়ারে থাকে।
-    // এটা শুধু দেখার অবস্থা (state-এ নয়, ডেটা নয়) — তাই আলাদা ভেরিয়েবল।
     let sideMenuOpen = false;
     function openSideMenu() { state.adminDrawerFilter = 'none'; sideMenuOpen = true; render(); }
     function closeSideMenu() { sideMenuOpen = false; render(); }
@@ -26019,6 +26008,16 @@ ${adminPanel ? '' : `
         smsHistoryUserId = null;histTab='sms';try{localStorage.setItem('histTab','sms');localStorage.removeItem('histUser')}catch(e){}smsSelectedIds=[];smsOuterSelectedUsers=[];
         sideMenuOpen = false;
         setActiveTab('smshistory');
+    }
+    function menuGoManualSmsCall() {
+        if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
+        sideMenuOpen = false; render();
+        window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial };
+        if (window.MANUALSMS) { window.MANUALSMS.open(); return; }
+        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=710';
+        sc.onload = () => window.MANUALSMS && window.MANUALSMS.open();
+        sc.onerror = () => showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error');
+        document.head.appendChild(sc);
     }
     // বাজার ডেট এক্সেস সুইচ (শুধুমাত্র মেইন অ্যাডমিন)
     function toggleBazarDateAccess() {
@@ -26165,7 +26164,6 @@ ${adminPanel ? '' : `
         showToast('অ্যাডমিন প্যানেলের পাসওয়ার্ড বদলানো হয়েছে।', 'success');
         render();
     }
-    // সদ্য সেট করা অ্যাডমিন-পাসওয়ার্ড কপি — শুধু এই সেশনের মেমরিতে
     // থাকা মানটাই কপি হয়; কোথাও সেভ হয় না
     function copyJustSetAdminPassword() {
         if (!lastSetAdminPassword) return;
@@ -26518,6 +26516,15 @@ ${drawerShowMain ? `
                                 </div>
                             </div>
                         </button>
+                        <button data-fn-click="menuGoManualSmsCall" class="w-full p-3 rounded-2xl bg-white text-left shadow-sm transition" style="border:2px solid #2563EB">
+                            <div class="flex items-center gap-2.5">
+                                <span class="shrink-0" style="width:38px;height:38px;border-radius:10px;background:#2563EB;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm" style="color:#2563EB">ম্যানুয়াল SMS ও কল</div>
+                                    <div class="text-[11px] opacity-85 mt-0.5">মেম্বার সিলেক্ট করে নিজে SMS / কল পাঠান</div>
+                                </div>
+                            </div>
+                        </button>
                         ${announcementCard}
                         <button data-fn-click="menuGoAdminMealAccess" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealaccess">
                             <div class="flex items-center gap-2.5">
@@ -26723,7 +26730,6 @@ ${drawerShowMain ? `
             perfSetAppHtml(root, renderBlockedScreen(user));
             return;
         }
-        // অ্যাডমিন লিংকে ইতিমধ্যে ঢুকে থাকা মেইন অ্যাডমিনের রেকর্ড আর
         // ব্লক করা রেকর্ডটি আলাদা হয়ে গেলেও (যেমন এই ডিভাইসে আলাদা
         // করে তৈরি হওয়া অ্যাডমিন রেকর্ড) ব্লকটি কার্যকর থাকবে —
         // লিংকে প্যানেলের বদলে সেই রেকর্ডের ব্লক স্ক্রিন দেখাবে।
@@ -26750,7 +26756,6 @@ ${drawerShowMain ? `
         } else if (isSubAdminActive(user) || (isMasterAdmin(user) && state.panelMode === 'admin')) {
             // সক্রিয় সাব-অ্যাডমিন যেকোনো লিংকেই নিজের বেছে নেওয়া ভিউ
             // দেখবেন: মেম্বার লিংকে লগইন করলে প্রথমে মেম্বার ভিউ খোলে,
-            // সেখান থেকে "অ্যাডমিন প্যানেল" বাটনে তিনি অ্যাডমিন প্যানেলে
             // যেতে পারবেন — আগের মতো মেম্বার ভিউতে আটকে থাকবেন না
             _appChanged = perfSetAppHtml(root, state.panelMode === 'member' ? renderMemberLayout(user) : renderAdminLayout(user));
         } else {
@@ -26943,6 +26948,7 @@ ${drawerShowMain ? `
         menuGoAdminNazardari: menuGoAdminNazardari,
         menuGoAdminMemberOnline: menuGoAdminMemberOnline,
         menuGoAdminSmsHistory: menuGoAdminSmsHistory,
+        menuGoManualSmsCall: menuGoManualSmsCall,
         setHistTab: setHistTab,
         openSmsHistoryMember: openSmsHistoryMember,
         closeSmsHistoryMember: closeSmsHistoryMember,
