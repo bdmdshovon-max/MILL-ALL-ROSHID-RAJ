@@ -1,9 +1,185 @@
-/* আলাপ + ইনবক্স (fix694) — lazy-loaded module; bridge: window.__GC
-   ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
-   শেষ ২০০ মেসেজ থাকে। */
+/* আলাপ + ইনবক্স (fix697) — lazy-loaded module; bridge: window.__GC
+   ডাটা: আলাদা ক্লাউডে RTDB chat/<docId> {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
+   পুরনো Firestore ডক থেকে মেসেজ মার্জ হয় (legacyMerged চিহ্ন), আর সেতু/দ্বিমুখী
+   লেখায় পুরনো ফোনও মিলে থাকে — পুরনো মেসেজ হারাবে না। শেষ ২০০ মেসেজ থাকে। */
 (function () {
 'use strict';
 var B = window.__GC || {};
+/* fix697: RTDB অ্যাডাপ্টার — Firestore ডক রেফের মতোই get/set/delete/onSnapshot */
+var RTDB_CHAT = 'https://al-rashid-chhatrabas-default-rtdb.asia-southeast1.firebasedatabase.app/chat/';
+function rtSnap(v) { return { exists: v !== null && v !== undefined, data: function () { return v || {}; } }; }
+function rtFetch(id, init) {
+  return fetch(RTDB_CHAT + encodeURIComponent(id) + '.json', init || {}).then(function (r) {
+    if (!r.ok) throw new Error('rtdb ' + r.status);
+    return r;
+  });
+}
+function rtRef(id) {
+  return {
+    id: id,
+    get: function () { return rtFetch(id).then(function (r) { return r.json(); }).then(rtSnap); },
+    set: function (obj, opts) {
+      var merge = opts && opts.merge;
+      return rtFetch(id, { method: merge ? 'PATCH' : 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) })
+        .then(function () { return null; });
+    },
+    delete: function () { return rtFetch(id, { method: 'DELETE' }).then(function () { return null; }); },
+    onSnapshot: function (cb, errCb) {
+      var cur = null, got = false, closed = false, es = null, poll = null;
+      function emit() { got = true; if (poll) { clearInterval(poll); poll = null; } try { cb(rtSnap(cur)); } catch (e) {} }
+      function apply(path, data, isPatch) {
+        if (!path || path === '/') {
+          if (isPatch) { cur = cur || {}; Object.keys(data || {}).forEach(function (k) { cur[k] = data[k]; }); }
+          else cur = data;
+        } else {
+          var parts = path.split('/').filter(Boolean);
+          cur = cur || {};
+          var node = cur;
+          for (var i = 0; i < parts.length - 1; i++) { node[parts[i]] = node[parts[i]] || {}; node = node[parts[i]]; }
+          var last = parts[parts.length - 1];
+          if (isPatch) { node[last] = node[last] || {}; Object.keys(data || {}).forEach(function (k) { node[last][k] = data[k]; }); }
+          else if (data === null) delete node[last];
+          else node[last] = data;
+        }
+        emit();
+      }
+      function startPoll() {
+        if (poll || closed) return;
+        poll = setInterval(function () {
+          rtRef(id).get().then(function (snap) { cur = snap.exists ? snap.data() : null; emit(); }).catch(function () {});
+        }, 4000);
+      }
+      try {
+        es = new EventSource(RTDB_CHAT + encodeURIComponent(id) + '.json');
+        es.addEventListener('put', function (ev) { try { var d = JSON.parse(ev.data); apply(d.path, d.data, false); } catch (e) {} });
+        es.addEventListener('patch', function (ev) { try { var d = JSON.parse(ev.data); apply(d.path, d.data, true); } catch (e) {} });
+        es.onerror = function () { if (!got) startPoll(); };
+      } catch (e) { startPoll(); }
+      setTimeout(function () { if (!got && !closed) startPoll(); }, 6000);
+      return function () { closed = true; if (es) { try { es.close(); } catch (e) {} } if (poll) clearInterval(poll); };
+    }
+  };
+}
+function legacyRef(id) { try { return B.cloudRef ? B.cloudRef(id) : null; } catch (e) { return null; } }
+function rtGetEtag(id) {
+  return fetch(RTDB_CHAT + encodeURIComponent(id) + '.json', { headers: { 'X-Firebase-ETag': 'true' } })
+    .then(function (r) {
+      if (!r.ok) throw new Error('rtdb ' + r.status);
+      var et = r.headers && r.headers.get ? r.headers.get('ETag') : null;
+      return r.json().then(function (v) { return { value: v, etag: et }; });
+    });
+}
+function rtPutCond(id, obj, etag) {
+  var h = { 'Content-Type': 'application/json' };
+  if (etag) h['If-Match'] = etag;
+  return fetch(RTDB_CHAT + encodeURIComponent(id) + '.json', { method: 'PUT', headers: h, body: JSON.stringify(obj) })
+    .then(function (r) {
+      if (r.status === 412) return false;
+      if (!r.ok) throw new Error('rtdb ' + r.status);
+      return true;
+    });
+}
+/* শর্তসাপেক্ষ বহু-ডক লেখা: সংঘর্ষে পুরোটা আবার (mut idempotent হতে হবে) */
+function rtTransactDocs(docs, build, attempt) {
+  attempt = attempt || 0;
+  return Promise.all(docs.map(function (d) { return rtGetEtag(d.id); })).then(function (raws) {
+    var payloads = {}, etags = {};
+    docs.forEach(function (d, i) { etags[d.id] = raws[i].etag; payloads[d.id] = d.parse(rtSnap(raws[i].value)); });
+    var out = build(payloads) || {};
+    var writes = Object.keys(out.writes || {}).filter(function (id) { return out.writes[id] !== false; });
+    var chain = Promise.resolve(true);
+    writes.forEach(function (id) {
+      chain = chain.then(function (ok) {
+        if (!ok) return false;
+        return rtPutCond(id, { data: JSON.stringify(out.writes[id]), updatedAt: Date.now() }, etags[id]);
+      });
+    });
+    return chain.then(function (ok) {
+      if (ok) return out.result;
+      if (attempt >= 4) throw new Error('conflict');
+      return rtTransactDocs(docs, build, attempt + 1);
+    });
+  });
+}
+function dedupeMsgs(d) {
+  var seenIds = {}, out = [];
+  (d.msgs || []).forEach(function (x) { if (x && x.id && !seenIds[x.id]) { seenIds[x.id] = 1; out.push(x); } });
+  d.msgs = out;
+}
+/* fix697: পুরনো Firestore মেসেজ RTDB-তে মার্জ — একবারই (legacyMerged চিহ্ন);
+   কোটা/নেট আটকালে ৫ মিনিট পর আবার, ততক্ষণ নতুন মেসেজ RTDB-তেই জমে,
+   মার্জের সময় union হয় বলে কিছু হারায় না, ডবলও হয় না। */
+var legacyMergeDone = {}, legacyMergeTimer = {};
+function ensureLegacyMerge(id, kind) {
+  if (legacyMergeDone[id]) return;
+  var lr = legacyRef(id);
+  if (!lr) return;
+  legacyMergeDone[id] = 1;
+  lr.get().then(function (snap) {
+    var legacy = kind === 'inbox' ? parseIndex(snap) : parseDoc(snap);
+    var parse = kind === 'inbox' ? parseIndex : parseDoc;
+    return rtTransactDocs([{ id: id, parse: parse }], function (payloads) {
+      var d = payloads[id];
+      if (d.legacyMerged) return { writes: {}, result: d };
+      if (kind === 'inbox') {
+        d.threads = d.threads || {};
+        Object.keys(legacy.threads || {}).forEach(function (k) {
+          var lt = legacy.threads[k], dt = d.threads[k];
+          if (!dt) { d.threads[k] = lt; return; }
+          var win = (Number(lt.ts) || 0) > (Number(dt.ts) || 0) ? lt : dt;
+          var merged = {};
+          Object.keys(win).forEach(function (f) { merged[f] = win[f]; });
+          merged.unread = Math.max(Number(dt.unread) || 0, Number(lt.unread) || 0);
+          ['popKeys', 'popUnreadKeys'].forEach(function (f) {
+            var set = {};
+            (dt[f] || []).concat(lt[f] || []).forEach(function (x) { set[x] = 1; });
+            merged[f] = Object.keys(set).slice(-100);
+          });
+          d.threads[k] = merged;
+        });
+      } else {
+        var byId = {};
+        (d.msgs || []).forEach(function (x) { if (x && x.id) byId[x.id] = x; });
+        (legacy.msgs || []).forEach(function (x) { if (x && x.id && !byId[x.id]) byId[x.id] = x; });
+        d.msgs = Object.keys(byId).map(function (k) { return byId[k]; })
+          .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); }).slice(-MAX);
+        d.seen = d.seen || {};
+        Object.keys(legacy.seen || {}).forEach(function (uid) {
+          if ((Number(d.seen[uid]) || 0) < Number(legacy.seen[uid])) d.seen[uid] = Number(legacy.seen[uid]);
+        });
+      }
+      d.legacyMerged = 1;
+      var w = {}; w[id] = d;
+      return { writes: w, result: d };
+    });
+  }).catch(function () {
+    legacyMergeDone[id] = 0;
+    clearTimeout(legacyMergeTimer[id]);
+    legacyMergeTimer[id] = setTimeout(function () { ensureLegacyMerge(id, kind); }, 5 * 60000);
+  });
+}
+/* ভয়েস/ছবি ডাটা: RTDB-তে না থাকলে পুরনো জায়গা থেকে এনে RTDB-তে তুলে রাখা */
+function rtGetWithLegacy(id) {
+  return rtRef(id).get().then(function (snap) {
+    var d = snap && snap.exists ? snap.data() : null;
+    if (d && d.data) return snap;
+    var lr = legacyRef(id);
+    if (!lr) return snap;
+    return lr.get().then(function (lsnap) {
+      var ld = lsnap && lsnap.exists ? lsnap.data() : null;
+      if (ld && ld.data) { rtRef(id).set(ld).catch(function () {}); return lsnap; }
+      return snap;
+    }).catch(function () { return snap; });
+  });
+}
+function dualSetLegacy(id, obj) {
+  var lr = legacyRef(id);
+  if (lr) { try { var pr = lr.set(obj); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+}
+function dualDeleteLegacy(id) {
+  var lr = legacyRef(id);
+  if (lr && lr.delete) { try { lr.delete().catch(function () {}); } catch (e) {} }
+}
 var MAX = 200;
 var data = null;          // {msgs:[], seen:{}}
 var loading = true, loadErr = false, listening = false;
@@ -321,18 +497,17 @@ function chatPop(f1, f2, dur, vol) {
 }
 function reactSound() { chatPop(520, 800, 0.09, 0.27); } /* fix659: ২৬ নম্বর নমুনার ধাঁচে */
 function refreshSound() { chatPop(930, 550, 0.14, 0.30); }
-function groupRef() { return B.cloudRef ? B.cloudRef('groupchat') : null; }
+function groupRef() { return rtRef('groupchat'); }
 function dmDocId(a, b) { return 'dm-' + [a, b].sort().join('__'); }
 function ref() {
-  if (!B.cloudRef) return null;
-  if (view === 'dm' && dmPeer && me()) return B.cloudRef(dmDocId(me().id, dmPeer.id));
+  if (view === 'dm' && dmPeer && me()) return rtRef(dmDocId(me().id, dmPeer.id));
   return groupRef();
 }
-function inboxRef(uid) { return B.cloudRef ? B.cloudRef('inbox-' + uid) : null; }
+function inboxRef(uid) { return uid ? rtRef('inbox-' + uid) : null; }
 function parseIndex(snap) {
   if (!snap || !snap.exists) return { threads: {} };
   var d = snap.data() || {};
-  try { var p = JSON.parse(d.data || '{}'); return { threads: (p.threads && typeof p.threads === 'object') ? p.threads : {} }; }
+  try { var p = JSON.parse(d.data || '{}'); return { threads: (p.threads && typeof p.threads === 'object') ? p.threads : {}, legacyMerged: p.legacyMerged || 0 }; }
   catch (e) { return { threads: {} }; }
 }
 function threadSnippet(x) {
@@ -364,6 +539,7 @@ function ensureInboxListener() {
   var r = null; try { r = inboxRef(m.id); } catch (e) {}
   if (!r) { setTimeout(ensureInboxListener, 250); return; }
   inboxListening = true; inboxForId = m.id;
+  ensureLegacyMerge('inbox-' + m.id, 'inbox');
   r.onSnapshot(function (snap) {
     inboxIndex = parseIndex(snap);
     if (view === 'dm' && dmPeer && !minimized) {
@@ -375,16 +551,26 @@ function ensureInboxListener() {
   }, function () {});
 }
 function markInboxRead(peerId) {
-  var m = me(), db = B.cloudDb ? B.cloudDb() : null, r = inboxRef(m && m.id);
-  if (!m || !db || !r) return;
+  var m = me();
+  if (!m) return;
   if (inboxIndex.threads[peerId]) inboxIndex.threads[peerId].unread = 0;
-  db.runTransaction(function (tx) {
-    return tx.get(r).then(function (snap) {
-      var idx = parseIndex(snap);
-      if (idx.threads[peerId]) { idx.threads[peerId].unread = 0; idx.threads[peerId].popUnreadKeys = []; } /* fix674 */
-      tx.set(r, { data: JSON.stringify(idx), updatedAt: Date.now() });
-    });
+  var id = 'inbox-' + m.id;
+  rtTransactDocs([{ id: id, parse: parseIndex }], function (payloads) {
+    var idx = payloads[id];
+    if (idx.threads[peerId]) { idx.threads[peerId].unread = 0; idx.threads[peerId].popUnreadKeys = []; }
+    var w = {}; w[id] = idx;
+    return { writes: w, result: idx };
   }).catch(function () {});
+  var db = B.cloudDb ? B.cloudDb() : null, lr = legacyRef(id);
+  if (db && lr) {
+    db.runTransaction(function (tx) {
+      return tx.get(lr).then(function (snap) {
+        var idx = parseIndex(snap);
+        if (idx.threads[peerId]) { idx.threads[peerId].unread = 0; idx.threads[peerId].popUnreadKeys = []; }
+        tx.set(lr, { data: JSON.stringify(idx), updatedAt: Date.now() });
+      });
+    }).catch(function () {});
+  }
 }
 function resetTransient() {
   showEmojiPanel = false; showPollForm = false; photoViewId = null; reactBarId = null; replyTo = null;
@@ -406,6 +592,7 @@ function switchView(v, peer) {
     ensureInboxListener(); fetchPresence(true);
     markInboxRead(dmPeer.id);
     var peerId = dmPeer.id, r = ref();
+    ensureLegacyMerge(dmDocId(me().id, peerId), 'chat');
     if (r) dmUnsub = r.onSnapshot(function (snap) {
       if (view !== 'dm' || !dmPeer || dmPeer.id !== peerId) return;
       var oldIds = {};
@@ -433,7 +620,7 @@ function backToInbox() { buzz(30); switchView('inbox'); }
 function parseDoc(snap) {
   if (!snap || !snap.exists) return { msgs: [], seen: {} };
   var d = snap.data() || {};
-  try { var p = JSON.parse(d.data || '{}'); return { msgs: Array.isArray(p.msgs) ? p.msgs : [], seen: (p.seen && typeof p.seen === 'object') ? p.seen : {} }; }
+  try { var p = JSON.parse(d.data || '{}'); return { msgs: Array.isArray(p.msgs) ? p.msgs : [], seen: (p.seen && typeof p.seen === 'object') ? p.seen : {}, legacyMerged: p.legacyMerged || 0 }; }
   catch (e) { return { msgs: [], seen: {} }; }
 }
 function cardExpired(x) {
@@ -521,6 +708,7 @@ function ensureListener() {
   try { r = groupRef(); } catch (e) { r = null; }
   if (!r) { setTimeout(ensureListener, 250); return; }
   listening = true;
+  ensureLegacyMerge('groupchat', 'chat');
   r.onSnapshot(function (snap) {
     var oldIds = {};
     if (groupData) groupData.msgs.forEach(function (x) { oldIds[x.id] = 1; });
@@ -550,18 +738,86 @@ function markSeen() {
   var maxTs = un[un.length - 1].ts;
   if (maxTs <= lastMarkTs) return;
   lastMarkTs = maxTs;
-  transact(function (d) { if ((Number(d.seen[m.id]) || 0) < maxTs) d.seen[m.id] = maxTs; });
+  transact(function (d) { if ((Number(d.seen[m.id]) || 0) < maxTs) d.seen[m.id] = maxTs; }, false, true);
 }
-function transact(mut, forceGroup) {
+/* fix697: লেখা আগে RTDB-তে (শর্তসাপেক্ষ), তারপর পুরনো Firestore-এও একই
+   বদল (পুরনো ফোনের জন্য)। seen-এর মতো হালকা লেখায় noDual। */
+function transact(mut, forceGroup, noDual) {
+  var m = me();
+  var isDm = !forceGroup && view === 'dm' && dmPeer && m;
+  var ctx = {
+    isDm: !!isDm, me: m, peer: isDm ? dmPeer : null,
+    docId: isDm ? dmDocId(m.id, dmPeer.id) : 'groupchat'
+  };
+  var docs = [{ id: ctx.docId, parse: parseDoc }];
+  if (isDm) {
+    docs.push({ id: 'inbox-' + m.id, parse: parseIndex });
+    if (ctx.peer.id !== m.id) docs.push({ id: 'inbox-' + ctx.peer.id, parse: parseIndex });
+    docs.push({ id: 'dmnotify', parse: function (snap) {
+      var d = snap && snap.exists ? snap.data() : {};
+      try { var q = JSON.parse(d.data || '{}'); return { items: Array.isArray(q.items) ? q.items : [] }; }
+      catch (e) { return { items: [] }; }
+    } });
+  }
+  var build = function (payloads) {
+    var d = payloads[ctx.docId];
+    var before = {};
+    d.msgs.forEach(function (x) { before[x.id] = 1; });
+    mut(d); dedupeMsgs(d);
+    if (d.msgs.length > MAX) d.msgs = d.msgs.slice(-MAX);
+    var writes = {};
+    writes[ctx.docId] = d;
+    if (!isDm) return { writes: writes, result: d };
+    var peer = ctx.peer;
+    var fresh = d.msgs.filter(function (x) { return x && !before[x.id] && x.uid === m.id; });
+    var last = null;
+    for (var i = d.msgs.length - 1; i >= 0; i--) {
+      var x = d.msgs[i];
+      if (x && !x.delAll && !cardExpired(x)) { last = x; break; }
+    }
+    var myIdx = payloads['inbox-' + m.id];
+    var peerIdx = peer.id === m.id ? myIdx : payloads['inbox-' + peer.id];
+    var summary = last ? { ts: last.ts, text: threadSnippet(last), from: last.uid } : null;
+    var changed = false;
+    (peer.id === m.id ? [[myIdx, peer.id, true]] : [[myIdx, peer.id, true], [peerIdx, m.id, false]]).forEach(function (cfg) {
+      var idx = cfg[0], key = cfg[1], mine = cfg[2];
+      var prev = idx.threads[key] || {};
+      var next = summary ? { ts: summary.ts, text: summary.text, from: summary.from, unread: Number(prev.unread) || 0, popKeys: Array.isArray(prev.popKeys) ? prev.popKeys.slice(-50) : [], popUnreadKeys: Array.isArray(prev.popUnreadKeys) ? prev.popUnreadKeys.slice(-50) : [] } : null;
+      if (next && fresh.length) next.unread = mine ? 0 : (Number(prev.unread) || 0) + fresh.length;
+      if (JSON.stringify(prev) !== JSON.stringify(next || {})) changed = true;
+      if (next) idx.threads[key] = next; else delete idx.threads[key];
+    });
+    if (changed) {
+      writes['inbox-' + m.id] = myIdx;
+      if (peer.id !== m.id) writes['inbox-' + peer.id] = peerIdx;
+    }
+    if (fresh.length && peer.id !== m.id) {
+      var nq = payloads['dmnotify'];
+      fresh.forEach(function (x) {
+        if (!nq.items.some(function (it) { return it && it.id === x.id; })) {
+          nq.items.push({ id: x.id, from: m.id, to: peer.id, ts: x.ts, text: threadSnippet(x) });
+        }
+      });
+      nq.items = nq.items.slice(-200);
+      writes['dmnotify'] = nq;
+    }
+    return { writes: writes, result: d };
+  };
+  return rtTransactDocs(docs, build).then(function (d) {
+    if (!noDual) legacyTransact(ctx, mut).catch(function () {});
+    return d;
+  });
+}
+function legacyTransact(ctx, mut) {
   var db = B.cloudDb ? B.cloudDb() : null;
-  var r = forceGroup ? groupRef() : ref();
+  var r = legacyRef(ctx.docId);
   if (!db || !r) return Promise.reject(new Error('offline'));
-  var isDm = !forceGroup && view === 'dm' && dmPeer && me();
+  var isDm = ctx.isDm;
   if (!isDm) {
     return db.runTransaction(function (tx) {
       return tx.get(r).then(function (snap) {
         var d = parseDoc(snap);
-        mut(d);
+        mut(d); dedupeMsgs(d);
         if (d.msgs.length > MAX) d.msgs = d.msgs.slice(-MAX);
         tx.set(r, { data: JSON.stringify(d), updatedAt: Date.now() });
         return d;
@@ -570,16 +826,16 @@ function transact(mut, forceGroup) {
   }
   /* fix669: dm লেখার সঙ্গে দুজনের ইনবক্স তালিকা আর জানানের সারি একই
      লেনদেনে হালনাগাদ — তালিকা/জানান কখনো মেসেজের সঙ্গে মিল ছাড়া নয়। */
-  var m = me(), peer = dmPeer;
-  var myIdxRef = inboxRef(m.id), peerIdxRef = inboxRef(peer.id);
-  var notifyRef = B.cloudRef ? B.cloudRef('dmnotify') : null;
+  var m = ctx.me, peer = ctx.peer;
+  var myIdxRef = legacyRef('inbox-' + m.id), peerIdxRef = legacyRef('inbox-' + peer.id);
+  var notifyRef = legacyRef('dmnotify');
   return db.runTransaction(function (tx) {
     return Promise.all([tx.get(r), tx.get(myIdxRef), tx.get(peerIdxRef), notifyRef ? tx.get(notifyRef) : Promise.resolve(null)])
       .then(function (snaps) {
         var d = parseDoc(snaps[0]);
         var before = {};
         d.msgs.forEach(function (x) { before[x.id] = 1; });
-        mut(d);
+        mut(d); dedupeMsgs(d);
         if (d.msgs.length > MAX) d.msgs = d.msgs.slice(-MAX);
         tx.set(r, { data: JSON.stringify(d), updatedAt: Date.now() });
         var fresh = d.msgs.filter(function (x) { return x && !before[x.id] && x.uid === m.id; });
@@ -618,7 +874,6 @@ function transact(mut, forceGroup) {
   });
 }
 function fetchPresence(force) {
-  if (!B.cloudRef) return;
   var nowMs = Date.now();
   if (!force && nowMs - lastPresenceAt < 30000) return; /* fix645: ৩০ সেকেন্ডের আগে আবার নয় */
   lastPresenceAt = nowMs;
@@ -637,7 +892,7 @@ function fetchPresence(force) {
 }
 
 /* ---------- fix656: টাইপিং ডট ডট ---------- */
-function typingRef() { return B.cloudRef ? B.cloudRef('grouptyping') : null; }
+function typingRef() { return rtRef('grouptyping'); }
 function sendTyping(on) {
   var m = me(); if (!m) return;
   if (B.accessOn && !B.accessOn()) return;
@@ -926,7 +1181,8 @@ function send() {
   var mts = mentionsForSend(text), picksKeep = mentionPicks;
   mentionPicks = []; mentionQuery = null; mentionStart = -1; paintMention();
   wantBottom = true;
-  transact(function (d) { var msg = newMsg(text, m); if (rpl) msg.reply = rpl; if (mts) msg.mentions = mts; d.msgs.push(msg); d.seen[m.id] = msg.ts; })
+  var msg = newMsg(text, m); if (rpl) msg.reply = rpl; if (mts) msg.mentions = mts;
+  transact(function (d) { d.msgs.push(msg); d.seen[m.id] = msg.ts; })
     .then(function () { sending = false; })
     .catch(function () { sending = false; draft = text; if (!replyTo) replyTo = rpl; if (!mentionPicks.length) mentionPicks = picksKeep; toast('মেসেজ পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); paint(); paintInputBar(); });
 }
@@ -939,7 +1195,8 @@ function sendEmoji(emoji) {
   clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false);
   sending = true; wantBottom = true; showEmojiPanel = false; /* fix677: ইমোজি দেওয়ার পর বক্স সরে যাবে */
   var rpl = replyTo; replyTo = null; paintInputBar();
-  transact(function (d) { var msg = newMsg(emoji, m); msg.emoji = emoji; if (rpl) msg.reply = rpl; d.msgs.push(msg); d.seen[m.id] = msg.ts; })
+  var msg = newMsg(emoji, m); msg.emoji = emoji; if (rpl) msg.reply = rpl;
+  transact(function (d) { d.msgs.push(msg); d.seen[m.id] = msg.ts; })
     .then(function () { sending = false; })
     .catch(function () { sending = false; if (!replyTo) replyTo = rpl; toast('ইমোজি পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); paint(); paintInputBar(); });
 }
@@ -970,7 +1227,8 @@ function sendPoll() {
   sending = true; buzz(30);
   var rpl = replyTo; replyTo = null; showPollForm = false; popupSig = null; pollForcePaint = true;
   paint(); paintInputBar();
-  transact(function (d) { var msg = newMsg(q, m); msg.poll = { q: q, opts: opts, votes: {} }; if (rpl) msg.reply = rpl; d.msgs.push(msg); d.seen[m.id] = msg.ts; })
+  var msg = newMsg(q, m); msg.poll = { q: q, opts: opts, votes: {} }; if (rpl) msg.reply = rpl;
+  transact(function (d) { d.msgs.push(msg); d.seen[m.id] = msg.ts; })
     .then(function () { sending = false; pollQ = ''; pollOpts = ['', '', '']; })
     .catch(function () { sending = false; if (!replyTo) replyTo = rpl; showPollForm = true; popupSig = null; pollForcePaint = true; toast('ভোট পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); paint(); paintInputBar(); });
 }
@@ -1057,11 +1315,13 @@ function postAsMain(text, pop) {
   var admin = null;
   users().forEach(function (u) { if (u.role === 'admin') admin = u; });
   var who = { id: admin ? admin.id : 'main-admin', name: '', room: '', role: 'main' };
+  ensureLegacyMerge('groupchat', 'chat');
+  var msg = newMsg(text, who); if (pop) msg.pop = pop;
   return transact(function (d) {
     if (pop && pop.key && d.msgs.some(function (x) { return x.pop && x.pop.key === pop.key; })) return;
     var last = d.msgs[d.msgs.length - 1];
-    if (last && last.role === 'main' && last.text === text && Date.now() - last.ts < 120000) return;
-    var msg = newMsg(text, who); if (pop) msg.pop = pop; d.msgs.push(msg);
+    if (last && last.role === 'main' && last.text === text && Date.now() - last.ts < 120000 && last.id !== msg.id) return;
+    d.msgs.push(msg);
   }, true).catch(function () {});
 }
 function msgById(id) { return data ? data.msgs.filter(function (y) { return y.id === id; })[0] : null; }
@@ -1129,7 +1389,7 @@ function doClearAll() {
   buzz(60);
   showClearPopup = false; showAdminMenu = false; selectMode = false; selected = {};
   if (data) deleteVoiceDocs(data.msgs.map(function (x) { return x.id; }));
-  transact(function (d) { d.msgs = []; })
+  transact(function (d) { d.msgs = []; d.legacyMerged = 1; })
     .then(function () { toast('সব SMS ডিলিট হয়েছে।', 'success'); })
     .catch(function () { toast('ডিলিট করা যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); });
   paint();
@@ -1401,14 +1661,15 @@ function voiceInnerHtml(msg, own) {
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:9.5px;line-height:1.2;margin-top:5px;color:' + (own ? 'rgba(255,255,255,.80)' : '#9CA3AF') + '">' +
     '<span data-gc-countdown="' + voiceExp(msg) + '">' + countdownText(voiceExp(msg)) + '</span><span>' + timeBn(msg.ts) + ' - পাঠানো হয়েছে</span></div>';
 }
-function voiceDocRef(id) { return B.cloudRef ? B.cloudRef('gv-' + id) : null; }
+function voiceDocRef(id) { return rtRef('gv-' + id); }
 function deleteVoiceDocs(ids) {
   ids.forEach(function (id) {
     var x = msgById(id);
-    if (x && x.voice) { try { var r = voiceDocRef(id); if (r && r.delete) r.delete().catch(function () {}); } catch (e) {} }
+    if (x && x.voice) { try { voiceDocRef(id).delete().catch(function () {}); } catch (e) {} dualDeleteLegacy('gv-' + id); }
     if (x && x.photo) { /* fix672: ছবির বড়+ছোট ডাটাও মুছবে */
       ['gp-', 'gt-'].forEach(function (pre) {
-        try { var pr = B.cloudRef ? B.cloudRef(pre + id) : null; if (pr && pr.delete) pr.delete().catch(function () {}); } catch (e) {}
+        try { rtRef(pre + id).delete().catch(function () {}); } catch (e) {}
+        dualDeleteLegacy(pre + id);
       });
       delete photoCache[id]; delete photoCache['t' + id];
       if (photoViewId === id) photoViewId = null;
@@ -1458,9 +1719,7 @@ function togglePlay(id, ev) {
       .catch(function () { toast('ভয়েস শোনা যায়নি।', 'error'); stopPlayback(); });
   };
   if (playState.cache[id]) { start(playState.cache[id]); return; }
-  var r = voiceDocRef(id);
-  if (!r) { toast('ভয়েস শোনা যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); return; }
-  r.get().then(function (snap) {
+  rtGetWithLegacy('gv-' + id).then(function (snap) {
     var d = snap && snap.exists ? snap.data() : null;
     if (!d || !d.data) { toast('ভয়েসটা আর নেই — মুছে গেছে।', 'error'); return; }
     var bin = atob(d.data), bytes = new Uint8Array(bin.length);
@@ -1736,7 +1995,8 @@ function sendVoice(blob, dur, peaks, once) {
     var vr = voiceDocRef(msg.id);
     if (!vr) { toast('ভয়েস পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); return; }
     wantBottom = true;
-    vr.set({ data: b64, mime: blob.type || 'audio/webm', ts: msg.ts, uid: m.id, once: !!once, dur: dur, scope: view === 'dm' ? 'dm' : 'group' })
+    var voiceObj = { data: b64, mime: blob.type || 'audio/webm', ts: msg.ts, uid: m.id, once: !!once, dur: dur, scope: view === 'dm' ? 'dm' : 'group' };
+    vr.set(voiceObj).then(function () { dualSetLegacy('gv-' + msg.id, voiceObj); })
       .then(function () {
         return transact(function (d) { d.msgs.push(msg); d.seen[m.id] = msg.ts; });
       })
@@ -1761,7 +2021,7 @@ function photoSvg(sz, color) {
   return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.6" cy="9.6" r="1.7"/><path d="M4 17.5l4.6-4.6 3.2 3.2 2.8-2.8L20 18.7"/></svg>';
 }
 function photoExp(x) { return x.ts + 24 * 3600 * 1000; }
-function photoDocRef(id, thumb) { return B.cloudRef ? B.cloudRef((thumb ? 'gt-' : 'gp-') + id) : null; }
+function photoDocRef(id, thumb) { return rtRef((thumb ? 'gt-' : 'gp-') + id); }
 function photoDispSize(msg) {
   var w = Number(msg.photo && msg.photo.w) || 4, h = Number(msg.photo && msg.photo.h) || 3;
   var sc = Math.min(250 / w, 300 / h, 1);
@@ -1783,9 +2043,7 @@ function loadPhotoData(id, thumb) {
   var key = (thumb ? 't' : '') + id;
   if (photoCache[key]) return Promise.resolve(photoCache[key]);
   if (photoLoading[key]) return photoLoading[key];
-  var r = photoDocRef(id, thumb);
-  if (!r) return Promise.reject(new Error('offline'));
-  photoLoading[key] = r.get().then(function (snap) {
+  photoLoading[key] = rtGetWithLegacy((thumb ? 'gt-' : 'gp-') + id).then(function (snap) {
     delete photoLoading[key];
     var d = snap && snap.exists ? snap.data() : null;
     if (!d || !d.data) throw new Error('gone');
@@ -1933,8 +2191,10 @@ function sendPhotoData(out) {
   wantBottom = true;
   photoCache[msg.id] = out.fullUrl; photoCache['t' + msg.id] = out.thumbUrl;
   var base = { mime: 'image/jpeg', ts: msg.ts, uid: m.id, scope: scope, w: out.w, h: out.h };
-  return fr.set(Object.assign({ data: out.full }, base))
-    .then(function () { return tr.set(Object.assign({ data: out.thumb }, base)); })
+  var fullObj = Object.assign({ data: out.full }, base), thumbObj = Object.assign({ data: out.thumb }, base);
+  return fr.set(fullObj)
+    .then(function () { dualSetLegacy('gp-' + msg.id, fullObj); return tr.set(thumbObj); })
+    .then(function () { dualSetLegacy('gt-' + msg.id, thumbObj); })
     .then(function () { return transact(function (d) { d.msgs.push(msg); d.seen[m.id] = msg.ts; }); })
     .then(function () {
       buzz(30);
