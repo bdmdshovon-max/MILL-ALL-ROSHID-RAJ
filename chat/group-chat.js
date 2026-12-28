@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট + ইনবক্স (fix674) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট + ইনবক্স (fix675) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -14,6 +14,8 @@ var editId = null, editDraft = '';
 /* fix652: মেসেজ রিঅ্যাকশন — পজিটিভ ইমোজি আগে, নেগেটিভ একদম শেষে (স্ক্রল করে যেতে হয়) */
 var REACT_EMOJIS = ['👍','❤️','🥰','🎉','🤝','🌹','🙏','🔥','😂','😮','😢','😭','😡'];
 var reactBarId = null, reactBarPos = null, longPressed = false;
+var lastTapId = null, lastTapAt = 0; /* fix675: দুইবার ট্যাপে ইমোজি বার */
+var photoTapTimer = null, photoTapId = null; /* fix675: ছবিতে এক ক্লিক = বড় ছবি (দ্বিতীয় ট্যাপের অপেক্ষায় সামান্য দেরি), দুই ট্যাপ = ইমোজি */
 /* fix662: বড় ইমোজি পাঠানো — ২৪টা, ক্লিক দিলেই সরাসরি চলে যাবে */
 var SEND_EMOJIS = ['👍','❤️','🥰','🎉','🤝','🌹','🙏','🔥','😂','😮','😢','😭','😡','😊','👏','💐','🌙','⭐','🍚','☕','⚽','📚','✅','💚'];
 var showEmojiPanel = false;
@@ -1014,7 +1016,7 @@ function refreshChat() {
   }).catch(function () { done(); return false; });
 }
 /* ---------- সিলেক্ট মোড (লং-প্রেস) ---------- */
-var pressTimer = null, pressId = null, pressMoved = false, pressX = 0, pressY = 0;
+var pressTimer = null, pressId = null, pressMoved = false, pressX = 0, pressY = 0, pressOnPhoto = false; /* fix675 */
 function bindPress() {
   var root = document.getElementById('gc-msgs'); if (!root || root.__gcBound) return;
   root.__gcBound = 1;
@@ -1023,7 +1025,9 @@ function bindPress() {
     var el = e.target.closest ? e.target.closest('[data-gc-id]') : null;
     if (reactBarId && !(e.target.closest && e.target.closest('[data-gc-bar]')) && (!el || el.getAttribute('data-gc-id') !== reactBarId)) { reactBarId = null; paint(); }
     if (!el) return;
+    if (photoTapTimer) { clearTimeout(photoTapTimer); photoTapTimer = null; photoTapId = null; } /* fix675: নতুন চাপ এলে আগের ছবি-খোলা বাতিল (দ্বিতীয় ট্যাপ/লম্বা চাপ নিজে ঠিক করবে) */
     pressId = el.getAttribute('data-gc-id'); pressMoved = false; pressX = e.clientX; pressY = e.clientY;
+    pressOnPhoto = !!(e.target.closest && e.target.closest('[data-gc-photo]')); /* fix675 */
     swipeEl = el; swipeDx = 0; swipeActive = false;
     clearTimeout(pressTimer);
     pressTimer = setTimeout(function () {
@@ -1062,7 +1066,8 @@ function bindPress() {
       var id = pressId; swipeReset(); setReply(id);
     } else swipeReset();
   });
-  root.addEventListener('pointercancel', function () { clearTimeout(pressTimer); swipeReset(); });
+  root.addEventListener('pointercancel', function () { if (!(pressOnPhoto && !pressMoved && pressId)) clearTimeout(pressTimer); swipeReset(); }); /* fix675: ছবিতে স্থির লম্বা চাপে ফোন pointercancel পাঠালেও বার খুলবে; স্ক্রল শুরু হলে নিচের scroll-এ বাতিল হবে */
+  root.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('[data-gc-photo]')) e.preventDefault(); }); /* fix675: ছবি টেনে নেওয়া বন্ধ */
   root.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-gc-id]')) e.preventDefault(); });
   /* fix609: স্ক্রল চলছে বুঝলে repaint জমিয়ে রাখা হয়; থামার ১৬০ms পর আঁকা হয় */
   function markScrolling() {
@@ -1074,7 +1079,7 @@ function bindPress() {
       if (pendingPaint) { pendingPaint = false; paint(); }
     }, 160);
   }
-  root.addEventListener('scroll', markScrolling, { passive: true });
+  root.addEventListener('scroll', function () { if (!progScroll) clearTimeout(pressTimer); markScrolling(); }, { passive: true }); /* fix675 */
   root.addEventListener('touchmove', markScrolling, { passive: true });
   root.addEventListener('touchstart', function (e) {
     if (e.touches && e.touches[0]) ptrStart(e.touches[0].clientY, root.scrollTop);
@@ -1099,8 +1104,16 @@ function tapMsg(id, ev) {
   }
   var x = msgById(id);
   if (!x) { if (reactBarId) { reactBarId = null; paint(); } return; }
-  if (reactBarId === id) { reactBarId = null; paint(); return; }
+  if (reactBarId === id) { reactBarId = null; lastTapId = id; lastTapAt = Date.now(); paint(); return; } /* fix675: বার খোলা থাকলে এক ট্যাপে বন্ধ */
+  var now = Date.now();
+  if (lastTapId !== id || now - lastTapAt > 350) { lastTapId = id; lastTapAt = now; return; } /* fix675: প্রথম ট্যাপে কিছু নয়, দ্বিতীয় ট্যাপে ইমোজি বার */
+  lastTapId = null;
+  openReactBar(id, ev);
+}
+function openReactBar(id, ev) { /* fix675 */
+  var x = msgById(id); if (!x) return;
   var el = ev && ev.currentTarget ? ev.currentTarget : document.querySelector('[data-gc-id="' + id + '"]');
+  if (el && el.getAttribute && el.getAttribute('data-gc-id') !== id) el = document.querySelector('[data-gc-id="' + id + '"]') || el;
   var r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : { top: 120, bottom: 180, left: 13 };
   var top = r.top - 56; if (top < 66) top = r.bottom + 8;
   var mSelf = me(), ownMsg = mSelf && x.uid === mSelf.id;
@@ -1491,9 +1504,9 @@ function photoInnerHtml(msg, own) {
   var sz = photoDispSize(msg);
   var src = photoCache['t' + msg.id] || '';
   var media = src
-    ? '<img data-gc-photo-img="' + msg.id + '" src="' + src + '" alt="ছবি" style="display:block;width:100%;height:100%;object-fit:cover">'
+    ? '<img data-gc-photo-img="' + msg.id + '" src="' + src + '" alt="ছবি" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none">' /* fix675: ফোন ছবি ধরে লম্বা চাপ আটকাবে না */
     : '<span data-gc-photo-loading="' + msg.id + '" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;height:100%;color:#94A3B8;font-size:11px;font-weight:700">' + photoSvg(30, '#94A3B8') + 'ছবি আসছে…</span>';
-  return '<div data-gc-photo="' + msg.id + '" onclick="GROUPCHAT.openPhoto(\'' + msg.id + '\',event)" style="width:' + sz.w + 'px;max-width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent">' +
+  return '<div data-gc-photo="' + msg.id + '" onclick="GROUPCHAT.openPhoto(\'' + msg.id + '\',event)" style="width:' + sz.w + 'px;max-width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none">' + /* fix675 */
     '<div style="width:100%;height:' + sz.h + 'px;border-radius:12px;overflow:hidden;background:' + (own ? 'rgba(255,255,255,.18)' : '#E8EEF2') + '">' + media + '</div>' +
     '<div style="display:flex;justify-content:space-between;align-items:center;font-size:8px;line-height:1.2;margin-top:3px;color:' + (own ? 'rgba(255,255,255,.75)' : '#9CA3AF') + '">' +
     '<span data-gc-countdown="' + photoExp(msg) + '">' + countdownText(photoExp(msg)) + '</span><span>' + timeBn(msg.ts) + '</span></div></div>';
@@ -1545,9 +1558,24 @@ function observePhotos() {
 function openPhoto(id, ev) {
   if (ev && ev.stopPropagation) ev.stopPropagation();
   if (Date.now() < suppressClickUntil && id === suppressId) return; /* সোয়াইপ রিপ্লাইয়ের ক্লিক নয় */
-  if (longPressed) { longPressed = false; return; }
+  if (longPressed) { longPressed = false; lastTapId = null; return; }
   if (pressMoved || selectMode) return;
   if (B.accessOn && !B.accessOn()) return;
+  /* fix675: ছবিতে দুইবার ট্যাপ = ইমোজি বার; একবার ক্লিক = বড় ছবি (দ্বিতীয় ট্যাপ আসে কিনা দেখতে সামান্য অপেক্ষা) */
+  var now = Date.now();
+  if (reactBarId === id && !(lastTapId === id && now - lastTapAt <= 350)) { reactBarId = null; lastTapId = id; lastTapAt = now; paint(); return; } /* fix675: বার খোলা থাকলে ছবিতে এক ট্যাপে বার বন্ধ, বড় ছবি নয় */
+  if (lastTapId === id && now - lastTapAt <= 350) {
+    lastTapId = null;
+    if (photoTapTimer) { clearTimeout(photoTapTimer); photoTapTimer = null; photoTapId = null; }
+    if (reactBarId === id) { reactBarId = null; paint(); return; }
+    openReactBar(id, ev); return;
+  }
+  lastTapId = id; lastTapAt = now;
+  if (photoTapTimer) clearTimeout(photoTapTimer);
+  photoTapId = id;
+  photoTapTimer = setTimeout(function () { photoTapTimer = null; if (photoTapId === id) { photoTapId = null; lastTapId = null; doOpenPhoto(id); } }, 360);
+}
+function doOpenPhoto(id) { /* fix675 */
   var x = msgById(id); if (!x || !x.photo || cardExpired(x)) { toast('ছবিটা আর নেই — মুছে গেছে।', 'error'); return; }
   photoViewId = id; reactBarId = null; buzz(30); paint();
   if (!photoCache[id]) loadPhotoData(id, false).then(function () { if (photoViewId === id) paint(); })
