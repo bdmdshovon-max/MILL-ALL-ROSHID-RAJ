@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix698-->
+<!--fix707-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -21675,7 +21675,6 @@ ${adminPanel ? '' : `
         else ago = digitsToBn(String(Math.floor(mins / 1440))) + ' দিন আগে';
         return { online: false, line1: ago, line2: 'অনলাইন ছিল' };
     }
-    // ছবি থাকলে ছবি, না থাকলে নামের প্রথম অক্ষর — হালকা সবুজ বৃত্তে
     function renderPresenceAvatar(user) {
         const name = String((user && user.name) || '').trim();
         const initial = escapeHtml(Array.from(name)[0] || '?');
@@ -21687,7 +21686,6 @@ ${adminPanel ? '' : `
         return `<div class="shrink-0 flex items-center justify-center font-extrabold text-lg" style="${circle}" role="img" aria-label="${escapeHtml(name)}">${initial}</div>`;
     }
 
-    // SMS/কল হিস্ট্রি (শুধু মেইন অ্যাডমিন): RTDB smslogs/calllogs থেকে পড়ে দেখায়।
     let smsHistoryUserId=(function(){try{return localStorage.getItem('histUser')||null}catch(e){return null}})();
     let histTab=(function(){try{return localStorage.getItem('histTab')==='call'?'call':'sms'}catch(e){return 'sms'}})(),callLogs=[],callRtdbAt={};function setHistTab(t){histTab=t;try{localStorage.setItem('histTab',t);localStorage.removeItem('histUser')}catch(e){}smsHistoryUserId=null;smsSelectedIds=[];smsOuterSelectedUsers=[];render();}function histIsCall(){return histTab==='call';}function histAllLogs(){return histIsCall()?callLogs:(state.smsLogs||[]);}
     function recMemberAmt(r,uid){const v=(r.memberAmounts||{})[uid];return Number(v===undefined?r.amount:v)||0;}
@@ -21729,7 +21727,7 @@ ${adminPanel ? '' : `
     function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;const c=histIsCall();appConfirmDelete(smsOuterSelectedUsers.length+' জন মেম্বারের সব '+(c?'কল':'SMS')+' হিস্ট্রি ডিলিট করবেন?',()=>{const logs=histAllLogs().filter(l=>smsOuterSelectedUsers.includes(l.userId));delHistRtdb(logs,c);if(c)callLogs=callLogs.filter(l=>!smsOuterSelectedUsers.includes(l.userId));else{markDeletedIds(logs.map(l=>l.id));state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));saveData();}smsOuterSelectedUsers=[];render();});} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;const c=histIsCall();appConfirmDelete(smsSelectedIds.length+'টি '+(c?'কল':'SMS')+' হিস্ট্রি ডিলিট করবেন?',()=>{delHistRtdb(histAllLogs().filter(l=>smsSelectedIds.includes(l.id)),c);if(c)callLogs=callLogs.filter(l=>!smsSelectedIds.includes(l.id));else{markDeletedIds(smsSelectedIds.slice());state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));saveData();}smsSelectedIds=[];render();});}
     function smsLogKindLabel(kind) { if(histIsCall())return kind==='bazar'?'বাজারের কল':kind==='meeting'?'মিটিংয়ের কল':'বাকির কল'; return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : kind === 'meeting' ? 'মিটিংয়ের SMS' : 'বাকির SMS'; }
     function smsLogBadge(l) {
-        if(histIsCall()){const ok=['answered','sent','delivered'].includes(l.status);const amt=Number(l.amount??l.cost??l.charge);return `<span class="text-sm font-extrabold shrink-0" style="color:${ok?'#059669':'#DC2626'}">${ok?(isNaN(amt)?'প্রদান':'৳'+amt.toFixed(2)):'ধরেনি'}</span>`;}
+        if(histIsCall()){const t=l.status,ok=t==='answered'||t==='sent'||t==='delivered',amt=Number(l.amount??l.cost??l.charge);return (l.attempt==2?'<span style="display:inline-block;vertical-align:middle;font-size:8px;font-weight:700;color:#2563EB;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:99px;padding:1px 5px;margin-right:6px">দ্বিতীয়</span>':'')+`<span class="text-sm font-extrabold shrink-0" style="color:${ok?'#059669':t==='rejected'?'#DC2626':'#EAB308'}">${ok?(isNaN(amt)?'প্রদান':'৳'+amt.toFixed(2)):t==='rejected'?'কেটেছে':'ধরেননি'}</span>`;}
         const sent = l.status === 'sent';
         const color = sent ? '#059669' : '#DC2626';
         return `<span class="inline-flex items-center gap-1.5 px-2 py-0 rounded-full text-[10px] font-extrabold shrink-0" style="border:2px solid ${color};color:${color};background:#FFFFFF"><span style="width:3px;height:3px;border-radius:9999px;background:${color};display:inline-block"></span>${sent ? 'প্রদান' : 'যায়নি'}</span>`;
