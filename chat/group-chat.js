@@ -1,4 +1,4 @@
-/* গ্রুপ চ্যাট (fix668) — lazy-loaded module; bridge: window.__GC
+/* গ্রুপ চ্যাট + ইনবক্স (fix669) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -24,6 +24,12 @@ var replyTo = null, lastReplyBarHtml = '';
 var mentionPicks = [], mentionQuery = null, mentionStart = -1, mentionSig = null;
 /* fix668: ভোট (পোল) — প্লাস চিহ্নে ভোট তৈরি, একজন এক ভোট, বদলানো যাবে */
 var showPollForm = false, pollQ = '', pollOpts = ['', '', ''], pollForcePaint = false;
+/* fix669: ইনবক্স — গ্রুপ চ্যাটের পাশাপাশি একজনের সঙ্গে আলাদা চ্যাট।
+   ডাটা আলাদা ডকুমেন্টে: dm-<দুজনের id> (শুধু ওই কথোপকথন লোড হয়),
+   inbox-<নিজের id> (তালিকার শেষ মেসেজ/না-পড়া), dmnotify (জানানের সারি)।
+   view: 'group' | 'inbox' | 'dm'; dm-এ data ওই কথোপকথনেরটাই থাকে। */
+var view = 'group', dmPeer = null, groupData = null, dmUnsub = null;
+var inboxIndex = { threads: {} }, inboxListening = false, inboxForId = null;
 var swipeEl = null, swipeDx = 0, swipeActive = false, suppressClickUntil = 0, suppressId = null;
 var EDIT_WINDOW = 10 * 60 * 1000; /* fix605/606: মেম্বার এডিট/সবার-জন্য ডিলিট পাঠানোর ১০ মিনিটের ভেতরে; মেইন এডমিনের সীমা নেই */
 var unseenIds = null;     // এই ভিজিটে নতুন মেসেজের id সেট (দাগ/ডট)
@@ -50,8 +56,8 @@ function notifyChatOpen(open) {
 }
 var lastMarkTs = 0;
 try { var _c = JSON.parse(localStorage.getItem('gcCache598') || 'null');
-  if (_c && Array.isArray(_c.msgs)) { data = { msgs: _c.msgs, seen: _c.seen || {} }; loading = false; } } catch (e) {}
-function saveCache() { try { if (data) localStorage.setItem('gcCache598', JSON.stringify({ msgs: data.msgs.slice(-MAX), seen: data.seen })); } catch (e) {} }
+  if (_c && Array.isArray(_c.msgs)) { data = { msgs: _c.msgs, seen: _c.seen || {} }; groupData = data; loading = false; } } catch (e) {}
+function saveCache() { try { if (groupData) localStorage.setItem('gcCache598', JSON.stringify({ msgs: groupData.msgs.slice(-MAX), seen: groupData.seen })); } catch (e) {} }
 
 function esc(s) { return B.esc ? B.esc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function bn(v) { return B.bn ? B.bn(String(v)) : String(v); }
@@ -90,7 +96,103 @@ function chatPop(f1, f2, dur, vol) {
 }
 function reactSound() { chatPop(520, 800, 0.09, 0.27); } /* fix659: ২৬ নম্বর নমুনার ধাঁচে */
 function refreshSound() { chatPop(930, 550, 0.14, 0.30); }
-function ref() { return B.cloudRef ? B.cloudRef('groupchat') : null; }
+function groupRef() { return B.cloudRef ? B.cloudRef('groupchat') : null; }
+function dmDocId(a, b) { return 'dm-' + [a, b].sort().join('__'); }
+function ref() {
+  if (!B.cloudRef) return null;
+  if (view === 'dm' && dmPeer && me()) return B.cloudRef(dmDocId(me().id, dmPeer.id));
+  return groupRef();
+}
+function inboxRef(uid) { return B.cloudRef ? B.cloudRef('inbox-' + uid) : null; }
+function parseIndex(snap) {
+  if (!snap || !snap.exists) return { threads: {} };
+  var d = snap.data() || {};
+  try { var p = JSON.parse(d.data || '{}'); return { threads: (p.threads && typeof p.threads === 'object') ? p.threads : {} }; }
+  catch (e) { return { threads: {} }; }
+}
+function threadSnippet(x) {
+  if (!x) return '';
+  if (x.voice) return '🎤 ভয়েস মেসেজ';
+  if (x.emoji && SEND_EMOJIS.indexOf(x.emoji) !== -1) return x.emoji + ' বড় ইমোজি';
+  if (x.poll) return '📊 ভোট: ' + String(x.poll.q || '').slice(0, 60);
+  return String(x.text || '').slice(0, 80);
+}
+function inboxUnreadTotal() {
+  var n = 0, th = inboxIndex.threads || {};
+  Object.keys(th).forEach(function (k) { n += Number(th[k] && th[k].unread) || 0; });
+  return n;
+}
+function ensureInboxListener() {
+  var m = me(); if (!m) return;
+  if (inboxListening && inboxForId === m.id) return;
+  var r = null; try { r = inboxRef(m.id); } catch (e) {}
+  if (!r) { setTimeout(ensureInboxListener, 250); return; }
+  inboxListening = true; inboxForId = m.id;
+  r.onSnapshot(function (snap) {
+    inboxIndex = parseIndex(snap);
+    if (view === 'dm' && dmPeer) {
+      var th = inboxIndex.threads[dmPeer.id];
+      if (th && Number(th.unread) > 0) markInboxRead(dmPeer.id);
+    }
+    if (document.getElementById('gc-root')) { paintDirty = true; schedulePaint(); }
+  }, function () {});
+}
+function markInboxRead(peerId) {
+  var m = me(), db = B.cloudDb ? B.cloudDb() : null, r = inboxRef(m && m.id);
+  if (!m || !db || !r) return;
+  if (inboxIndex.threads[peerId]) inboxIndex.threads[peerId].unread = 0;
+  db.runTransaction(function (tx) {
+    return tx.get(r).then(function (snap) {
+      var idx = parseIndex(snap);
+      if (idx.threads[peerId]) idx.threads[peerId].unread = 0;
+      tx.set(r, { data: JSON.stringify(idx), updatedAt: Date.now() });
+    });
+  }).catch(function () {});
+}
+function resetTransient() {
+  showEmojiPanel = false; showPollForm = false; reactBarId = null; replyTo = null;
+  mentionQuery = null; mentionStart = -1; mentionPicks = [];
+  selectMode = false; selected = {}; showDelPopup = false; showConfirmPopup = false;
+  editId = null; showAdminMenu = false;
+  if (rec) cancelRec(); if (playState.id) stopPlayback();
+  clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false);
+}
+function switchView(v, peer) {
+  if (B.accessOn && !B.accessOn()) return;
+  resetTransient();
+  if (showOnlineList) setOnlineList(false);
+  if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; }
+  view = v; dmPeer = peer || null;
+  draft = ''; lastMarkTs = 0; needCapture = true; unseenIds = null; wantBottom = true;
+  if (v === 'dm' && dmPeer) {
+    data = { msgs: [], seen: {} }; loading = true; loadErr = false;
+    ensureInboxListener(); fetchPresence(true);
+    markInboxRead(dmPeer.id);
+    var peerId = dmPeer.id, r = ref();
+    if (r) dmUnsub = r.onSnapshot(function (snap) {
+      if (view !== 'dm' || !dmPeer || dmPeer.id !== peerId) return;
+      var oldIds = {};
+      if (data) data.msgs.forEach(function (x) { oldIds[x.id] = 1; });
+      data = parseDoc(snap); loading = false; loadErr = false;
+      var mSelf = me();
+      if (mSelf && data.msgs.some(function (x) { return x.uid === mSelf.id && !oldIds[x.id]; })) wantBottom = true;
+      if (needCapture) captureUnseen();
+      paintDirty = true; schedulePaint(); markSeen();
+    }, function () { if (view === 'dm') { loading = false; loadErr = true; paintDirty = true; schedulePaint(); } });
+  } else {
+    data = groupData; loading = !groupData; loadErr = false;
+    if (v === 'inbox') { ensureInboxListener(); fetchPresence(true); }
+    if (v === 'group' && data) captureUnseen();
+  }
+  shellMode = ''; paintDirty = true; paint(); paintInputBar();
+}
+function openInbox() { buzz(30); switchView('inbox'); }
+function openGroup() { buzz(30); switchView('group'); }
+function openDm(peerId) {
+  var u = userById(peerId); if (!u || (me() && u.id === me().id)) return;
+  buzz(30); switchView('dm', u);
+}
+function backToInbox() { buzz(30); switchView('inbox'); }
 function parseDoc(snap) {
   if (!snap || !snap.exists) return { msgs: [], seen: {} };
   var d = snap.data() || {};
@@ -177,13 +279,15 @@ function schedulePaint() {
 function ensureListener() {
   if (listening) return;
   var r = null;
-  try { r = ref(); } catch (e) { r = null; }
+  try { r = groupRef(); } catch (e) { r = null; }
   if (!r) { setTimeout(ensureListener, 250); return; }
   listening = true;
   r.onSnapshot(function (snap) {
     var oldIds = {};
-    if (data) data.msgs.forEach(function (x) { oldIds[x.id] = 1; });
-    data = parseDoc(snap); loading = false; loadErr = false; saveCache();
+    if (groupData) groupData.msgs.forEach(function (x) { oldIds[x.id] = 1; });
+    groupData = parseDoc(snap); saveCache();
+    if (view !== 'group') return; /* ইনবক্সে থাকলে গ্রুপের ডাটা পেছনে হালনাগাদ */
+    data = groupData; loading = false; loadErr = false;
     /* নিজের পাঠানো নতুন মেসেজ এলেই শুধু নিচে নামবে */
     var mSelf = me();
     if (mSelf && data.msgs.some(function (x) { return x.uid === mSelf.id && !oldIds[x.id]; })) wantBottom = true;
@@ -191,7 +295,7 @@ function ensureListener() {
     paintDirty = true;
     schedulePaint();
     markSeen();
-  }, function () { loading = false; if (!data) loadErr = true; paintDirty = true; schedulePaint(); });
+  }, function () { if (view === 'group') { loading = false; if (!data) loadErr = true; paintDirty = true; schedulePaint(); } });
 }
 function captureUnseen() {
   needCapture = false;
@@ -207,17 +311,69 @@ function markSeen() {
   lastMarkTs = maxTs;
   transact(function (d) { if ((Number(d.seen[m.id]) || 0) < maxTs) d.seen[m.id] = maxTs; });
 }
-function transact(mut) {
-  var db = B.cloudDb ? B.cloudDb() : null, r = ref();
+function transact(mut, forceGroup) {
+  var db = B.cloudDb ? B.cloudDb() : null;
+  var r = forceGroup ? groupRef() : ref();
   if (!db || !r) return Promise.reject(new Error('offline'));
-  return db.runTransaction(function (tx) {
-    return tx.get(r).then(function (snap) {
-      var d = parseDoc(snap);
-      mut(d);
-      if (d.msgs.length > MAX) d.msgs = d.msgs.slice(-MAX);
-      tx.set(r, { data: JSON.stringify(d), updatedAt: Date.now() });
-      return d;
+  var isDm = !forceGroup && view === 'dm' && dmPeer && me();
+  if (!isDm) {
+    return db.runTransaction(function (tx) {
+      return tx.get(r).then(function (snap) {
+        var d = parseDoc(snap);
+        mut(d);
+        if (d.msgs.length > MAX) d.msgs = d.msgs.slice(-MAX);
+        tx.set(r, { data: JSON.stringify(d), updatedAt: Date.now() });
+        return d;
+      });
     });
+  }
+  /* fix669: dm লেখার সঙ্গে দুজনের ইনবক্স তালিকা আর জানানের সারি একই
+     লেনদেনে হালনাগাদ — তালিকা/জানান কখনো মেসেজের সঙ্গে মিল ছাড়া নয়। */
+  var m = me(), peer = dmPeer;
+  var myIdxRef = inboxRef(m.id), peerIdxRef = inboxRef(peer.id);
+  var notifyRef = B.cloudRef ? B.cloudRef('dmnotify') : null;
+  return db.runTransaction(function (tx) {
+    return Promise.all([tx.get(r), tx.get(myIdxRef), tx.get(peerIdxRef), notifyRef ? tx.get(notifyRef) : Promise.resolve(null)])
+      .then(function (snaps) {
+        var d = parseDoc(snaps[0]);
+        var before = {};
+        d.msgs.forEach(function (x) { before[x.id] = 1; });
+        mut(d);
+        if (d.msgs.length > MAX) d.msgs = d.msgs.slice(-MAX);
+        tx.set(r, { data: JSON.stringify(d), updatedAt: Date.now() });
+        var fresh = d.msgs.filter(function (x) { return x && !before[x.id] && x.uid === m.id; });
+        var last = null;
+        for (var i = d.msgs.length - 1; i >= 0; i--) {
+          var x = d.msgs[i];
+          if (x && !x.delAll && !cardExpired(x)) { last = x; break; }
+        }
+        var myIdx = parseIndex(snaps[1]), peerIdx = parseIndex(snaps[2]);
+        var summary = last ? { ts: last.ts, text: threadSnippet(last), from: last.uid } : null;
+        var changed = false;
+        [[myIdx, peer.id, true], [peerIdx, m.id, false]].forEach(function (cfg) {
+          var idx = cfg[0], key = cfg[1], mine = cfg[2];
+          var prev = idx.threads[key] || {};
+          var next = summary ? { ts: summary.ts, text: summary.text, from: summary.from, unread: Number(prev.unread) || 0 } : null;
+          if (next && fresh.length) next.unread = mine ? 0 : (Number(prev.unread) || 0) + fresh.length;
+          if (JSON.stringify(prev) !== JSON.stringify(next || {})) changed = true;
+          if (next) idx.threads[key] = next; else delete idx.threads[key];
+        });
+        if (changed) {
+          tx.set(myIdxRef, { data: JSON.stringify(myIdx), updatedAt: Date.now() });
+          tx.set(peerIdxRef, { data: JSON.stringify(peerIdx), updatedAt: Date.now() });
+        }
+        if (fresh.length && notifyRef) {
+          var nq = { items: [] };
+          try { nq = JSON.parse(((snaps[3] && snaps[3].exists && snaps[3].data()) || {}).data || '{}'); } catch (e) {}
+          if (!Array.isArray(nq.items)) nq.items = [];
+          fresh.forEach(function (x) {
+            nq.items.push({ id: x.id, from: m.id, to: peer.id, ts: x.ts, text: threadSnippet(x) });
+          });
+          nq.items = nq.items.slice(-200);
+          tx.set(notifyRef, { data: JSON.stringify(nq), updatedAt: Date.now() });
+        }
+        return d;
+      });
   });
 }
 function fetchPresence(force) {
@@ -231,6 +387,7 @@ function fetchPresence(force) {
       var now = Date.now();
       onlineCount = onlineListData().filter(function (e) { return e.online; }).length; /* fix664: বাটন আর তালিকার সংখ্যা একই */
       paintHeader();
+      if (view !== 'group' && document.getElementById('gc-root')) { paintDirty = true; schedulePaint(); }
       if (showOnlineList) paintOnlineList();
       var key = Object.keys(presenceMap).filter(function (id) { return now - Number(presenceMap[id]) < 150000; }).sort().join(',');
       if (key !== presenceKey) { presenceKey = key; paintDirty = true; if (document.getElementById('gc-root')) schedulePaint(); }
@@ -265,8 +422,10 @@ function typingUsers() {
   var m = me(); if (!m) return [];
   if (B.accessOn && !B.accessOn()) return [];
   var now = Date.now(), out = [];
+  if (view === 'inbox') return [];
   Object.keys(typingMap).forEach(function (uid) {
     if (uid === m.id) return; /* নিজেরটা নিজে দেখবে না */
+    if (view === 'dm' && (!dmPeer || uid !== dmPeer.id)) return; /* ইনবক্সে শুধু ওইজনেরটা */
     var ts = Number(typingMap[uid]) || 0;
     if (!ts || now - ts >= 6000) return; /* ৬ সেকেন্ডের পুরনো = থেমে গেছে */
     var u = userById(uid); if (!u) return;
@@ -459,6 +618,7 @@ function paintMention() {
   el.innerHTML = html;
 }
 function updateMention(v) {
+  if (view === 'dm') { mentionQuery = null; mentionStart = -1; return; } /* ইনবক্সে মেনশন নয় */
   mentionQuery = null; mentionStart = -1;
   if (!(B.accessOn && !B.accessOn())) {
     var inp = document.getElementById('gc-input');
@@ -651,7 +811,7 @@ function postAsMain(text, pop) {
     var last = d.msgs[d.msgs.length - 1];
     if (last && last.role === 'main' && last.text === text && Date.now() - last.ts < 120000) return;
     var msg = newMsg(text, who); if (pop) msg.pop = pop; d.msgs.push(msg);
-  }).catch(function () {});
+  }, true).catch(function () {});
 }
 function msgById(id) { return data ? data.msgs.filter(function (y) { return y.id === id; })[0] : null; }
 function withinWindow(m, x) { return m.role === 'main' || (Date.now() - x.ts <= EDIT_WINDOW); }
@@ -712,7 +872,7 @@ function doDelete(forAll) {
   paint();
 }
 
-function canClearAll(m) { return !!(m && m.role === 'main'); }
+function canClearAll(m) { return !!(m && m.role === 'main' && view === 'group'); } /* ইনবক্সের ব্যক্তিগত চ্যাট সব মোছা নয় */
 function doClearAll() {
   var m = me(); if (!canClearAll(m)) { toast('সব SMS ডিলিট শুধু মেইন এডমিন পারবেন।', 'error'); return; }
   buzz(60);
@@ -812,11 +972,19 @@ function refreshChat() {
       if (b2) b2.scrollTop = keepTop;
     }, wait);
   };
-  lastPresenceAt = 0; fetchPresence();
+  lastPresenceAt = 0; fetchPresence(true);
+  if (view === 'inbox') {
+    var ir = inboxRef(me() && me().id);
+    if (!ir || !ir.get) { done(); return Promise.resolve(true); }
+    return ir.get().then(function (snap) {
+      inboxIndex = parseIndex(snap); paintDirty = true; paint(); done(); return true;
+    }).catch(function () { done(); return false; });
+  }
   var r = null; try { r = ref(); } catch (e) {}
   if (!r || !r.get) { done(); return Promise.resolve(true); }
   return r.get().then(function (snap) {
-    data = parseDoc(snap); loading = false; loadErr = false; saveCache();
+    data = parseDoc(snap); if (view === 'group') { groupData = data; saveCache(); }
+    loading = false; loadErr = false;
     wantBottom = false; paintDirty = true; paint();
     var b2 = document.getElementById('gc-msgs');
     if (b2) b2.scrollTop = keepTop;
@@ -1104,7 +1272,7 @@ function lockOverlayHtml() {
 function paintInputBar() {
   lastReplyBarHtml = replyBarHtml();
   var el = document.getElementById('gc-inputbar');
-  if (el) el.innerHTML = inputBarHtml();
+  if (el) el.innerHTML = view === 'inbox' ? '' : inputBarHtml();
   var lk = document.getElementById('gc-lock');
   if (lk) lk.innerHTML = lockOverlayHtml();
   bindMic();
@@ -1255,7 +1423,7 @@ function sendVoice(blob, dur, peaks, once) {
     var vr = voiceDocRef(msg.id);
     if (!vr) { toast('ভয়েস পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখুন।', 'error'); return; }
     wantBottom = true;
-    vr.set({ data: b64, mime: blob.type || 'audio/webm', ts: msg.ts, uid: m.id, once: !!once, dur: dur })
+    vr.set({ data: b64, mime: blob.type || 'audio/webm', ts: msg.ts, uid: m.id, once: !!once, dur: dur, scope: view === 'dm' ? 'dm' : 'group' })
       .then(function () {
         return transact(function (d) { d.msgs.push(msg); d.seen[m.id] = msg.ts; });
       })
@@ -1536,8 +1704,92 @@ function setOnlineList(open) {
 function onlineBtnDotHtml() {
   return '<span data-gc-obtn-dot="1" style="width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0;position:relative;top:-0.5px;animation:gcOnlinePulse 1.8s ease-out infinite"></span>';
 }
+/* fix669: উপরের জোড়া বাটন — ১ নম্বর নমুনার সিস্টেম, চওড়া কম,
+   উচ্চতা সামান্য কম, লেখা ছোট। গ্রুপ চ্যাট বাছাই হলে সবুজ,
+   ইনবক্স বাছাই হলে নীল; না-বাছাইটা আগের মতোই হালকা। */
+function tabsHtml() {
+  var unread = inboxUnreadTotal();
+  var btn = function (v, label, color, badge) {
+    var on = view === v;
+    return '<button type="button" data-gc-tab="' + v + '" onclick="GROUPCHAT.' + (v === 'group' ? 'openGroup' : 'openInbox') + '()" style="flex:1;height:30px;border:none;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent;' +
+      (on ? 'background:' + color + ';color:#fff' : 'background:transparent;color:#64748B') + '">' + label + badge + '</button>';
+  };
+  var badge = unread > 0 ? '<span data-gc-inbox-badge="1" style="background:#DC2626;color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;padding:0 4px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box">' + bn(unread > 99 ? '99+' : unread) + '</span>' : '';
+  return '<div data-gc-tabs="1" style="background:#F2F8F4;padding:8px 12px 2px">' +
+    '<div style="max-width:340px;margin:0 auto;background:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px;display:flex;box-sizing:border-box">' +
+    btn('group', 'গ্রুপ চ্যাট', '#059669', '') + btn('inbox', 'ইনবক্স', '#2563EB', badge) +
+    '</div></div>';
+}
+function peerDisplayName(u) {
+  var nm = String((u && u.name) || '').trim();
+  if (u && u.role === 'admin') return nm || 'মেইন এডমিন';
+  return nm || 'মেম্বার';
+}
+function peerSubText(u) {
+  if (u && u.role === 'admin') return 'মেইন এডমিন';
+  var room = String((u && u.room) || '').replace(/^রুম[ঃ:]?\s*/, '');
+  return room ? 'রুমঃ ' + room : '';
+}
+function inboxListData() {
+  var m = me(); if (!m) return [];
+  var th = inboxIndex.threads || {};
+  var list = users().filter(function (u) { return u && u.id && u.id !== m.id; });
+  list.sort(function (a, b) {
+    var ta = Number(th[a.id] && th[a.id].ts) || 0, tb = Number(th[b.id] && th[b.id].ts) || 0;
+    if (ta !== tb) return tb - ta;
+    var sa = serialOf(a), sb = serialOf(b);
+    if (sa === null && sb === null) return 0;
+    if (sa === null) return 1;
+    if (sb === null) return -1;
+    return sa - sb;
+  });
+  return list.map(function (u) { return { u: u, th: th[u.id] || null, online: isOnline(u.id) }; });
+}
+function inboxTimeText(ts) {
+  if (!ts) return '';
+  if (dateKey(ts) === dateKey(Date.now())) return timeBn(ts).replace(/^[^ ]+ /, '');
+  if (dateKey(ts) === dateKey(Date.now() - 86400000)) return 'গতকাল';
+  var d = new Date(ts);
+  var months = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+  return bn(d.getDate()) + ' ' + months[d.getMonth()];
+}
+function inboxListHtml() {
+  var m = me();
+  var rows = inboxListData().map(function (e) {
+    var u = e.u, th = e.th;
+    var unread = Number(th && th.unread) || 0;
+    var last = th && th.text ? ((th.from === (m && m.id) ? 'আপনি: ' : '') + th.text) : '';
+    return '<button type="button" data-gc-inbox-row="' + esc(u.id) + '" onclick="GROUPCHAT.openDm(\'' + esc(u.id) + '\')" style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border:none;border-bottom:1px solid #F1F5F9;background:#fff;cursor:pointer;font-family:inherit;text-align:left;box-sizing:border-box;-webkit-tap-highlight-color:transparent">' +
+      avatarHtml({ uid: u.id, name: peerDisplayName(u), role: u.role === 'admin' ? 'main' : (u.role || 'member') }, 38) +
+      '<span style="flex:1;min-width:0;display:block">' +
+      '<span style="display:block;font-size:13.5px;font-weight:800;color:#0F172A;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(peerDisplayName(u)) + '</span>' +
+      '<span style="display:block;font-size:10.5px;color:#94A3B8;line-height:1.3">' + esc(peerSubText(u)) + '</span>' +
+      '<span style="display:block;font-size:12px;color:' + (unread ? '#0F172A' : '#64748B') + ';font-weight:' + (unread ? '700' : '400') + ';line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(last) + '</span></span>' +
+      '<span style="flex-shrink:0;text-align:right;display:block">' +
+      '<span style="display:block;font-size:10px;color:#94A3B8;line-height:1.3;min-height:13px">' + esc(inboxTimeText(th && th.ts)) + '</span>' +
+      (unread ? '<span data-gc-unread="1" style="display:inline-flex;align-items:center;justify-content:center;background:#DC2626;color:#fff;font-size:10.5px;font-weight:800;min-width:19px;height:19px;padding:0 5px;border-radius:999px;box-sizing:border-box;margin-top:3px">' + bn(unread > 99 ? '99+' : unread) + '</span>' : '') +
+      '</span></button>';
+  }).join('');
+  return '<div data-gc-inbox-list="1" style="background:#fff;border-radius:18px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden;margin:8px 0">' +
+    (rows || '<div style="text-align:center;color:#64748B;font-size:13px;font-weight:700;padding:36px 16px">কোনো মেম্বার নেই।</div>') + '</div>';
+}
 function headerHtml() {
   var mm = me(), isMain = canClearAll(mm) && !(B.accessOn && !B.accessOn());
+  if (view === 'dm' && dmPeer) {
+    var on = isOnline(dmPeer.id);
+    /* অনলাইন বাটন গ্রুপ চ্যাটেরটার হুবহু মাপে — একই padding/ফন্ট/ডট */
+    var pill = '<span data-gc-dm-online="1" style="background:#fff;color:' + (on ? '#059669' : '#64748B') + ';border:none;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap;font-family:inherit;display:inline-flex;align-items:center;gap:5px">' +
+      (on ? onlineBtnDotHtml() : '<span data-gc-obtn-dot="1" style="width:7px;height:7px;border-radius:50%;background:#CBD5E1;flex-shrink:0;position:relative;top:-0.5px"></span>') +
+      (on ? 'অনলাইন' : 'অফলাইন') + '</span>';
+    return '<div style="background:#059669;color:#fff;padding:13px 16px;border-radius:0;position:relative">' +
+      '<div style="display:flex;align-items:center;gap:10px">' +
+      '<button type="button" onclick="GROUPCHAT.backToInbox()" style="background:none;border:none;color:#fff;font-size:19px;font-weight:800;cursor:pointer;padding:0 2px">←</button>' +
+      avatarHtml({ uid: dmPeer.id, name: peerDisplayName(dmPeer), role: dmPeer.role === 'admin' ? 'main' : (dmPeer.role || 'member') }, 38) +
+      '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:16px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(peerDisplayName(dmPeer)) + '</div>' +
+      '<div style="font-size:11.5px;color:#D1FAE5">' + esc(peerSubText(dmPeer)) + '</div></div>' +
+      pill +
+      '</div></div>';
+  }
   return '<div style="background:#059669;color:#fff;padding:13px 16px;border-radius:0;position:relative">' +
     '<div style="display:flex;align-items:center;gap:10px">' +
     '<button type="button" onclick="GROUPCHAT.goHome()" style="background:none;border:none;color:#fff;font-size:19px;font-weight:800;cursor:pointer;padding:0 2px">←</button>' +
@@ -1548,7 +1800,7 @@ function headerHtml() {
     '</div>' +
     (isMain && showAdminMenu ? '<div style="position:absolute;top:calc(100% + 6px);right:12px;z-index:5;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;min-width:210px">' +
       '<button type="button" onclick="GROUPCHAT.askClearAll()" style="width:100%;text-align:left;background:none;border:none;border-radius:10px;padding:11px 13px;font-size:14px;font-weight:800;color:#DC2626;cursor:pointer;font-family:inherit">🗑 সব SMS ডিলিট করুন</button></div>' : '') +
-    '</div>';
+    '</div>' + ((B.accessOn && !B.accessOn()) ? '' : tabsHtml());
 }
 function paintHeader() {
   var el = document.getElementById('gc-online');
@@ -1674,7 +1926,7 @@ function paint() {
   var inp = document.getElementById('gc-input');
   if (inp) draft = inp.value;
   if (B.accessOn && !B.accessOn()) {
-    if (rec) cancelRec(); if (playState.id) stopPlayback(); showEmojiPanel = false; showPollForm = false; replyTo = null; mentionQuery = null; mentionStart = -1; if (showOnlineList) setOnlineList(false); /* fix660/662/664/666/667/668: অ্যাক্সেস বন্ধে ভয়েস/ইমোজি/অনলাইন তালিকা/রিপ্লাই/মেনশন নয় */
+    if (rec) cancelRec(); if (playState.id) stopPlayback(); showEmojiPanel = false; showPollForm = false; replyTo = null; mentionQuery = null; mentionStart = -1; if (showOnlineList) setOnlineList(false); if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } } /* অ্যাক্সেস বন্ধে ইনবক্সও বন্ধ */
     var fake = '<div aria-hidden="true" style="filter:blur(6px);opacity:.75;pointer-events:none;padding:18px 13px">' +
       '<div style="text-align:center;margin-bottom:16px"><span style="background:#E2E8F0;color:transparent;font-size:11px;padding:3px 26px;border-radius:999px">আজ</span></div>' +
       '<div style="display:flex;gap:8px;margin-bottom:18px"><div style="width:38px;height:38px;border-radius:50%;background:#FDBA74;flex-shrink:0"></div><div style="background:#fff;border-radius:6px 18px 18px 18px;padding:14px;width:62%"><div style="height:11px;background:#CBD5E1;border-radius:6px;margin-bottom:8px"></div><div style="height:11px;background:#E2E8F0;border-radius:6px;width:70%"></div></div></div>' +
@@ -1704,8 +1956,8 @@ function paint() {
   }
   /* fix609: খোলস (হেডার/মেসেজ জায়গা/ইনপুট) একবারই বানানো হয়; পরে শুধু
      বদলানো অংশ বদলায় — স্ক্রলের জায়গা আর গতি কখনো নষ্ট হয় না। */
-  if (shellMode !== 'on' || !document.getElementById('gc-msgs')) {
-    shellMode = 'on'; rendered = {}; headerSig = null; popupSig = null; typingSig = null; mentionSig = null;
+  if (shellMode !== 'on:' + view || !document.getElementById('gc-msgs')) {
+    shellMode = 'on:' + view; rendered = {}; headerSig = null; popupSig = null; typingSig = null; mentionSig = null;
     root.innerHTML =
       '<div style="position:fixed;inset:0;z-index:99990;background:#F2F8F4;display:flex;flex-direction:column;height:100dvh;overflow:hidden">' +
       '<div id="gc-header"></div>' +
@@ -1730,7 +1982,11 @@ function paint() {
   if (rbHtml !== lastReplyBarHtml) { lastReplyBarHtml = rbHtml; var rbEl = document.getElementById('gc-replybar'); if (rbEl) rbEl.innerHTML = rbHtml; }
   var box = document.getElementById('gc-msgs');
   var items = [];
-  if (loading) items.push({ key: '__state', sig: 'loading', html: '<div style="text-align:center;color:#64748B;font-size:13px;font-weight:700;padding:42px 0">মেসেজ লোড হচ্ছে…</div>' });
+  if (view === 'inbox') {
+    var iHtml = inboxListHtml();
+    items.push({ key: '__inbox', sig: sigHash(iHtml), html: iHtml });
+  }
+  else if (loading) items.push({ key: '__state', sig: 'loading', html: '<div style="text-align:center;color:#64748B;font-size:13px;font-weight:700;padding:42px 0">মেসেজ লোড হচ্ছে…</div>' });
   else if (loadErr) items.push({ key: '__state', sig: 'err', html: '<div style="text-align:center;color:#DC2626;font-size:13px;font-weight:700;padding:42px 16px">মেসেজ আনা যায়নি — ইন্টারনেট সংযোগ দেখুন।</div>' });
   else {
     var msgs = visibleMsgs();
@@ -1807,7 +2063,7 @@ function paint() {
   });
   var ni = document.getElementById('gc-input');
   if (ni && document.activeElement !== ni && ni.value !== draft) ni.value = draft;
-  if (wantBottom && !loading) {
+  if (wantBottom && !loading && view !== 'inbox') {
     wantBottom = false;
     progScroll = true;
     box.scrollTop = box.scrollHeight;
@@ -1820,12 +2076,12 @@ function paint() {
 window.GROUPCHAT = {
   renderPage: function () {
     notifyChatOpen(true);
-    ensureListener(); fetchPresence(); ensureCountdownTimer(); ensureTyping();
+    ensureListener(); ensureInboxListener(); fetchPresence(); ensureCountdownTimer(); ensureTyping();
     if (!presenceTimer) presenceTimer = setInterval(function () { if (document.getElementById('gc-root')) fetchPresence(); }, 30000);
     setTimeout(schedulePaint, 0); /* fix645: মূল render-ও schedulePaint পথে — স্ক্রল চললে জমে থাকবে */
     return '<div id="gc-root"></div>';
   },
-  open: function () { notifyChatOpen(true); ensureTyping(); if (showOnlineList) setOnlineList(false); showPollForm = false; reactBarId = null; replyTo = null; mentionQuery = null; mentionStart = -1; paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
+  open: function () { notifyChatOpen(true); ensureTyping(); ensureInboxListener(); if (showOnlineList) setOnlineList(false); showPollForm = false; reactBarId = null; replyTo = null; mentionQuery = null; mentionStart = -1; if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } shellMode = ''; } paintDirty = true; needCapture = true; unseenIds = null; selectMode = false; selected = {}; wantBottom = true; ensureListener(); if (data) captureUnseen();
     if (!pushed) { pushed = true; try { history.pushState({ gc: 1 }, ''); } catch (e) {}
       window.addEventListener('popstate', function () { if (!pushed) return;
         if (showPollForm) { showPollForm = false; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paint(); return; }
@@ -1834,8 +2090,10 @@ window.GROUPCHAT = {
         if (replyTo) { replyTo = null; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paintInputBar(); return; }
         if (showEmojiPanel) { showEmojiPanel = false; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paintInputBar(); return; }
         if (showDelPopup || showConfirmPopup || selectMode || editId) { showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; editId = null; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paint(); return; }
+        if (view === 'dm') { try { history.pushState({ gc: 1 }, ''); } catch (e) {} switchView('inbox'); return; }
+        if (view === 'inbox') { try { history.pushState({ gc: 1 }, ''); } catch (e) {} switchView('group'); return; }
         pushed = false; notifyChatOpen(false); selectMode = false; selected = {}; if (B.goHome) B.goHome(); }); } },
-  toggleOnlineList: setOnlineList, pickMention: pickMention, setReply: setReply, cancelReply: cancelReply, goReply: goReply,
+  toggleOnlineList: setOnlineList, openInbox: openInbox, openGroup: openGroup, openDm: openDm, backToInbox: backToInbox, pickMention: pickMention, setReply: setReply, cancelReply: cancelReply, goReply: goReply,
   send: send, sendEmoji: sendEmoji, openPoll: openPoll, closePoll: closePoll, setPollQ: setPollQ, setPollOpt: setPollOpt, addPollOpt: addPollOpt, removePollOpt: removePollOpt, sendPoll: sendPoll, votePoll: votePoll, toggleEmojiPanel: toggleEmojiPanel, tapMsg: tapMsg, togglePlay: togglePlay, cancelRec: cancelRec, togglePauseRec: togglePauseRec, toggleOnce: toggleOnce, sendRec: sendRec, setReact: setReact, selectAll: selectAll, doDelete: doDelete, postAsMain: postAsMain, startEdit: startEdit, saveEdit: saveEdit,
   cancelEdit: function () { editId = null; paint(); }, setEditDraft: function (v) { editDraft = v; },
   askDelete: function () { if (Object.keys(selected).length) { showConfirmPopup = true; paint(); } },
@@ -1845,8 +2103,8 @@ window.GROUPCHAT = {
   closeClear: function () { showClearPopup = false; paint(); }, doClearAll: doClearAll,
   closeDel: function () { longPressed = false; showDelPopup = false; showConfirmPopup = false; if (!selectMode) selected = {}; paint(); },
   exitSelect: function () { selectMode = false; selected = {}; paint(); },
-  goHome: function () { showEmojiPanel = false; showPollForm = false; replyTo = null; mentionQuery = null; mentionStart = -1; if (showOnlineList) setOnlineList(false); if (rec) cancelRec(); if (playState.id) stopPlayback(); clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
+  goHome: function () { if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } shellMode = ''; } showEmojiPanel = false; showPollForm = false; replyTo = null; mentionQuery = null; mentionStart = -1; if (showOnlineList) setOnlineList(false); if (rec) cancelRec(); if (playState.id) stopPlayback(); clearTimeout(typingIdleTimer); if (iAmTyping) sendTyping(false); notifyChatOpen(false); reactBarId = null; showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } } if (B.goHome) B.goHome(); },
   setDraft: function (v) { draft = v; noteTyping(v); updateMention(v); },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: rec.locked, once: rec.once, paused: !!rec.pauseAt } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; }, mentionListHtml: mentionListHtml, mentionListData: mentionListData, mentionLineHtml: mentionLineHtml, mentionsForSend: mentionsForSend, updateMention: updateMention, pickMention: pickMention, paintMention: paintMention, mentionState: function () { return { q: mentionQuery, start: mentionStart, picks: mentionPicks.slice(), draft: draft }; }, pollInnerHtml: pollInnerHtml, pollFormHtml: pollFormHtml, plusSvg: plusSvg, myVote: myVote, pollState: function () { return { show: showPollForm, q: pollQ, opts: pollOpts.slice() }; }, setPoll: function (show, q, opts) { showPollForm = !!show; if (q !== undefined) pollQ = q; if (opts) pollOpts = opts.slice(); }, setMention: function (q, picks) { mentionQuery = q; mentionStart = 0; if (picks) mentionPicks = picks; } }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: rec.locked, once: rec.once, paused: !!rec.pauseAt } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; }, mentionListHtml: mentionListHtml, mentionListData: mentionListData, mentionLineHtml: mentionLineHtml, mentionsForSend: mentionsForSend, updateMention: updateMention, pickMention: pickMention, paintMention: paintMention, mentionState: function () { return { q: mentionQuery, start: mentionStart, picks: mentionPicks.slice(), draft: draft }; }, pollInnerHtml: pollInnerHtml, pollFormHtml: pollFormHtml, plusSvg: plusSvg, myVote: myVote, pollState: function () { return { show: showPollForm, q: pollQ, opts: pollOpts.slice() }; }, setPoll: function (show, q, opts) { showPollForm = !!show; if (q !== undefined) pollQ = q; if (opts) pollOpts = opts.slice(); }, setMention: function (q, picks) { mentionQuery = q; mentionStart = 0; if (picks) mentionPicks = picks; }, viewState: function () { return { view: view, peer: dmPeer && dmPeer.id, unread: inboxUnreadTotal() }; }, tabsHtml: tabsHtml, inboxListHtml: inboxListHtml, inboxListData: inboxListData, setInboxIndex: function (o) { inboxIndex = o; }, switchView: switchView, dmDocId: dmDocId }
 };
 })();
