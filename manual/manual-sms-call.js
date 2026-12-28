@@ -1,4 +1,4 @@
-/* fix711: ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+/* fix714 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
  * অটোমেটিক সিস্টেম থেকে সম্পূর্ণ আলাদা: Access বন্ধ থাকলেও
  * এখান থেকে মেম্বার সিলেক্ট করে এখনই বা তারিখ-সময় দিয়ে
  * SMS/কল পাঠানো যায়। পাঠানোর কাজ সার্ভার (poller) করে
@@ -126,11 +126,12 @@
     root.innerHTML =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
       + '<button id="manualBack" style="background:#1E293B;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer">← হোমে ফিরুন</button>'
-      + '<div style="display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;color:#111827;margin:14px 0 10px"><span style="color:#2563EB">➤</span>ADMIN SMS &amp; CALL</div>'
-      + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)">'
-      + '<div style="background:#CCFBF1;color:#0F766E;font-weight:800;font-size:14px;padding:10px 14px">শুধুমাত্র মেইন অ্যাডমিন</div>'
+      + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-top:14px">'
+      + '<div style="background:#CCFBF1;display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;color:#111827;padding:12px 14px"><span style="color:#2563EB">➤</span>ADMIN SMS &amp; CALL</div>'
       + '<div style="padding:14px">'
-      + '<div style="font-size:13px;color:#334155;line-height:1.7">Access বন্ধ থাকলেও এখান থেকে মেম্বার সিলেক্ট করে যেকোনো দিন SMS বা কল পাঠানো যাবে। এটা অটোমেটিক সিস্টেম থেকে সম্পূর্ণ আলাদা — অটোমেটিক SMS/কলের শিডিউলে কোনো বদল হবে না।</div>'
+      + '<div style="color:#0F766E;font-weight:800;font-size:14px">শুধুমাত্র মেইন অ্যাডমিন</div>'
+      + '<div style="font-size:13px;color:#334155;line-height:1.7;margin-top:8px">Access বন্ধ থাকলেও এখান থেকে মেম্বার সিলেক্ট করে যেকোনো দিন SMS বা কল পাঠানো যাবে। এটা অটোমেটিক সিস্টেম থেকে সম্পূর্ণ আলাদা — অটোমেটিক SMS/কলের শিডিউলে কোনো বদল হবে না।</div>'
+      + '</div></div>'
       + '<div style="max-width:340px;margin:14px auto 0;background:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px;display:flex;box-sizing:border-box">'
       + ['sms', 'call'].map(function (t) {
           var on = S.channel === t;
@@ -139,7 +140,9 @@
             + '">' + (t === 'sms' ? 'SMS' : 'কল') + '</button>';
         }).join('')
       + '</div>'
-      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">১. মেম্বার সিলেক্ট করুন</div>'
+      + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-top:14px">'
+      + '<div style="padding:14px">'
+      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:0 0 8px">১. মেম্বার সিলেক্ট করুন</div>'
       + '<input id="manualSearch" type="text" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" value="' + esc(S.search) + '" style="width:100%;box-sizing:border-box;border:1.5px solid #E2E8F0;border-radius:14px;padding:11px 12px;font-size:13px;outline:none">'
       + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:330px;overflow-y:auto">' + (rows || '<div style="text-align:center;font-size:13px;color:#64748B;padding:14px">কোনো মেম্বার পাওয়া যায়নি।</div>') + '</div>'
       + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">'
