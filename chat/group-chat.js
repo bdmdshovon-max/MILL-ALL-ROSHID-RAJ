@@ -1,4 +1,4 @@
-/* আলাপ + ইনবক্স (fix690) — lazy-loaded module; bridge: window.__GC
+/* আলাপ + ইনবক্স (fix691) — lazy-loaded module; bridge: window.__GC
    ডাটা: Firestore messApp/groupchat {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    শেষ ২০০ মেসেজ থাকে। */
 (function () {
@@ -2466,14 +2466,18 @@ function selectBarHtml() {
     '<button type="button" onclick="GROUPCHAT.exitSelect()" style="flex:1;background:#fff;color:#0F172A;border:1.5px solid #CBD5E1;border-radius:12px;padding:11px 6px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit">বাতিল</button>' +
     '</div></div>';
 }
+/* fix691: সিলেক্ট করে ডিলিটের নিশ্চিত বাক্সে "সবার জন্য ডিলিট"ও থাকবে —
+   মেইন এডমিন যেকোনো সময়/কারো, মেম্বার শুধু নিজের ১০ মিনিটের ভেতরেরগুলো
+   (canDeleteForAll আগের নিয়মেই; না পারলে বাটন নিষ্ক্রিয়)। */
 function confirmPopupHtml() {
   if (!showConfirmPopup) return '';
-  var n = Object.keys(selected).length;
+  var ids = Object.keys(selected), n = ids.length, canAll = canDeleteForAll(me(), ids);
   return '<div style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:22px" onclick="if(event.target===this)GROUPCHAT.closeDel()">' +
     '<div style="background:#fff;border-radius:22px;padding:20px;width:100%;max-width:340px;box-shadow:0 20px 50px rgba(0,0,0,.3)">' +
     '<div style="font-weight:800;font-size:16.5px;color:#0F172A;text-align:center">মেসেজ ডিলিট করুন</div>' +
     '<div style="font-size:12px;color:#64748B;text-align:center;margin:4px 0 14px">' + bn(n) + 'টা মেসেজ ডিলিট হবে।</div>' +
-    '<button type="button" onclick="GROUPCHAT.doDelete(false)" style="width:100%;background:#DC2626;color:#fff;border:none;border-radius:14px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:9px">ডিলিট করুন</button>' +
+    '<button type="button" onclick="GROUPCHAT.doDelete(false)" style="width:100%;background:#DC2626;color:#fff;border:none;border-radius:14px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:9px">শুধু আমার জন্য ডিলিট</button>' +
+    '<button type="button" ' + (canAll ? 'onclick="GROUPCHAT.doDelete(true)"' : 'disabled') + ' style="width:100%;background:#DC2626;color:#fff;border:none;border-radius:14px;padding:12px;font-size:14px;font-weight:800;cursor:' + (canAll ? 'pointer' : 'not-allowed') + ';opacity:' + (canAll ? '1' : '.45') + ';margin-bottom:9px">সবার জন্য ডিলিট</button>' +
     '<button type="button" onclick="GROUPCHAT.closeDel()" style="width:100%;background:#0F172A;color:#fff;border:none;border-radius:14px;padding:12px;font-size:14px;font-weight:800;cursor:pointer">বাতিল করুন</button>' +
     '</div></div>';
 }
