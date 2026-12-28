@@ -13752,6 +13752,7 @@ width: 2rem;
             cloudRef: cloudDocRef, cloudDb: function () { return cloudDb; },
             accessOn: function () { return state.groupChatAccess !== false; },
             goHome: function () { setActiveTab('home'); },
+            goChat: function () { setActiveTab('groupchat'); }, /* fix688: বাবল থেকে আলাপে ফেরা */
             goAction: function (a) { const mem = state.panelMode === 'member'; /* fix676: কার্ডের বাটন থেকে সরাসরি ওই পেজে */
                 if (a === 'collect') { if (mem) setMemberMealTab('collect'); else setActiveTab('mealcollect'); }
                 else if (a === 'onoff') { if (mem) setMemberMealTab('onoff'); else setActiveTab('mealcollect'); }
@@ -13765,7 +13766,7 @@ width: 2rem;
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=687';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=688';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
         sc.onerror = () => { window.__gcLoading = 0; showToast('আলাপ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
