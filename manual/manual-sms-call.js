@@ -1,4 +1,12 @@
-/* fix771: ফিক্সড মিলের SMS/কলে মাঝখানে ২ নম্বর বক্স (৩৮ নম্বর
+/* fix773: বাজার ডেটের SMS/কলে মাঝখানে ২ নম্বর বক্স (৪৩ নম্বর
+ * নমুনা, মিটিংয়ের মতোই ডিজাইন) — ডেট সিলেক্ট, বার নিজে নিজে;
+ * মূল হিসাবে ওই তারিখের বাজারকারীরা হিসাব থেকে নিজে নিজে
+ * সিলেক্ট হয়ে আসে, ম্যানুয়ালে তারিখ ও মেম্বার নিজে সিলেক্ট
+ * করতে হয় (মেম্বার বক্সে ক্লিক করলে তালিকা আসে, ঠিক আছে
+ * চাপলে আগের পেজে ফিরে আসে)। পরে আর মেম্বার সিলেক্ট করতে
+ * হয় না — নিচে সরাসরি SMS/কল পাঠান বাটন। সিলেক্ট করা না
+ * থাকলে লাল শর্ট পপআপ উঠবে। হিসাব বদলায় না।
+ * fix771: ফিক্সড মিলের SMS/কলে মাঝখানে ২ নম্বর বক্স (৩৮ নম্বর
  * নমুনা, মিটিংয়ের মতোই ডিজাইন) — ডেট সিলেক্ট, বার নিজে নিজে;
  * মূল হিসাবে বেলা সেট করা ফিক্সড মিল থেকে নিজে নিজে আসে,
  * ম্যানুয়ালে তারিখ ও বেলা নিজে সিলেক্ট করতে হয় — প্রথমে ফাঁকা
@@ -76,7 +84,7 @@
   ];
   var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['settlement', 'পরিশোধের কল'], ['balance', 'ব্যালেন্স কল']];
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
-  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main', source: 'main', amounts: {}, meetingDate: '', manualMeetingDate: '', manualMeetingTime: '20:00', manualMeetingTimeSelected: false, manualMeetingPlace: '', fixedDate: '', manualFixedDate: '', manualFixedSlots: [] };
+  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main', source: 'main', amounts: {}, meetingDate: '', manualMeetingDate: '', manualMeetingTime: '20:00', manualMeetingTimeSelected: false, manualMeetingPlace: '', fixedDate: '', manualFixedDate: '', manualFixedSlots: [], bazarDate: '', bazarIds: [], bazarTouched: false, manualBazarDate: '', manualBazarIds: [] };
   var root = null;
   var SAVE_KEY = 'manualSmsCallStateV1';
   var savedScroll = 0;
@@ -93,7 +101,9 @@
         manualMeetingTimeSelected: S.manualMeetingTimeSelected,
         manualMeetingPlace: S.manualMeetingPlace,
         fixedDate: S.fixedDate, manualFixedDate: S.manualFixedDate,
-        manualFixedSlots: S.manualFixedSlots
+        manualFixedSlots: S.manualFixedSlots,
+        bazarDate: S.bazarDate, bazarIds: S.bazarIds, bazarTouched: S.bazarTouched,
+        manualBazarDate: S.manualBazarDate, manualBazarIds: S.manualBazarIds
       }));
     } catch (e) {}
   }
@@ -126,6 +136,13 @@
     if (typeof saved.fixedDate === 'string') S.fixedDate = saved.fixedDate;
     if (typeof saved.manualFixedDate === 'string') S.manualFixedDate = saved.manualFixedDate;
     if (Array.isArray(saved.manualFixedSlots)) S.manualFixedSlots = saved.manualFixedSlots;
+    // fix773: পুরনো সেভে বাজার ডেটের ড্রাফট নেই — ম্যানুয়ালে
+    // প্রথমে তারিখ ও মেম্বার ফাঁকা ও লাল থাকবে।
+    if (typeof saved.bazarDate === 'string') S.bazarDate = saved.bazarDate;
+    if (Array.isArray(saved.bazarIds)) S.bazarIds = saved.bazarIds;
+    S.bazarTouched = saved.bazarTouched === true;
+    if (typeof saved.manualBazarDate === 'string') S.manualBazarDate = saved.manualBazarDate;
+    if (Array.isArray(saved.manualBazarIds)) S.manualBazarIds = saved.manualBazarIds;
     savedScroll = Number(saved.scroll) || 0;
     S.selected = {};
     var valid = null;
@@ -393,6 +410,72 @@
     if (f.date < todayStr()) return 'পার হয়ে যাওয়া তারিখ সিলেক্ট করা যাবে না।';
     return '';
   }
+  // fix773 (৪৩ নম্বর নমুনা): বাজার ডেটের ২ নম্বর বক্স — ডেট
+  // দুই জায়গাতেই সিলেক্ট করা যায় (পার হয়ে যাওয়া ডেট নয়);
+  // মূল হিসাবে ওই তারিখের বাজারকারীরা হিসাব থেকে নিজে নিজে
+  // সিলেক্ট হয়ে আসে, ম্যানুয়ালে তারিখ ও মেম্বার নিজে সিলেক্ট
+  // করতে হয়। পরে আর মেম্বার সিলেক্ট করতে হয় না। লেখা তথ্য
+  // মূল হিসাবের সাথে যোগ-বিয়োগ হয় না।
+  function bazarAssignedIds(dateStr) {
+    if (!validDateStr(dateStr)) return [];
+    var y = Number(dateStr.slice(0, 4)), m = Number(dateStr.slice(5, 7)) - 1, d = Number(dateStr.slice(8, 10));
+    var ids = {};
+    (state().bazarSchedule || []).forEach(function (b) {
+      if (!b || !b.userId) return;
+      var hit = (typeof b.date === 'string' && b.date.indexOf('-') !== -1)
+        ? b.date === dateStr
+        : (Number(b.year) === y && Number(b.month) === m && Number(b.date) === d);
+      if (hit) ids[b.userId] = 1;
+    });
+    return membersAll().filter(function (u) { return ids[u.id]; }).map(function (u) { return u.id; });
+  }
+  function cleanIds(raw) {
+    var valid = {};
+    membersAll().forEach(function (u) { valid[u.id] = 1; });
+    var seen = {}, out = [];
+    (Array.isArray(raw) ? raw : []).forEach(function (id) {
+      if (typeof id === 'string' && valid[id] && !seen[id]) { seen[id] = 1; out.push(id); }
+    });
+    return out;
+  }
+  function ensureBazarDraft() {
+    var today = todayStr();
+    if (!validDateStr(S.bazarDate) || S.bazarDate < today) {
+      var t = new Date(); t.setDate(t.getDate() + 1);
+      S.bazarDate = dateStrOf(t);
+      S.bazarTouched = false;
+    }
+    if (S.manualBazarDate && (!validDateStr(S.manualBazarDate) || S.manualBazarDate < today)) {
+      S.manualBazarDate = '';
+    }
+    S.manualBazarIds = cleanIds(S.manualBazarIds);
+    if (!S.bazarTouched) S.bazarIds = bazarAssignedIds(S.bazarDate);
+    else S.bazarIds = cleanIds(S.bazarIds);
+  }
+  function bazarShownDate() {
+    return S.source === 'manual' ? S.manualBazarDate : S.bazarDate;
+  }
+  function bazarShownIds() {
+    ensureBazarDraft();
+    return (S.source === 'manual' ? S.manualBazarIds : S.bazarIds).slice();
+  }
+  function effectiveBazar() {
+    if (S.kind !== 'bazar') return null;
+    ensureBazarDraft();
+    var d = bazarShownDate();
+    return validDateStr(d) ? { date: d } : null;
+  }
+  function bazarDraftError() {
+    if (S.kind !== 'bazar') return '';
+    ensureBazarDraft();
+    var noDate = !validDateStr(bazarShownDate());
+    var noMember = !bazarShownIds().length;
+    if (noDate && noMember) return 'তারিখ ও মেম্বার সিলেক্ট করা নাই';
+    if (noDate) return 'তারিখ সিলেক্ট করা নাই';
+    if (noMember) return 'মেম্বার সিলেক্ট করা নাই';
+    if (bazarShownDate() < todayStr()) return 'পার হয়ে যাওয়া তারিখ সিলেক্ট করা যাবে না।';
+    return '';
+  }
   // ধরন অনুযায়ী মেম্বার ওই ধরনের আওতায় পড়ে কিনা।
   function kindMatch(u) {
     if (S.kind === 'due') return dueOf(u) > 0;
@@ -482,7 +565,7 @@
     return '<span style="' + box + '">' + initial + '</span>';
   }
   function previewText() {
-    var n = manualMode() ? writtenIds().length : selectedIds().length;
+    var n = manualMode() ? writtenIds().length : S.kind === 'bazar' ? bazarShownIds().length : selectedIds().length;
     var what = S.channel === 'call' ? 'কল' : 'SMS';
     var whenTxt = S.when === 'now' ? 'এখনই' : (fmtDate(S.date) + ', ' + fmtTime(S.time) + '-এ');
     var extra = '';
@@ -502,6 +585,12 @@
         : S.source === 'manual'
           ? ' মিটিংয়ের তারিখ, সময় ও স্থান সিলেক্ট করুন।'
           : ' মিটিং সেট করা না থাকলে যাবে না।';
+    }
+    if (S.kind === 'bazar') {
+      var eb = effectiveBazar();
+      extra = eb
+        ? ' বাজার ডেট: ' + fmtDate(eb.date) + ' (' + weekdayOf(eb.date) + ')।'
+        : ' বাজার ডেটের তারিখ ও মেম্বার সিলেক্ট করুন।';
     }
     if (S.kind === 'settlement' && !manualMode()) extra = S.channel === 'call'
       ? ' যার বাকি পরিশোধের হিসাব নেই, তার কাছে পরিশোধের কল যাবে না।'
@@ -527,12 +616,15 @@
     normalizeSchedule();
     ensureMeetingDraft();
     ensureFixedDraft();
+    ensureBazarDraft();
     var prevScroll = root.scrollTop;
     var C = color();
     var list = members();
-    var selCount = selectedIds().length;
+    var selCount = S.kind === 'bazar' ? bazarShownIds().length : selectedIds().length;
+    var bazarIdsNow = S.kind === 'bazar' ? bazarShownIds() : [];
+    var bazarAssignedNow = S.kind === 'bazar' ? bazarAssignedIds(bazarShownDate()) : [];
     var rows = list.map(function (u) {
-      var on = !!S.selected[u.id];
+      var on = S.kind === 'bazar' ? bazarIdsNow.indexOf(u.id) !== -1 : !!S.selected[u.id];
       var dueBox = '';
       var infoBox = function (attr, w, bg, fg, text) {
         return '<span data-' + attr + '="1" style="width:' + w + 'px;height:16px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:' + bg + ';border-radius:999px;font-size:10px;color:' + fg + ';white-space:nowrap;overflow:hidden;margin-right:16px">' + text + '</span>';
@@ -552,7 +644,10 @@
         dueBox = gasOf(u) > 0
           ? infoBox('gas', 82, '#FFEDD5', '#EA580C', 'গ্যাস ৳' + amt(gasOf(u)))
           : infoBox('gas', 82, '#F3F4F6', '#9CA3AF', 'গ্যাস নেই');
-      } else if (S.kind === 'bazar' && bazarDayOf(u)) {
+      } else if (S.kind === 'bazar' && bazarAssignedNow.indexOf(u.id) !== -1) {
+        var bp = bazarShownDate().split('-').map(Number);
+        dueBox = infoBox('bazar', 88, '#FFEDD5', '#EA580C', 'বাজারঃ ' + bn(bp[2]) + ' ' + MONTHS[bp[1] - 1]);
+      } else if (S.kind === 'bazar' && !validDateStr(bazarShownDate()) && bazarDayOf(u)) {
         dueBox = infoBox('bazar', 88, '#FFEDD5', '#EA580C', 'বাজারঃ ' + bn(bazarDayOf(u)) + ' ' + MONTHS[new Date().getMonth()]);
       } else if (S.kind === 'settlement' && mainAmountOf(u) > 0) {
         dueBox = infoBox('settlement', 82, '#D1FAE5', '#059669', 'পরিশোধ ৳' + amt(mainAmountOf(u)));
@@ -678,7 +773,9 @@
         + '<span style="font-weight:800;font-size:15px;color:#111827">' + title + '</span></div>'
         + '<div style="padding:14px">' + inner + '</div></div>';
     };
-    var allOn = list.length > 0 && list.every(function (u) { return S.selected[u.id]; });
+    var allOn = list.length > 0 && list.every(function (u) {
+      return S.kind === 'bazar' ? bazarIdsNow.indexOf(u.id) !== -1 : S.selected[u.id];
+    });
     var selRow = function (id, label, bg, border, fg, on, disabled, noCheck) {
       return '<button id="' + id + '"' + (disabled ? ' data-disabled="1"' : '') + ' style="width:100%;height:30px;display:flex;align-items:center;gap:10px;text-align:left;background:' + bg
         + ';border:1px solid ' + border + ';border-radius:12px;padding:0 10px;box-sizing:border-box;cursor:' + (disabled ? 'default' : 'pointer') + ';margin-top:8px">'
@@ -687,8 +784,12 @@
         + (disabled ? 'background:#E5E7EB;border:2px solid #D1D5DB'
           : on ? 'background:#059669;border:2px solid #059669' : 'background:#fff;border:2px solid #CBD5E1') + '">' + (on && !disabled ? '✓' : '') + '</span></button>';
     };
-    var dueList = list.filter(kindMatch);
-    var dueOn = dueList.length > 0 && dueList.every(function (u) { return S.selected[u.id]; });
+    var dueList = S.kind === 'bazar' && validDateStr(bazarShownDate())
+      ? list.filter(function (u) { return bazarAssignedNow.indexOf(u.id) !== -1; })
+      : list.filter(kindMatch);
+    var dueOn = dueList.length > 0 && dueList.every(function (u) {
+      return S.kind === 'bazar' ? bazarIdsNow.indexOf(u.id) !== -1 : S.selected[u.id];
+    });
     var kindBtn = {
       due: ['সকল বকেয়া মেম্বার', '#FEF2F2', '#FECACA', '#F87878'],
       bazar: ['সকল বাজার মেম্বার', '#FFF7ED', '#FED7AA', '#F59E0B'],
@@ -801,6 +902,54 @@
           : 'ফিক্সড মিলের তারিখ ও বেলা হিসাব থেকে নিজে নিজে চলে আসবে।')
         + '</div>', 28, C);
     }
+    // fix773 (৪৩ নম্বর নমুনা): বাজার ডেটের SMS/কলে মাঝখানে
+    // ২ নম্বর বক্স, মিটিংয়ের বক্সের মতোই ডিজাইন ও কালার।
+    // মেম্বার বক্স একটাই লম্বা বক্স — ১-২ জনের নাম পাশাপাশি
+    // এক লাইনে, ৩-৪ জনে বক্স অটোমেটিক বড় হবে (৪২ নমুনা)।
+    var bazarBox = '';
+    if (S.kind === 'bazar') {
+      var manualBazar = S.source === 'manual';
+      var bRed = '#FCA5A5', bAsh = '#D1D5DB';
+      var bShownDate = bazarShownDate();
+      var bDateDone = validDateStr(bShownDate);
+      var bIds = bazarShownIds();
+      var bMembers = membersAll().filter(function (u) { return bIds.indexOf(u.id) !== -1; });
+      var bField = function (flex, label, value, border, extra, muted) {
+        return '<label style="position:relative;flex:' + flex + ';min-width:0;display:flex;align-items:center;gap:6px;height:42px;background:#fff;border:1.5px solid ' + border + ';border-radius:12px;padding:0 10px;box-sizing:border-box">'
+          + '<span style="font-size:11px;color:#64748B;flex:none">' + label + '</span>'
+          + '<span style="flex:1;min-width:0;text-align:center;font-size:13px;font-weight:800;color:' + (muted ? '#94A3B8' : '#111827') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + value + '</span>'
+          + (extra || '') + '</label>';
+      };
+      var bCalIcon = '<svg width="15" height="15" fill="none" stroke="#DC2626" stroke-width="2" viewBox="0 0 24 24" style="flex:none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+      var bPencil = '<svg width="13" height="13" fill="none" stroke="' + (bMembers.length ? '#94A3B8' : '#DC2626') + '" stroke-width="2" viewBox="0 0 24 24" style="flex:none"><path d="M17 3a2.8 2.8 0 114 4L8 20l-5 1 1-5L17 3z"/></svg>';
+      var bDateField = bField('1.25', 'তারিখ',
+        bDateDone ? esc(fmtDate(bShownDate)) : 'তারিখ সিলেক্ট করুন',
+        bDateDone ? bAsh : bRed,
+        bCalIcon + '<input id="manualBazarDate" type="date" value="' + esc(bShownDate) + '" min="' + todayStr()
+          + '" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0">',
+        !bDateDone);
+      var bWeekdayField = bField('.85', 'বার', bDateDone ? esc(weekdayOf(bShownDate)) : '—', bAsh, '', !bDateDone);
+      var bNames = bMembers.map(function (u) {
+        return '<span style="flex:0 0 calc(50% - 4px);min-width:0;font-size:13px;font-weight:800;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'
+          + '<span style="color:#059669">✓ </span>' + esc(u.name || '') + ' • রুম ' + esc(roomText(u)) + '</span>';
+      }).join('');
+      var bMemberBox = '<button id="manualBazarMembers" style="width:100%;min-height:42px;box-sizing:border-box;background:#fff;border:1.5px solid '
+        + (bMembers.length ? bAsh : bRed) + ';border-radius:12px;padding:9px 10px;cursor:pointer;text-align:left">'
+        + (bMembers.length
+          ? '<span style="display:flex;flex-wrap:wrap;gap:6px 8px">' + bNames + '</span>'
+          : '<span style="display:flex;align-items:center;gap:6px"><span style="flex:1;min-width:0;font-size:13px;font-weight:800;color:#94A3B8">মেম্বার সিলেক্ট করুন</span>' + bPencil + '</span>')
+        + '</button>';
+      bazarBox = sectionBox('২', 'ডেট, বার ও মেম্বার',
+        '<div style="display:flex;gap:8px">' + bDateField + bWeekdayField + '</div>'
+        + '<div style="font-size:11px;color:#64748B;margin:10px 0 6px">মেম্বার সিলেক্ট'
+        + (bMembers.length ? ' (' + bn(bMembers.length) + ' জন)' : '') + '</div>'
+        + bMemberBox
+        + '<div style="font-size:12px;color:#475569;margin-top:10px;line-height:1.6">তারিখ সিলেক্ট করলেই পাশে বার নিজে নিজে আসবে। '
+        + (manualBazar
+          ? 'মেম্বার বক্সে ক্লিক করলে মেম্বারের তালিকা আসবে — একজন বা একাধিক সিলেক্ট করা যাবে।'
+          : 'ওই তারিখের বাজারকারীরা হিসাব থেকে নিজে নিজে সিলেক্ট হয়ে আসবে।')
+        + '</div>', 28, C);
+    }
     var mainHtml =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
       + headingBox
@@ -809,13 +958,22 @@
           '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">' + chips + '</div>', 14)
       + meetingBox
       + fixedBox
-      + sectionBox((S.kind === 'meeting' || S.kind === 'fixed') ? '৩' : '২', 'তারিখ ও সময় সিলেক্ট করুন',
+      + bazarBox
+      + sectionBox((S.kind === 'meeting' || S.kind === 'fixed' || S.kind === 'bazar') ? '৩' : '২', 'তারিখ ও সময় সিলেক্ট করুন',
           '<div style="display:flex;gap:8px">' + whenBtn('now', 'এখনই পাঠান') + whenBtn('schedule', 'তারিখ-সময় সিলেক্ট করুন') + '</div>'
           + dateTime
           + (S.channel === 'call' ? '<div style="font-size:12px;color:#475569;margin-top:10px;line-height:1.6">কল না ধরলে বা কাটছেন হলে ১০ মিনিট পরে আবার একবার কল যাবে।</div>' : ''), 28)
-      + '<button id="manualPickMembers" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer">মেম্বার সিলেক্ট করো</button>'
+      + (S.kind === 'bazar'
+        ? '<button id="manualSend" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer;opacity:' + (S.busy ? '.6' : '1') + '">'
+          + (S.channel === 'call' ? 'কল' : 'SMS') + (S.when === 'schedule' ? ' সিডিউল করুন' : ' পাঠান')
+          + (selCount ? ' (' + bn(selCount) + ' জন)' : '') + '</button>'
+        : '<button id="manualPickMembers" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer">মেম্বার সিলেক্ট করো</button>')
       + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:10px 12px;font-size:12px;color:#92400E;line-height:1.7;margin-top:16px">⚠ '
-      + (S.kind === 'fixed'
+      + (S.kind === 'bazar'
+        ? (S.source === 'manual' && !selCount
+          ? 'ম্যানুয়াল হিসাবে তারিখ ও মেম্বার নিজে সিলেক্ট করে দিতে পারবেন। লেখা তথ্য মূল হিসাবের সাথে যোগ-বিয়োগ হবে না।'
+          : 'পরে আর মেম্বার সিলেক্ট করতে হবে না। উপরে যাদের সিলেক্ট করা হয়েছে, শুধু তাদের কাছেই ' + (S.channel === 'call' ? 'কল' : 'SMS') + ' যাবে।')
+        : S.kind === 'fixed'
         ? (S.source === 'manual'
           ? 'ম্যানুয়াল হিসাবে তারিখ ও বেলা নিজে দিতে পারবেন। লেখা তথ্য মূল হিসাবের সাথে যোগ-বিয়োগ হবে না।'
           : 'মূল হিসাব থেকে সিলেক্ট করলে বার, তারিখ ও বেলা হিসাব থেকে নিজে নিজে আসবে, লিখতে হবে না।')
@@ -840,10 +998,13 @@
       + selRow('manualAll', 'সকল মেম্বার সিলেক্ট', '#ECFDF5', '#A7F3D0', '#3ED59E', allOn)
       + secondRow
       + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' + (rows || '<div style="text-align:center;font-size:13px;color:#64748B;padding:14px">কোনো মেম্বার পাওয়া যায়নি।</div>') + '</div>'
-      + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">৪. পাঠানোর আগে দেখুন</div>'
-      + '<div style="border:1.5px dashed #CBD5E1;border-radius:14px;padding:12px;font-size:13px;color:#1E293B;line-height:1.7">' + esc(previewText()) + '</div>'
+      + (S.kind === 'bazar' ? ''
+        : '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">৪. পাঠানোর আগে দেখুন</div>'
+          + '<div style="border:1.5px dashed #CBD5E1;border-radius:14px;padding:12px;font-size:13px;color:#1E293B;line-height:1.7">' + esc(previewText()) + '</div>')
       + '</div></div>'
-      + (mainConfirmMode()
+      + (S.kind === 'bazar'
+        ? '<button id="manualBazarDone" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer">ঠিক আছে (' + bn(selCount) + ' জন)</button>'
+        : mainConfirmMode()
         ? '<button id="manualConfirmPage" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer">কনফার্ম করুন (' + bn(selCount) + ' জন)</button>'
         : '<button id="manualSend" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer;opacity:' + (S.busy ? '.6' : '1') + '">'
           + (S.channel === 'call' ? 'কল' : 'SMS') + (S.when === 'schedule' ? ' সিডিউল করুন (' : ' পাঠান (') + bn(selCount) + ' জন)</button>')
@@ -936,7 +1097,7 @@
     if (back) back.onclick = close;
     var pick = root.querySelector('#manualPickMembers');
     if (pick) pick.onclick = function () {
-      var meetingErr = meetingDraftError() || fixedDraftError();
+      var meetingErr = meetingDraftError() || fixedDraftError() || bazarDraftError();
       if (meetingErr) { toast(meetingErr, 'error'); return; }
       S.view = 'members'; render(false);
     };
@@ -1010,6 +1171,23 @@
         render();
       };
     });
+    var bazarDateInput = root.querySelector('#manualBazarDate');
+    if (bazarDateInput) {
+      bazarDateInput.onfocus = function () { bazarDateInput.min = todayStr(); };
+      bazarDateInput.onchange = function () {
+        if (!validDateStr(bazarDateInput.value) || bazarDateInput.value < todayStr()) {
+          toast('পার হয়ে যাওয়া তারিখ সিলেক্ট করা যাবে না।', 'error');
+          render(); return;
+        }
+        if (S.source === 'manual') S.manualBazarDate = bazarDateInput.value;
+        else { S.bazarDate = bazarDateInput.value; S.bazarTouched = false; }
+        render();
+      };
+    }
+    var bazarMembersBtn = root.querySelector('#manualBazarMembers');
+    if (bazarMembersBtn) bazarMembersBtn.onclick = function () { S.view = 'members'; render(false); };
+    var bazarDoneBtn = root.querySelector('#manualBazarDone');
+    if (bazarDoneBtn) bazarDoneBtn.onclick = function () { S.view = 'main'; render(false); };
     var membersBack = root.querySelector('#manualMembersBack');
     if (membersBack) membersBack.onclick = function () { S.view = 'main'; render(false); };
     root.querySelectorAll('[data-source]').forEach(function (b) {
@@ -1066,7 +1244,14 @@
     root.querySelectorAll('[data-mid]').forEach(function (b) {
       b.onclick = function () {
         var id = b.getAttribute('data-mid');
-        S.selected[id] = !S.selected[id];
+        if (S.kind === 'bazar') {
+          var arr = S.source === 'manual' ? S.manualBazarIds : S.bazarIds;
+          var i = arr.indexOf(id);
+          if (i === -1) arr.push(id); else arr.splice(i, 1);
+          if (S.source !== 'manual') S.bazarTouched = true;
+        } else {
+          S.selected[id] = !S.selected[id];
+        }
         render();
       };
     });
@@ -1097,6 +1282,16 @@
     var all = root.querySelector('#manualAll');
     if (all) all.onclick = function () {
       var list = members();
+      if (S.kind === 'bazar') {
+        var cur = bazarShownIds();
+        var allOnB = list.length && list.every(function (u) { return cur.indexOf(u.id) !== -1; });
+        var next = allOnB
+          ? cur.filter(function (id) { return !list.some(function (u) { return u.id === id; }); })
+          : cur.concat(list.map(function (u) { return u.id; }).filter(function (id) { return cur.indexOf(id) === -1; }));
+        if (S.source === 'manual') S.manualBazarIds = next;
+        else { S.bazarIds = next; S.bazarTouched = true; }
+        render(); return;
+      }
       var allOn = list.length && list.every(function (u) { return S.selected[u.id]; });
       list.forEach(function (u) { S.selected[u.id] = !allOn; });
       render();
@@ -1104,6 +1299,20 @@
     var allDue = root.querySelector('#manualAllDue');
     if (allDue) allDue.onclick = function () {
       if (S.kind === 'meeting' || S.kind === 'registration' || S.kind === 'fixed') return;
+      if (S.kind === 'bazar') {
+        var assigned = bazarAssignedIds(bazarShownDate());
+        var listB = members().filter(function (u) {
+          return validDateStr(bazarShownDate()) ? assigned.indexOf(u.id) !== -1 : kindMatch(u);
+        });
+        var curB = bazarShownIds();
+        var onB = listB.length && listB.every(function (u) { return curB.indexOf(u.id) !== -1; });
+        var nextB = onB
+          ? curB.filter(function (id) { return !listB.some(function (u) { return u.id === id; }); })
+          : curB.concat(listB.map(function (u) { return u.id; }).filter(function (id) { return curB.indexOf(id) === -1; }));
+        if (S.source === 'manual') S.manualBazarIds = nextB;
+        else { S.bazarIds = nextB; S.bazarTouched = true; }
+        render(); return;
+      }
       var list = members().filter(kindMatch);
       var on = list.length && list.every(function (u) { return S.selected[u.id]; });
       list.forEach(function (u) { S.selected[u.id] = !on; });
@@ -1143,10 +1352,10 @@
   }
   function confirmSend() {
     if (S.busy) return;
-    var ids = manualMode() ? writtenIds() : selectedIds();
+    var draftErr = meetingDraftError() || fixedDraftError() || bazarDraftError();
+    if (draftErr) { toast(draftErr, 'error'); return; }
+    var ids = manualMode() ? writtenIds() : S.kind === 'bazar' ? bazarShownIds() : selectedIds();
     if (!ids.length) { toast(manualMode() ? 'আগে কারো বক্সে টাকা লিখুন।' : 'আগে মেম্বার সিলেক্ট করুন।', 'error'); return; }
-    var meetingErr = meetingDraftError() || fixedDraftError();
-    if (meetingErr) { toast(meetingErr, 'error'); return; }
     var at = sendAtMs();
     if (S.when === 'schedule' && (!at || at <= Date.now())) {
       toast('সামনের তারিখ ও সময় সিলেক্ট করুন।', 'error'); return;
@@ -1372,11 +1581,17 @@
     // proof-এও থাকবে, যাতে মাঝপথে বদলানো না যায়।
     var fixed = S.kind === 'fixed' ? effectiveFixed() : null;
     var manualFixed = !!(fixed && S.source === 'manual');
+    // fix773: বাজার ডেটের তারিখও অর্ডারের সাথে যাবে;
+    // proof-এও থাকবে, যাতে মাঝপথে বদলানো না যায়।
+    var bazar = S.kind === 'bazar' ? effectiveBazar() : null;
+    var manualBazar = !!(bazar && S.source === 'manual');
     var proofText = hash + '|' + id + '|' + at + (amounts ? '|' + JSON.stringify(amounts) : '')
       + (meeting ? '|meeting:' + meeting.date + '|' + meeting.time + '|' + meeting.place
         + '|manualMeeting:' + (manualMeeting ? '1' : '0') : '')
       + (fixed ? '|fixed:' + fixed.date + '|' + fixed.slots.join(',')
-        + '|manualFixed:' + (manualFixed ? '1' : '0') : '');
+        + '|manualFixed:' + (manualFixed ? '1' : '0') : '')
+      + (bazar ? '|bazar:' + bazar.date
+        + '|manualBazar:' + (manualBazar ? '1' : '0') : '');
     sha256Hex(proofText).then(function (proof) {
       var entry = {
         id: id, channel: S.channel, kind: S.kind, userIds: ids,
@@ -1386,6 +1601,7 @@
       if (amounts) { entry.manualHisab = true; entry.amounts = amounts; }
       if (meeting) { entry.meeting = meeting; entry.manualMeeting = manualMeeting; }
       if (fixed) { entry.fixed = fixed; entry.manualFixed = manualFixed; }
+      if (bazar) { entry.bazar = bazar; entry.manualBazar = manualBazar; }
       return fetch(RTDB + '/chat/manualqueue/' + id + '.json', {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(entry)
@@ -1401,6 +1617,10 @@
         pollResult(id, S.channel, S.kind, ids.length);
       }
       S.selected = {};
+      if (bazar) {
+        if (manualBazar) S.manualBazarIds = [];
+        else S.bazarTouched = false;
+      }
       if (amounts) { S.amounts = {}; }
       if (amounts || S.view === 'confirm') S.view = 'main';
       render();
@@ -1454,6 +1674,9 @@
     S.manualMeetingPlace = '';
     S.manualFixedDate = '';
     S.manualFixedSlots = [];
+    S.manualBazarDate = '';
+    S.manualBazarIds = [];
+    S.bazarTouched = false;
     setNativeRefreshOff(false);
     if (prevBodyOverflow !== null) { document.body.style.overflow = prevBodyOverflow; prevBodyOverflow = null; }
     var cover = document.getElementById('manualRestoreCover');
