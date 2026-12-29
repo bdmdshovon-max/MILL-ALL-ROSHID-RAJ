@@ -1,4 +1,5 @@
-/* fix725 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+/* fix727 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+ * fix727: পার হয়ে যাওয়া তারিখ/সময় সিলেক্ট করা যাবে না।
  * fix725: বাকির বক্স ছোট (১৩ নম্বর নমুনা)।
  * fix724: মেম্বার সিলেক্টে বাকির বক্স + সকল বকেয়া মেম্বার (১২ নম্বর নমুনা)।
  * fix723: ম্যানুয়াল পাঠানোর ফলাফল পপআপ (৯ নম্বর নমুনা)।
@@ -119,6 +120,23 @@
     var d = S.date.split('-').map(Number), t = S.time.split(':').map(Number);
     return new Date(d[0], d[1] - 1, d[2], t[0], t[1], 0, 0).getTime();
   }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function dateStrOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayStr() { return dateStrOf(new Date()); }
+  // আজকের তারিখে সবচেয়ে আগের সিলেক্ট করা যাবে এমন সময়: পরের মিনিট।
+  function minTimeToday() {
+    var d = new Date(Date.now() + 60000);
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  // সেভ করা/পুরনো তারিখ-সময় পার হয়ে গেলে সামনের মিনিটে এগিয়ে দেয়।
+  function normalizeSchedule() {
+    if (S.when !== 'schedule' || !S.date) return;
+    if (S.date < todayStr() || sendAtMs() <= Date.now()) {
+      var d = new Date(Date.now() + 60000);
+      S.date = dateStrOf(d);
+      S.time = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+  }
   function avatar(u) {
     var src = typeof u.avatar === 'string' ? u.avatar.trim() : '';
     var initial = esc(Array.from(String(u.name || '?'))[0] || '?');
@@ -142,6 +160,7 @@
   }
   function render(keepScroll) {
     if (!root) return;
+    normalizeSchedule();
     var prevScroll = root.scrollTop;
     var C = color();
     var list = members();
@@ -179,15 +198,15 @@
         + ';background:' + (on ? C : '#fff') + ';color:' + (on ? '#fff' : '#334155')
         + ';border-radius:999px;padding:0 6px;font-size:13px;font-weight:800;cursor:pointer">' + label + '</button>';
     };
-    var dtBox = function (id, type, label, value) {
+    var dtBox = function (id, type, label, value, min) {
       return '<label style="flex:1;display:flex;align-items:center;height:42px;background:#F9FAFB;border:1.5px solid #D1D5DB;border-radius:12px;padding:0 10px;box-sizing:border-box">'
         + '<span style="font-size:11px;font-weight:700;color:#64748B;flex:none">' + label + '</span>'
-        + '<input id="' + id + '" type="' + type + '" value="' + esc(value) + '" style="flex:1;min-width:0;border:0;background:transparent;font-size:14px;font-weight:800;color:#111827;outline:none;text-align:center;padding:0"></label>';
+        + '<input id="' + id + '" type="' + type + '" value="' + esc(value) + '"' + (min ? ' min="' + min + '"' : '') + ' style="flex:1;min-width:0;border:0;background:transparent;font-size:14px;font-weight:800;color:#111827;outline:none;text-align:center;padding:0"></label>';
     };
     var dateTime = S.when === 'schedule'
       ? '<div style="display:flex;gap:8px;margin-top:10px">'
-        + dtBox('manualDate', 'date', 'তারিখ', S.date)
-        + dtBox('manualTime', 'time', 'সময়', S.time)
+        + dtBox('manualDate', 'date', 'তারিখ', S.date, todayStr())
+        + dtBox('manualTime', 'time', 'সময়', S.time, S.date === todayStr() ? minTimeToday() : '')
         + '</div>'
         + '<div style="font-size:12px;color:#475569;margin-top:8px;line-height:1.6">তারিখে ক্লিক করলে ক্যালেন্ডার আসবে, সময়ে ক্লিক করলে ঘড়ি আসবে। ওই তারিখ-সময়ে '
         + (S.channel === 'call' ? 'কল' : 'SMS') + ' নিজে থেকে যাবে।</div>'
@@ -328,9 +347,34 @@
       render();
     };
     var dateInput = root.querySelector('#manualDate');
-    if (dateInput) dateInput.onchange = function () { S.date = dateInput.value; render(); };
+    if (dateInput) {
+      dateInput.onfocus = function () { dateInput.min = todayStr(); };
+      dateInput.onchange = function () {
+        if (!dateInput.value || dateInput.value < todayStr()) {
+          toast('পার হয়ে যাওয়া তারিখ সিলেক্ট করা যাবে না।', 'error');
+          render(); return;
+        }
+        S.date = dateInput.value;
+        normalizeSchedule();
+        render();
+      };
+    }
     var timeInput = root.querySelector('#manualTime');
-    if (timeInput) timeInput.onchange = function () { S.time = timeInput.value; render(); };
+    if (timeInput) {
+      timeInput.onfocus = function () {
+        timeInput.min = S.date === todayStr() ? minTimeToday() : '';
+      };
+      timeInput.onchange = function () {
+        if (!timeInput.value) { render(); return; }
+        if (S.date === todayStr() && timeInput.value < minTimeToday()) {
+          toast('পার হয়ে যাওয়া সময় সিলেক্ট করা যাবে না।', 'error');
+          render(); return;
+        }
+        S.time = timeInput.value;
+        normalizeSchedule();
+        render();
+      };
+    }
     var send = root.querySelector('#manualSend');
     if (send) send.onclick = confirmSend;
   }
