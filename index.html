@@ -26033,7 +26033,7 @@ ${dot}
         sideMenuOpen = false; render(); setTimeout(saveSavedTab, 700);
         window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
         if (window.MANUALSMS) { window.MANUALSMS.open(); return; }
-        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=763';
+        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=7631';
         sc.onload = () => window.MANUALSMS && window.MANUALSMS.open();
         sc.onerror = () => { const c = document.getElementById('manualRestoreCover'); if (c) c.remove(); showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -26047,7 +26047,7 @@ ${dot}
             if (!pend || !pend.id || !pend.at || Date.now() - pend.at > 10 * 60 * 1000) return;
             if (window.MANUALSMS) { window.MANUALSMS.resumeResult(); return; }
             window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
-            const sc2 = document.createElement('script'); sc2.src = 'manual/manual-sms-call.js?v=763';
+            const sc2 = document.createElement('script'); sc2.src = 'manual/manual-sms-call.js?v=7631';
             document.head.appendChild(sc2);
         } catch (e) {}
     }, 600);
