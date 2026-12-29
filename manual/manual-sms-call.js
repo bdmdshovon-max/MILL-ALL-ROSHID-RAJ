@@ -1,4 +1,7 @@
-/* fix765: অন্যান্য SMS ও অন্যান্য কল (৩১ নম্বর নমুনা) — মূল
+/* fix766: জমা ফেরতের কল তোলা — পরিশোধের কলে শুধু বাকি
+ * পরিশোধের কল যাবে (মূল হিসাব ও ম্যানুয়াল হিসাব দুইটাতেই);
+ * জমা ফেরতের SMS আগের মতোই আছে, অটো বদলায়নি।
+ * fix765: অন্যান্য SMS ও অন্যান্য কল (৩১ নম্বর নমুনা) — মূল
  * হিসাব থেকেও, ম্যানুয়াল হিসাব লিখেও পাঠানো যায়। মূল হিসাবে
  * অন্যান্য না থাকলে যাবে না; লেখা টাকা হিসাব বদলায় না।
  * fix764: ADMIN SMS & CALL থেকে রেজিস্ট্রেশন SMS বাটন তোলা —
@@ -179,8 +182,8 @@
     });
     return total;
   }
-  // সবশেষ পরিশোধের অঙ্ক (পোলার যেই হিসাব পাঠায়); না থাকলে 0।
-  function settlementOf(u) {
+  // সবশেষ পরিশোধের রেকর্ড (পোলার যেই হিসাব পাঠায়); না থাকলে null।
+  function settlementTxOf(u) {
     var found = null;
     (state().transactions || []).forEach(function (tx) {
       if (!tx || tx.userId !== u.id) return;
@@ -188,7 +191,18 @@
       if (!Number(tx.amount)) return;
       if (!found || String(tx.date) > String(found.date)) found = tx;
     });
+    return found;
+  }
+  function settlementOf(u) {
+    var found = settlementTxOf(u);
     return found ? Math.abs(Number(found.amount) || 0) : 0;
+  }
+  // fix766: জমা ফেরতের কল নেই — পরিশোধের কলে শুধু বাকি
+  // পরিশোধ (ধনাত্মক অঙ্ক) ধরা হবে; জমা ফেরত হলে 0।
+  function settlementCallOf(u) {
+    var found = settlementTxOf(u);
+    var a = found ? Number(found.amount) || 0 : 0;
+    return a > 0 ? a : 0;
   }
   function meetingInfo() {
     var m = state().meeting;
@@ -202,7 +216,7 @@
     if (S.kind === 'due') return dueOf(u) > 0;
     if (S.kind === 'balance') return balanceOf(u) > 0;
     if (S.kind === 'bazar') return bazarDayOf(u) > 0;
-    if (S.kind === 'settlement') return settlementOf(u) > 0;
+    if (S.kind === 'settlement') return (S.channel === 'call' ? settlementCallOf(u) : settlementOf(u)) > 0;
     if (S.kind === 'fine') return fineOf(u) > 0;
     if (S.kind === 'other') return otherOf(u) > 0;
     return false;
@@ -221,7 +235,7 @@
     if (S.kind === 'balance') return balanceOf(u);
     if (S.kind === 'fine') return fineOf(u);
     if (S.kind === 'other') return otherOf(u);
-    if (S.kind === 'settlement') return settlementOf(u);
+    if (S.kind === 'settlement') return S.channel === 'call' ? settlementCallOf(u) : settlementOf(u);
     return 0;
   }
   function writtenOf(id) {
@@ -229,6 +243,8 @@
     if (!a) return null;
     var amt = Math.round(Number(a.amount) || 0);
     if (!(amt > 0)) return null;
+    // fix766: কলে ফেরত লেখা থাকলেও ধরা হবে না (জমা ফেরতের কল নেই)।
+    if (S.channel === 'call' && S.kind === 'settlement' && a.sub === 'return') return null;
     return { amount: amt, sub: a.sub === 'return' ? 'return' : 'due' };
   }
   function writtenIds() {
@@ -295,7 +311,9 @@
     if (S.kind === 'other' && !manualMode()) extra = ' যার অন্যান্য নেই, তার কাছে অন্যান্য ' + what + ' যাবে না।';
     if (manualMode()) extra = ' লেখা টাকা মূল হিসাবের সাথে যোগ-বিয়োগ হবে না, শুধু এই ' + what + '-এর জন্যই যাবে।';
     if (S.kind === 'meeting') extra = ' মিটিং সেট করা না থাকলে যাবে না।';
-    if (S.kind === 'settlement' && !manualMode()) extra = ' যার পরিশোধের হিসাব নেই, তার কাছে যাবে না।';
+    if (S.kind === 'settlement' && !manualMode()) extra = S.channel === 'call'
+      ? ' যার বাকি পরিশোধের হিসাব নেই, তার কাছে পরিশোধের কল যাবে না।'
+      : ' যার পরিশোধের হিসাব নেই, তার কাছে যাবে না।';
     if (S.kind === 'fixed') extra = ' ফিক্সড মিল ডেট সেট করা না থাকলে যাবে না।';
     var cost = S.channel === 'call'
       ? ' খরচ: কল ধরলে প্রতি মিনিট ৳0.55 + ভয়েস তৈরির খরচ; না ধরলে/কাটছেন হলে মিনিটের খরচ নেই।'
@@ -328,8 +346,8 @@
           : infoBox('other', 82, '#F3F4F6', '#9CA3AF', 'অন্যান্য নেই');
       } else if (S.kind === 'bazar' && bazarDayOf(u)) {
         dueBox = infoBox('bazar', 88, '#FFEDD5', '#EA580C', 'বাজারঃ ' + bn(bazarDayOf(u)) + ' ' + MONTHS[new Date().getMonth()]);
-      } else if (S.kind === 'settlement' && settlementOf(u) > 0) {
-        dueBox = infoBox('settlement', 82, '#D1FAE5', '#059669', 'পরিশোধ ৳' + amt(settlementOf(u)));
+      } else if (S.kind === 'settlement' && mainAmountOf(u) > 0) {
+        dueBox = infoBox('settlement', 82, '#D1FAE5', '#059669', 'পরিশোধ ৳' + amt(mainAmountOf(u)));
       } else if (S.kind === 'fine' && fineOf(u) > 0) {
         dueBox = infoBox('fine', 78, '#FEE2E2', '#DC2626', 'জরিমানা ৳' + amt(fineOf(u)));
       } else if (S.kind === 'meeting' && meetingInfo()) {
@@ -351,8 +369,10 @@
               : '<input data-amt="' + esc(u.id) + '" data-sub="' + sub + '" type="text" inputmode="numeric" placeholder="লিখুন" value="' + val + '" style="width:52px;border:0;background:transparent;outline:none;padding:0;font-size:13px;font-weight:800;color:' + fg + '">')
             + '</label>';
         };
-        var boxes = S.kind === 'settlement'
+        var boxes = S.kind === 'settlement' && S.channel === 'sms'
           ? amtBox('due', 'বাকি', '#FEF2F2', '#FECACA', '#DC2626') + amtBox('return', 'ফেরত', '#ECFDF5', '#A7F3D0', '#059669')
+          : S.kind === 'settlement'
+            ? amtBox('due', 'বাকি', '#FEF2F2', '#FECACA', '#DC2626')
           : S.kind === 'balance'
             ? amtBox('due', 'ব্যালেন্স', '#ECFDF5', '#A7F3D0', '#059669')
             : S.kind === 'other'
@@ -522,7 +542,7 @@
       + '<span id="manualWrittenCount" style="color:' + C + ';font-size:12px;font-weight:800">টাকা লেখা হয়েছে ' + bn(writtenCount) + ' জনের</span></div>'
       + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' + (rows || '<div style="text-align:center;font-size:13px;color:#64748B;padding:14px">কোনো মেম্বার পাওয়া যায়নি।</div>') + '</div>'
       + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:10px 12px;font-size:12px;color:#92400E;line-height:1.7;margin-top:14px">⚠ '
-      + (S.kind === 'settlement'
+      + (S.kind === 'settlement' && S.channel === 'sms'
         ? 'একজন মেম্বারের যেকোনো একটা বক্সেই টাকা লেখা যাবে, একটাতে লিখলে অন্যটাতে লেখা যাবে না। যার বক্সে টাকা লেখা হবে, শুধু তার কাছেই ওই টাকার ' + (S.channel === 'call' ? 'কল' : 'SMS') + ' যাবে। যার বক্স ফাঁকা থাকবে, তার কাছে যাবে না। লেখা টাকা মূল হিসাবের সাথে যোগ-বিয়োগ হবে না।'
         : 'যার বক্সে টাকা লেখা হবে, শুধু তার কাছেই ওই টাকার ' + (S.channel === 'call' ? 'কল' : 'SMS') + ' যাবে। যার বক্স ফাঁকা থাকবে, তার কাছে যাবে না। লেখা টাকা মূল হিসাবের সাথে যোগ-বিয়োগ হবে না, শুধু এই ' + (S.channel === 'call' ? 'কলের' : 'SMS-এর') + ' জন্যই যাবে।')
       + '</div></div></div>'
@@ -570,7 +590,7 @@
       + '<div style="display:flex;align-items:center;justify-content:space-between">'
       + '<span style="font-weight:800;font-size:14px;color:#111827">' + totalLabel + '</span>'
       + '<span style="font-size:15px;font-weight:800;color:' + (S.kind === 'other' ? '#2563EB' : (S.kind === 'balance' || (!manualMode() && S.kind === 'settlement')) ? '#059669' : '#DC2626') + '">৳ ' + esc(totalDue.toLocaleString('en-US')) + '</span></div>'
-      + (manualMode() && S.kind === 'settlement'
+      + (manualMode() && S.kind === 'settlement' && S.channel === 'sms'
         ? '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">'
           + '<span style="font-weight:800;font-size:14px;color:#111827">সর্বমোট ফেরত</span>'
           + '<span style="font-size:15px;font-weight:800;color:#059669">৳ ' + esc(totalReturn.toLocaleString('en-US')) + '</span></div>'
