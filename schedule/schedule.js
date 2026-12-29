@@ -1,4 +1,6 @@
-/* fix755: শিডিউল পেজ (৮ নম্বর নমুনা) — Access & Password পেজের
+/* fix756: সময় পিকার ঠিক — হাইলাইট বক্স লেখার পেছনে, মাঝের
+ * সারিতে সিলেক্ট করা বেলা/ঘণ্টা/মিনিট দেখা যায়, স্ক্রল করলে
+ * মাঝের লেখা বোল্ড হয়। fix755: শিডিউল পেজ (৮ নম্বর নমুনা) — Access & Password পেজের
  * তৃতীয় বাটন Schedule; নিচে SMS | Call বাটন। সারিতে চাপ দিলে
  * নির্দিষ্ট সময় / কত ঘণ্টা আগে দুটো অপশন খোলে, সময়ের জন্য
  * একটাই বাটন — চাপ দিলে স্ক্রল করে সময় ঠিক করার পেজ ওঠে
@@ -182,19 +184,48 @@
       + '<button type="button" onclick="SCHEDULE.' + okFn + '()" style="flex:1;height:46px;border-radius:999px;background:' + color + ';border:none;font-size:13px;font-weight:800;color:#fff">ঠিক আছে</button></div>';
   }
   var pick = null;
-  function column(id, label, items, selIdx, color) {
-    var h = '<div style="flex:1;text-align:center"><div style="font-size:11px;font-weight:800;color:#94A3B8;margin-bottom:6px">' + label + '</div>'
-      + '<div id="' + id + '" style="height:180px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch">';
+  function column(id, items, selIdx, color) {
+    var h = '<div id="' + id + '" onscroll="SCHEDULE.pickScroll(\'' + id + '\')" style="flex:1;text-align:center;position:relative;z-index:1;height:180px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch">';
     h += '<div style="height:72px"></div>';
     items.forEach(function (it, i) {
-      h += '<div data-i="' + i + '" style="height:36px;line-height:36px;scroll-snap-align:center;font-size:16px;font-weight:' + (i === selIdx ? '800' : '600') + ';color:' + (i === selIdx ? color : '#94A3B8') + '">' + it + '</div>';
+      h += '<div data-i="' + i + '" onclick="SCHEDULE.pickTap(\'' + id + '\',' + i + ')" style="height:36px;line-height:36px;scroll-snap-align:center;font-size:16px;cursor:pointer;font-weight:' + (i === selIdx ? '800' : '600') + ';color:' + (i === selIdx ? color : '#94A3B8') + '">' + it + '</div>';
     });
-    h += '<div style="height:72px"></div></div></div>';
+    h += '<div style="height:72px"></div></div>';
     return h;
   }
+  function pickerHtml(c, cols) {
+    var h = '<style>#schBela::-webkit-scrollbar,#schHour::-webkit-scrollbar,#schMin::-webkit-scrollbar{display:none;width:0;height:0}</style>'
+      + '<div style="display:flex;gap:6px;margin-bottom:6px">';
+    cols.forEach(function (col) {
+      h += '<div style="flex:1;text-align:center;font-size:11px;line-height:14px;font-weight:800;color:#94A3B8">' + col[1] + '</div>';
+    });
+    h += '</div><div style="position:relative;height:180px">'
+      + '<div style="position:absolute;left:0;right:0;top:71px;height:38px;box-sizing:border-box;z-index:0;border-radius:12px;background:' + c.soft + ';border:1.5px solid ' + c.border + ';pointer-events:none"></div>'
+      + '<div style="position:relative;display:flex;gap:6px;height:180px">';
+    cols.forEach(function (col) { h += column(col[0], col[2], col[3], c.dark); });
+    return h + '</div></div>';
+  }
   function scrollToSel(id, idx) {
+    var set = function () { var el = document.getElementById(id); if (el) el.scrollTop = idx * 36; };
+    set();
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(set); });
+    setTimeout(set, 60);
+  }
+  function pickScroll(id) {
     var el = document.getElementById(id);
-    if (el) el.scrollTop = idx * 36;
+    if (!el || !pick) return;
+    var items = el.querySelectorAll('[data-i]');
+    var idx = Math.max(0, Math.min(items.length - 1, Math.round(el.scrollTop / 36)));
+    if (el.dataset.sel === String(idx)) return;
+    el.dataset.sel = String(idx);
+    items.forEach(function (it, i) {
+      it.style.fontWeight = i === idx ? '800' : '600';
+      it.style.color = i === idx ? pick.color : '#94A3B8';
+    });
+  }
+  function pickTap(id, idx) {
+    var el = document.getElementById(id);
+    if (el) el.scrollTo({ top: idx * 36, behavior: 'smooth' });
   }
   function colIdx(id, count) {
     var el = document.getElementById(id);
@@ -215,13 +246,10 @@
       var hours = [], mins = [];
       for (var i = 1; i <= 12; i++) hours.push(bn(i));
       for (var j = 0; j < 60; j++) mins.push(bn(String(j).padStart(2, '0')));
-      pick = { mode: 'fixed', belas: belas };
+      pick = { mode: 'fixed', belas: belas, color: c.dark };
       inner = '<div style="text-align:center;font-size:17px;font-weight:800;color:#111827">সময় সেট করুন</div>'
         + '<div style="text-align:center;font-size:12px;color:#94A3B8;margin:3px 0 14px">' + kindLabel() + '</div>'
-        + '<div style="position:relative;display:flex;gap:6px"><div style="position:absolute;left:0;right:0;top:96px;height:38px;border-radius:12px;background:' + c.soft + ';border:1.5px solid ' + c.border + ';pointer-events:none"></div>'
-        + column('schBela', 'বেলা', belas, belas.indexOf(bela(p[0])), c.dark)
-        + column('schHour', 'ঘণ্টা', hours, (p[0] % 12 || 12) - 1, c.dark)
-        + column('schMin', 'মিনিট', mins, p[1], c.dark) + '</div>'
+        + pickerHtml(c, [['schBela', 'বেলা', belas, belas.indexOf(bela(p[0]))], ['schHour', 'ঘণ্টা', hours, (p[0] % 12 || 12) - 1], ['schMin', 'মিনিট', mins, p[1]]])
         + '<div style="text-align:center;font-size:11px;color:#94A3B8;margin-top:10px">উপরে–নিচে স্ক্রল করে বেলা, ঘণ্টা ও মিনিট ঠিক করুন</div>'
         + sheetButtons('okPicker', c.main);
       openSheet(inner);
@@ -231,12 +259,10 @@
     } else {
       var hs = [], ms = ['০০', '১৫', '৩০', '৪৫'];
       for (var i2 = 0; i2 <= 24; i2++) hs.push(bn(i2));
-      pick = { mode: 'before' };
+      pick = { mode: 'before', color: c.dark };
       inner = '<div style="text-align:center;font-size:17px;font-weight:800;color:#111827">কত ঘণ্টা আগে সেট করুন</div>'
         + '<div style="text-align:center;font-size:12px;color:#94A3B8;margin:3px 0 14px">' + kindLabel() + '</div>'
-        + '<div style="position:relative;display:flex;gap:6px"><div style="position:absolute;left:0;right:0;top:96px;height:38px;border-radius:12px;background:' + c.soft + ';border:1.5px solid ' + c.border + ';pointer-events:none"></div>'
-        + column('schHour', 'ঘণ্টা', hs, Math.floor(edit.before / 60), c.dark)
-        + column('schMin', 'মিনিট', ms, Math.round((edit.before % 60) / 15) % 4, c.dark) + '</div>'
+        + pickerHtml(c, [['schHour', 'ঘণ্টা', hs, Math.floor(edit.before / 60)], ['schMin', 'মিনিট', ms, Math.round((edit.before % 60) / 15) % 4]])
         + '<div style="text-align:center;font-size:11px;color:#94A3B8;margin-top:10px">উপরে–নিচে স্ক্রল করে ঘণ্টা ও মিনিট ঠিক করুন</div>'
         + sheetButtons('okPicker', c.main);
       openSheet(inner);
@@ -314,7 +340,7 @@
       rerender();
     },
     openDates: openDates, toggleDate: toggleDate, okDates: okDates,
-    openPicker: openPicker, okPicker: okPicker, closeSheet: closeSheet,
+    openPicker: openPicker, okPicker: okPicker, closeSheet: closeSheet, pickScroll: pickScroll, pickTap: pickTap,
     cancelEdit: function () { openKind = null; edit = null; rerender(); },
     okEdit: function () {
       if (!edit || !openKind) return;
