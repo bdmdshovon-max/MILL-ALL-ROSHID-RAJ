@@ -1,4 +1,7 @@
-/* fix775: তারিখ ও সময় সিলেক্ট বক্স — প্রথমে তারিখ ফাঁকা ও
+/* fix776: কনফার্ম পপআপের হেডিং পপআপের উপরে ও দুই পাশে
+ * হুবহু মিলিয়ে (কর্নারসহ) বসানো, বাটন দুইটা আরো অনেক নিচে
+ * (৪৯ নম্বর নমুনা)। হিসাব বদলায় না।
+ * fix775: তারিখ ও সময় সিলেক্ট বক্স — প্রথমে তারিখ ফাঁকা ও
  * লাল, সময় সিলেক্ট না করা পর্যন্ত লাল; সিলেক্ট হলে অ্যাশ।
  * সিলেক্ট না হলে সামনে যাওয়া যাবে না, লাল শর্ট পপআপ উঠবে।
  * fix774: সব SMS/কলের কনফার্ম পপআপ (৪৬ ও ৪৭ নম্বর নমুনা) —
@@ -1194,11 +1197,11 @@
     var confirmSendCount = manualMode() ? writtenCount : confirmIds.length;
     var confirmHtml = !S.confirmOpen ? '' :
       '<div id="manualConfirmPopup" style="position:fixed;inset:0;z-index:9400;background:rgba(15,23,42,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box">'
-      + '<div data-confirm-card="1" style="width:100%;max-width:380px;max-height:calc(100dvh - 36px);background:#F8FAFC;border-radius:24px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 45px rgba(15,23,42,.28)">'
-      + '<div data-confirm-heading="1" style="flex:none;width:100%;box-sizing:border-box;background:' + C + ';color:#fff;border-radius:18px 18px 0 0;padding:12px 14px;text-align:center">'
+      + '<div data-confirm-card="1" style="width:100%;max-width:380px;max-height:calc(100dvh - 36px);background:#F8FAFC;border-radius:24px;padding:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 45px rgba(15,23,42,.28)">'
+      + '<div data-confirm-heading="1" style="flex:none;width:100%;box-sizing:border-box;background:' + C + ';color:#fff;border-radius:24px 24px 0 0;padding:12px 14px;text-align:center">'
       + '<div style="font-weight:800;font-size:16px;line-height:1.35">' + esc(kindLabel()) + ' পাঠানো হচ্ছে</div>'
       + '<div style="font-size:11px;line-height:1.5;opacity:.92;margin-top:2px">' + (S.source === 'manual' ? 'ম্যানুয়াল হিসাব থেকে' : 'মূল হিসাব থেকে') + '</div></div>'
-      + '<div style="flex:1;min-height:0;overflow-y:auto;padding-top:14px;box-sizing:border-box">'
+      + '<div style="flex:1;min-height:0;overflow-y:auto;padding:14px 14px 0;box-sizing:border-box">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">'
       + '<span style="font-weight:800;font-size:15px;color:#111827">' + (amountKind ? 'কার কত টাকা যাবে' : 'কার কাছে যাবে') + '</span>'
       + '<span style="color:' + C + ';font-size:12px;font-weight:800;white-space:nowrap">' + bn(confirmCount) + ' জন</span></div>'
@@ -1208,7 +1211,7 @@
       + confirmSummary
       + (confirmNote ? '<div style="text-align:center;font-size:11px;color:#64748B;line-height:1.6;margin-top:10px">' + confirmNote + '</div>' : '')
       + '</div>'
-      + '<div style="flex:none;padding-top:14px;box-sizing:border-box">'
+      + '<div style="flex:none;padding:44px 14px 14px;box-sizing:border-box">'
       + '<div data-confirm-buttons="1" style="display:flex;gap:8px;width:100%;box-sizing:border-box">'
       + '<button id="manualConfirmCancel" style="flex:.82;min-width:0;height:48px;box-sizing:border-box;background:#fff;color:#111827;border:1.5px solid #CBD5E1;border-radius:999px;padding:0 8px;font-size:13px;font-weight:800;cursor:pointer">বাতিল করুন</button>'
       + '<button id="manualConfirmSend" style="flex:1.18;min-width:0;height:48px;box-sizing:border-box;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0 8px;font-size:13px;font-weight:800;cursor:pointer;opacity:' + (S.busy ? '.6' : '1') + '">'
