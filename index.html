@@ -26033,7 +26033,7 @@ ${dot}
         sideMenuOpen = false; render(); setTimeout(saveSavedTab, 700);
         window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
         if (window.MANUALSMS) { window.MANUALSMS.open(); return; }
-        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=758';
+        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=759';
         sc.onload = () => window.MANUALSMS && window.MANUALSMS.open();
         sc.onerror = () => { const c = document.getElementById('manualRestoreCover'); if (c) c.remove(); showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
