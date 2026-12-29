@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix735-->
+<!--fix736-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -18479,7 +18479,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         }
         return state.fixedMealDraft;
     }
-    function setFixedMealDate(value) { fixedMealDraftNow().date = value; render(); }
+    function setFixedMealDate(value) { if (value && value < getTodayStr()) { showToast('অতীতের তারিখে ফিক্সড মিল সেট করা যাবে না।', 'error'); render(); return; } fixedMealDraftNow().date = value; render(); }
     function toggleFixedMealSlot(slot) {
         const d = fixedMealDraftNow();
         const i = d.slots.indexOf(slot);
@@ -18513,7 +18513,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                             <div class="grid gap-3" style="grid-template-columns:1.55fr 1fr">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-500 mb-1.5">তারিখ</label>
-                                    <input id="fixed-meal-date" type="date" value="${escapeHtml(d.date || '')}" data-fn-change="setFixedMealDate" data-args-change="tv" class="w-full h-10 px-3 rounded-2xl border border-slate-300 focus:border-orange-500 outline-none text-sm font-extrabold text-slate-800 text-center">
+                                    <input id="fixed-meal-date" type="date" min="${getTodayStr()}" value="${escapeHtml(d.date || '')}" data-fn-change="setFixedMealDate" data-args-change="tv" class="w-full h-10 px-3 rounded-2xl border border-slate-300 focus:border-orange-500 outline-none text-sm font-extrabold text-slate-800 text-center">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-500 mb-1.5">বার</label>
