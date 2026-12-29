@@ -19535,7 +19535,7 @@ ${adminPanel ? '' : `
                             </button>
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${carryOn ? 'নতুন তারিখে আগের দিনের মিল ভরা থাকবে।' : 'নতুন তারিখ খালি (সব OFF) থেকে শুরু হবে।'}</p>                    </div>
-                    ${serviceAccessCard(ICONS.bell,'SMS সার্ভিস','বাকি ও বাজারের SMS মেম্বারদের মোবাইলে যাবে কিনা।',smsOn,'sms',state.smsKinds,[['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','পরিশোধ SMS'],['meeting','মিটিংয়ের SMS'],['fixed','ফিক্সড মিলের SMS']],smsOn?'বাকি থাকলে ৫, ১০, ১৫, ২০, ২৫, ৩০ তারিখে ও বাজারের আগের দিন রাত ৮টায় SMS যাবে।':'কোনো SMS যাবে না।')}
+                    ${serviceAccessCard(ICONS.bell,'SMS সার্ভিস','বাকি ও বাজারের SMS মেম্বারদের মোবাইলে যাবে কিনা।',smsOn,'sms',state.smsKinds,[['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','পরিশোধ SMS'],['meeting','মিটিংয়ের SMS'],['fixed','ফিক্সড মিলের SMS']],smsOn?'বাকি থাকলে ১০, ১৫, ২০, ২৫ তারিখে ও বাজারের আগের দিন রাত ৮টায় SMS যাবে।':'কোনো SMS যাবে না।')}
                     ${serviceAccessCard(ICONS.phone.replace('w-3.5 h-3.5','w-5 h-5'),'কল এক্সেস','বাকি, বাজার ও মিটিংয়ের কল মেম্বারদের মোবাইলে যাবে কিনা।',callOn,'call',state.callKinds,[['due','বাকির কল'],['bazar','বাজারের কল'],['meeting','মিটিংয়ের কল'],['fixed','ফিক্সড মিলের কল']],callOn?'চালু থাকা ধরনগুলোর কল মেম্বারদের মোবাইলে যাবে।':'কোনো কল যাবে না।')}
                     ` : ''}
                     ${apTab === 'password' ? `
