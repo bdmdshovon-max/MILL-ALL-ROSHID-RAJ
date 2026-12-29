@@ -1,4 +1,6 @@
-/* fix718 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+/* fix719 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+ * fix719: refresh-এ ট্যাব/ধরন/তারিখ-সময়/মেম্বার সিলেকশনসহ
+ * যেখানে ছিল সেখানেই ফিরে আসে (অবস্থা localStorage-এ সেভ)।
  * অটোমেটিক সিস্টেম থেকে সম্পূর্ণ আলাদা: Access বন্ধ থাকলেও
  * এখান থেকে ধরন ও তারিখ-সময় সিলেক্ট করে, আলাদা পেজে
  * মেম্বার সিলেক্ট করে এখনই বা তারিখ-সময় দিয়ে SMS/কল
@@ -15,6 +17,46 @@
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
   var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main' };
   var root = null;
+  var SAVE_KEY = 'manualSmsCallStateV1';
+  var savedScroll = 0;
+  function saveState() {
+    try {
+      if (!root || root.style.display === 'none') return;
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        open: 1, channel: S.channel, kind: S.kind, selected: selectedIds(),
+        search: S.search, when: S.when, date: S.date, time: S.time,
+        view: S.view, scroll: root.scrollTop || 0
+      }));
+    } catch (e) {}
+  }
+  function clearState() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+  function loadState() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return false; }
+    if (!saved || !saved.open) return false;
+    if (saved.channel === 'sms' || saved.channel === 'call') S.channel = saved.channel;
+    if (kinds().some(function (k) { return k[0] === saved.kind; })) S.kind = saved.kind;
+    else S.kind = 'due';
+    if (saved.when === 'now' || saved.when === 'schedule') S.when = saved.when;
+    if (typeof saved.date === 'string') S.date = saved.date;
+    if (typeof saved.time === 'string' && saved.time) S.time = saved.time;
+    if (typeof saved.search === 'string') S.search = saved.search;
+    S.view = saved.view === 'members' ? 'members' : 'main';
+    savedScroll = Number(saved.scroll) || 0;
+    S.selected = {};
+    var valid = null;
+    var users = state().users || [];
+    if (users.length) {
+      valid = {};
+      users.forEach(function (u) { if (u && u.id) valid[u.id] = 1; });
+    }
+    (Array.isArray(saved.selected) ? saved.selected : []).forEach(function (id) {
+      if (typeof id === 'string' && (!valid || valid[id])) S.selected[id] = true;
+    });
+    return true;
+  }
 
   function ctx() { return window.__MANUAL || {}; }
   function esc(s) { return ctx().esc ? ctx().esc(String(s == null ? '' : s)) : String(s == null ? '' : s); }
@@ -195,6 +237,7 @@
     root.innerHTML = S.view === 'members' ? membersHtml : mainHtml;
     bind();
     root.scrollTop = keepScroll === false ? 0 : prevScroll;
+    saveState();
   }
   function bind() {
     var back = root.querySelector('#manualBack');
@@ -351,16 +394,47 @@
       toast('পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।', 'error');
     });
   }
+  var prevBodyOverflow = null;
+  var scrollSaveTimer = null;
+  function setNativeRefreshOff(off) {
+    try {
+      if (window.MessAppBridge && window.MessAppBridge.setChatOpen) window.MessAppBridge.setChatOpen(!!off);
+    } catch (e) {}
+  }
   function open() {
-    S.view = 'main';
-    if (root) { root.style.display = 'block'; render(false); return; }
+    var restored = loadState();
+    if (prevBodyOverflow === null) prevBodyOverflow = document.body.style.overflow || '';
+    document.body.style.overflow = 'hidden';
+    setNativeRefreshOff(true);
+    if (!restored) S.view = 'main';
+    var cover = document.getElementById('manualRestoreCover');
+    if (cover) cover.remove();
+    if (root) {
+      root.style.display = 'block';
+      render(false);
+      if (restored && savedScroll) root.scrollTop = savedScroll;
+      saveState();
+      return;
+    }
     root = document.createElement('div');
     root.id = 'manualSmsCallPage';
-    root.style.cssText = 'position:fixed;inset:0;z-index:9000;overflow-y:auto;background:#F2F8F4';
+    root.style.cssText = 'position:fixed;inset:0;z-index:9000;overflow-y:auto;background:#F2F8F4;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y';
+    root.onscroll = function () {
+      if (scrollSaveTimer) return;
+      scrollSaveTimer = setTimeout(function () { scrollSaveTimer = null; saveState(); }, 200);
+    };
+    window.addEventListener('pagehide', saveState);
     document.body.appendChild(root);
-    render();
+    render(false);
+    if (restored && savedScroll) root.scrollTop = savedScroll;
+    saveState();
   }
   function close() {
+    clearState();
+    setNativeRefreshOff(false);
+    if (prevBodyOverflow !== null) { document.body.style.overflow = prevBodyOverflow; prevBodyOverflow = null; }
+    var cover = document.getElementById('manualRestoreCover');
+    if (cover) cover.remove();
     if (root) root.style.display = 'none';
   }
   window.MANUALSMS = { open: open, close: close };
