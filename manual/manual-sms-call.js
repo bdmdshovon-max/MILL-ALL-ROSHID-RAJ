@@ -1,4 +1,8 @@
-/* fix777: ম্যানুয়াল হিসাবের লেখা যায় এমন সব ধরনে উপরে
+/* fix778: পরিশোধের কল তোলা — মূল হিসাব, ম্যানুয়াল হিসাব
+ * আর অটো, তিন জায়গা থেকেই পরিশোধের কল যাবে না;
+ * পরিশোধ SMS আগের মতোই আছে। কলে এখন ৫টা ধরন +
+ * ৪টা ফাঁকা বক্স। হিসাব বদলায় না।
+ * fix777: ম্যানুয়াল হিসাবের লেখা যায় এমন সব ধরনে উপরে
  * বাম দিকে সবার অ্যামাউন্ট বক্স (৫২ নম্বর নমুনা) — উপরের
  * বক্সের প্রস্থ ভিতরের লেখার বক্সের সমান, উচ্চতা একটু কম;
  * ফাঁকা থাকলে লিখুন। উপরে অ্যামাউন্ট লিখে নিচে মেম্বার
@@ -98,7 +102,7 @@
     ['meeting', 'মিটিংয়ের SMS'], ['fine', 'জরিমানার SMS'],
     ['fixed', 'ফিক্সড মিল SMS'], ['balance', 'ব্যালেন্স SMS'], ['other', 'অন্যান্য SMS'], ['gas', 'গ্যাস SMS']
   ];
-  var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['settlement', 'পরিশোধের কল'], ['balance', 'ব্যালেন্স কল']];
+  var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['balance', 'ব্যালেন্স কল']];
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
   var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', dateSelected: false, timeSelected: false, busy: false, view: 'main', confirmOpen: false, source: 'main', amounts: {}, commonAmounts: {}, commonSub: 'due', commonApplied: {}, meetingDate: '', manualMeetingDate: '', manualMeetingTime: '20:00', manualMeetingTimeSelected: false, manualMeetingPlace: '', fixedDate: '', manualFixedDate: '', manualFixedSlots: [], bazarDate: '', bazarIds: [], bazarTouched: false, manualBazarDate: '', manualBazarIds: [] };
   var root = null;
