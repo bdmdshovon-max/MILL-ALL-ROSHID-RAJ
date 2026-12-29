@@ -1508,7 +1508,7 @@ box-shadow: 0 6px 14px -8px rgba(225, 29, 72, 0.30) !important;
 #app button.admin-menu-card--deletehistory div.flex > span.shrink-0 { color: #DC2626 !important; }
 #app .meal-edit-serial { display:none !important; }
 #app .meal-guest-badge { font-size:8px !important; padding:0 4px !important; line-height:1.5 !important; }
-        #app .access-head { margin:calc(-.75rem - 2.5px) calc(-.75rem - 2.5px) .25rem; padding:.55rem .75rem; border-radius:.875rem .875rem 0 0; display:flex; gap:.5rem; align-items:center; font-weight:800; font-size:13px; }
+        #app .access-head { margin:calc(-.75rem - 2.5px) calc(-.75rem - 2.5px) .25rem; padding:.55rem .75rem; border-radius:calc(.875rem - 2.5px) calc(.875rem - 2.5px) 0 0; display:flex; gap:.5rem; align-items:center; font-weight:800; font-size:13px; }
 #app button.admin-menu-card.admin-menu-card div.flex > span.shrink-0 { width:28px; height:28px; border-radius:9999px; display:flex; align-items:center; justify-content:center; color:#FFFFFF !important; flex-shrink:0; }
 #app button.admin-menu-card div.flex > span.shrink-0 svg { width:15px; height:15px; display:block; }
 #app button.admin-menu-card--mealcollect div.flex > span.shrink-0 svg { transform: translateY(0.4px); }
@@ -19563,8 +19563,19 @@ ${adminPanel ? '' : `
                             </button>
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${carryOn ? 'নতুন তারিখে আগের দিনের মিল ভরা থাকবে।' : 'নতুন তারিখ খালি (সব OFF) থেকে শুরু হবে।'}</p>                    </div>
-                    ${serviceAccessCard(ICONS.bell,'SMS সার্ভিস','বাকি ও বাজারের SMS মেম্বারদের মোবাইলে যাবে কিনা।',smsOn,'sms',state.smsKinds,[['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','পরিশোধ SMS'],['meeting','মিটিংয়ের SMS'],['fixed','ফিক্সড মিলের SMS'],['fine','জরিমানার SMS'],['balance','ব্যালেন্স SMS'],['other','অন্যান্য SMS'],['gas','গ্যাস SMS']],smsOn?'বাকি থাকলে ১০, ১৫, ২০, ২৫ তারিখে ও বাজারের আগের দিন রাত ৮টায় SMS যাবে।':'কোনো SMS যাবে না।',`<div class="flex items-center justify-between gap-2 pt-1" style="border-top:1px solid #E2E8F0;margin-top:2px;padding-top:10px"><div class="min-w-0"><span class="text-xs font-bold ${subSmsOn?'text-emerald-700':'text-rose-600'}">সাব-অ্যাডমিন SMS ও কল এক্সেস — ${subSmsOn?'চালু':'বন্ধ'}</span><p class="text-xs text-slate-500 leading-relaxed">${subSmsOn?'চালু থাকলে সাব-অ্যাডমিন SMS ও কল পাঠাতে পারবে':'বন্ধ থাকলে সাব-অ্যাডমিন ব্যবহার করতে পারবে না'}</p></div><button type="button" role="switch" aria-checked="${subSmsOn}" aria-label="সাব-অ্যাডমিন SMS ও কল এক্সেস চালু বা বন্ধ করুন" data-fn-click="toggleSubAdminSmsCallAccess" class="w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 ${subSmsOn?'bg-emerald-600':'bg-slate-300'}"><div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${subSmsOn?'translate-x-5':'translate-x-0'}"></div></button></div>`)}
+                    ${serviceAccessCard(ICONS.bell,'SMS সার্ভিস','বাকি ও বাজারের SMS মেম্বারদের মোবাইলে যাবে কিনা।',smsOn,'sms',state.smsKinds,[['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','পরিশোধ SMS'],['meeting','মিটিংয়ের SMS'],['fixed','ফিক্সড মিলের SMS'],['fine','জরিমানার SMS'],['balance','ব্যালেন্স SMS'],['other','অন্যান্য SMS'],['gas','গ্যাস SMS']],smsOn?'বাকি থাকলে ১০, ১৫, ২০, ২৫ তারিখে ও বাজারের আগের দিন রাত ৮টায় SMS যাবে।':'কোনো SMS যাবে না।')}
                     ${serviceAccessCard(ICONS.phone.replace('w-3.5 h-3.5','w-5 h-5'),'কল এক্সেস','বাকি, বাজার ও মিটিংয়ের কল মেম্বারদের মোবাইলে যাবে কিনা।',callOn,'call',state.callKinds,[['due','বাকির কল'],['bazar','বাজারের কল'],['meeting','মিটিংয়ের কল'],['fixed','ফিক্সড মিলের কল'],['balance','ব্যালেন্স কল']],callOn?'চালু থাকা ধরনগুলোর কল মেম্বারদের মোবাইলে যাবে।':'কোনো কল যাবে না।')}
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #CCFBF1">
+                        <div class="access-head" style="background:#CCFBF1;color:#0F766E">${ICONS.shield} সাব-অ্যাডমিন SMS ও কল এক্সেস</div>
+                        <p class="text-xs text-slate-500 leading-relaxed">সাব-অ্যাডমিন SMS ও কল পাঠাতে পারবে কিনা।</p>
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <span class="text-xs font-bold ${subSmsOn ? 'text-emerald-700' : 'text-rose-600'}">${subSmsOn ? 'চালু আছে' : 'বন্ধ আছে'}</span>
+                            <button type="button" role="switch" aria-checked="${subSmsOn}" aria-label="সাব-অ্যাডমিন SMS ও কল এক্সেস চালু বা বন্ধ করুন" data-fn-click="toggleSubAdminSmsCallAccess" class="w-11 h-6 rounded-full p-0.5 transition-colors ${subSmsOn ? 'bg-emerald-600' : 'bg-rose-500'}">
+                                <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${subSmsOn ? 'translate-x-5' : 'translate-x-0'}"></div>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">${subSmsOn ? 'চালু থাকলে সাব-অ্যাডমিন SMS ও কল পাঠাতে পারবে।' : 'বন্ধ থাকলে সাব-অ্যাডমিন ব্যবহার করতে পারবে না।'}</p>
+                    </div>
                     ` : ''}
                     ${apTab === 'password' ? `
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #EDE9FE">
