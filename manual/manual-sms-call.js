@@ -1,4 +1,5 @@
-/* fix719 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+/* fix720 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+ * fix720: উপরে আলাপের মতো হেডিং (২৭ নম্বর নমুনা)।
  * fix719: refresh-এ ট্যাব/ধরন/তারিখ-সময়/মেম্বার সিলেকশনসহ
  * যেখানে ছিল সেখানেই ফিরে আসে (অবস্থা localStorage-এ সেভ)।
  * অটোমেটিক সিস্টেম থেকে সম্পূর্ণ আলাদা: Access বন্ধ থাকলেও
@@ -176,12 +177,18 @@
         + (S.channel === 'call' ? 'কল' : 'SMS') + ' নিজে থেকে যাবে।</div>'
       : '';
     var headingBox =
-      '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-top:14px">'
-      + '<div style="background:#CCFBF1;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:#111827;padding:12px 14px"><span style="color:#2563EB">➤</span>ADMIN SMS &amp; CALL</div>'
-      + '<div style="padding:14px">'
-      + '<div style="color:#0F766E;font-weight:800;font-size:14px">শুধুমাত্র মেইন অ্যাডমিন</div>'
-      + '<div style="font-size:13px;color:#334155;line-height:1.7;margin-top:8px">Access বন্ধ থাকলেও এখান থেকে মেম্বার সিলেক্ট করে যেকোনো দিন SMS বা কল পাঠানো যাবে। এটা অটোমেটিক সিস্টেম থেকে সম্পূর্ণ আলাদা — অটোমেটিক SMS/কলের শিডিউলে কোনো বদল হবে না।</div>'
-      + '</div></div>';
+      '<div style="background:#fff;margin:-14px -14px 0;overflow:hidden;border-bottom:1px solid #E2E8F0">'
+      + '<div style="background:#059669;color:#fff;padding:13px 16px">'
+      + '<div style="display:flex;align-items:center;gap:10px">'
+      + '<button id="manualBack" type="button" aria-label="হোমে ফিরুন" style="background:none;border:none;color:#fff;font-size:19px;font-weight:800;cursor:pointer;padding:0 2px">←</button>'
+      + '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px">'
+      + '<svg width="20" height="20" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:block;flex:none"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>'
+      + '<span style="font-weight:800;font-size:19px;line-height:1.25">ADMIN SMS &amp; CALL</span></div>'
+      + '<div style="font-size:11.5px;color:#D1FAE5;padding-left:28px">শুধুমাত্র মেইন অ্যাডমিন</div></div>'
+      + '</div></div>'
+      + '<div style="padding:26px 14px;text-align:center;font-size:24px;font-weight:800;color:' + C + '">'
+      + (S.channel === 'call' ? 'কল' : 'SMS') + '</div>'
+      + '</div>';
     var channelPill =
       '<div style="max-width:340px;margin:14px auto 0;background:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px;display:flex;box-sizing:border-box">'
       + ['sms', 'call'].map(function (t) {
@@ -203,7 +210,6 @@
     var allOn = list.length > 0 && list.every(function (u) { return S.selected[u.id]; });
     var mainHtml =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
-      + '<button id="manualBack" style="background:#1E293B;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer">← হোমে ফিরুন</button>'
       + headingBox
       + channelPill
       + sectionBox('১', (S.channel === 'call' ? 'কলের' : 'SMS-এর') + ' ধরন সিলেক্ট করুন',
