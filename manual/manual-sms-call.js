@@ -1,5 +1,8 @@
-/* fix738: ফিক্সড মিল SMS ম্যানুয়াল থেকে পাঠানো যায় (সেট করা
- * তারিখ/বেলা অনুযায়ী); ফিক্সড মিলের কল এখনো চালু হয়নি।
+/* fix739: চারটা ভয়েসের শেষ নমুনা লাইভ (বাকির ৬, বাজারের ৭,
+ * মিটিংয়ের ৬, ফিক্সড মিলের ১৬); ফিক্সড মিলের কলও ম্যানুয়াল
+ * থেকে পাঠানো যায়। নামের উচ্চারণ সার্ভারে ঠিক হয়।
+ * fix738: ফিক্সড মিল SMS ম্যানুয়াল থেকে পাঠানো যায় (সেট করা
+ * তারিখ/বেলা অনুযায়ী)।
  * fix734: ফিক্সড মিল ধরনের বাটন (SMS/কল দুই ট্যাবে)।
  * fix729 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
  * fix729: ধরন অনুযায়ী বক্স ও দ্বিতীয় বাটন (১৭/১৮ নমুনা):
@@ -213,9 +216,7 @@
     if (S.kind === 'fine') extra = ' যার জরিমানা নেই, তার কাছে জরিমানার SMS যাবে না।';
     if (S.kind === 'meeting') extra = ' মিটিং সেট করা না থাকলে যাবে না।';
     if (S.kind === 'settlement') extra = ' যার পরিশোধের হিসাব নেই, তার কাছে যাবে না।';
-    if (S.kind === 'fixed') extra = S.channel === 'call'
-      ? ' ফিক্সড মিলের কল পাঠানোর সিস্টেম এখনো চালু হয়নি।'
-      : ' ফিক্সড মিল ডেট সেট করা না থাকলে যাবে না।';
+    if (S.kind === 'fixed') extra = ' ফিক্সড মিল ডেট সেট করা না থাকলে যাবে না।';
     var cost = S.channel === 'call'
       ? ' খরচ: কল ধরলে প্রতি মিনিট ৳0.55 + ভয়েস তৈরির খরচ; না ধরলে/কাটছেন হলে মিনিটের খরচ নেই।'
       : ' খরচ: প্রতি SMS ৳0.35';
@@ -469,7 +470,6 @@
   }
   function confirmSend() {
     if (S.busy) return;
-    if (S.kind === 'fixed' && S.channel === 'call') { toast('ফিক্সড মিলের কল পাঠানোর সিস্টেম এখনো চালু হয়নি।', 'error'); return; }
     var ids = selectedIds();
     if (!ids.length) { toast('আগে মেম্বার সিলেক্ট করুন।', 'error'); return; }
     var at = sendAtMs();
@@ -559,7 +559,7 @@
     else if (res.kind === 'fine') ineligible = 'যাদের জরিমানা নেই, তাদের কাছে SMS যায়নি';
     else if (res.kind === 'meeting') ineligible = 'মিটিং সেট করা না থাকলে ' + what + ' যায়নি';
     else if (res.kind === 'settlement') ineligible = 'যাদের পরিশোধের হিসাব নেই, তাদের কাছে SMS যায়নি';
-    else if (res.kind === 'fixed') ineligible = 'ফিক্সড মিল ডেট সেট করা না থাকলে SMS যায়নি';
+    else if (res.kind === 'fixed') ineligible = 'ফিক্সড মিল ডেট সেট করা না থাকলে ' + what + ' যায়নি';
     if (res.reason === 'cap') return 'আজকের পাঠানোর সীমা শেষ, তাই যায়নি।';
     if (res.reason === 'ineligible' && ineligible) return ineligible;
     if (res.reason === 'mixed' && ineligible) return ineligible + '। বাকিগুলো পাঠাতে সমস্যা হয়েছে।';
