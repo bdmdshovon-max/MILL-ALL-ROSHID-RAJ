@@ -1,4 +1,7 @@
-/* fix767: জরিমানা/ব্যালেন্স/অন্যান্য/গ্যাসের সারি Schedule-এ —
+/* fix768: কল থেকে জরিমানা/অন্যান্য/গ্যাসের সারি তোলা —
+ * Schedule-এর Call ট্যাবে ওই তিনটা আর নেই; SMS ট্যাবে
+ * তিনটাই আগের মতোই আছে।
+ * fix767: জরিমানা/ব্যালেন্স/অন্যান্য/গ্যাসের সারি Schedule-এ —
  * বাকির মতো তারিখ চিপ + নির্দিষ্ট সময়/কত ঘণ্টা আগে, SMS ও কল
  * দুইটাতেই। রেজিস্ট্রেশন/পরিশোধ ঘটনা ঘটলেই যায়, সারি নেই।
  * fix756: সময় পিকার ঠিক — হাইলাইট বক্স লেখার পেছনে, মাঝের
@@ -16,7 +19,7 @@
   var B = window.__SCHED || {};
   var KINDS = {
     sms: [['due', 'বাকির SMS'], ['bazar', 'বাজার ডেট SMS'], ['meeting', 'মিটিংয়ের SMS'], ['fixed', 'ফিক্সড মিলের SMS'], ['fine', 'জরিমানার SMS'], ['balance', 'ব্যালেন্স SMS'], ['other', 'অন্যান্য SMS'], ['gas', 'গ্যাস SMS']],
-    call: [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['fine', 'জরিমানার কল'], ['balance', 'ব্যালেন্স কল'], ['other', 'অন্যান্য কল'], ['gas', 'গ্যাস কল']]
+    call: [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['balance', 'ব্যালেন্স কল']]
   };
   var DATE_KINDS = ['due', 'fine', 'balance', 'other', 'gas'];
   var DEF = {
@@ -35,10 +38,7 @@
       bazar: { mode: 'fixed', time: '19:30', before: 270 },
       meeting: { mode: 'before', time: '18:00', before: 90 },
       fixed: { mode: 'fixed', time: '21:30', before: 150 },
-      fine: { dates: [10, 20], mode: 'fixed', time: '17:00', before: 120 },
-      balance: { dates: [10, 20], mode: 'fixed', time: '17:00', before: 120 },
-      other: { dates: [10, 20], mode: 'fixed', time: '17:00', before: 120 },
-      gas: { dates: [10, 20], mode: 'fixed', time: '17:00', before: 120 }
+      balance: { dates: [10, 20], mode: 'fixed', time: '17:00', before: 120 }
     }
   };
   var channel = 'sms';
