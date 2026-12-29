@@ -127,7 +127,12 @@
     return bal < 0 ? -bal : 0;
   }
   function balanceOf(u) {
-    var bal = ctx().balanceOf ? Number(ctx().balanceOf(u.id)) || 0 : 0;
+    // Server sends the current month's balance, so the member box
+    // and confirm total must read the current month too — never a
+    // different month the admin happens to have selected.
+    var now = new Date();
+    var bal = ctx().balanceOf
+      ? Number(ctx().balanceOf(u.id, now.getFullYear(), now.getMonth())) || 0 : 0;
     return bal > 0 ? bal : 0;
   }
   // কারেন্ট মাসে মেম্বারের বাজার ডেটের দিন (আগের/পরের যাই হোক); না থাকলে 0।
