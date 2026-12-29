@@ -1,4 +1,6 @@
-/* fix766: জমা ফেরতের কল তোলা — পরিশোধের কলে শুধু বাকি
+/* fix767: গ্যাস SMS ও গ্যাস কল — মূল হিসাব থেকেও, ম্যানুয়াল
+ * হিসাব লিখেও; SMS/কল দুইটাতেই ৯টা ধরন, ফাঁকা বক্স আর নেই।
+ * fix766: জমা ফেরতের কল তোলা — পরিশোধের কলে শুধু বাকি
  * পরিশোধের কল যাবে (মূল হিসাব ও ম্যানুয়াল হিসাব দুইটাতেই);
  * জমা ফেরতের SMS আগের মতোই আছে, অটো বদলায়নি।
  * fix765: অন্যান্য SMS ও অন্যান্য কল (৩১ নম্বর নমুনা) — মূল
@@ -52,9 +54,9 @@
   var SMS_KINDS = [
     ['due', 'বাকির SMS'], ['bazar', 'বাজার ডেট SMS'], ['settlement', 'পরিশোধ SMS'],
     ['meeting', 'মিটিংয়ের SMS'], ['fine', 'জরিমানার SMS'],
-    ['fixed', 'ফিক্সড মিল SMS'], ['balance', 'ব্যালেন্স SMS'], ['other', 'অন্যান্য SMS']
+    ['fixed', 'ফিক্সড মিল SMS'], ['balance', 'ব্যালেন্স SMS'], ['other', 'অন্যান্য SMS'], ['gas', 'গ্যাস SMS']
   ];
-  var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['fine', 'জরিমানার কল'], ['settlement', 'পরিশোধের কল'], ['balance', 'ব্যালেন্স কল'], ['other', 'অন্যান্য কল']];
+  var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['fine', 'জরিমানার কল'], ['settlement', 'পরিশোধের কল'], ['balance', 'ব্যালেন্স কল'], ['other', 'অন্যান্য কল'], ['gas', 'গ্যাস কল']];
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
   var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main', source: 'main', amounts: {} };
   var root = null;
@@ -182,6 +184,22 @@
     });
     return total;
   }
+  // কারেন্ট মাসে আজ পর্যন্ত গ্যাস বিলের মোট (পোলারের হিসাবের মতো):
+  // গ্যাস লেখা other_bill কাটা, মুছে ফেলা/ডাবল গ্যাস ফেরত বাদ।
+  function gasOf(u) {
+    var today = todayStr(), ym = today.slice(0, 7), total = 0;
+    (state().transactions || []).forEach(function (tx) {
+      if (!tx || tx.userId !== u.id) return;
+      if (typeof tx.date !== 'string' || tx.date.slice(0, 7) !== ym || tx.date > today) return;
+      var a = Number(tx.amount) || 0;
+      var desc = String(tx.description || '');
+      if (tx.type === 'other_bill' && a < 0 && desc.indexOf('গ্যাস') !== -1) total += -a;
+      else if (tx.type === 'refund' && a > 0 && desc.indexOf('গ্যাস') !== -1
+        && (desc.indexOf('মুছে ফেলা অন্যান্য বিল ফেরত') === 0
+          || desc.indexOf('গ্যাস বিল ডাবল') === 0)) total -= a;
+    });
+    return Math.max(0, total);
+  }
   // সবশেষ পরিশোধের রেকর্ড (পোলার যেই হিসাব পাঠায়); না থাকলে null।
   function settlementTxOf(u) {
     var found = null;
@@ -219,6 +237,7 @@
     if (S.kind === 'settlement') return (S.channel === 'call' ? settlementCallOf(u) : settlementOf(u)) > 0;
     if (S.kind === 'fine') return fineOf(u) > 0;
     if (S.kind === 'other') return otherOf(u) > 0;
+    if (S.kind === 'gas') return gasOf(u) > 0;
     return false;
   }
   function roomText(u) {
@@ -227,7 +246,7 @@
   function selectedIds() {
     return Object.keys(S.selected).filter(function (id) { return S.selected[id]; });
   }
-  function isHisabKind() { return S.kind === 'due' || S.kind === 'balance' || S.kind === 'fine' || S.kind === 'other' || S.kind === 'settlement'; }
+  function isHisabKind() { return S.kind === 'due' || S.kind === 'balance' || S.kind === 'fine' || S.kind === 'other' || S.kind === 'gas' || S.kind === 'settlement'; }
   function manualMode() { return S.source === 'manual' && isHisabKind(); }
   function mainConfirmMode() { return !manualMode() && isHisabKind(); }
   function mainAmountOf(u) {
@@ -235,6 +254,7 @@
     if (S.kind === 'balance') return balanceOf(u);
     if (S.kind === 'fine') return fineOf(u);
     if (S.kind === 'other') return otherOf(u);
+    if (S.kind === 'gas') return gasOf(u);
     if (S.kind === 'settlement') return S.channel === 'call' ? settlementCallOf(u) : settlementOf(u);
     return 0;
   }
@@ -309,6 +329,7 @@
       : ' যার জরিমানা নেই, তার কাছে জরিমানার SMS যাবে না।';
     if (S.kind === 'fine' && S.channel === 'call') extra = ' যার জরিমানা নেই, তার কাছে জরিমানার কল যাবে না।';
     if (S.kind === 'other' && !manualMode()) extra = ' যার অন্যান্য নেই, তার কাছে অন্যান্য ' + what + ' যাবে না।';
+    if (S.kind === 'gas' && !manualMode()) extra = ' যার গ্যাস বিল নেই, তার কাছে গ্যাস ' + what + ' যাবে না।';
     if (manualMode()) extra = ' লেখা টাকা মূল হিসাবের সাথে যোগ-বিয়োগ হবে না, শুধু এই ' + what + '-এর জন্যই যাবে।';
     if (S.kind === 'meeting') extra = ' মিটিং সেট করা না থাকলে যাবে না।';
     if (S.kind === 'settlement' && !manualMode()) extra = S.channel === 'call'
@@ -344,6 +365,10 @@
         dueBox = otherOf(u) > 0
           ? infoBox('other', 82, '#DBEAFE', '#2563EB', 'অন্যান্য ৳' + amt(otherOf(u)))
           : infoBox('other', 82, '#F3F4F6', '#9CA3AF', 'অন্যান্য নেই');
+      } else if (S.kind === 'gas') {
+        dueBox = gasOf(u) > 0
+          ? infoBox('gas', 82, '#FFEDD5', '#EA580C', 'গ্যাস ৳' + amt(gasOf(u)))
+          : infoBox('gas', 82, '#F3F4F6', '#9CA3AF', 'গ্যাস নেই');
       } else if (S.kind === 'bazar' && bazarDayOf(u)) {
         dueBox = infoBox('bazar', 88, '#FFEDD5', '#EA580C', 'বাজারঃ ' + bn(bazarDayOf(u)) + ' ' + MONTHS[new Date().getMonth()]);
       } else if (S.kind === 'settlement' && mainAmountOf(u) > 0) {
@@ -377,6 +402,8 @@
             ? amtBox('due', 'ব্যালেন্স', '#ECFDF5', '#A7F3D0', '#059669')
             : S.kind === 'other'
               ? amtBox('due', 'অন্যান্য', '#EFF6FF', '#BFDBFE', '#2563EB')
+            : S.kind === 'gas'
+              ? amtBox('due', 'গ্যাস', '#FFF7ED', '#FED7AA', '#EA580C')
               : amtBox('due', S.kind === 'fine' ? 'জরিমানা' : 'বাকি', '#FEF2F2', '#FECACA', '#DC2626');
         return '<div data-row="' + esc(u.id) + '" style="width:100%;display:flex;align-items:center;gap:8px;background:'
           + (w ? (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5') : '#fff') + ';border:1.5px solid ' + (w ? C : '#E2E8F0')
@@ -485,7 +512,8 @@
       settlement: ['সকল পরিশোধ মেম্বার', '#ECFDF5', '#A7F3D0', '#3ED59E'],
       fine: ['সকল জরিমানা মেম্বার', '#FEF2F2', '#FECACA', '#F87878'],
       balance: ['সকল ব্যালেন্স মেম্বার', '#ECFDF5', '#A7F3D0', '#3ED59E'],
-      other: ['সকল অন্যান্য মেম্বার', '#EFF6FF', '#BFDBFE', '#60A5FA']
+      other: ['সকল অন্যান্য মেম্বার', '#EFF6FF', '#BFDBFE', '#60A5FA'],
+      gas: ['সকল গ্যাস মেম্বার', '#FFF7ED', '#FED7AA', '#FB923C']
     }[S.kind];
     var secondRow = kindBtn
       ? selRow('manualAllDue', kindBtn[0], kindBtn[1], kindBtn[2], kindBtn[3], dueOn)
@@ -505,7 +533,7 @@
       + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:10px 12px;font-size:12px;color:#92400E;line-height:1.7;margin-top:16px">⚠ '
       + (S.source === 'manual'
         ? 'ম্যানুয়াল হিসাব সিলেক্ট করলে মেম্বারদের বক্সে নিজে টাকা লিখে ' + (S.channel === 'call' ? 'কল পাঠানো' : 'SMS পাঠানো') + ' যাবে। লেখা টাকা মূল হিসাবের সাথে যোগ-বিয়োগ হবে না, শুধু এই ' + (S.channel === 'call' ? 'কলের' : 'SMS-এর') + ' জন্যই যাবে।'
-        : 'মূল হিসাব থেকে সিলেক্ট করলে এখনকার মতোই চলবে — বাকি / ব্যালেন্স / জরিমানা / অন্যান্য / পরিশোধের টাকা মূল হিসাব থেকে নিজে নিজে যাবে, টাকা লিখতে হবে না।')
+        : 'মূল হিসাব থেকে সিলেক্ট করলে এখনকার মতোই চলবে — বাকি / ব্যালেন্স / জরিমানা / অন্যান্য / গ্যাস / পরিশোধের টাকা মূল হিসাব থেকে নিজে নিজে যাবে, টাকা লিখতে হবে না।')
       + '</div>'
       + '</div>';
     var membersHtml =
@@ -556,16 +584,16 @@
       var w = manualMode() ? writtenOf(u.id) : { amount: Math.round(mainAmountOf(u)), sub: 'due' };
       var isReturn = manualMode() && S.kind === 'settlement' && w.sub === 'return';
       var isSettle = !manualMode() && S.kind === 'settlement';
-      var label = S.kind === 'fine' ? 'জরিমানা' : S.kind === 'other' ? 'অন্যান্য' : S.kind === 'balance' ? 'ব্যালেন্স' : isReturn ? 'ফেরত' : isSettle ? 'পরিশোধ' : 'বাকি';
+      var label = S.kind === 'fine' ? 'জরিমানা' : S.kind === 'other' ? 'অন্যান্য' : S.kind === 'gas' ? 'গ্যাস' : S.kind === 'balance' ? 'ব্যালেন্স' : isReturn ? 'ফেরত' : isSettle ? 'পরিশোধ' : 'বাকি';
       var greenAmt = isReturn || isSettle || S.kind === 'balance';
-      var fg = S.kind === 'other' ? '#2563EB' : greenAmt ? '#059669' : '#DC2626';
+      var fg = S.kind === 'other' ? '#2563EB' : S.kind === 'gas' ? '#EA580C' : greenAmt ? '#059669' : '#DC2626';
       return '<div style="width:100%;display:flex;align-items:center;gap:8px;background:' + (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5')
         + ';border:1.5px solid ' + C + ';border-radius:16px;padding:6px 10px;box-sizing:border-box">'
         + avatar(u)
         + '<span style="flex:1;min-width:0"><span style="display:block;font-weight:800;font-size:13px;color:#111827;line-height:1.35">' + esc(u.name || '') + '</span>'
         + '<span style="display:block;font-size:10px;color:#64748B;margin-top:-2px">রুমঃ ' + esc(roomText(u)) + '</span></span>'
         + '<span style="display:flex;align-items:center;gap:3px;height:30px;box-sizing:border-box;padding:0 7px;border-radius:9px;flex:none;background:'
-        + (S.kind === 'other' ? '#EFF6FF' : greenAmt ? '#ECFDF5' : '#FEF2F2') + ';border:1.5px solid ' + (S.kind === 'other' ? '#BFDBFE' : greenAmt ? '#A7F3D0' : '#FECACA') + '">'
+        + (S.kind === 'other' ? '#EFF6FF' : S.kind === 'gas' ? '#FFF7ED' : greenAmt ? '#ECFDF5' : '#FEF2F2') + ';border:1.5px solid ' + (S.kind === 'other' ? '#BFDBFE' : S.kind === 'gas' ? '#FED7AA' : greenAmt ? '#A7F3D0' : '#FECACA') + '">'
         + '<span style="font-size:10px;color:' + fg + '">' + label + ' ৳</span>'
         + '<span style="font-size:13px;font-weight:800;color:' + fg + '">' + esc(w.amount.toLocaleString('en-US')) + '</span></span></div>';
     }).join('');
@@ -576,6 +604,7 @@
     });
     var totalLabel = S.kind === 'fine' ? 'সর্বমোট জরিমানা'
       : S.kind === 'other' ? 'সর্বমোট অন্যান্য'
+      : S.kind === 'gas' ? 'সর্বমোট গ্যাস'
       : S.kind === 'balance' ? 'সর্বমোট ব্যালেন্স'
       : (!manualMode() && S.kind === 'settlement') ? 'সর্বমোট পরিশোধ' : 'সর্বমোট বাকি';
     var confirmHtml =
@@ -589,7 +618,7 @@
       + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:12px 14px;margin-top:14px">'
       + '<div style="display:flex;align-items:center;justify-content:space-between">'
       + '<span style="font-weight:800;font-size:14px;color:#111827">' + totalLabel + '</span>'
-      + '<span style="font-size:15px;font-weight:800;color:' + (S.kind === 'other' ? '#2563EB' : (S.kind === 'balance' || (!manualMode() && S.kind === 'settlement')) ? '#059669' : '#DC2626') + '">৳ ' + esc(totalDue.toLocaleString('en-US')) + '</span></div>'
+      + '<span style="font-size:15px;font-weight:800;color:' + (S.kind === 'other' ? '#2563EB' : S.kind === 'gas' ? '#EA580C' : (S.kind === 'balance' || (!manualMode() && S.kind === 'settlement')) ? '#059669' : '#DC2626') + '">৳ ' + esc(totalDue.toLocaleString('en-US')) + '</span></div>'
       + (manualMode() && S.kind === 'settlement' && S.channel === 'sms'
         ? '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">'
           + '<span style="font-weight:800;font-size:14px;color:#111827">সর্বমোট ফেরত</span>'
@@ -844,6 +873,7 @@
     else if (res.kind === 'bazar') ineligible = 'যাদের বাজার নেই, তাদের কাছে ' + what + ' যায়নি';
     else if (res.kind === 'fine') ineligible = 'যাদের জরিমানা নেই, তাদের কাছে ' + what + ' যায়নি';
     else if (res.kind === 'other') ineligible = 'যাদের অন্যান্য নেই, তাদের কাছে ' + what + ' যায়নি';
+    else if (res.kind === 'gas') ineligible = 'যাদের গ্যাস বিল নেই, তাদের কাছে ' + what + ' যায়নি';
     else if (res.kind === 'meeting') ineligible = 'মিটিং সেট করা না থাকলে ' + what + ' যায়নি';
     else if (res.kind === 'settlement') ineligible = 'যাদের পরিশোধের হিসাব নেই, তাদের কাছে ' + what + ' যায়নি';
     else if (res.kind === 'fixed') ineligible = 'ফিক্সড মিল ডেট সেট করা না থাকলে ' + what + ' যায়নি';
