@@ -1,4 +1,6 @@
-/* fix727 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+/* fix728 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+ * fix728: বাকির বক্স শুধু বাকির ধরনে, বাজার ডেটের বক্স শুধু
+ * বাজারের ধরনে (কারেন্ট মাস), অন্য ধরনে সকল বকেয়া অ্যাশ (১৫/১৬ নমুনা)।
  * fix727: পার হয়ে যাওয়া তারিখ/সময় সিলেক্ট করা যাবে না।
  * fix725: বাকির বক্স ছোট (১৩ নম্বর নমুনা)।
  * fix724: মেম্বার সিলেক্টে বাকির বক্স + সকল বকেয়া মেম্বার (১২ নম্বর নমুনা)।
@@ -96,6 +98,21 @@
     var bal = ctx().balanceOf ? Number(ctx().balanceOf(u.id)) || 0 : 0;
     return bal < 0 ? -bal : 0;
   }
+  // কারেন্ট মাসে মেম্বারের বাজার ডেটের দিন (আগের/পরের যাই হোক); না থাকলে 0।
+  function bazarDayOf(u) {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    var days = (state().bazarSchedule || []).filter(function (b) {
+      if (!b || b.userId !== u.id) return false;
+      if (typeof b.date === 'string' && b.date.indexOf('-') !== -1) {
+        return b.date.slice(0, 7) === y + '-' + pad2(m + 1);
+      }
+      return Number(b.year) === y && Number(b.month) === m;
+    }).map(function (b) {
+      return (typeof b.date === 'string' && b.date.indexOf('-') !== -1)
+        ? Number(b.date.slice(8, 10)) : Number(b.date);
+    }).filter(function (d) { return d >= 1 && d <= 31; }).sort(function (a, b) { return a - b; });
+    return days.length ? days[0] : 0;
+  }
   function roomText(u) {
     return String(u.room || '').replace(/^\s*রুমঃ\s*/, '');
   }
@@ -168,10 +185,17 @@
     var rows = list.map(function (u) {
       var on = !!S.selected[u.id];
       var due = dueOf(u);
-      var dueBox = due > 0
-        ? '<span data-due="1" style="width:63px;height:16px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#FEE2E2;border-radius:999px;font-size:10px;color:#DC2626;white-space:nowrap;overflow:hidden;margin-right:16px">বাকি ৳'
-          + esc(Math.round(due).toLocaleString('en-US')) + '</span>'
-        : '';
+      var dueBox = '';
+      if (S.kind === 'due' && due > 0) {
+        dueBox = '<span data-due="1" style="width:63px;height:16px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#FEE2E2;border-radius:999px;font-size:10px;color:#DC2626;white-space:nowrap;overflow:hidden;margin-right:16px">বাকি ৳'
+          + esc(Math.round(due).toLocaleString('en-US')) + '</span>';
+      } else if (S.kind === 'bazar') {
+        var bDay = bazarDayOf(u);
+        if (bDay) {
+          dueBox = '<span data-bazar="1" style="width:88px;height:16px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#FFEDD5;border-radius:999px;font-size:10px;color:#EA580C;white-space:nowrap;overflow:hidden;margin-right:16px">বাজারঃ '
+            + bn(bDay) + ' ' + MONTHS[new Date().getMonth()] + '</span>';
+        }
+      }
       return '<button data-mid="' + esc(u.id) + '" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:'
         + (on ? '#ECFDF5' : '#fff') + ';border:1.5px solid ' + (on ? '#059669' : '#E2E8F0')
         + ';border-radius:16px;padding:6px 10px;box-sizing:border-box;cursor:pointer">'
@@ -245,12 +269,13 @@
     var allOn = list.length > 0 && list.every(function (u) { return S.selected[u.id]; });
     var dueList = list.filter(function (u) { return dueOf(u) > 0; });
     var dueOn = dueList.length > 0 && dueList.every(function (u) { return S.selected[u.id]; });
-    var selRow = function (id, label, bg, border, fg, on) {
-      return '<button id="' + id + '" style="width:100%;height:30px;display:flex;align-items:center;gap:10px;text-align:left;background:' + bg
-        + ';border:1px solid ' + border + ';border-radius:12px;padding:0 10px;box-sizing:border-box;cursor:pointer;margin-top:8px">'
+    var selRow = function (id, label, bg, border, fg, on, disabled) {
+      return '<button id="' + id + '"' + (disabled ? ' data-disabled="1"' : '') + ' style="width:100%;height:30px;display:flex;align-items:center;gap:10px;text-align:left;background:' + bg
+        + ';border:1px solid ' + border + ';border-radius:12px;padding:0 10px;box-sizing:border-box;cursor:' + (disabled ? 'default' : 'pointer') + ';margin-top:8px">'
         + '<span style="flex:1;min-width:0;font-size:13px;color:' + fg + '">✓ ' + label + '</span>'
         + '<span style="width:18px;height:18px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;'
-        + (on ? 'background:#059669;border:2px solid #059669' : 'background:#fff;border:2px solid #CBD5E1') + '">' + (on ? '✓' : '') + '</span></button>';
+        + (disabled ? 'background:#E5E7EB;border:2px solid #D1D5DB'
+          : on ? 'background:#059669;border:2px solid #059669' : 'background:#fff;border:2px solid #CBD5E1') + '">' + (on && !disabled ? '✓' : '') + '</span></button>';
     };
     var mainHtml =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
@@ -274,7 +299,9 @@
       + '<div style="display:flex;justify-content:flex-end;align-items:center;margin-top:10px">'
       + '<span style="color:#047857;font-size:13px;font-weight:800">সিলেক্ট হয়েছে ' + bn(selCount) + ' জন</span></div>'
       + selRow('manualAll', 'সকল মেম্বার সিলেক্ট', '#ECFDF5', '#A7F3D0', '#3ED59E', allOn)
-      + selRow('manualAllDue', 'সকল বকেয়া মেম্বার', '#FEF2F2', '#FECACA', '#F87878', dueOn)
+      + (S.kind === 'due'
+        ? selRow('manualAllDue', 'সকল বকেয়া মেম্বার', '#FEF2F2', '#FECACA', '#F87878', dueOn)
+        : selRow('manualAllDue', 'সকল বকেয়া মেম্বার', '#F3F4F6', '#D1D5DB', '#9CA3AF', false, true))
       + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' + (rows || '<div style="text-align:center;font-size:13px;color:#64748B;padding:14px">কোনো মেম্বার পাওয়া যায়নি।</div>') + '</div>'
       + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">৪. পাঠানোর আগে দেখুন</div>'
       + '<div style="border:1.5px dashed #CBD5E1;border-radius:14px;padding:12px;font-size:13px;color:#1E293B;line-height:1.7">' + esc(previewText()) + '</div>'
@@ -341,6 +368,7 @@
     };
     var allDue = root.querySelector('#manualAllDue');
     if (allDue) allDue.onclick = function () {
+      if (S.kind !== 'due') return;
       var list = members().filter(function (u) { return dueOf(u) > 0; });
       var on = list.length && list.every(function (u) { return S.selected[u.id]; });
       list.forEach(function (u) { S.selected[u.id] = !on; });
