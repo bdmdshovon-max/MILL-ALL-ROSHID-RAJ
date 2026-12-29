@@ -1,4 +1,6 @@
-/* fix728 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+/* fix729 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+ * fix729: ধরন অনুযায়ী বক্স ও দ্বিতীয় বাটন (১৭/১৮ নমুনা):
+ * বাকি/বাজার/পরিশোধ/জরিমানা/মিটিং বক্স, রেজিস্ট্রেশনে ফাঁকা।
  * fix728: বাকির বক্স শুধু বাকির ধরনে, বাজার ডেটের বক্স শুধু
  * বাজারের ধরনে (কারেন্ট মাস), অন্য ধরনে সকল বকেয়া অ্যাশ (১৫/১৬ নমুনা)।
  * fix727: পার হয়ে যাওয়া তারিখ/সময় সিলেক্ট করা যাবে না।
@@ -113,6 +115,43 @@
     }).filter(function (d) { return d >= 1 && d <= 31; }).sort(function (a, b) { return a - b; });
     return days.length ? days[0] : 0;
   }
+  // কারেন্ট মাসে আজ পর্যন্ত জরিমানার মোট (পোলারের হিসাবের মতো)।
+  function fineOf(u) {
+    var today = todayStr(), ym = today.slice(0, 7), total = 0;
+    (state().transactions || []).forEach(function (tx) {
+      if (!tx || tx.userId !== u.id || tx.type !== 'fine') return;
+      if (typeof tx.date !== 'string' || tx.date.slice(0, 7) !== ym || tx.date > today) return;
+      var a = Number(tx.amount) || 0;
+      if (a < 0) total += -a;
+    });
+    return total;
+  }
+  // সবশেষ পরিশোধের অঙ্ক (পোলার যেই হিসাব পাঠায়); না থাকলে 0।
+  function settlementOf(u) {
+    var found = null;
+    (state().transactions || []).forEach(function (tx) {
+      if (!tx || tx.userId !== u.id) return;
+      if (!(tx.settle === true || tx.description === 'বকেয়া পরিশোধ')) return;
+      if (!Number(tx.amount)) return;
+      if (!found || String(tx.date) > String(found.date)) found = tx;
+    });
+    return found ? Math.abs(Number(found.amount) || 0) : 0;
+  }
+  function meetingInfo() {
+    var m = state().meeting;
+    if (!m || typeof m !== 'object') return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(m.date || ''))) return null;
+    if (!/^\d{2}:\d{2}$/.test(String(m.time || ''))) return null;
+    return m;
+  }
+  // ধরন অনুযায়ী মেম্বার ওই ধরনের আওতায় পড়ে কিনা।
+  function kindMatch(u) {
+    if (S.kind === 'due') return dueOf(u) > 0;
+    if (S.kind === 'bazar') return bazarDayOf(u) > 0;
+    if (S.kind === 'settlement') return settlementOf(u) > 0;
+    if (S.kind === 'fine') return fineOf(u) > 0;
+    return false;
+  }
   function roomText(u) {
     return String(u.room || '').replace(/^\s*রুমঃ\s*/, '');
   }
@@ -184,17 +223,24 @@
     var selCount = selectedIds().length;
     var rows = list.map(function (u) {
       var on = !!S.selected[u.id];
-      var due = dueOf(u);
       var dueBox = '';
-      if (S.kind === 'due' && due > 0) {
-        dueBox = '<span data-due="1" style="width:63px;height:16px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#FEE2E2;border-radius:999px;font-size:10px;color:#DC2626;white-space:nowrap;overflow:hidden;margin-right:16px">বাকি ৳'
-          + esc(Math.round(due).toLocaleString('en-US')) + '</span>';
-      } else if (S.kind === 'bazar') {
-        var bDay = bazarDayOf(u);
-        if (bDay) {
-          dueBox = '<span data-bazar="1" style="width:88px;height:16px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#FFEDD5;border-radius:999px;font-size:10px;color:#EA580C;white-space:nowrap;overflow:hidden;margin-right:16px">বাজারঃ '
-            + bn(bDay) + ' ' + MONTHS[new Date().getMonth()] + '</span>';
-        }
+      var infoBox = function (attr, w, bg, fg, text) {
+        return '<span data-' + attr + '="1" style="width:' + w + 'px;height:16px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:' + bg + ';border-radius:999px;font-size:10px;color:' + fg + ';white-space:nowrap;overflow:hidden;margin-right:16px">' + text + '</span>';
+      };
+      var amt = function (n) { return esc(Math.round(n).toLocaleString('en-US')); };
+      if (S.kind === 'due' && dueOf(u) > 0) {
+        dueBox = infoBox('due', 63, '#FEE2E2', '#DC2626', 'বাকি ৳' + amt(dueOf(u)));
+      } else if (S.kind === 'bazar' && bazarDayOf(u)) {
+        dueBox = infoBox('bazar', 88, '#FFEDD5', '#EA580C', 'বাজারঃ ' + bn(bazarDayOf(u)) + ' ' + MONTHS[new Date().getMonth()]);
+      } else if (S.kind === 'settlement' && settlementOf(u) > 0) {
+        dueBox = infoBox('settlement', 82, '#D1FAE5', '#059669', 'পরিশোধ ৳' + amt(settlementOf(u)));
+      } else if (S.kind === 'fine' && fineOf(u) > 0) {
+        dueBox = infoBox('fine', 78, '#FEE2E2', '#DC2626', 'জরিমানা ৳' + amt(fineOf(u)));
+      } else if (S.kind === 'meeting' && meetingInfo()) {
+        var mt = meetingInfo(), mp = mt.date.split('-').map(Number);
+        var mTime = fmtTime(mt.time); if (mt.time.slice(3) === '00') mTime = mTime.slice(0, -3);
+        dueBox = infoBox('meeting', 118, '#DBEAFE', '#2563EB',
+          'মিটিংঃ ' + bn(mp[2]) + ' ' + MONTHS[mp[1] - 1] + ', ' + mTime + 'টা');
       }
       return '<button data-mid="' + esc(u.id) + '" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:'
         + (on ? '#ECFDF5' : '#fff') + ';border:1.5px solid ' + (on ? '#059669' : '#E2E8F0')
@@ -267,9 +313,7 @@
         + '<div style="padding:14px">' + inner + '</div></div>';
     };
     var allOn = list.length > 0 && list.every(function (u) { return S.selected[u.id]; });
-    var dueList = list.filter(function (u) { return dueOf(u) > 0; });
-    var dueOn = dueList.length > 0 && dueList.every(function (u) { return S.selected[u.id]; });
-    var selRow = function (id, label, bg, border, fg, on, disabled) {
+    var selRow = function (id, label, bg, border, fg, on, disabled, noCheck) {
       return '<button id="' + id + '"' + (disabled ? ' data-disabled="1"' : '') + ' style="width:100%;height:30px;display:flex;align-items:center;gap:10px;text-align:left;background:' + bg
         + ';border:1px solid ' + border + ';border-radius:12px;padding:0 10px;box-sizing:border-box;cursor:' + (disabled ? 'default' : 'pointer') + ';margin-top:8px">'
         + '<span style="flex:1;min-width:0;font-size:13px;color:' + fg + '">✓ ' + label + '</span>'
@@ -277,6 +321,18 @@
         + (disabled ? 'background:#E5E7EB;border:2px solid #D1D5DB'
           : on ? 'background:#059669;border:2px solid #059669' : 'background:#fff;border:2px solid #CBD5E1') + '">' + (on && !disabled ? '✓' : '') + '</span></button>';
     };
+    var dueList = list.filter(kindMatch);
+    var dueOn = dueList.length > 0 && dueList.every(function (u) { return S.selected[u.id]; });
+    var kindBtn = {
+      due: ['সকল বকেয়া মেম্বার', '#FEF2F2', '#FECACA', '#F87878'],
+      bazar: ['সকল বাজার মেম্বার', '#FFF7ED', '#FED7AA', '#F59E0B'],
+      settlement: ['সকল পরিশোধ মেম্বার', '#ECFDF5', '#A7F3D0', '#3ED59E'],
+      fine: ['সকল জরিমানা মেম্বার', '#FEF2F2', '#FECACA', '#F87878']
+    }[S.kind];
+    var secondRow = kindBtn
+      ? selRow('manualAllDue', kindBtn[0], kindBtn[1], kindBtn[2], kindBtn[3], dueOn)
+      : selRow('manualAllDue', S.kind === 'meeting' ? 'সকল মিটিং মেম্বার' : 'বর্তমান বক্স ফাঁকা',
+          '#F3F4F6', '#D1D5DB', '#9CA3AF', false, true, true);
     var mainHtml =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
       + headingBox
@@ -299,9 +355,7 @@
       + '<div style="display:flex;justify-content:flex-end;align-items:center;margin-top:10px">'
       + '<span style="color:#047857;font-size:13px;font-weight:800">সিলেক্ট হয়েছে ' + bn(selCount) + ' জন</span></div>'
       + selRow('manualAll', 'সকল মেম্বার সিলেক্ট', '#ECFDF5', '#A7F3D0', '#3ED59E', allOn)
-      + (S.kind === 'due'
-        ? selRow('manualAllDue', 'সকল বকেয়া মেম্বার', '#FEF2F2', '#FECACA', '#F87878', dueOn)
-        : selRow('manualAllDue', 'সকল বকেয়া মেম্বার', '#F3F4F6', '#D1D5DB', '#9CA3AF', false, true))
+      + secondRow
       + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' + (rows || '<div style="text-align:center;font-size:13px;color:#64748B;padding:14px">কোনো মেম্বার পাওয়া যায়নি।</div>') + '</div>'
       + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">৪. পাঠানোর আগে দেখুন</div>'
       + '<div style="border:1.5px dashed #CBD5E1;border-radius:14px;padding:12px;font-size:13px;color:#1E293B;line-height:1.7">' + esc(previewText()) + '</div>'
@@ -368,8 +422,8 @@
     };
     var allDue = root.querySelector('#manualAllDue');
     if (allDue) allDue.onclick = function () {
-      if (S.kind !== 'due') return;
-      var list = members().filter(function (u) { return dueOf(u) > 0; });
+      if (S.kind === 'meeting' || S.kind === 'registration') return;
+      var list = members().filter(kindMatch);
       var on = list.length && list.every(function (u) { return S.selected[u.id]; });
       list.forEach(function (u) { S.selected[u.id] = !on; });
       render();
