@@ -21866,6 +21866,7 @@ ${adminPanel ? '' : `
 <div class="text-[11px] font-bold" style="color:${B[3]};margin-top:-2px">${escapeHtml(u.room || '')}</div>
 </div>
 <span style="position:absolute;top:8px;right:8px;background:#FFFFFF;color:${B[0]};border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800">${MONTHS_BN[state.selectedMonth]} ${digitsToBn(String(state.selectedYear))}</span>
+<span style="position:absolute;top:33px;right:8px;font-size:10px;line-height:1.4;color:${B[3]}">সর্বমোট <b style="color:#FFFFFF">${digitsToBn(String(mine.length))}টি</b></span>
 </div>
                     ${smsSelectedIds.length?`<div style="display:flex;justify-content:flex-end;gap:6px;align-items:center">${smsSelectedIds.length>1?`<button data-fn-click="selectAllSmsInner" style="display:flex;align-items:center;gap:5px;background:#fff;color:#334155;border:1px solid #CBD5E1;border-radius:9999px;padding:4px 10px;font-size:12px;font-weight:800"><span style="width:16px;height:16px;border-radius:5px;border:2px solid #DC2626;display:flex;align-items:center;justify-content:center;color:#DC2626;font-size:12px">✓</span>সব সিলেক্ট</button>`:``}<button data-sms-delete-btn="1" data-fn-click="deleteSelectedSmsLogs" style="background:#DC2626;color:#fff;border-radius:9999px;padding:8px 18px;font-size:13px;font-weight:800">ডিলিট (${smsSelectedIds.length})</button></div>`:``}<div class="space-y-2.5">${rows}</div>
 </div>`;
