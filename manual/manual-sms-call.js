@@ -1,4 +1,9 @@
-/* fix768: কল থেকে জরিমানা/অন্যান্য/গ্যাস তোলা — মূল হিসাব,
+/* fix769: মিটিংয়ের SMS/কলে মাঝখানে ২ নম্বর বক্স (৩২ নম্বর
+ * নমুনা) — ডেট সিলেক্ট করা যায়, বার নিজে নিজে আসে; মূল
+ * হিসাবে সময়/স্থান সেট করা মিটিং থেকে নিজে নিজে আসে,
+ * ম্যানুয়াল হিসাবে সময়/স্থান নিজে দেওয়া যায়। পার হয়ে
+ * যাওয়া ডেট সিলেক্ট করা যাবে না। হিসাব বদলায় না।
+ * fix768: কল থেকে জরিমানা/অন্যান্য/গ্যাস তোলা — মূল হিসাব,
  * ম্যানুয়াল হিসাব আর অটো, তিন জায়গা থেকেই কল যাবে না;
  * SMS-এ তিনটাই আগের মতোই আছে। কলে এখন ৬টা ধরন +
  * ৩টা ফাঁকা বক্স।
@@ -62,7 +67,7 @@
   ];
   var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['settlement', 'পরিশোধের কল'], ['balance', 'ব্যালেন্স কল']];
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
-  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main', source: 'main', amounts: {} };
+  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main', source: 'main', amounts: {}, meetingDate: '', meetingTime: null, meetingPlace: null };
   var root = null;
   var SAVE_KEY = 'manualSmsCallStateV1';
   var savedScroll = 0;
@@ -73,7 +78,9 @@
         open: 1, channel: S.channel, kind: S.kind, selected: selectedIds(),
         search: S.search, when: S.when, date: S.date, time: S.time,
         view: S.view, scroll: root.scrollTop || 0,
-        source: S.source, amounts: S.amounts
+        source: S.source, amounts: S.amounts,
+        meetingDate: S.meetingDate, meetingTime: S.meetingTime,
+        meetingPlace: S.meetingPlace
       }));
     } catch (e) {}
   }
@@ -94,6 +101,9 @@
     S.view = (saved.view === 'members' || saved.view === 'confirm') ? saved.view : 'main';
     if (saved.source === 'manual' || saved.source === 'main') S.source = saved.source;
     if (saved.amounts && typeof saved.amounts === 'object') S.amounts = saved.amounts;
+    if (typeof saved.meetingDate === 'string') S.meetingDate = saved.meetingDate;
+    if (typeof saved.meetingTime === 'string') S.meetingTime = saved.meetingTime;
+    if (typeof saved.meetingPlace === 'string') S.meetingPlace = saved.meetingPlace;
     savedScroll = Number(saved.scroll) || 0;
     S.selected = {};
     var valid = null;
@@ -233,6 +243,63 @@
     if (!/^\d{2}:\d{2}$/.test(String(m.time || ''))) return null;
     return m;
   }
+  var WEEKDAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+  function validDateStr(d) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d || ''))) return false;
+    var p = d.split('-').map(Number);
+    var dt = new Date(p[0], p[1] - 1, p[2]);
+    return dt.getFullYear() === p[0] && dt.getMonth() === p[1] - 1 && dt.getDate() === p[2];
+  }
+  function weekdayOf(d) {
+    if (!validDateStr(d)) return '';
+    var p = d.split('-').map(Number);
+    return WEEKDAYS[new Date(p[0], p[1] - 1, p[2]).getDay()];
+  }
+  // fix769: ২ নম্বর বক্সের ডেট/সময়/স্থান। ডেট দুই জায়গাতেই
+  // সিলেক্ট করা যায় (পার হয়ে যাওয়া ডেট নয়); মূল হিসাবে
+  // সময়/স্থান সেট করা মিটিং থেকে নিজে নিজে আসে, ম্যানুয়াল
+  // হিসাবে নিজে দেওয়া যায়। লেখা তথ্য হিসাব বদলায় না।
+  function ensureMeetingDraft() {
+    var saved = meetingInfo(), today = todayStr();
+    if (!validDateStr(S.meetingDate) || S.meetingDate < today) {
+      S.meetingDate = saved && saved.date >= today ? saved.date : today;
+    }
+    if (S.meetingTime === null || S.meetingTime === undefined) {
+      S.meetingTime = saved ? saved.time : '20:00';
+    }
+    if (S.meetingPlace === null || S.meetingPlace === undefined) {
+      S.meetingPlace = saved ? String(saved.place || '') : '';
+    }
+  }
+  function effectiveMeeting() {
+    if (S.kind !== 'meeting') return null;
+    ensureMeetingDraft();
+    if (S.source === 'manual') {
+      return {
+        date: S.meetingDate, time: S.meetingTime,
+        place: String(S.meetingPlace || '').trim().slice(0, 120)
+      };
+    }
+    var saved = meetingInfo();
+    if (!saved) return null;
+    return { date: S.meetingDate, time: saved.time, place: String(saved.place || '') };
+  }
+  function meetingDraftError() {
+    if (S.kind !== 'meeting') return '';
+    var m = effectiveMeeting();
+    if (!m) return 'মিটিং সেট করা নেই। আগে মিটিং ডেট সেট করুন।';
+    if (!validDateStr(m.date) || m.date < todayStr()) {
+      return 'পার হয়ে যাওয়া তারিখ সিলেক্ট করা যাবে না।';
+    }
+    if (!/^\d{2}:\d{2}$/.test(String(m.time || ''))) {
+      return 'মিটিংয়ের সময় সিলেক্ট করুন।';
+    }
+    var p = m.date.split('-').map(Number), t = m.time.split(':').map(Number);
+    if (new Date(p[0], p[1] - 1, p[2], t[0], t[1], 0, 0).getTime() <= Date.now()) {
+      return 'পার হয়ে যাওয়া তারিখ/সময়ে মিটিংয়ের ' + (S.channel === 'call' ? 'কল' : 'SMS') + ' পাঠানো যাবে না।';
+    }
+    return '';
+  }
   // ধরন অনুযায়ী মেম্বার ওই ধরনের আওতায় পড়ে কিনা।
   function kindMatch(u) {
     if (S.kind === 'due') return dueOf(u) > 0;
@@ -334,7 +401,13 @@
     if (S.kind === 'other' && !manualMode()) extra = ' যার অন্যান্য নেই, তার কাছে অন্যান্য ' + what + ' যাবে না।';
     if (S.kind === 'gas' && !manualMode()) extra = ' যার গ্যাস বিল নেই, তার কাছে গ্যাস ' + what + ' যাবে না।';
     if (manualMode()) extra = ' লেখা টাকা মূল হিসাবের সাথে যোগ-বিয়োগ হবে না, শুধু এই ' + what + '-এর জন্যই যাবে।';
-    if (S.kind === 'meeting') extra = ' মিটিং সেট করা না থাকলে যাবে না।';
+    if (S.kind === 'meeting') {
+      var em = effectiveMeeting();
+      extra = em
+        ? ' মিটিং: ' + fmtDate(em.date) + ' (' + weekdayOf(em.date) + '), ' + fmtTime(em.time)
+          + (em.place ? ', স্থান: ' + em.place : '') + '।'
+        : ' মিটিং সেট করা না থাকলে যাবে না।';
+    }
     if (S.kind === 'settlement' && !manualMode()) extra = S.channel === 'call'
       ? ' যার বাকি পরিশোধের হিসাব নেই, তার কাছে পরিশোধের কল যাবে না।'
       : ' যার পরিশোধের হিসাব নেই, তার কাছে যাবে না।';
@@ -347,6 +420,7 @@
   function render(keepScroll) {
     if (!root) return;
     normalizeSchedule();
+    ensureMeetingDraft();
     var prevScroll = root.scrollTop;
     var C = color();
     var list = members();
@@ -378,8 +452,8 @@
         dueBox = infoBox('settlement', 82, '#D1FAE5', '#059669', 'পরিশোধ ৳' + amt(mainAmountOf(u)));
       } else if (S.kind === 'fine' && fineOf(u) > 0) {
         dueBox = infoBox('fine', 78, '#FEE2E2', '#DC2626', 'জরিমানা ৳' + amt(fineOf(u)));
-      } else if (S.kind === 'meeting' && meetingInfo()) {
-        var mt = meetingInfo(), mp = mt.date.split('-').map(Number);
+      } else if (S.kind === 'meeting' && effectiveMeeting()) {
+        var mt = effectiveMeeting(), mp = mt.date.split('-').map(Number);
         var mTime = fmtTime(mt.time); if (mt.time.slice(3) === '00') mTime = mTime.slice(0, -3);
         dueBox = infoBox('meeting', 118, '#DBEAFE', '#2563EB',
           'মিটিংঃ ' + bn(mp[2]) + ' ' + MONTHS[mp[1] - 1] + ', ' + mTime + 'টা');
@@ -491,8 +565,8 @@
       + '</div>';
     var circleBg = S.channel === 'call' ? '#DBEAFE' : '#D1FAE5';
     var circleFg = S.channel === 'call' ? '#1D4ED8' : '#047857';
-    var sectionBox = function (num, title, inner, mt) {
-      return '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-top:' + mt + 'px">'
+    var sectionBox = function (num, title, inner, mt, borderColor) {
+      return '<div style="background:#fff;border:' + (borderColor ? '1.5px solid ' + borderColor : '1px solid #E2E8F0') + ';border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-top:' + mt + 'px">'
         + '<div style="background:#E5E7EB;display:flex;align-items:center;gap:8px;padding:12px 14px">'
         + '<span style="width:20px;height:20px;border-radius:9999px;background:' + circleBg + ';color:' + circleFg + ';display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none">' + num + '</span>'
         + '<span style="font-weight:800;font-size:15px;color:#111827">' + title + '</span></div>'
@@ -522,19 +596,70 @@
       ? selRow('manualAllDue', kindBtn[0], kindBtn[1], kindBtn[2], kindBtn[3], dueOn)
       : selRow('manualAllDue', S.kind === 'meeting' ? 'সকল মিটিং মেম্বার' : S.kind === 'fixed' ? 'সকল ফিক্সড মিল মেম্বার' : 'বর্তমান বক্স ফাঁকা',
           '#F3F4F6', '#D1D5DB', '#9CA3AF', false, true, true);
+    // fix769 (৩২ নম্বর নমুনা): মিটিংয়ের SMS/কলে মাঝখানে
+    // ২ নম্বর বক্স — ডেট সিলেক্ট, বার অটোমেটিক; মূল হিসাবে
+    // সময়/স্থান অটোমেটিক, ম্যানুয়ালে নিজে দেওয়া যায়।
+    var meetingBox = '';
+    if (S.kind === 'meeting') {
+      var emBox = effectiveMeeting();
+      var manualMeeting = S.source === 'manual';
+      var editBorder = manualMeeting ? '#FCA5A5' : '#D1D5DB';
+      var field = function (flex, label, value, border, extra) {
+        return '<label style="position:relative;flex:' + flex + ';min-width:0;display:flex;align-items:center;gap:6px;height:42px;background:#fff;border:1.5px solid ' + border + ';border-radius:12px;padding:0 10px;box-sizing:border-box">'
+          + '<span style="font-size:11px;color:#64748B;flex:none">' + label + '</span>'
+          + '<span style="flex:1;min-width:0;text-align:center;font-size:13px;font-weight:800;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + value + '</span>'
+          + (extra || '') + '</label>';
+      };
+      var calIcon = '<svg width="15" height="15" fill="none" stroke="#DC2626" stroke-width="2" viewBox="0 0 24 24" style="flex:none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+      var clockIcon = '<svg width="15" height="15" fill="none" stroke="#64748B" stroke-width="2" viewBox="0 0 24 24" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+      var pinIcon = '<svg width="15" height="15" fill="#DC2626" viewBox="0 0 24 24" style="flex:none"><path d="M12 22s7-6.1 7-12a7 7 0 10-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>';
+      var pencilIcon = '<svg width="13" height="13" fill="none" stroke="#94A3B8" stroke-width="2" viewBox="0 0 24 24" style="flex:none"><path d="M17 3a2.8 2.8 0 114 4L8 20l-5 1 1-5L17 3z"/></svg>';
+      var overlayInput = function (id, type, value, min) {
+        return '<input id="' + id + '" type="' + type + '" value="' + esc(value) + '"'
+          + (min ? ' min="' + min + '"' : '')
+          + ' style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0">';
+      };
+      var dateField = field('1.25', 'তারিখ', esc(fmtDate(S.meetingDate)), editBorder,
+        calIcon + overlayInput('manualMeetingDate', 'date', S.meetingDate, todayStr()));
+      var weekdayField = field('.85', 'বার', esc(weekdayOf(S.meetingDate)), '#D1D5DB');
+      var timeValue = emBox ? fmtTime(emBox.time) : 'সেট করা নেই';
+      var timeField = manualMeeting
+        ? field('.9', 'সময়', esc(fmtTime(S.meetingTime)), editBorder,
+            pencilIcon + overlayInput('manualMeetingTime', 'time', S.meetingTime, ''))
+        : field('.9', 'সময়', esc(timeValue), '#D1D5DB', clockIcon);
+      var placeField = manualMeeting
+        ? '<label style="position:relative;flex:1.1;min-width:0;display:flex;align-items:center;gap:6px;height:42px;background:#fff;border:1.5px solid #FCA5A5;border-radius:12px;padding:0 10px;box-sizing:border-box">'
+          + '<span style="font-size:11px;color:#64748B;flex:none">স্থান</span>'
+          + '<input id="manualMeetingPlace" type="text" maxlength="120" placeholder="স্থান লিখুন" value="' + esc(S.meetingPlace || '') + '" style="flex:1;min-width:0;border:0;background:transparent;outline:none;padding:0;text-align:center;font-size:13px;font-weight:800;color:#111827">'
+          + pencilIcon + '</label>'
+        : field('1.1', 'স্থান', esc(emBox && emBox.place ? emBox.place : 'সেট করা নেই'), '#D1D5DB', pinIcon);
+      meetingBox = sectionBox('২', 'ডেট, বার, সময় ও স্থান',
+        '<div style="display:flex;gap:8px">' + dateField + weekdayField + '</div>'
+        + '<div style="display:flex;gap:8px;margin-top:8px">' + timeField + placeField + '</div>'
+        + '<div style="font-size:12px;color:#475569;margin-top:10px;line-height:1.6">তারিখ সিলেক্ট করলেই পাশে বার নিজে নিজে চলে আসবে। '
+        + (manualMeeting
+          ? 'মিটিংয়ের সময় ও স্থান নিজে সিলেক্ট/লিখে দিতে পারবেন।'
+          : 'মিটিংয়ের সময় ও স্থান হিসাব থেকে নিজে নিজে চলে আসবে।')
+        + '</div>', 28, C);
+    }
     var mainHtml =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
       + headingBox
       + channelPill
       + sectionBox('১', (S.channel === 'call' ? 'কলের' : 'SMS-এর') + ' ধরন সিলেক্ট করুন',
           '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">' + chips + '</div>', 14)
-      + sectionBox('২', 'তারিখ ও সময় সিলেক্ট করুন',
+      + meetingBox
+      + sectionBox(S.kind === 'meeting' ? '৩' : '২', 'তারিখ ও সময় সিলেক্ট করুন',
           '<div style="display:flex;gap:8px">' + whenBtn('now', 'এখনই পাঠান') + whenBtn('schedule', 'তারিখ-সময় সিলেক্ট করুন') + '</div>'
           + dateTime
           + (S.channel === 'call' ? '<div style="font-size:12px;color:#475569;margin-top:10px;line-height:1.6">কল না ধরলে বা কাটছেন হলে ১০ মিনিট পরে আবার একবার কল যাবে।</div>' : ''), 28)
       + '<button id="manualPickMembers" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer">মেম্বার সিলেক্ট করো</button>'
       + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:10px 12px;font-size:12px;color:#92400E;line-height:1.7;margin-top:16px">⚠ '
-      + (S.source === 'manual'
+      + (S.kind === 'meeting'
+        ? (S.source === 'manual'
+          ? 'ম্যানুয়াল হিসাবে তারিখ, সময় ও স্থান নিজে দিতে পারবেন। লেখা তথ্য মূল হিসাবের সাথে যোগ-বিয়োগ হবে না।'
+          : 'মূল হিসাব থেকে সিলেক্ট করলে বার, সময় ও স্থান হিসাব থেকে নিজে নিজে আসবে, লিখতে হবে না।')
+        : S.source === 'manual'
         ? 'ম্যানুয়াল হিসাব সিলেক্ট করলে মেম্বারদের বক্সে নিজে টাকা লিখে ' + (S.channel === 'call' ? 'কল পাঠানো' : 'SMS পাঠানো') + ' যাবে। লেখা টাকা মূল হিসাবের সাথে যোগ-বিয়োগ হবে না, শুধু এই ' + (S.channel === 'call' ? 'কলের' : 'SMS-এর') + ' জন্যই যাবে।'
         : 'মূল হিসাব থেকে সিলেক্ট করলে এখনকার মতোই চলবে — বাকি / ব্যালেন্স / জরিমানা / অন্যান্য / গ্যাস / পরিশোধের টাকা মূল হিসাব থেকে নিজে নিজে যাবে, টাকা লিখতে হবে না।')
       + '</div>'
@@ -646,7 +771,45 @@
     var back = root.querySelector('#manualBack');
     if (back) back.onclick = close;
     var pick = root.querySelector('#manualPickMembers');
-    if (pick) pick.onclick = function () { S.view = 'members'; render(false); };
+    if (pick) pick.onclick = function () {
+      var meetingErr = meetingDraftError();
+      if (meetingErr) { toast(meetingErr, 'error'); return; }
+      S.view = 'members'; render(false);
+    };
+    var meetingDateInput = root.querySelector('#manualMeetingDate');
+    if (meetingDateInput) {
+      meetingDateInput.onfocus = function () { meetingDateInput.min = todayStr(); };
+      meetingDateInput.onchange = function () {
+        if (!validDateStr(meetingDateInput.value) || meetingDateInput.value < todayStr()) {
+          toast('পার হয়ে যাওয়া তারিখ সিলেক্ট করা যাবে না।', 'error');
+          render(); return;
+        }
+        S.meetingDate = meetingDateInput.value;
+        render();
+      };
+    }
+    var meetingTimeInput = root.querySelector('#manualMeetingTime');
+    if (meetingTimeInput) {
+      meetingTimeInput.onchange = function () {
+        if (!/^\d{2}:\d{2}$/.test(meetingTimeInput.value)) { render(); return; }
+        var oldTime = S.meetingTime;
+        S.meetingTime = meetingTimeInput.value;
+        var meetingErr = meetingDraftError();
+        if (meetingErr) {
+          S.meetingTime = oldTime;
+          toast(meetingErr, 'error');
+          render(); return;
+        }
+        render();
+      };
+    }
+    var meetingPlaceInput = root.querySelector('#manualMeetingPlace');
+    if (meetingPlaceInput) {
+      meetingPlaceInput.oninput = function () {
+        S.meetingPlace = meetingPlaceInput.value.slice(0, 120);
+        saveState();
+      };
+    }
     var membersBack = root.querySelector('#manualMembersBack');
     if (membersBack) membersBack.onclick = function () { S.view = 'main'; render(false); };
     root.querySelectorAll('[data-source]').forEach(function (b) {
@@ -782,6 +945,8 @@
     if (S.busy) return;
     var ids = manualMode() ? writtenIds() : selectedIds();
     if (!ids.length) { toast(manualMode() ? 'আগে কারো বক্সে টাকা লিখুন।' : 'আগে মেম্বার সিলেক্ট করুন।', 'error'); return; }
+    var meetingErr = meetingDraftError();
+    if (meetingErr) { toast(meetingErr, 'error'); return; }
     var at = sendAtMs();
     if (S.when === 'schedule' && (!at || at <= Date.now())) {
       toast('সামনের তারিখ ও সময় সিলেক্ট করুন।', 'error'); return;
@@ -999,7 +1164,13 @@
     var id = 'mq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     if (S.when === 'now') savePendingResult(id, S.channel, S.kind, ids.length);
     var hash = state().adminPasswordHash || '';
-    var proofText = hash + '|' + id + '|' + at + (amounts ? '|' + JSON.stringify(amounts) : '');
+    // fix769: মিটিংয়ের ডেট/সময়/স্থান অর্ডারের সাথে যাবে;
+    // proof-এও থাকবে, যাতে মাঝপথে বদলানো না যায়।
+    var meeting = S.kind === 'meeting' ? effectiveMeeting() : null;
+    var manualMeeting = !!(meeting && S.source === 'manual');
+    var proofText = hash + '|' + id + '|' + at + (amounts ? '|' + JSON.stringify(amounts) : '')
+      + (meeting ? '|meeting:' + meeting.date + '|' + meeting.time + '|' + meeting.place
+        + '|manualMeeting:' + (manualMeeting ? '1' : '0') : '');
     sha256Hex(proofText).then(function (proof) {
       var entry = {
         id: id, channel: S.channel, kind: S.kind, userIds: ids,
@@ -1007,6 +1178,7 @@
         immediate: S.when === 'now'
       };
       if (amounts) { entry.manualHisab = true; entry.amounts = amounts; }
+      if (meeting) { entry.meeting = meeting; entry.manualMeeting = manualMeeting; }
       return fetch(RTDB + '/chat/manualqueue/' + id + '.json', {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(entry)
