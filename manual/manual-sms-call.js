@@ -1,4 +1,8 @@
-/* fix778: পরিশোধের কল তোলা — মূল হিসাব, ম্যানুয়াল হিসাব
+/* fix783: সাব-অ্যাডমিন SMS ও কল (৬২/৬৪ নম্বর নমুনা) — হোমের
+ * সুইচ থেকে হিসাব/ম্যানুয়াল সরাসরি সেই পেজে, পেজের ভিতরে
+ * সোর্স বদলানো যাবে না; এক্সেস বন্ধ থাকলে পাঠানো যাবে না
+ * (সার্ভারও আটকায়)। হিসাব বদলায় না।
+ * fix778: পরিশোধের কল তোলা — মূল হিসাব, ম্যানুয়াল হিসাব
  * আর অটো, তিন জায়গা থেকেই পরিশোধের কল যাবে না;
  * পরিশোধ SMS আগের মতোই আছে। কলে এখন ৫টা ধরন +
  * ৪টা ফাঁকা বক্স। হিসাব বদলায় না।
@@ -104,7 +108,7 @@
   ];
   var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['balance', 'ব্যালেন্স কল']];
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
-  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', dateSelected: false, timeSelected: false, busy: false, view: 'main', confirmOpen: false, source: 'main', amounts: {}, commonAmounts: {}, commonSub: 'due', commonApplied: {}, meetingDate: '', manualMeetingDate: '', manualMeetingTime: '20:00', manualMeetingTimeSelected: false, manualMeetingPlace: '', fixedDate: '', manualFixedDate: '', manualFixedSlots: [], bazarDate: '', bazarIds: [], bazarTouched: false, manualBazarDate: '', manualBazarIds: [] };
+  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', dateSelected: false, timeSelected: false, busy: false, view: 'main', confirmOpen: false, source: 'main', amounts: {}, commonAmounts: {}, commonSub: 'due', commonApplied: {}, meetingDate: '', manualMeetingDate: '', manualMeetingTime: '20:00', manualMeetingTimeSelected: false, manualMeetingPlace: '', fixedDate: '', manualFixedDate: '', manualFixedSlots: [], bazarDate: '', bazarIds: [], bazarTouched: false, manualBazarDate: '', manualBazarIds: [], lockSource: false, senderId: '', senderRole: '' };
   var root = null;
   var SAVE_KEY = 'manualSmsCallStateV1';
   var savedScroll = 0;
@@ -125,7 +129,8 @@
         fixedDate: S.fixedDate, manualFixedDate: S.manualFixedDate,
         manualFixedSlots: S.manualFixedSlots,
         bazarDate: S.bazarDate, bazarIds: S.bazarIds, bazarTouched: S.bazarTouched,
-        manualBazarDate: S.manualBazarDate, manualBazarIds: S.manualBazarIds
+        manualBazarDate: S.manualBazarDate, manualBazarIds: S.manualBazarIds,
+        lockSource: S.lockSource, senderId: S.senderId, senderRole: S.senderRole
       }));
     } catch (e) {}
   }
@@ -154,6 +159,9 @@
     S.confirmOpen = saved.confirmOpen === true || saved.view === 'confirm';
     if (saved.view === 'confirm') S.view = 'members';
     if (saved.source === 'manual' || saved.source === 'main') S.source = saved.source;
+    S.lockSource = saved.lockSource === true;
+    S.senderId = typeof saved.senderId === 'string' ? saved.senderId : '';
+    S.senderRole = saved.senderRole === 'sub' ? 'sub' : '';
     if (saved.amounts && typeof saved.amounts === 'object') S.amounts = saved.amounts;
     if (saved.commonAmounts && typeof saved.commonAmounts === 'object') S.commonAmounts = saved.commonAmounts;
     if (saved.commonSub === 'return' || saved.commonSub === 'due') S.commonSub = saved.commonSub;
@@ -837,7 +845,7 @@
       '<div style="max-width:340px;margin:0 auto;background:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px;display:flex;box-sizing:border-box">'
       + [['main', 'মূল হিসাব থেকে', '#EAB308', '#111827'], ['manual', 'ম্যানুয়াল হিসাব', '#DC2626', '#fff']].map(function (t) {
           var on = S.source === t[0];
-          return '<button data-source="' + t[0] + '" style="flex:1;height:30px;border:none;border-radius:999px;font-size:11px;cursor:pointer;'
+          return '<button data-source="' + t[0] + '" style="flex:1;height:30px;border:none;border-radius:999px;font-size:11px;cursor:' + (S.lockSource ? 'default' : 'pointer') + ';'
             + (on ? 'background:' + t[2] + ';color:' + t[3] : 'background:transparent;color:#111827')
             + '">' + t[1] + '</button>';
         }).join('')
@@ -850,7 +858,7 @@
       + '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px">'
       + '<svg width="20" height="20" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:block;flex:none"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>'
       + '<span style="font-weight:800;font-size:19px;line-height:1.25">ADMIN SMS &amp; CALL</span></div>'
-      + '<div style="font-size:11.5px;color:#fff;opacity:.85;padding-left:28px">শুধুমাত্র মেইন অ্যাডমিন</div></div>'
+      + '<div style="font-size:11.5px;color:#fff;opacity:.85;padding-left:28px">' + (S.lockSource ? 'সাব-অ্যাডমিন' : 'শুধুমাত্র মেইন অ্যাডমিন') + '</div></div>'
       + '<span style="background:#fff;color:#111827;border-radius:999px;padding:4px 10px;font-size:10px;white-space:nowrap;flex:none">'
       + (S.channel === 'call' ? 'কল' : 'SMS') + '-' + (S.source === 'manual' ? 'ম্যানুয়াল হিসাব' : 'মূল হিসাব থেকে') + '</span>'
       + '</div></div>'
@@ -1426,7 +1434,7 @@
     var membersBack = root.querySelector('#manualMembersBack');
     if (membersBack) membersBack.onclick = function () { S.view = 'main'; render(false); };
     root.querySelectorAll('[data-source]').forEach(function (b) {
-      b.onclick = function () { S.source = b.getAttribute('data-source'); S.confirmOpen = false; render(); };
+      b.onclick = function () { if (S.lockSource) return; S.source = b.getAttribute('data-source'); S.confirmOpen = false; render(); };
     });
     var confirmPage = root.querySelector('#manualConfirmPage');
     if (confirmPage) confirmPage.onclick = function () {
@@ -1748,6 +1756,7 @@
     else if (res.kind === 'settlement') ineligible = 'যাদের পরিশোধের হিসাব নেই, তাদের কাছে ' + what + ' যায়নি';
     else if (res.kind === 'fixed') ineligible = 'ফিক্সড মিল ডেট সেট করা না থাকলে ' + what + ' যায়নি';
     if (res.reason === 'kindoff') return 'জরিমানার SMS বন্ধ আছে, তাই যায়নি।';
+    if (res.reason === 'suboff') return 'সাব-অ্যাডমিন SMS ও কল এক্সেস বন্ধ আছে, তাই যায়নি।';
     if (res.reason === 'cap') return 'আজকের পাঠানোর সীমা শেষ, তাই যায়নি।';
     if (res.reason === 'ineligible' && ineligible) return ineligible;
     if (res.reason === 'mixed' && ineligible) return ineligible + '। বাকিগুলো পাঠাতে সমস্যা হয়েছে।';
@@ -1862,6 +1871,10 @@
       String(cur.kind || ''), Number(cur.total) || 0, cur.at);
   }
   function doSend(ids, at, amounts) {
+    if (S.senderRole === 'sub' && state().subAdminSmsCallAccess !== true) {
+      toast('সাব-অ্যাডমিন SMS ও কল এক্সেস বন্ধ আছে, তাই পাঠানো যাবে না।', 'error');
+      return;
+    }
     S.busy = true; render();
     var id = 'mq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     if (S.when === 'now') savePendingResult(id, S.channel, S.kind, ids.length);
@@ -1884,7 +1897,8 @@
       + (fixed ? '|fixed:' + fixed.date + '|' + fixed.slots.join(',')
         + '|manualFixed:' + (manualFixed ? '1' : '0') : '')
       + (bazar ? '|bazar:' + bazar.date
-        + '|manualBazar:' + (manualBazar ? '1' : '0') : '');
+        + '|manualBazar:' + (manualBazar ? '1' : '0') : '')
+      + (S.senderRole ? '|sender:' + S.senderRole + ':' + S.senderId : '');
     sha256Hex(proofText).then(function (proof) {
       var entry = {
         id: id, channel: S.channel, kind: S.kind, userIds: ids,
@@ -1895,6 +1909,7 @@
       if (meeting) { entry.meeting = meeting; entry.manualMeeting = manualMeeting; }
       if (fixed) { entry.fixed = fixed; entry.manualFixed = manualFixed; }
       if (bazar) { entry.bazar = bazar; entry.manualBazar = manualBazar; }
+      if (S.senderRole) { entry.senderRole = S.senderRole; entry.senderId = S.senderId; }
       return fetch(RTDB + '/chat/manualqueue/' + id + '.json', {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(entry)
@@ -1931,9 +1946,17 @@
       if (window.MessAppBridge && window.MessAppBridge.setChatOpen) window.MessAppBridge.setChatOpen(!!off);
     } catch (e) {}
   }
-  function open() {
+  function open(opts) {
     resumeResult();
     var restored = loadState();
+    if (opts && opts.lockSource) {
+      S.source = opts.source === 'manual' ? 'manual' : 'main';
+      S.lockSource = true;
+      S.senderId = String(opts.senderId || '');
+      S.senderRole = opts.senderRole === 'sub' ? 'sub' : '';
+    } else if (opts === null) {
+      S.lockSource = false; S.senderId = ''; S.senderRole = '';
+    }
     if (prevBodyOverflow === null) prevBodyOverflow = document.body.style.overflow || '';
     document.body.style.overflow = 'hidden';
     setNativeRefreshOff(true);
@@ -1962,6 +1985,7 @@
   }
   function close() {
     clearState();
+    S.lockSource = false; S.senderId = ''; S.senderRole = '';
     S.confirmOpen = false;
     S.manualMeetingDate = '';
     S.manualMeetingTime = '20:00';
