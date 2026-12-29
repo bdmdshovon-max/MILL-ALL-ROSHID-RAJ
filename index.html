@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix725-->
+<!--fix726-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -21727,13 +21727,14 @@ ${adminPanel ? '' : `
     function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;const c=histIsCall();appConfirmDelete(smsOuterSelectedUsers.length+' জন মেম্বারের সব '+(c?'কল':'SMS')+' হিস্ট্রি ডিলিট করবেন?',()=>{const logs=histAllLogs().filter(l=>smsOuterSelectedUsers.includes(l.userId));delHistRtdb(logs,c);if(c)callLogs=callLogs.filter(l=>!smsOuterSelectedUsers.includes(l.userId));else{markDeletedIds(logs.map(l=>l.id));state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));saveData();}smsOuterSelectedUsers=[];render();});} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;const c=histIsCall();appConfirmDelete(smsSelectedIds.length+'টি '+(c?'কল':'SMS')+' হিস্ট্রি ডিলিট করবেন?',()=>{delHistRtdb(histAllLogs().filter(l=>smsSelectedIds.includes(l.id)),c);if(c)callLogs=callLogs.filter(l=>!smsSelectedIds.includes(l.id));else{markDeletedIds(smsSelectedIds.slice());state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));saveData();}smsSelectedIds=[];render();});}
     function smsLogKindLabel(kind) { if(histIsCall())return kind==='bazar'?'বাজারের কল':kind==='meeting'?'মিটিংয়ের কল':'বাকির কল'; return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : kind === 'meeting' ? 'মিটিংয়ের SMS' : kind === 'fine' ? 'জরিমানার SMS' : 'বাকির SMS'; }
     function smsLogBadge(l) {
-        if(histIsCall()){const t=l.status,ok=t==='answered'||t==='sent'||t==='delivered',amt=Number(l.amount??l.cost??l.charge),d=Number(l.duration||l.durationSeconds),b=(x,s)=>`<span style="display:inline-block;vertical-align:middle;font-size:8px;font-weight:700;border-radius:99px;padding:1px 5px;margin-right:6px;${s}">${x}</span>`;return (l.attempt==2?b('দ্বিতীয়','color:#2563EB;background:#EFF6FF;border:1px solid #BFDBFE'):'')+(ok&&d>0?b(Math.round(d)+' সেকেন্ড','color:#64748B;background:#F1F5F9;border:1px solid #E2E8F0'):'')+`<span class="text-sm font-extrabold shrink-0" style="color:${ok?'#059669':t==='rejected'?'#DC2626':'#EAB308'}">${ok?(isNaN(amt)?'প্রদান':'৳'+amt.toFixed(2)):t==='rejected'?'কাটছেন':'ধরেননি'}</span>`;}
+        if(l.status==='pending')return `<span style="font-size:11px;color:#D97706">অপেক্ষমাণ${[0,.2,.4].map(d=>`<span class="pending-dot" style="display:inline-block;font-size:7px;color:#F59E0B;margin-left:3px;animation-delay:${d}s">●</span>`).join('')}</span>`;
+        if(histIsCall()){const t=l.status,ok=t==='answered'||t==='sent'||t==='delivered',amt=Number(l.amount??l.cost??l.charge),d=Number(l.duration||l.durationSeconds),b=(x,s)=>`<span style="display:inline-block;vertical-align:middle;font-size:8px;font-weight:700;border-radius:99px;padding:1px 5px;margin-right:6px;${s}">${x}</span>`;return (l.attempt==2?b('দ্বিতীয়','color:#2563EB;background:#EFF6FF;border:1px solid #BFDBFE'):'')+(ok&&d>0?b(Math.round(d)+' সেকেন্ড','color:#64748B;background:#F1F5F9;border:1px solid #E2E8F0'):'')+`<span class="text-sm font-extrabold shrink-0" style="color:${ok?'#059669':t==='rejected'||t==='failed'?'#DC2626':'#EAB308'}">${ok?(isNaN(amt)?'প্রদান':'৳'+amt.toFixed(2)):t==='rejected'?'কাটছেন':t==='failed'?'যায়নি':'ধরেননি'}</span>`;}
         const sent = l.status === 'sent';
         const color = sent ? '#059669' : '#DC2626';
         return `<span class="inline-flex items-center gap-1.5 px-2 py-0 rounded-full text-[10px] font-extrabold shrink-0" style="border:2px solid ${color};color:${color};background:#FFFFFF"><span style="width:3px;height:3px;border-radius:9999px;background:${color};display:inline-block"></span>${sent ? 'প্রদান' : 'যায়নি'}</span>`;
     }
     let smsRtdbAt={};
-    let histTimer=0;function fetchHistRtdb(c){const mk=monthKey(state.selectedYear,state.selectedMonth),at=c?callRtdbAt:smsRtdbAt;if(at[mk]&&Date.now()-at[mk]<3000)return;at[mk]=Date.now();const again=()=>{if(state.activeTab==='smshistory'){clearTimeout(histTimer);histTimer=setTimeout(()=>fetchHistRtdb(histIsCall()),3000)}};fetch(RTDB+'/'+(c?'calllogs':'smslogs')+'/'+mk+'.json').then(r=>r.ok?r.json():null).then(d=>{if(d){const arr=c?callLogs:(state.smsLogs=state.smsLogs||[]),m=new Map(arr.map(l=>[l.id,l]));let ch=false;Object.values(d).forEach(l=>{if(l&&l.id){const o=m.get(l.id);if(!o){arr.push(l);ch=true}else if(JSON.stringify(o)!==JSON.stringify(l)){Object.assign(o,l);ch=true}}});if(ch&&state.activeTab==='smshistory')render()}again()}).catch(()=>{at[mk]=0;again()})}
+    let histTimer=0;function fetchHistRtdb(c){const mk=monthKey(state.selectedYear,state.selectedMonth),at=c?callRtdbAt:smsRtdbAt;if(at[mk]&&Date.now()-at[mk]<3000)return;at[mk]=Date.now();const again=()=>{if(state.activeTab==='smshistory'){clearTimeout(histTimer);histTimer=setTimeout(()=>fetchHistRtdb(histIsCall()),3000)}};fetch(RTDB+'/'+(c?'calllogs':'smslogs')+'/'+mk+'.json').then(r=>r.ok?r.json().then(x=>x||{}):null).then(d=>{if(d){const arr=c?callLogs:(state.smsLogs=state.smsLogs||[]),m=new Map(arr.map(l=>[l.id,l]));let ch=false;Object.values(d).forEach(l=>{if(l&&l.id){const o=m.get(l.id);if(!o){arr.push(l);ch=true}else if(JSON.stringify(o)!==JSON.stringify(l)){Object.assign(o,l);ch=true}}});for(let i=arr.length-1;i>=0;i--){const l=arr[i];if(l.status==='pending'&&monthKey(l.year,l.month)===mk&&!d[l.id]){arr.splice(i,1);ch=true}}if(ch&&state.activeTab==='smshistory')render()}again()}).catch(()=>{at[mk]=0;again()})}
     let smsBalAt=0;function fetchSmsBal(){if(Date.now()-smsBalAt<10000)return;smsBalAt=Date.now();fetch(RTDB+'/chat/smsbalance.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&isFinite(Number(d.balance))&&state.smsBalance!==Number(d.balance)){state.smsBalance=Number(d.balance);if(d.provider)state.smsProvider=d.provider;if(d.sender)state.smsSender=d.sender;if(state.activeTab==='smshistory')render()}}).catch(()=>{smsBalAt=0})}
     function delHistRtdb(logs,c){(logs||[]).forEach(l=>{try{fetch(RTDB+'/'+(c?'calllogs':'smslogs')+'/'+monthKey(l.year,l.month)+'/'+l.id+'.json',{method:'DELETE'})}catch(e){}})}
     function smsLogUser(log) {
@@ -22026,15 +22027,12 @@ ${adminPanel ? '' : `
             `;
     }
     /* */
-    // (state.meals) অপরিবর্তিত থাকে।
     function memberMealAddDays(dateStr, days) {
         const parts = String(dateStr || '').split('-').map(Number);
         if (parts.length !== 3 || !parts[0]) return getTodayStr();
         const d = new Date(parts[0], parts[1] - 1, parts[2] + days);
         return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
     }
-    // এডিটরের খসড়া তৈরি: অপেক্ষমাণ পছন্দ থাকলে সেটাই, না থাকলে ওই
-    // তারিখ/বেলার বিলড মিল রেকর্ড, না থাকলে অফ/০ গেস্ট।
     function initMemberMealDraft(dateStr) {
         const user = getCurrentUser();
         const slots = {};
@@ -22054,9 +22052,6 @@ ${adminPanel ? '' : `
         return state.memberMealDraft;
     }
 
-    // মেম্বার মিল ON/OFF ইনলাইন এডিটর (2026-12-10) — মেম্বার মিল
-    // হিস্ট্রি পেজে স্ট্যাট গ্রিডের নিচে সরাসরি বসে; কোনো বোতাম,
-    // মোডাল বা নতুন পেজ নেই। অ্যাডমিনের মিল এন্ট্রির স্লট বক্স +
     // গেস্ট স্টেপারের মতোই, শুধু একজন মেম্বারের জন্য, রেট ইনপুট
     // ছাড়া (রেট অ্যাডমিনের)। খসড়া না থাকলে আগামীকালের জন্য
     // নিজে থেকে তৈরি হয় (closeModal খসড়া মোছে না, তবুও
