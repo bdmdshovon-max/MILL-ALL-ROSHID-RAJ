@@ -5095,7 +5095,7 @@ width: 2rem;
         bazarDateAccess: true,
         groupChatAccess: true,
         mealCarryForward: false,
-        smsSchedule: null, smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true,balance:true,other:true,gas:true}, callAccess: false, callKinds: {due:true,bazar:true,meeting:true,fixed:true,balance:true}, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093',
+        smsSchedule: null, smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true,balance:true,other:true,gas:true}, callAccess: false, callKinds: {due:true,bazar:true,meeting:true,fixed:true,balance:true}, subAdminSmsCallAccess: false, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093',
         mealSheetPasswordHash: '',
         adminPasswordHash: '',
         adminFcmTokens: [],
@@ -5501,7 +5501,7 @@ width: 2rem;
     let lastSetSheetPassword = '';
     let lastSetAdminPassword = '';
 
-    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'fixedMeal', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'deletedMembers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'callAccess', 'callKinds', 'smsSchedule', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d'];
+    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'fixedMeal', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'deletedMembers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'callAccess', 'callKinds', 'subAdminSmsCallAccess', 'smsSchedule', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d'];
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections'];
 
     const MONTH_STATS_KEY = STORAGE_KEY + '_monthstats';
@@ -6703,7 +6703,7 @@ width: 2rem;
             if (mergeFcmTokensIntoUsers(cloudPayload, localPayload, cloudFcmTokensById)) changed = true;
             const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || []));
             if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
-            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'callAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
+            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'callAccess', 'subAdminSmsCallAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
 
             if ((key === 'mealSheetPasswordHash' || key === 'adminPasswordHash' || key === 'adminRecoveryCodeHash') && !localPayload[key] && cloudPayload[key]) return;
             const baseVal = basePayload ? basePayload[key] : undefined;
@@ -9970,7 +9970,7 @@ width: 2rem;
         state.bazarDateAccess = parsed.bazarDateAccess !== false;
         state.groupChatAccess = parsed.groupChatAccess !== false;
         state.mealCarryForward = parsed.mealCarryForward === true;
-        state.smsSchedule = (parsed.smsSchedule && typeof parsed.smsSchedule==='object') ? parsed.smsSchedule : null; state.smsAccess = parsed.smsAccess === true; state.smsKinds = parsed.smsKinds || {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true,balance:true,other:true,gas:true}; state.callAccess = parsed.callAccess === true; state.callKinds = parsed.callKinds || {due:true,bazar:true,meeting:true,fixed:true,balance:true}; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
+        state.smsSchedule = (parsed.smsSchedule && typeof parsed.smsSchedule==='object') ? parsed.smsSchedule : null; state.smsAccess = parsed.smsAccess === true; state.smsKinds = parsed.smsKinds || {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true,balance:true,other:true,gas:true}; state.callAccess = parsed.callAccess === true; state.callKinds = parsed.callKinds || {due:true,bazar:true,meeting:true,fixed:true,balance:true}; state.subAdminSmsCallAccess = parsed.subAdminSmsCallAccess === true; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
 
         if (typeof parsed.mealSheetPasswordHash === 'string' && parsed.mealSheetPasswordHash) state.mealSheetPasswordHash = parsed.mealSheetPasswordHash;
         else if (!state.mealSheetPasswordHash) state.mealSheetPasswordHash = '';
@@ -10159,6 +10159,7 @@ width: 2rem;
         state.memberMealAccess = false;
         state.mealCarryForward = false;
         state.smsAccess = false;
+        state.subAdminSmsCallAccess = false;
         state.mealSheetPasswordHash = '';
         state.adminPasswordHash = '';
         state.adminRecoveryCodeHash = '';
@@ -12284,7 +12285,7 @@ width: 2rem;
         try { saved = JSON.parse(localStorage.getItem(SAVED_TAB_KEY) || 'null'); } catch (e) { return; }
         if (!saved || typeof saved.tab !== 'string' || saved.panel !== getSavedTabPanel()) return;
         if (!isSavedTabAllowed(saved.tab, user)) return;
-        state.activeTab = saved.tab; if (['expense','gas','bill','fine'].indexOf(saved.sub) !== -1) state.adminOtherSubTab = saved.sub; if (saved.kind === 'other' || saved.kind === 'fine') state.fineDraft.kind = saved.kind; if ((saved.hist==='bill'||saved.hist==='fine') && saved.tab==='bills') { try{ histPageOpen=saved.hist; }catch(e){} } if(saved.tab==='historydetail'&&saved.hd&&saved.hd.date){try{openMealHistoryDetail(saved.hd.date,saved.hd.slot||'lunch',false);}catch(e){state.activeTab='mealhistory';}} try{ if(saved.bam==='minus')balanceAddMinusMode='minus'; if(saved.co){state.adminCollectOpen=true;if(saved.cs)state.adminCollectSlot=saved.cs;if(saved.cd)state.adminCollectDate=saved.cd;} if(saved.bld)state.bazarListDate=saved.bld; if(saved.blo)state.bazarListOpen=true; if(saved.mpd)state.mealPdfDate=saved.mpd; if(saved.idc)idCardDetailUserId=saved.idc; if(saved.hsub)adminHomeSubShortcutsOpen=true; if(Array.isArray(saved.ym)&&saved.ym.length===2&&(saved.ym[0]!==state.selectedYear||saved.ym[1]!==state.selectedMonth)){var _sv=isSubAdminActive(user)&&state.panelMode==='admin';if(!_sv||isMonthAllocatedForUser(user,saved.ym[0],saved.ym[1])){if(saved.ym[0]!==state.selectedYear)selectYear(saved.ym[0]);if(saved.ym[1]!==state.selectedMonth)selectMonth(saved.ym[1]);}} if(saved.man&&isMainAdmin(user)){var _mc=document.createElement('div');_mc.id='manualRestoreCover';_mc.style.cssText='position:fixed;inset:0;z-index:8999;background:#F2F8F4';document.body.appendChild(_mc);menuGoManualSmsCall();} }catch(e){}
+        state.activeTab = saved.tab; if (['expense','gas','bill','fine'].indexOf(saved.sub) !== -1) state.adminOtherSubTab = saved.sub; if (saved.kind === 'other' || saved.kind === 'fine') state.fineDraft.kind = saved.kind; if ((saved.hist==='bill'||saved.hist==='fine') && saved.tab==='bills') { try{ histPageOpen=saved.hist; }catch(e){} } if(saved.tab==='historydetail'&&saved.hd&&saved.hd.date){try{openMealHistoryDetail(saved.hd.date,saved.hd.slot||'lunch',false);}catch(e){state.activeTab='mealhistory';}} try{ if(saved.bam==='minus')balanceAddMinusMode='minus'; if(saved.co){state.adminCollectOpen=true;if(saved.cs)state.adminCollectSlot=saved.cs;if(saved.cd)state.adminCollectDate=saved.cd;} if(saved.bld)state.bazarListDate=saved.bld; if(saved.blo)state.bazarListOpen=true; if(saved.mpd)state.mealPdfDate=saved.mpd; if(saved.idc)idCardDetailUserId=saved.idc; if(saved.hsub)adminHomeSubShortcutsOpen=true; if(Array.isArray(saved.ym)&&saved.ym.length===2&&(saved.ym[0]!==state.selectedYear||saved.ym[1]!==state.selectedMonth)){var _sv=isSubAdminActive(user)&&state.panelMode==='admin';if(!_sv||isMonthAllocatedForUser(user,saved.ym[0],saved.ym[1])){if(saved.ym[0]!==state.selectedYear)selectYear(saved.ym[0]);if(saved.ym[1]!==state.selectedMonth)selectMonth(saved.ym[1]);}} if(saved.man&&(isMainAdmin(user)||((isSubAdminActive(user)||isMasterAdmin(user))&&state.subAdminSmsCallAccess===true))){var _mc=document.createElement('div');_mc.id='manualRestoreCover';_mc.style.cssText='position:fixed;inset:0;z-index:8999;background:#F2F8F4';document.body.appendChild(_mc);if(isMainAdmin(user)){menuGoManualSmsCall();}else{var _ms=null;try{_ms=JSON.parse(localStorage.getItem('manualSmsCallStateV1')||'null');}catch(e){}menuGoSubAdminSmsCall(_ms&&_ms.source==='manual'?'manual':'main');}} }catch(e){}
     }
 
     function playSwitchSplash(variant) {
@@ -19244,13 +19245,22 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                         ${renderFoodQualityAvgBoxInner()}
                     </button>`;
     }
+    let subAdminSmsCallChoice = '';
     function renderEmergencyContactsButton(adminPanel) { ensureGcBadge();
+        const _viewer = getCurrentUser();
+        const _showSubSms = !!(adminPanel && _viewer && !isMainAdmin(_viewer) && (isSubAdminActive(_viewer) || isMasterAdmin(_viewer)));
+        const _subSmsOn = state.subAdminSmsCallAccess === true;
+        const _subSmsBtn = _showSubSms ? `
+                    <div data-sub-sms-call-switch class="w-full flex rounded-3xl bg-white shadow-sm" style="border:1.5px solid #CBD5E1;padding:4px;height:42px;box-sizing:border-box">
+                        <button data-fn-click="menuGoSubAdminSmsCall" data-args-click="s:main" class="flex-1 min-w-0 flex items-center justify-center text-sm font-extrabold transition" style="border:none;border-radius:999px;cursor:pointer;background:${_subSmsOn && subAdminSmsCallChoice==='main' ? '#EAB308' : 'transparent'};color:${_subSmsOn ? '#111827' : '#94A3B8'}">${_subSmsOn ? '' : '🔒 '}SMS ও কল হিসাব</button>
+                        <button data-fn-click="menuGoSubAdminSmsCall" data-args-click="s:manual" class="flex-1 min-w-0 flex items-center justify-center text-sm font-extrabold transition" style="border:none;border-radius:999px;cursor:pointer;background:${_subSmsOn && subAdminSmsCallChoice==='manual' ? '#DC2626' : 'transparent'};color:${_subSmsOn ? (subAdminSmsCallChoice==='manual' ? '#FFFFFF' : '#111827') : '#94A3B8'}">SMS ও কল ম্যানুয়াল</button>
+                    </div>` : '';
 
         return `
                     <button data-fn-click="setActiveTab" data-args-click="s:emergencycontacts"
                         class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
                         <span class="text-rose-600">${ICONS.phone}</span> জরুরি যোগাযোগ
-                    </button>
+                    </button>${_subSmsBtn}
 ${adminPanel ? '' : `
                     <div style="display:flex;gap:8px">
                     <button data-fn-click="menuGoNewspaper"
@@ -19433,9 +19443,9 @@ ${adminPanel ? '' : `
                 </div>
             `;
     }
-    function serviceAccessCard(icon,title,desc,on,field,kinds,items,note) {
+    function serviceAccessCard(icon,title,desc,on,field,kinds,items,note,extra) {
         const rows = on ? items.map(([k,label])=>{const kon=!kinds||kinds[k]!==false;return `<div class="flex items-center justify-between gap-2 pt-1"><span class="text-xs font-bold ${kon?'text-emerald-700':'text-rose-600'}">${label} — ${kon?'চালু':'বন্ধ'}</span><button type="button" role="switch" aria-checked="${kon}" data-fn-click="toggleAccessKind" data-args-click="s:${field}Kinds|s:${k}" class="w-11 h-6 rounded-full p-0.5 transition-colors ${kon?'bg-emerald-600':'bg-rose-500'}"><div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${kon?'translate-x-5':'translate-x-0'}"></div></button></div>`;}).join('') : '';
-        return `<div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #CCFBF1"><div class="access-head" style="background:#CCFBF1;color:#0F766E">${icon} ${title}</div><p class="text-xs text-slate-500 leading-relaxed">${desc}</p><div class="flex items-center justify-between gap-2 pt-1"><span class="text-xs font-bold ${on?'text-emerald-700':'text-rose-600'}">${on?'চালু আছে':'বন্ধ আছে'}</span><button type="button" role="switch" aria-checked="${on}" aria-label="${title} চালু বা বন্ধ করুন" data-fn-click="toggleServiceAccess" data-args-click="s:${field}Access" class="w-11 h-6 rounded-full p-0.5 transition-colors ${on?'bg-emerald-600':'bg-rose-500'}"><div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${on?'translate-x-5':'translate-x-0'}"></div></button></div><p class="text-xs text-slate-500 leading-relaxed">${note}</p>${rows}</div>`;
+        return `<div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #CCFBF1"><div class="access-head" style="background:#CCFBF1;color:#0F766E">${icon} ${title}</div><p class="text-xs text-slate-500 leading-relaxed">${desc}</p><div class="flex items-center justify-between gap-2 pt-1"><span class="text-xs font-bold ${on?'text-emerald-700':'text-rose-600'}">${on?'চালু আছে':'বন্ধ আছে'}</span><button type="button" role="switch" aria-checked="${on}" aria-label="${title} চালু বা বন্ধ করুন" data-fn-click="toggleServiceAccess" data-args-click="s:${field}Access" class="w-11 h-6 rounded-full p-0.5 transition-colors ${on?'bg-emerald-600':'bg-rose-500'}"><div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${on?'translate-x-5':'translate-x-0'}"></div></button></div>${extra||''}<p class="text-xs text-slate-500 leading-relaxed">${note}</p>${rows}</div>`;
     }
     function renderAdminMealAccess() {
         const viewer = getCurrentUser();
@@ -19458,6 +19468,7 @@ ${adminPanel ? '' : `
         const carryOn = state.mealCarryForward === true;
         const smsOn = state.smsAccess === true;
         const callOn = state.callAccess === true;
+        const subSmsOn = state.subAdminSmsCallAccess === true;
         const hasSheetPw = !!state.mealSheetPasswordHash;
         const hasAdminPw = !!state.adminPasswordHash;
         const adminUnlockedHere = isAdminPanelUnlocked();
@@ -19552,7 +19563,7 @@ ${adminPanel ? '' : `
                             </button>
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${carryOn ? 'নতুন তারিখে আগের দিনের মিল ভরা থাকবে।' : 'নতুন তারিখ খালি (সব OFF) থেকে শুরু হবে।'}</p>                    </div>
-                    ${serviceAccessCard(ICONS.bell,'SMS সার্ভিস','বাকি ও বাজারের SMS মেম্বারদের মোবাইলে যাবে কিনা।',smsOn,'sms',state.smsKinds,[['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','পরিশোধ SMS'],['meeting','মিটিংয়ের SMS'],['fixed','ফিক্সড মিলের SMS'],['fine','জরিমানার SMS'],['balance','ব্যালেন্স SMS'],['other','অন্যান্য SMS'],['gas','গ্যাস SMS']],smsOn?'বাকি থাকলে ১০, ১৫, ২০, ২৫ তারিখে ও বাজারের আগের দিন রাত ৮টায় SMS যাবে।':'কোনো SMS যাবে না।')}
+                    ${serviceAccessCard(ICONS.bell,'SMS সার্ভিস','বাকি ও বাজারের SMS মেম্বারদের মোবাইলে যাবে কিনা।',smsOn,'sms',state.smsKinds,[['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','পরিশোধ SMS'],['meeting','মিটিংয়ের SMS'],['fixed','ফিক্সড মিলের SMS'],['fine','জরিমানার SMS'],['balance','ব্যালেন্স SMS'],['other','অন্যান্য SMS'],['gas','গ্যাস SMS']],smsOn?'বাকি থাকলে ১০, ১৫, ২০, ২৫ তারিখে ও বাজারের আগের দিন রাত ৮টায় SMS যাবে।':'কোনো SMS যাবে না।',`<div class="flex items-center justify-between gap-2 pt-1" style="border-top:1px solid #E2E8F0;margin-top:2px;padding-top:10px"><div class="min-w-0"><span class="text-xs font-bold ${subSmsOn?'text-emerald-700':'text-rose-600'}">সাব-অ্যাডমিন SMS ও কল এক্সেস — ${subSmsOn?'চালু':'বন্ধ'}</span><p class="text-xs text-slate-500 leading-relaxed">${subSmsOn?'চালু থাকলে সাব-অ্যাডমিন SMS ও কল পাঠাতে পারবে':'বন্ধ থাকলে সাব-অ্যাডমিন ব্যবহার করতে পারবে না'}</p></div><button type="button" role="switch" aria-checked="${subSmsOn}" aria-label="সাব-অ্যাডমিন SMS ও কল এক্সেস চালু বা বন্ধ করুন" data-fn-click="toggleSubAdminSmsCallAccess" class="w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 ${subSmsOn?'bg-emerald-600':'bg-slate-300'}"><div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${subSmsOn?'translate-x-5':'translate-x-0'}"></div></button></div>`)}
                     ${serviceAccessCard(ICONS.phone.replace('w-3.5 h-3.5','w-5 h-5'),'কল এক্সেস','বাকি, বাজার ও মিটিংয়ের কল মেম্বারদের মোবাইলে যাবে কিনা।',callOn,'call',state.callKinds,[['due','বাকির কল'],['bazar','বাজারের কল'],['meeting','মিটিংয়ের কল'],['fixed','ফিক্সড মিলের কল'],['balance','ব্যালেন্স কল']],callOn?'চালু থাকা ধরনগুলোর কল মেম্বারদের মোবাইলে যাবে।':'কোনো কল যাবে না।')}
                     ` : ''}
                     ${apTab === 'password' ? `
@@ -26029,15 +26040,33 @@ ${dot}
         sideMenuOpen = false;
         setActiveTab('smshistory');
     }
-    function menuGoManualSmsCall() {
-        if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
+    function openManualSmsCallPage(opts) {
         sideMenuOpen = false; render(); setTimeout(saveSavedTab, 700);
         window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
-        if (window.MANUALSMS) { window.MANUALSMS.open(); return; }
-        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=778';
-        sc.onload = () => window.MANUALSMS && window.MANUALSMS.open();
+        if (window.MANUALSMS) { window.MANUALSMS.open(opts); return; }
+        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=783';
+        sc.onload = () => window.MANUALSMS && window.MANUALSMS.open(opts);
         sc.onerror = () => { const c = document.getElementById('manualRestoreCover'); if (c) c.remove(); showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
+    }
+    function menuGoManualSmsCall() {
+        if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
+        openManualSmsCallPage(null);
+    }
+    /* fix783: সাব-অ্যাডমিন SMS ও কল (lockSource; হিস্ট্রি শুধু মেইন অ্যাডমিনের) */
+    function menuGoSubAdminSmsCall(source) {
+        const viewer = getCurrentUser();
+        if (!viewer || isMainAdmin(viewer) || !(isSubAdminActive(viewer) || isMasterAdmin(viewer))) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র সাব-অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
+        if (state.subAdminSmsCallAccess !== true) { const c = document.getElementById('manualRestoreCover'); if (c) c.remove(); showToast('সাব-অ্যাডমিন SMS ও কল এক্সেস বন্ধ আছে।', 'error'); return; }
+        subAdminSmsCallChoice = source === 'manual' ? 'manual' : 'main';
+        openManualSmsCallPage({ source: subAdminSmsCallChoice, lockSource: true, senderId: viewer.id, senderRole: 'sub' });
+    }
+    function toggleSubAdminSmsCallAccess() {
+        if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, সাব-অ্যাডমিন SMS ও কল এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
+        state.subAdminSmsCallAccess = state.subAdminSmsCallAccess !== true;
+        saveData();
+        showToast('সাব-অ্যাডমিন SMS ও কল এক্সেস ' + (state.subAdminSmsCallAccess ? 'চালু করা হয়েছে।' : 'বন্ধ করা হয়েছে।'), 'success');
+        render();
     }
     // fix762: a manual send result popup must survive reload /
     // self-update — if one is pending, load the module just to
@@ -26048,7 +26077,7 @@ ${dot}
             if (!pend || !pend.id || !pend.at || Date.now() - pend.at > 10 * 60 * 1000) return;
             if (window.MANUALSMS) { window.MANUALSMS.resumeResult(); return; }
             window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
-            const sc2 = document.createElement('script'); sc2.src = 'manual/manual-sms-call.js?v=778';
+            const sc2 = document.createElement('script'); sc2.src = 'manual/manual-sms-call.js?v=783';
             document.head.appendChild(sc2);
         } catch (e) {}
     }, 600);
@@ -26907,7 +26936,7 @@ ${drawerShowMain ? `
         menuGoAdminNazardari: menuGoAdminNazardari,
         menuGoAdminMemberOnline: menuGoAdminMemberOnline,
         menuGoAdminSmsHistory: menuGoAdminSmsHistory,
-        menuGoManualSmsCall: menuGoManualSmsCall,
+        menuGoManualSmsCall: menuGoManualSmsCall, menuGoSubAdminSmsCall: menuGoSubAdminSmsCall, toggleSubAdminSmsCallAccess: toggleSubAdminSmsCallAccess,
         setHistTab: setHistTab, openSmsPanel: openSmsPanel,
         openSmsHistoryMember: openSmsHistoryMember,
         closeSmsHistoryMember: closeSmsHistoryMember,
