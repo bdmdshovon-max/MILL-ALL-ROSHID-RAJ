@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix721-->
+<!--fix722-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -21687,7 +21687,7 @@ ${adminPanel ? '' : `
     }
 
     let smsHistoryUserId=(function(){try{return localStorage.getItem('histUser')||null}catch(e){return null}})();
-    let histTab=(function(){try{return localStorage.getItem('histTab')==='call'?'call':'sms'}catch(e){return 'sms'}})(),callLogs=[],callRtdbAt={};function setHistTab(t){histTab=t;try{localStorage.setItem('histTab',t);localStorage.removeItem('histUser')}catch(e){}smsHistoryUserId=null;smsSelectedIds=[];smsOuterSelectedUsers=[];render();}function histIsCall(){return histTab==='call';}function histAllLogs(){return histIsCall()?callLogs:(state.smsLogs||[]);}
+    const SMS_PANEL_URL='https://dashboard.awajdigital.com/';function openSmsPanel(){openInAppOrTab(SMS_PANEL_URL,'SMS প্যানেল','AwajDigital');}let histTab=(function(){try{return localStorage.getItem('histTab')==='call'?'call':'sms'}catch(e){return 'sms'}})(),callLogs=[],callRtdbAt={};function setHistTab(t){histTab=t;try{localStorage.setItem('histTab',t);localStorage.removeItem('histUser')}catch(e){}smsHistoryUserId=null;smsSelectedIds=[];smsOuterSelectedUsers=[];render();}function histIsCall(){return histTab==='call';}function histAllLogs(){return histIsCall()?callLogs:(state.smsLogs||[]);}
     function recMemberAmt(r,uid){const v=(r.memberAmounts||{})[uid];return Number(v===undefined?r.amount:v)||0;}
     function recTotalAmt(r){return (r.memberIds||[]).reduce((t,id)=>t+recMemberAmt(r,id),0);}
     function histSummaryBox(title,color,icon,records,histKind){const people=new Set();let total=0;records.forEach(r=>{(r.memberIds||[]).forEach(id=>people.add(id));total+=recTotalAmt(r);});
@@ -21823,7 +21823,7 @@ ${adminPanel ? '' : `
                     ${backBtn}
 <div class="member-tab-title" style="margin-bottom:-4px">
                         ${ICONS.sms}
-<span>SMS ও কলের ব্যালেন্স ও হিস্ট্রি</span>
+<span>SMS ও কলের ব্যালেন্স ও হিস্ট্রি</span><button data-fn-click="openSmsPanel" style="margin-left:auto;margin-right:-2px;background:#E5E7EB;border:1px solid #D1D5DB;border-radius:999px;padding:4px 14px;font-size:12px;font-weight:800;color:#111827;line-height:1.4">প্যানেল</button>
 </div>
 <div class="rounded-3xl shadow-sm" style="background:${B[1]};border:2px solid ${B[0]};overflow:hidden"><div class="font-extrabold text-sm" style="background:${B[0]};color:#fff;padding:8px 14px;display:flex;align-items:center;gap:6px"><span style="display:inline-flex;width:16px;height:16px;color:#fff;align-items:center;justify-content:center;line-height:0">${c?ICONS.phone.replace('w-3.5 h-3.5','w-4 h-4'):ICONS.sms}</span><span>${hn} ব্যালেন্স</span><span style="margin-left:auto;text-align:center;line-height:1.15;margin-top:3px"><span class="text-xs font-bold" style="display:block">${escapeHtml(state.smsProvider||'')}</span><span style="display:block;font-size:9px;font-weight:700">${escapeHtml(state.smsSender||'')}</span></span></div><div style="padding:18px 14px 12px;position:relative"><div class="font-extrabold" style="font-size:22px;color:#111827">ব্যালেন্স: ৳${state.smsBalance==null?'--':Number(state.smsBalance).toFixed(2)}</div><div class="text-xs font-bold" style="position:absolute;top:6px;right:12px;background:#fff;border:1px solid ${B[4]};border-radius:10px;padding:3px 8px;color:#6B7280">প্রতি ${hn} ৳${c?'0.87':'0.35'}</div><div style="display:flex;gap:8px;margin-top:18px"><div style="flex:1;display:flex;align-items:center;background:#fff;border:1px solid ${B[2]};border-radius:14px;overflow:hidden"><div class="text-xs font-bold" style="flex:1.8;background:${B[3]};padding:10px 8px;color:#374151">${c?'কল পাঠানো যাবে':'SMS পাঠানো যাবে'}</div><div class="text-xs font-extrabold" style="flex:1;padding:10px 4px;color:${B[0]};text-align:center">${state.smsBalance==null?'--':Math.floor(Number(state.smsBalance)/(c?0.87:0.35))} টি</div></div><div style="flex:1;display:flex;align-items:center;background:#fff;border:1px solid ${B[2]};border-radius:14px;overflow:hidden"><div class="text-xs font-bold" style="flex:1.8;background:${B[3]};padding:10px 8px;color:#374151">${c?'কল পাঠানো হয়েছে':'SMS পাঠানো হয়েছে'}</div><div class="text-xs font-extrabold" style="flex:1;padding:10px 4px;color:#DC2626;text-align:center">${logs.length} টি</div></div></div></div></div>
 <div style="max-width:340px;margin:16px auto 0;background:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px;display:flex;box-sizing:border-box">${['sms','call'].map(t=>`<button data-fn-click="setHistTab" data-args-click="s:${t}" style="flex:1;height:30px;border:none;border-radius:999px;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;${histTab===t?'background:'+(t==='sms'?'#059669':'#2563EB')+';color:#fff':'background:transparent;color:#64748B'}">${t==='sms'?'SMS':'কল'}</button>`).join('')}</div>
@@ -26941,7 +26941,7 @@ ${drawerShowMain ? `
         menuGoAdminMemberOnline: menuGoAdminMemberOnline,
         menuGoAdminSmsHistory: menuGoAdminSmsHistory,
         menuGoManualSmsCall: menuGoManualSmsCall,
-        setHistTab: setHistTab,
+        setHistTab: setHistTab, openSmsPanel: openSmsPanel,
         openSmsHistoryMember: openSmsHistoryMember,
         closeSmsHistoryMember: closeSmsHistoryMember,
         saveAnnouncement: saveAnnouncement,
