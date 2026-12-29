@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix729-->
+<!--fix730-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -18981,7 +18981,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             }
         }
 
-        if (me.role !== 'admin' && new Date().getHours() >= 16 && [5, 10, 15, 20, 25, 30].includes(todayParts[2])) {
+        if (me.role !== 'admin' && (new Date().getHours() > 17 || (new Date().getHours() === 17 && new Date().getMinutes() >= 30)) && [5, 10, 15, 20, 25, 30].includes(todayParts[2])) {
             let depositTotal = 0, netTotal = 0;
             (all.transactions || []).forEach(tx => {
             if (!tx || tx.userId !== userId || !tx.date) return;
