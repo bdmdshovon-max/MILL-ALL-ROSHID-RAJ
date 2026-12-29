@@ -5095,7 +5095,7 @@ width: 2rem;
         bazarDateAccess: true,
         groupChatAccess: true,
         mealCarryForward: false,
-        smsSchedule: null, smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true}, callAccess: false, callKinds: {due:true,bazar:true,meeting:true,fixed:true}, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093',
+        smsSchedule: null, smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true,balance:true,other:true,gas:true}, callAccess: false, callKinds: {due:true,bazar:true,meeting:true,fixed:true,fine:true,settlement:true,balance:true,other:true,gas:true}, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093',
         mealSheetPasswordHash: '',
         adminPasswordHash: '',
         adminFcmTokens: [],
@@ -5483,7 +5483,7 @@ width: 2rem;
         window.__SCHED = { get state() { return state; }, bn: digitsToBn, toast: showToast, render: render, save: function(){ saveData({shared:true}); } };
         if (window.SCHEDULE || window.__scheduleLoading) return;
         window.__scheduleLoading = true;
-        const sc = document.createElement('script'); sc.src = 'schedule/schedule.js?v=756';
+        const sc = document.createElement('script'); sc.src = 'schedule/schedule.js?v=767';
         sc.onload = () => { window.__scheduleLoading = false; render(); };
         sc.onerror = () => { window.__scheduleLoading = false; showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -9970,7 +9970,7 @@ width: 2rem;
         state.bazarDateAccess = parsed.bazarDateAccess !== false;
         state.groupChatAccess = parsed.groupChatAccess !== false;
         state.mealCarryForward = parsed.mealCarryForward === true;
-        state.smsSchedule = (parsed.smsSchedule && typeof parsed.smsSchedule==='object') ? parsed.smsSchedule : null; state.smsAccess = parsed.smsAccess === true; state.smsKinds = parsed.smsKinds || {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true}; state.callAccess = parsed.callAccess === true; state.callKinds = parsed.callKinds || {due:true,bazar:true,meeting:true,fixed:true}; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
+        state.smsSchedule = (parsed.smsSchedule && typeof parsed.smsSchedule==='object') ? parsed.smsSchedule : null; state.smsAccess = parsed.smsAccess === true; state.smsKinds = parsed.smsKinds || {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true,balance:true,other:true,gas:true}; state.callAccess = parsed.callAccess === true; state.callKinds = parsed.callKinds || {due:true,bazar:true,meeting:true,fixed:true,fine:true,settlement:true,balance:true,other:true,gas:true}; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
 
         if (typeof parsed.mealSheetPasswordHash === 'string' && parsed.mealSheetPasswordHash) state.mealSheetPasswordHash = parsed.mealSheetPasswordHash;
         else if (!state.mealSheetPasswordHash) state.mealSheetPasswordHash = '';
@@ -19552,8 +19552,8 @@ ${adminPanel ? '' : `
                             </button>
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${carryOn ? 'নতুন তারিখে আগের দিনের মিল ভরা থাকবে।' : 'নতুন তারিখ খালি (সব OFF) থেকে শুরু হবে।'}</p>                    </div>
-                    ${serviceAccessCard(ICONS.bell,'SMS সার্ভিস','বাকি ও বাজারের SMS মেম্বারদের মোবাইলে যাবে কিনা।',smsOn,'sms',state.smsKinds,[['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','পরিশোধ SMS'],['meeting','মিটিংয়ের SMS'],['fixed','ফিক্সড মিলের SMS'],['fine','জরিমানার SMS']],smsOn?'বাকি থাকলে ১০, ১৫, ২০, ২৫ তারিখে ও বাজারের আগের দিন রাত ৮টায় SMS যাবে।':'কোনো SMS যাবে না।')}
-                    ${serviceAccessCard(ICONS.phone.replace('w-3.5 h-3.5','w-5 h-5'),'কল এক্সেস','বাকি, বাজার ও মিটিংয়ের কল মেম্বারদের মোবাইলে যাবে কিনা।',callOn,'call',state.callKinds,[['due','বাকির কল'],['bazar','বাজারের কল'],['meeting','মিটিংয়ের কল'],['fixed','ফিক্সড মিলের কল']],callOn?'চালু থাকা ধরনগুলোর কল মেম্বারদের মোবাইলে যাবে।':'কোনো কল যাবে না।')}
+                    ${serviceAccessCard(ICONS.bell,'SMS সার্ভিস','বাকি ও বাজারের SMS মেম্বারদের মোবাইলে যাবে কিনা।',smsOn,'sms',state.smsKinds,[['registration','রেজিস্ট্রেশন SMS'],['due','বাকির SMS'],['bazar','বাজার ডেট SMS'],['settlement','পরিশোধ SMS'],['meeting','মিটিংয়ের SMS'],['fixed','ফিক্সড মিলের SMS'],['fine','জরিমানার SMS'],['balance','ব্যালেন্স SMS'],['other','অন্যান্য SMS'],['gas','গ্যাস SMS']],smsOn?'বাকি থাকলে ১০, ১৫, ২০, ২৫ তারিখে ও বাজারের আগের দিন রাত ৮টায় SMS যাবে।':'কোনো SMS যাবে না।')}
+                    ${serviceAccessCard(ICONS.phone.replace('w-3.5 h-3.5','w-5 h-5'),'কল এক্সেস','বাকি, বাজার ও মিটিংয়ের কল মেম্বারদের মোবাইলে যাবে কিনা।',callOn,'call',state.callKinds,[['due','বাকির কল'],['bazar','বাজারের কল'],['meeting','মিটিংয়ের কল'],['fixed','ফিক্সড মিলের কল'],['fine','জরিমানার কল'],['settlement','পরিশোধের কল'],['balance','ব্যালেন্স কল'],['other','অন্যান্য কল'],['gas','গ্যাস কল']],callOn?'চালু থাকা ধরনগুলোর কল মেম্বারদের মোবাইলে যাবে।':'কোনো কল যাবে না।')}
                     ` : ''}
                     ${apTab === 'password' ? `
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #EDE9FE">
@@ -21815,7 +21815,7 @@ ${adminPanel ? '' : `
     function toggleSmsSelectIfActive(id){if(smsSelectedIds.length)toggleSmsSelect(id);}
     function toggleSmsSelect(id){const i=smsSelectedIds.indexOf(id);if(i>=0)smsSelectedIds.splice(i,1);else smsSelectedIds.push(id);const row=document.querySelector('[data-sms-row="'+id+'"]');const mark=row?row.querySelector('[data-sms-mark]'):null;if(mark&&smsSelectedIds.length){const on=smsSelectedIds.includes(id);mark.textContent=on?'✓':'';mark.style.background=on?'#DC2626':'#fff';const btn=document.querySelector('[data-sms-delete-btn]');if(btn)btn.textContent='ডিলিট ('+smsSelectedIds.length+')';}else render();}
     function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;const c=histIsCall();appConfirmDelete(smsOuterSelectedUsers.length+' জন মেম্বারের সব '+(c?'কল':'SMS')+' হিস্ট্রি ডিলিট করবেন?',()=>{const logs=histAllLogs().filter(l=>smsOuterSelectedUsers.includes(l.userId));delHistRtdb(logs,c);if(c)callLogs=callLogs.filter(l=>!smsOuterSelectedUsers.includes(l.userId));else{markDeletedIds(logs.map(l=>l.id));state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));saveData();}smsOuterSelectedUsers=[];render();});} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;const c=histIsCall();appConfirmDelete(smsSelectedIds.length+'টি '+(c?'কল':'SMS')+' হিস্ট্রি ডিলিট করবেন?',()=>{delHistRtdb(histAllLogs().filter(l=>smsSelectedIds.includes(l.id)),c);if(c)callLogs=callLogs.filter(l=>!smsSelectedIds.includes(l.id));else{markDeletedIds(smsSelectedIds.slice());state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));saveData();}smsSelectedIds=[];render();});}
-    function smsLogKindLabel(kind) { if(histIsCall())return kind==='bazar'?'বাজারের কল':kind==='meeting'?'মিটিংয়ের কল':kind==='fixed'?'ফিক্সড মিলের কল':kind==='fine'?'জরিমানার কল':kind==='settlement'?'পরিশোধের কল':kind==='balance'?'ব্যালেন্স কল':kind==='other'?'অন্যান্য কল':'বাকির কল'; return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : kind === 'meeting' ? 'মিটিংয়ের SMS' : kind === 'fine' ? 'জরিমানার SMS' : kind === 'fixed' ? 'ফিক্সড মিলের SMS' : kind === 'balance' ? 'ব্যালেন্স SMS' : kind === 'other' ? 'অন্যান্য SMS' : 'বাকির SMS'; }
+    function smsLogKindLabel(kind) { if(histIsCall())return kind==='bazar'?'বাজারের কল':kind==='meeting'?'মিটিংয়ের কল':kind==='fixed'?'ফিক্সড মিলের কল':kind==='fine'?'জরিমানার কল':kind==='settlement'?'পরিশোধের কল':kind==='balance'?'ব্যালেন্স কল':kind==='other'?'অন্যান্য কল':kind==='gas'?'গ্যাস কল':'বাকির কল'; return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : kind === 'meeting' ? 'মিটিংয়ের SMS' : kind === 'fine' ? 'জরিমানার SMS' : kind === 'fixed' ? 'ফিক্সড মিলের SMS' : kind === 'balance' ? 'ব্যালেন্স SMS' : kind === 'other' ? 'অন্যান্য SMS' : kind === 'gas' ? 'গ্যাস SMS' : 'বাকির SMS'; }
     function smsLogBadge(l) {
         if(l.status==='pending')return `<span style="font-size:11px;color:#D97706">অপেক্ষমাণ${[0,.2,.4].map(d=>`<span class="pending-dot" style="display:inline-block;font-size:4px;color:#F59E0B;margin-left:2px;animation-delay:${d}s">●</span>`).join('')}</span>`;
         if(histIsCall()){const t=l.status,ok=t==='answered'||t==='sent'||t==='delivered',amt=Number(l.amount??l.cost??l.charge),d=Number(l.duration||l.durationSeconds),b=(x,s)=>`<span style="display:inline-block;vertical-align:middle;font-size:8px;font-weight:700;border-radius:99px;padding:1px 5px;margin-right:6px;${s}">${x}</span>`;return (l.attempt==2?b('দ্বিতীয়','color:#2563EB;background:#EFF6FF;border:1px solid #BFDBFE'):'')+(ok&&d>0?b(Math.round(d)+' সেকেন্ড','color:#64748B;background:#F1F5F9;border:1px solid #E2E8F0'):'')+`<span class="text-sm font-extrabold shrink-0" style="${!ok?'font-size:11px;':''}color:${ok?'#059669':t==='rejected'||t==='failed'?'#DC2626':'#EAB308'}">${ok?(isNaN(amt)?'প্রদান':'৳'+amt.toFixed(2)):t==='rejected'?'কাটছেন':t==='failed'?'যায়নি':'ধরেননি'}</span>`;}
@@ -26033,7 +26033,7 @@ ${dot}
         sideMenuOpen = false; render(); setTimeout(saveSavedTab, 700);
         window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
         if (window.MANUALSMS) { window.MANUALSMS.open(); return; }
-        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=7661';
+        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=767';
         sc.onload = () => window.MANUALSMS && window.MANUALSMS.open();
         sc.onerror = () => { const c = document.getElementById('manualRestoreCover'); if (c) c.remove(); showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -26047,7 +26047,7 @@ ${dot}
             if (!pend || !pend.id || !pend.at || Date.now() - pend.at > 10 * 60 * 1000) return;
             if (window.MANUALSMS) { window.MANUALSMS.resumeResult(); return; }
             window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
-            const sc2 = document.createElement('script'); sc2.src = 'manual/manual-sms-call.js?v=7661';
+            const sc2 = document.createElement('script'); sc2.src = 'manual/manual-sms-call.js?v=767';
             document.head.appendChild(sc2);
         } catch (e) {}
     }, 600);
