@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!--fix734-->
+<!--fix735-->
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
@@ -18462,7 +18462,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" aria-hidden="true"><defs><radialGradient id="mp3h${uid}" cx="35%" cy="28%" r="80%"><stop offset="0%" stop-color="#E9D5FF"/><stop offset="45%" stop-color="#A855F7"/><stop offset="100%" stop-color="#6D28D9"/></radialGradient><linearGradient id="mp3b${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C084FC"/><stop offset="55%" stop-color="#7E22CE"/><stop offset="100%" stop-color="#581C87"/></linearGradient></defs><ellipse cx="50" cy="92" rx="34" ry="5" fill="#7E22CE" opacity="0.18"/><path d="M6 88c0-15 8-23 17-23s17 8 17 23z" fill="url(#mp3b${uid})"/><path d="M60 88c0-15 8-23 17-23s17 8 17 23z" fill="url(#mp3b${uid})"/><circle cx="23" cy="46" r="13" fill="url(#mp3h${uid})"/><circle cx="77" cy="46" r="13" fill="url(#mp3h${uid})"/><path d="M21 90c0-21 13-34 29-34s29 13 29 34z" fill="url(#mp3b${uid})"/><circle cx="50" cy="34" r="18" fill="url(#mp3h${uid})"/><ellipse cx="43" cy="26" rx="6" ry="4" fill="#FFFFFF" opacity="0.55" transform="rotate(-24 43 26)"/><ellipse cx="18" cy="40" rx="4" ry="2.6" fill="#FFFFFF" opacity="0.5" transform="rotate(-24 18 40)"/><ellipse cx="72" cy="40" rx="4" ry="2.6" fill="#FFFFFF" opacity="0.5" transform="rotate(-24 72 40)"/></svg>`;
     }
 
-    const FIXED_MEAL_SLOTS = [['morning', 'সকাল'], ['lunch', 'দুপুর'], ['dinner', 'রাত']];
+    const FIXED_MEAL_SLOTS = [['lunch', 'দুপুর'], ['dinner', 'রাত'], ['morning', 'সকাল']];
     function normalizeFixedMeal(m) {
         if (!m || typeof m !== 'object') return null;
         const date = String(m.date || '');
@@ -18504,20 +18504,20 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const d = fixedMealDraftNow();
         const slotBtn = (k, label) => {
             const on = d.slots.indexOf(k) !== -1;
-            return `<button data-fn-click="toggleFixedMealSlot" data-args-click="s:${k}" class="h-12 rounded-2xl text-sm font-extrabold transition" style="${on ? 'background:#EA580C;color:#FFFFFF;border:1px solid #EA580C' : 'background:#FFFFFF;color:#1E293B;border:1px solid #CBD5E1'}">${on ? '✓ ' : ''}${label}</button>`;
+            return `<button data-fn-click="toggleFixedMealSlot" data-args-click="s:${k}" class="h-11 rounded-2xl text-sm font-extrabold transition" style="${on ? 'background:#EA580C;color:#FFFFFF;border:1px solid #EA580C' : 'background:#FFFFFF;color:#1E293B;border:1px solid #CBD5E1'}">${on ? '✓ ' : ''}${label}</button>`;
         };
         return `
-                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden" style="margin-top:38px">
                         <div style="background:#EA580C;color:#FFFFFF;padding:10px 14px;text-align:center;font-weight:800;font-size:16px"><span class="inline-flex items-center justify-center rounded-full align-middle" style="width:34px;height:34px;background:#FFF7ED;margin-right:8px;color:#EA580C"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg></span><span class="align-middle">ফিক্সড মিল ডেট</span></div>
                         <div class="p-5 space-y-4">
                             <div class="grid gap-3" style="grid-template-columns:1.55fr 1fr">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-500 mb-1.5">তারিখ</label>
-                                    <input id="fixed-meal-date" type="date" value="${escapeHtml(d.date || '')}" data-fn-change="setFixedMealDate" data-args-change="tv" class="w-full h-14 px-3 rounded-2xl border border-slate-300 focus:border-orange-500 outline-none text-sm font-extrabold text-slate-800 text-center">
+                                    <input id="fixed-meal-date" type="date" value="${escapeHtml(d.date || '')}" data-fn-change="setFixedMealDate" data-args-change="tv" class="w-full h-10 px-3 rounded-2xl border border-slate-300 focus:border-orange-500 outline-none text-sm font-extrabold text-slate-800 text-center">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-500 mb-1.5">বার</label>
-                                    <div class="w-full h-14 px-3 rounded-2xl border border-slate-300 text-sm font-extrabold text-slate-800 flex items-center justify-center">${escapeHtml(getWeekdayBN(d.date || ''))}</div>
+                                    <div class="w-full h-10 px-3 rounded-2xl border border-slate-300 text-sm font-extrabold text-slate-800 flex items-center justify-center">${escapeHtml(getWeekdayBN(d.date || ''))}</div>
                                 </div>
                             </div>
                             <div>
@@ -18525,7 +18525,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                                 <div class="grid grid-cols-3 gap-3">${FIXED_MEAL_SLOTS.map(x => slotBtn(x[0], x[1])).join('')}</div>
                                 <div class="text-[11px] font-bold text-slate-400 text-center mt-2">যেকোনো একটা বা তিনটাই সিলেক্ট করা যাবে</div>
                             </div>
-                            <button data-fn-click="saveFixedMeal" class="w-full py-3.5 rounded-full text-white text-sm font-extrabold shadow-sm transition" style="background:#EA580C">ফিক্সড মিল ডেট সেট করুন</button>
+                            <button data-fn-click="saveFixedMeal" class="rounded-full text-white text-sm font-extrabold shadow-sm transition" style="background:#EA580C;display:block;width:calc(100% - 24px);height:42px;margin:0 auto">ফিক্সড মিল ডেট সেট করুন</button>
                             <p class="text-xs text-slate-500 leading-relaxed text-center">মাসে যেকোনো দিন ফিক্সড মিল হতে পারে—তারিখ আর বেলা সিলেক্ট করে সেট করলেই হবে। <b class="text-slate-700">এটা মিলের হিসাবের সাথে যুক্ত নয়, শুধু SMS/কল পাঠানোর জন্য।</b></p>
                         </div>
                     </div>`;
@@ -18549,12 +18549,12 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-500 mb-1.5">তারিখ</label>
-                                    <input id="meeting-date" type="date" value="${escapeHtml(draft.date || '')}" data-fn-change="setMeetingDraftField" data-args-change="s:date|tv" class="w-full h-14 px-3 rounded-2xl border border-slate-300 focus:border-violet-500 outline-none text-sm font-extrabold text-slate-800 text-center">
+                                    <input id="meeting-date" type="date" value="${escapeHtml(draft.date || '')}" data-fn-change="setMeetingDraftField" data-args-change="s:date|tv" class="w-full h-10 px-3 rounded-2xl border border-slate-300 focus:border-violet-500 outline-none text-sm font-extrabold text-slate-800 text-center">
                                     <div class="text-[11px] font-bold text-slate-400 text-center mt-1">${escapeHtml(getWeekdayBN(draft.date || ''))}</div>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-500 mb-1.5">সময়</label>
-                                    <input id="meeting-time" type="time" value="${escapeHtml(draft.time || '')}" data-fn-change="setMeetingDraftField" data-args-change="s:time|tv" class="w-full h-14 px-3 rounded-2xl border border-slate-300 focus:border-violet-500 outline-none text-sm font-extrabold text-slate-800 text-center">
+                                    <input id="meeting-time" type="time" value="${escapeHtml(draft.time || '')}" data-fn-change="setMeetingDraftField" data-args-change="s:time|tv" class="w-full h-10 px-3 rounded-2xl border border-slate-300 focus:border-violet-500 outline-none text-sm font-extrabold text-slate-800 text-center">
                                     <div class="text-[11px] font-bold text-slate-400 text-center mt-1">${escapeHtml(meetingPeriodBN(draft.time || ''))}</div>
                                 </div>
                             </div>
@@ -18562,7 +18562,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                                 <label class="block text-xs font-bold text-slate-500 mb-1.5">উপস্থিতির স্থান</label>
                                 <input id="meeting-place" type="text" value="${escapeHtml(draft.place || '')}" data-fn-input="setMeetingDraftField" data-args-input="s:place|tv" placeholder="স্থান লিখুন (যেমন: ছাত্রাবাসের ডাইনিং রুম)" class="w-full h-14 px-4 rounded-2xl border border-slate-300 focus:border-violet-500 outline-none text-sm font-extrabold text-slate-800 text-center">
                             </div>
-                            <button data-fn-click="saveMeeting" class="w-full py-3.5 rounded-full text-white text-sm font-extrabold shadow-sm transition" style="background:#9333EA">মিটিং ডেট সেট করুন</button>
+                            <button data-fn-click="saveMeeting" class="rounded-full text-white text-sm font-extrabold shadow-sm transition" style="background:#9333EA;display:block;width:calc(100% - 24px);height:42px;margin:0 auto">মিটিং ডেট সেট করুন</button>
                             <p class="text-xs text-slate-500 leading-relaxed text-center">তারিখ, সময় আর স্থান বসিয়ে সেট করলেই হবে। রিমাইন্ডার অটো যাবে মিটিংয়ের <b>২ ঘণ্টা আগে</b>${reminderLine ? ' — নোটিফিকেশন + SMS যাবে <b>' + escapeHtml(reminderLine) + '</b>-এ' : ''}। সময় বদলালে রিমাইন্ডারের সময়ও সাথে সাথে বদলে যাবে।</p>
                             ${saved ? `
                             <div class="rounded-2xl border p-4 text-center space-y-1" style="background:#F4EAFE;border-color:#DDD6FE">
