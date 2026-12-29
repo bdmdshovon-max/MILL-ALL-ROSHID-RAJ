@@ -1,4 +1,7 @@
-/* fix759: মূল হিসাব থেকেও (২০ নম্বর নমুনা) বাকি/জরিমানা/
+/* fix762: ফলাফল পপআপ সাথে সাথে — প্রথম fetch তৎক্ষণাৎ,
+ * 700ms পরপর cache-bust সহ; pending ফলাফল localStorage-এ থাকে,
+ * রিলোড/পেজ বদল হলেও resume হয়ে পপআপ আসে।
+ * fix759: মূল হিসাব থেকেও (২০ নম্বর নমুনা) বাকি/জরিমানা/
  * পরিশোধে কনফার্ম করুন চাপলে কার কত টাকা + সর্বমোটের পেজ
  * আসে, তারপর SMS/কল পাঠান। হিসাব বদলায় না।
  * fix758: ম্যানুয়াল হিসাব (১৮ নম্বর নমুনা): মূল হিসাব থেকে /
@@ -782,6 +785,8 @@
         + '<span style="font-size:14px;color:#334155">' + label + '</span>'
         + '<span style="font-size:15px;font-weight:800;color:' + valueColor + '">' + value + '</span></div>';
     };
+    var oldPopup = document.getElementById('manualResultPopup');
+    if (oldPopup) oldPopup.remove();
     var overlay = document.createElement('div');
     overlay.id = 'manualResultPopup';
     overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
@@ -811,43 +816,77 @@
       overlay.remove();
     };
   }
-  function pollResult(id, channel, kind, total) {
-    var started = Date.now();
+  /* fix762: pending result survives reload / page change / the
+   * fix663 self-update reload — it is kept in localStorage and
+   * resumed on module load and on open(), so the popup cannot be
+   * lost just because the page moved. First fetch is immediate,
+   * then every 700ms with a cache-busting query + no-store, so
+   * the popup appears as soon as the server writes the result. */
+  var RESULT_KEY = 'manualResultPendingV1';
+  var activeResults = {};
+  function savePendingResult(id, channel, kind, total, at) {
+    try {
+      var cur = JSON.parse(localStorage.getItem(RESULT_KEY) || 'null');
+      var startedAt = (cur && cur.id === id && cur.at) ? cur.at : (at || Date.now());
+      localStorage.setItem(RESULT_KEY, JSON.stringify({
+        id: id, channel: channel, kind: kind, total: total, at: startedAt
+      }));
+      return startedAt;
+    } catch (e) { return at || Date.now(); }
+  }
+  function clearPendingResult(id) {
+    try {
+      var cur = JSON.parse(localStorage.getItem(RESULT_KEY) || 'null');
+      if (!cur || cur.id === id) localStorage.removeItem(RESULT_KEY);
+    } catch (e) {}
+  }
+  function pollResult(id, channel, kind, total, at) {
+    if (activeResults[id]) return;
+    activeResults[id] = 1;
+    var started = savePendingResult(id, channel, kind, total, at);
     var limit = channel === 'call' ? 240000 : 90000;
+    var finish = function (res) {
+      delete activeResults[id];
+      clearPendingResult(id);
+      showResultPopup(res);
+    };
+    var waitingPopup = function () {
+      finish({
+        status: 'waiting', channel: channel, kind: kind,
+        total: total, sent: 0, notSent: total, cost: 0, reason: 'quota'
+      });
+    };
     var tick = function () {
-      fetch(RTDB + '/chat/manualresult/' + id + '.json')
+      fetch(RTDB + '/chat/manualresult/' + id + '.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (res) {
           if (res && (res.status === 'done' || res.status === 'waiting')) {
             fetch(RTDB + '/chat/manualresult/' + id + '.json', { method: 'DELETE' }).catch(function () {});
-            showResultPopup(res);
+            finish(res);
             return;
           }
-          if (Date.now() - started > limit) {
-            showResultPopup({
-              status: 'waiting', channel: channel, kind: kind,
-              total: total, sent: 0, notSent: total, cost: 0, reason: 'quota'
-            });
-            return;
-          }
-          setTimeout(tick, 2000);
+          if (Date.now() - started > limit) { waitingPopup(); return; }
+          setTimeout(tick, 700);
         })
         .catch(function () {
-          if (Date.now() - started > limit) {
-            showResultPopup({
-              status: 'waiting', channel: channel, kind: kind,
-              total: total, sent: 0, notSent: total, cost: 0, reason: 'quota'
-            });
-            return;
-          }
-          setTimeout(tick, 2000);
+          if (Date.now() - started > limit) { waitingPopup(); return; }
+          setTimeout(tick, 700);
         });
     };
-    setTimeout(tick, 1500);
+    tick();
+  }
+  function resumeResult() {
+    var cur = null;
+    try { cur = JSON.parse(localStorage.getItem(RESULT_KEY) || 'null'); } catch (e) {}
+    if (!cur || !cur.id) return;
+    if (!cur.at || Date.now() - cur.at > 10 * 60 * 1000) { clearPendingResult(cur.id); return; }
+    pollResult(cur.id, cur.channel === 'call' ? 'call' : 'sms',
+      String(cur.kind || ''), Number(cur.total) || 0, cur.at);
   }
   function doSend(ids, at, amounts) {
     S.busy = true; render();
     var id = 'mq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    if (S.when === 'now') savePendingResult(id, S.channel, S.kind, ids.length);
     var hash = state().adminPasswordHash || '';
     var proofText = hash + '|' + id + '|' + at + (amounts ? '|' + JSON.stringify(amounts) : '');
     sha256Hex(proofText).then(function (proof) {
@@ -876,6 +915,7 @@
       if (amounts || S.view === 'confirm') S.view = 'main';
       render();
     }).catch(function () {
+      clearPendingResult(id);
       S.busy = false; render();
       toast('পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।', 'error');
     });
@@ -888,6 +928,7 @@
     } catch (e) {}
   }
   function open() {
+    resumeResult();
     var restored = loadState();
     if (prevBodyOverflow === null) prevBodyOverflow = document.body.style.overflow || '';
     document.body.style.overflow = 'hidden';
@@ -923,5 +964,6 @@
     if (cover) cover.remove();
     if (root) root.style.display = 'none';
   }
-  window.MANUALSMS = { open: open, close: close };
+  window.MANUALSMS = { open: open, close: close, resumeResult: resumeResult };
+  resumeResult();
 })();
