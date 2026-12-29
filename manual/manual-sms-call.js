@@ -1,4 +1,5 @@
-/* fix729 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+/* fix734: ফিক্সড মিল ধরনের বাটন (SMS/কল দুই ট্যাবে); পাঠানোর সিস্টেম পরে হবে।
+ * fix729 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
  * fix729: ধরন অনুযায়ী বক্স ও দ্বিতীয় বাটন (১৭/১৮ নমুনা):
  * বাকি/বাজার/পরিশোধ/জরিমানা/মিটিং বক্স, রেজিস্ট্রেশনে ফাঁকা।
  * fix728: বাকির বক্স শুধু বাকির ধরনে, বাজার ডেটের বক্স শুধু
@@ -20,9 +21,10 @@
   var RTDB = 'https://al-rashid-chhatrabas-default-rtdb.asia-southeast1.firebasedatabase.app';
   var SMS_KINDS = [
     ['due', 'বাকির SMS'], ['bazar', 'বাজার ডেট SMS'], ['settlement', 'পরিশোধ SMS'],
-    ['meeting', 'মিটিংয়ের SMS'], ['fine', 'জরিমানার SMS'], ['registration', 'রেজিস্ট্রেশন SMS']
+    ['meeting', 'মিটিংয়ের SMS'], ['fine', 'জরিমানার SMS'], ['registration', 'রেজিস্ট্রেশন SMS'],
+    ['fixed', 'ফিক্সড মিল SMS']
   ];
-  var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল']];
+  var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল']];
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
   var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main' };
   var root = null;
@@ -209,6 +211,7 @@
     if (S.kind === 'fine') extra = ' যার জরিমানা নেই, তার কাছে জরিমানার SMS যাবে না।';
     if (S.kind === 'meeting') extra = ' মিটিং সেট করা না থাকলে যাবে না।';
     if (S.kind === 'settlement') extra = ' যার পরিশোধের হিসাব নেই, তার কাছে যাবে না।';
+    if (S.kind === 'fixed') extra = ' ফিক্সড মিলের পাঠানোর সিস্টেম এখনো চালু হয়নি।';
     var cost = S.channel === 'call'
       ? ' খরচ: কল ধরলে প্রতি মিনিট ৳0.55 + ভয়েস তৈরির খরচ; না ধরলে/কাটছেন হলে মিনিটের খরচ নেই।'
       : ' খরচ: প্রতি SMS ৳0.35';
@@ -331,7 +334,7 @@
     }[S.kind];
     var secondRow = kindBtn
       ? selRow('manualAllDue', kindBtn[0], kindBtn[1], kindBtn[2], kindBtn[3], dueOn)
-      : selRow('manualAllDue', S.kind === 'meeting' ? 'সকল মিটিং মেম্বার' : 'বর্তমান বক্স ফাঁকা',
+      : selRow('manualAllDue', S.kind === 'meeting' ? 'সকল মিটিং মেম্বার' : S.kind === 'fixed' ? 'সকল ফিক্সড মিল মেম্বার' : 'বর্তমান বক্স ফাঁকা',
           '#F3F4F6', '#D1D5DB', '#9CA3AF', false, true, true);
     var mainHtml =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
@@ -422,7 +425,7 @@
     };
     var allDue = root.querySelector('#manualAllDue');
     if (allDue) allDue.onclick = function () {
-      if (S.kind === 'meeting' || S.kind === 'registration') return;
+      if (S.kind === 'meeting' || S.kind === 'registration' || S.kind === 'fixed') return;
       var list = members().filter(kindMatch);
       var on = list.length && list.every(function (u) { return S.selected[u.id]; });
       list.forEach(function (u) { S.selected[u.id] = !on; });
@@ -462,6 +465,7 @@
   }
   function confirmSend() {
     if (S.busy) return;
+    if (S.kind === 'fixed') { toast('ফিক্সড মিলের ' + (S.channel === 'call' ? 'কল' : 'SMS') + ' পাঠানোর সিস্টেম এখনো চালু হয়নি।', 'error'); return; }
     var ids = selectedIds();
     if (!ids.length) { toast('আগে মেম্বার সিলেক্ট করুন।', 'error'); return; }
     var at = sendAtMs();
