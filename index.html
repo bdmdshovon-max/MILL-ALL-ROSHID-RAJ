@@ -21807,7 +21807,7 @@ ${adminPanel ? '' : `
         return `<span class="text-sm font-extrabold shrink-0" style="${sent?'':'font-size:11px;'}color:${sent?'#059669':'#DC2626'}">${sent?'৳'+(isNaN(amt)?(l.kind==='settlement'?0.70:0.35):amt).toFixed(2):'যায়নি'}</span>`;
     }
     let smsRtdbAt={};
-    let histTimer=0;function fetchHistRtdb(c){const mk=monthKey(state.selectedYear,state.selectedMonth),at=c?callRtdbAt:smsRtdbAt;if(at[mk]&&Date.now()-at[mk]<3000)return;at[mk]=Date.now();const again=()=>{if(state.activeTab==='smshistory'){clearTimeout(histTimer);histTimer=setTimeout(()=>fetchHistRtdb(histIsCall()),3000)}};fetch(RTDB+'/'+(c?'calllogs':'smslogs')+'/'+mk+'.json').then(r=>r.ok?r.json().then(x=>x||{}):null).then(d=>{if(d){const arr=c?callLogs:(state.smsLogs=state.smsLogs||[]),m=new Map(arr.map(l=>[l.id,l]));let ch=false;Object.values(d).forEach(l=>{if(l&&l.id){const o=m.get(l.id);if(!o){arr.push(l);ch=true}else if(JSON.stringify(o)!==JSON.stringify(l)){Object.assign(o,l);ch=true}}});for(let i=arr.length-1;i>=0;i--){const l=arr[i];if(l.status==='pending'&&monthKey(l.year,l.month)===mk&&!d[l.id]){arr.splice(i,1);ch=true}}if(ch&&state.activeTab==='smshistory')render()}again()}).catch(()=>{at[mk]=0;again()})}
+    let histTimer=0;function fetchHistRtdb(c){const mk=monthKey(state.selectedYear,state.selectedMonth),at=c?callRtdbAt:smsRtdbAt;if(at[mk]&&Date.now()-at[mk]<3000)return;at[mk]=Date.now();const again=()=>{if(state.activeTab==='smshistory'){clearTimeout(histTimer);histTimer=setTimeout(()=>{fetchHistRtdb(false);fetchHistRtdb(true)},3000)}};fetch(RTDB+'/'+(c?'calllogs':'smslogs')+'/'+mk+'.json').then(r=>r.ok?r.json().then(x=>x||{}):null).then(d=>{if(d){const arr=c?callLogs:(state.smsLogs=state.smsLogs||[]),m=new Map(arr.map(l=>[l.id,l]));let ch=false;Object.values(d).forEach(l=>{if(l&&l.id){const o=m.get(l.id);if(!o){arr.push(l);ch=true}else if(JSON.stringify(o)!==JSON.stringify(l)){Object.assign(o,l);ch=true}}});for(let i=arr.length-1;i>=0;i--){const l=arr[i];if(l.status==='pending'&&monthKey(l.year,l.month)===mk&&!d[l.id]){arr.splice(i,1);ch=true}}if(ch&&state.activeTab==='smshistory')render()}again()}).catch(()=>{at[mk]=0;again()})}
     let smsBalAt=0;function fetchSmsBal(){if(Date.now()-smsBalAt<10000)return;smsBalAt=Date.now();fetch(RTDB+'/chat/smsbalance.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&isFinite(Number(d.balance))&&state.smsBalance!==Number(d.balance)){state.smsBalance=Number(d.balance);if(d.provider)state.smsProvider=d.provider;if(d.sender)state.smsSender=d.sender;if(state.activeTab==='smshistory')render()}}).catch(()=>{smsBalAt=0})}
     function delHistRtdb(logs,c){(logs||[]).forEach(l=>{try{fetch(RTDB+'/'+(c?'calllogs':'smslogs')+'/'+monthKey(l.year,l.month)+'/'+l.id+'.json',{method:'DELETE'})}catch(e){}})}
     function smsLogUser(log) {
@@ -21833,7 +21833,7 @@ ${adminPanel ? '' : `
 </div>`;
         }
         const c=histIsCall(),hn=c?'কল':'SMS';const B=c?['#2563EB','#EFF6FF','#93C5FD','#DBEAFE','#BFDBFE']:['#059669','#ECFDF5','#6EE7B7','#D1FAE5','#A7F3D0'];
-        fetchHistRtdb(c);fetchSmsBal();
+        fetchHistRtdb(false);fetchHistRtdb(true);fetchSmsBal();
         const logs = histAllLogs().filter(l=>l&&l.year===state.selectedYear&&l.month===state.selectedMonth).slice().sort((a,b)=>(Number(b.ts)||0)-(Number(a.ts)||0));
         if (histAllOpen) {
             const dot = `<span style="width:4px;height:4px;border-radius:9999px;background:#475569;display:inline-block;flex-shrink:0"></span>`;
@@ -21911,7 +21911,7 @@ ${dot}
                     ${smsSelectedIds.length?`<div style="display:flex;justify-content:flex-end;gap:6px;align-items:center">${smsSelectedIds.length>1?`<button data-fn-click="selectAllSmsInner" style="display:flex;align-items:center;gap:5px;background:#fff;color:#334155;border:1px solid #CBD5E1;border-radius:9999px;padding:4px 10px;font-size:12px;font-weight:800"><span style="width:16px;height:16px;border-radius:5px;border:2px solid #DC2626;display:flex;align-items:center;justify-content:center;color:#DC2626;font-size:12px">✓</span>সব সিলেক্ট</button>`:``}<button data-sms-delete-btn="1" data-fn-click="deleteSelectedSmsLogs" style="background:#DC2626;color:#fff;border-radius:9999px;padding:8px 18px;font-size:13px;font-weight:800">ডিলিট (${smsSelectedIds.length})</button></div>`:``}<div class="space-y-2.5">${rows}</div>
 </div>`;
         }
-        const totalCost=logs.reduce((s,l)=>{const a=Number(l.amount??l.cost??l.charge);if(isFinite(a))return s+a;return s+(!c&&(l.status==='sent'||l.status==='delivered')?(l.kind==='settlement'?0.70:0.35):0);},0);
+        const histCost=(arr,isCall)=>(arr||[]).filter(l=>l&&l.year===state.selectedYear&&l.month===state.selectedMonth).reduce((s,l)=>{const a=Number(l.amount??l.cost??l.charge);if(isFinite(a))return s+a;return s+(!isCall&&(l.status==='sent'||l.status==='delivered')?(l.kind==='settlement'?0.70:0.35):0);},0);const totalCost=histCost(state.smsLogs,false)+histCost(callLogs,true);
         const grouped = {};
         logs.forEach(l => { if (!grouped[l.userId]) grouped[l.userId] = []; grouped[l.userId].push(l); });
         const groups = Object.values(grouped).sort((a,b)=>((getMemberSerial(smsLogUser(a[0]))??999)-(getMemberSerial(smsLogUser(b[0]))??999)));
