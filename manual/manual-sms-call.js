@@ -1,4 +1,5 @@
-/* fix724 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+/* fix725 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+ * fix725: বাকির বক্স ছোট (১৩ নম্বর নমুনা)।
  * fix724: মেম্বার সিলেক্টে বাকির বক্স + সকল বকেয়া মেম্বার (১২ নম্বর নমুনা)।
  * fix723: ম্যানুয়াল পাঠানোর ফলাফল পপআপ (৯ নম্বর নমুনা)।
  * fix720: উপরে আলাপের মতো হেডিং (২৭ নম্বর নমুনা)।
@@ -149,7 +150,7 @@
       var on = !!S.selected[u.id];
       var due = dueOf(u);
       var dueBox = due > 0
-        ? '<span data-due="1" style="width:78px;height:20px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#FEE2E2;border-radius:999px;font-size:11px;color:#DC2626;white-space:nowrap;overflow:hidden;margin-right:16px">বাকি ৳'
+        ? '<span data-due="1" style="width:63px;height:16px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#FEE2E2;border-radius:999px;font-size:10px;color:#DC2626;white-space:nowrap;overflow:hidden;margin-right:16px">বাকি ৳'
           + esc(Math.round(due).toLocaleString('en-US')) + '</span>'
         : '';
       return '<button data-mid="' + esc(u.id) + '" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:'
