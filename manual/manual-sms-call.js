@@ -1,4 +1,10 @@
-/* fix770: ম্যানুয়াল মিটিং বক্স (৩৪ নম্বর নমুনা) — প্রথমে তারিখ
+/* fix771: ফিক্সড মিলের SMS/কলে মাঝখানে ২ নম্বর বক্স (৩৮ নম্বর
+ * নমুনা, মিটিংয়ের মতোই ডিজাইন) — ডেট সিলেক্ট, বার নিজে নিজে;
+ * মূল হিসাবে বেলা সেট করা ফিক্সড মিল থেকে নিজে নিজে আসে,
+ * ম্যানুয়ালে তারিখ ও বেলা নিজে সিলেক্ট করতে হয় — প্রথমে ফাঁকা
+ * ও লাল, সিলেক্ট হয়ে গেলে অ্যাশ। সিলেক্ট করা না থাকলে নিচের
+ * বাটন কাজ করবে না, উপরে লাল শর্ট পপআপ উঠবে। হিসাব বদলায় না।
+ * fix770: ম্যানুয়াল মিটিং বক্স (৩৪ নম্বর নমুনা) — প্রথমে তারিখ
  * ফাঁকা; সিলেক্ট না করা/ফাঁকা থাকলে লাল, সিলেক্ট হয়ে গেলে
  * বারের বক্সের মতো অ্যাশ। হিসাব বদলায় না।
  * fix769: মিটিংয়ের SMS/কলে মাঝখানে ২ নম্বর বক্স (৩২ নম্বর
@@ -70,7 +76,7 @@
   ];
   var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['settlement', 'পরিশোধের কল'], ['balance', 'ব্যালেন্স কল']];
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
-  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main', source: 'main', amounts: {}, meetingDate: '', manualMeetingDate: '', manualMeetingTime: '20:00', manualMeetingTimeSelected: false, manualMeetingPlace: '' };
+  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main', source: 'main', amounts: {}, meetingDate: '', manualMeetingDate: '', manualMeetingTime: '20:00', manualMeetingTimeSelected: false, manualMeetingPlace: '', fixedDate: '', manualFixedDate: '', manualFixedSlots: [] };
   var root = null;
   var SAVE_KEY = 'manualSmsCallStateV1';
   var savedScroll = 0;
@@ -85,7 +91,9 @@
         meetingDate: S.meetingDate, manualMeetingDate: S.manualMeetingDate,
         manualMeetingTime: S.manualMeetingTime,
         manualMeetingTimeSelected: S.manualMeetingTimeSelected,
-        manualMeetingPlace: S.manualMeetingPlace
+        manualMeetingPlace: S.manualMeetingPlace,
+        fixedDate: S.fixedDate, manualFixedDate: S.manualFixedDate,
+        manualFixedSlots: S.manualFixedSlots
       }));
     } catch (e) {}
   }
@@ -113,6 +121,11 @@
     if (typeof saved.manualMeetingTime === 'string' && /^\d{2}:\d{2}$/.test(saved.manualMeetingTime)) S.manualMeetingTime = saved.manualMeetingTime;
     S.manualMeetingTimeSelected = saved.manualMeetingTimeSelected === true;
     if (typeof saved.manualMeetingPlace === 'string') S.manualMeetingPlace = saved.manualMeetingPlace;
+    // fix771: পুরনো সেভে ফিক্সড মিলের ড্রাফট নেই — প্রথমে তারিখ
+    // ফাঁকা ও লাল থাকবে; শুধু নতুন ফিল্ড থাকলেই ফিরবে।
+    if (typeof saved.fixedDate === 'string') S.fixedDate = saved.fixedDate;
+    if (typeof saved.manualFixedDate === 'string') S.manualFixedDate = saved.manualFixedDate;
+    if (Array.isArray(saved.manualFixedSlots)) S.manualFixedSlots = saved.manualFixedSlots;
     savedScroll = Number(saved.scroll) || 0;
     S.selected = {};
     var valid = null;
@@ -325,6 +338,61 @@
     }
     return '';
   }
+  // fix771 (৩৮ নম্বর নমুনা): ফিক্সড মিলের ২ নম্বর বক্স — ডেট
+  // দুই জায়গাতেই সিলেক্ট করা যায় (পার হয়ে যাওয়া ডেট নয়);
+  // মূল হিসাবে বেলা সেট করা ফিক্সড মিল থেকে নিজে নিজে আসে,
+  // ম্যানুয়ালে তারিখ ও বেলা নিজে সিলেক্ট করতে হয়। লেখা তথ্য
+  // মূল হিসাবের সাথে যোগ-বিয়োগ হয় না।
+  var FIXED_SLOTS = [['lunch', 'দুপুর'], ['dinner', 'রাত'], ['morning', 'সকাল']];
+  function fixedInfo() {
+    var f = state().fixedMeal;
+    if (!f || typeof f !== 'object' || !validDateStr(f.date)) return null;
+    var raw = Array.isArray(f.slots) ? f.slots : [];
+    var slots = FIXED_SLOTS.map(function (x) { return x[0]; })
+      .filter(function (k) { return raw.indexOf(k) !== -1; });
+    return slots.length ? { date: f.date, slots: slots } : null;
+  }
+  function cleanSlots(raw) {
+    return FIXED_SLOTS.map(function (x) { return x[0]; })
+      .filter(function (k) { return Array.isArray(raw) && raw.indexOf(k) !== -1; });
+  }
+  function ensureFixedDraft() {
+    var saved = fixedInfo(), today = todayStr();
+    if (!validDateStr(S.fixedDate) || S.fixedDate < today) {
+      S.fixedDate = saved && saved.date >= today ? saved.date : today;
+    }
+    // ম্যানুয়াল ড্রাফট হিসাব থেকে ভরা হবে না — তারিখ প্রথমে ফাঁকা।
+    if (S.manualFixedDate && (!validDateStr(S.manualFixedDate) || S.manualFixedDate < today)) {
+      S.manualFixedDate = '';
+    }
+    S.manualFixedSlots = cleanSlots(S.manualFixedSlots);
+  }
+  function effectiveFixed() {
+    if (S.kind !== 'fixed') return null;
+    ensureFixedDraft();
+    if (S.source === 'manual') {
+      if (!validDateStr(S.manualFixedDate) || !S.manualFixedSlots.length) return null;
+      return { date: S.manualFixedDate, slots: S.manualFixedSlots.slice() };
+    }
+    var saved = fixedInfo();
+    if (!saved) return null;
+    return { date: S.fixedDate, slots: saved.slots.slice() };
+  }
+  function fixedDraftError() {
+    if (S.kind !== 'fixed') return '';
+    ensureFixedDraft();
+    if (S.source === 'manual') {
+      var noDate = !validDateStr(S.manualFixedDate);
+      var noSlot = !S.manualFixedSlots.length;
+      if (noDate && noSlot) return 'তারিখ ও বেলা সিলেক্ট করা নাই';
+      if (noDate) return 'তারিখ সিলেক্ট করা নাই';
+      if (noSlot) return 'বেলা সিলেক্ট করা নাই';
+    }
+    var f = effectiveFixed();
+    if (!f) return 'ফিক্সড মিল ডেট সেট করা নেই। আগে ফিক্সড মিল ডেট সেট করুন।';
+    if (f.date < todayStr()) return 'পার হয়ে যাওয়া তারিখ সিলেক্ট করা যাবে না।';
+    return '';
+  }
   // ধরন অনুযায়ী মেম্বার ওই ধরনের আওতায় পড়ে কিনা।
   function kindMatch(u) {
     if (S.kind === 'due') return dueOf(u) > 0;
@@ -438,7 +506,17 @@
     if (S.kind === 'settlement' && !manualMode()) extra = S.channel === 'call'
       ? ' যার বাকি পরিশোধের হিসাব নেই, তার কাছে পরিশোধের কল যাবে না।'
       : ' যার পরিশোধের হিসাব নেই, তার কাছে যাবে না।';
-    if (S.kind === 'fixed') extra = ' ফিক্সড মিল ডেট সেট করা না থাকলে যাবে না।';
+    if (S.kind === 'fixed') {
+      var ef = effectiveFixed();
+      extra = ef
+        ? ' ফিক্সড মিল: ' + fmtDate(ef.date) + ' (' + weekdayOf(ef.date) + '), বেলা: '
+          + ef.slots.map(function (k) {
+              return FIXED_SLOTS.filter(function (x) { return x[0] === k; })[0][1];
+            }).join(', ') + '।'
+        : S.source === 'manual'
+          ? ' ফিক্সড মিলের তারিখ ও বেলা সিলেক্ট করুন।'
+          : ' ফিক্সড মিল ডেট সেট করা না থাকলে যাবে না।';
+    }
     var cost = S.channel === 'call'
       ? ' খরচ: কল ধরলে প্রতি মিনিট ৳0.55 + ভয়েস তৈরির খরচ; না ধরলে/কাটছেন হলে মিনিটের খরচ নেই।'
       : ' খরচ: প্রতি SMS ৳0.35';
@@ -448,6 +526,7 @@
     if (!root) return;
     normalizeSchedule();
     ensureMeetingDraft();
+    ensureFixedDraft();
     var prevScroll = root.scrollTop;
     var C = color();
     var list = members();
@@ -680,6 +759,48 @@
           : 'মিটিংয়ের সময় ও স্থান হিসাব থেকে নিজে নিজে চলে আসবে।')
         + '</div>', 28, C);
     }
+    // fix771 (৩৮ নম্বর নমুনা): ফিক্সড মিলের SMS/কলে মাঝখানে
+    // ২ নম্বর বক্স, মিটিংয়ের বক্সের মতোই ডিজাইন ও কালার।
+    var fixedBox = '';
+    if (S.kind === 'fixed') {
+      var efBox = effectiveFixed();
+      var manualFixed = S.source === 'manual';
+      var fRed = '#FCA5A5', fAsh = '#D1D5DB';
+      var fShownDate = manualFixed ? S.manualFixedDate : S.fixedDate;
+      var fDateDone = validDateStr(fShownDate);
+      var fSlots = manualFixed ? S.manualFixedSlots : (efBox ? efBox.slots : []);
+      var fField = function (flex, label, value, border, extra, muted) {
+        return '<label style="position:relative;flex:' + flex + ';min-width:0;display:flex;align-items:center;gap:6px;height:42px;background:#fff;border:1.5px solid ' + border + ';border-radius:12px;padding:0 10px;box-sizing:border-box">'
+          + '<span style="font-size:11px;color:#64748B;flex:none">' + label + '</span>'
+          + '<span style="flex:1;min-width:0;text-align:center;font-size:13px;font-weight:800;color:' + (muted ? '#94A3B8' : '#111827') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + value + '</span>'
+          + (extra || '') + '</label>';
+      };
+      var fCalIcon = '<svg width="15" height="15" fill="none" stroke="#DC2626" stroke-width="2" viewBox="0 0 24 24" style="flex:none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+      var fDateField = fField('1.25', 'তারিখ',
+        fDateDone ? esc(fmtDate(fShownDate)) : 'তারিখ সিলেক্ট করুন',
+        fDateDone ? fAsh : fRed,
+        fCalIcon + '<input id="manualFixedDate" type="date" value="' + esc(fShownDate) + '" min="' + todayStr()
+          + '" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0">',
+        !fDateDone);
+      var fWeekdayField = fField('.85', 'বার', fDateDone ? esc(weekdayOf(fShownDate)) : '—', fAsh, '', !fDateDone);
+      var slotBtns = FIXED_SLOTS.map(function (x) {
+        var on = fSlots.indexOf(x[0]) !== -1;
+        // ম্যানুয়ালে কোনো বেলাই সিলেক্ট না থাকলে তিনটাই লাল;
+        // একটা সিলেক্ট হয়ে গেলে বাকিগুলো অ্যাশ (৩৮ নমুনা)।
+        var border = (manualFixed && !fSlots.length) ? fRed : fAsh;
+        return '<button data-fixed-slot="' + x[0] + '" style="flex:1;height:42px;box-sizing:border-box;background:#fff;border:1.5px solid ' + border
+          + ';border-radius:12px;padding:0;font-size:13px;font-weight:800;color:#111827;cursor:' + (manualFixed ? 'pointer' : 'default') + '">'
+          + (on ? '<span style="color:#059669">✓ </span>' : '') + x[1] + '</button>';
+      }).join('');
+      fixedBox = sectionBox('২', 'ডেট, বার ও বেলা',
+        '<div style="display:flex;gap:8px">' + fDateField + fWeekdayField + '</div>'
+        + '<div style="display:flex;gap:8px;margin-top:8px">' + slotBtns + '</div>'
+        + '<div style="font-size:12px;color:#475569;margin-top:10px;line-height:1.6">তারিখ সিলেক্ট করলেই পাশে বার নিজে নিজে চলে আসবে। '
+        + (manualFixed
+          ? 'ফিক্সড মিলের বেলা নিজে সিলেক্ট করে দিতে পারবেন।'
+          : 'ফিক্সড মিলের তারিখ ও বেলা হিসাব থেকে নিজে নিজে চলে আসবে।')
+        + '</div>', 28, C);
+    }
     var mainHtml =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
       + headingBox
@@ -687,13 +808,18 @@
       + sectionBox('১', (S.channel === 'call' ? 'কলের' : 'SMS-এর') + ' ধরন সিলেক্ট করুন',
           '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">' + chips + '</div>', 14)
       + meetingBox
-      + sectionBox(S.kind === 'meeting' ? '৩' : '২', 'তারিখ ও সময় সিলেক্ট করুন',
+      + fixedBox
+      + sectionBox((S.kind === 'meeting' || S.kind === 'fixed') ? '৩' : '২', 'তারিখ ও সময় সিলেক্ট করুন',
           '<div style="display:flex;gap:8px">' + whenBtn('now', 'এখনই পাঠান') + whenBtn('schedule', 'তারিখ-সময় সিলেক্ট করুন') + '</div>'
           + dateTime
           + (S.channel === 'call' ? '<div style="font-size:12px;color:#475569;margin-top:10px;line-height:1.6">কল না ধরলে বা কাটছেন হলে ১০ মিনিট পরে আবার একবার কল যাবে।</div>' : ''), 28)
       + '<button id="manualPickMembers" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer">মেম্বার সিলেক্ট করো</button>'
       + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:10px 12px;font-size:12px;color:#92400E;line-height:1.7;margin-top:16px">⚠ '
-      + (S.kind === 'meeting'
+      + (S.kind === 'fixed'
+        ? (S.source === 'manual'
+          ? 'ম্যানুয়াল হিসাবে তারিখ ও বেলা নিজে দিতে পারবেন। লেখা তথ্য মূল হিসাবের সাথে যোগ-বিয়োগ হবে না।'
+          : 'মূল হিসাব থেকে সিলেক্ট করলে বার, তারিখ ও বেলা হিসাব থেকে নিজে নিজে আসবে, লিখতে হবে না।')
+        : S.kind === 'meeting'
         ? (S.source === 'manual'
           ? 'ম্যানুয়াল হিসাবে তারিখ, সময় ও স্থান নিজে দিতে পারবেন। লেখা তথ্য মূল হিসাবের সাথে যোগ-বিয়োগ হবে না।'
           : 'মূল হিসাব থেকে সিলেক্ট করলে বার, সময় ও স্থান হিসাব থেকে নিজে নিজে আসবে, লিখতে হবে না।')
@@ -810,7 +936,7 @@
     if (back) back.onclick = close;
     var pick = root.querySelector('#manualPickMembers');
     if (pick) pick.onclick = function () {
-      var meetingErr = meetingDraftError();
+      var meetingErr = meetingDraftError() || fixedDraftError();
       if (meetingErr) { toast(meetingErr, 'error'); return; }
       S.view = 'members'; render(false);
     };
@@ -861,6 +987,29 @@
         saveState();
       };
     }
+    var fixedDateInput = root.querySelector('#manualFixedDate');
+    if (fixedDateInput) {
+      fixedDateInput.onfocus = function () { fixedDateInput.min = todayStr(); };
+      fixedDateInput.onchange = function () {
+        if (!validDateStr(fixedDateInput.value) || fixedDateInput.value < todayStr()) {
+          toast('পার হয়ে যাওয়া তারিখ সিলেক্ট করা যাবে না।', 'error');
+          render(); return;
+        }
+        if (S.source === 'manual') S.manualFixedDate = fixedDateInput.value;
+        else S.fixedDate = fixedDateInput.value;
+        render();
+      };
+    }
+    root.querySelectorAll('[data-fixed-slot]').forEach(function (b) {
+      b.onclick = function () {
+        if (S.source !== 'manual') return;
+        var k = b.getAttribute('data-fixed-slot');
+        var i = S.manualFixedSlots.indexOf(k);
+        if (i === -1) S.manualFixedSlots.push(k); else S.manualFixedSlots.splice(i, 1);
+        S.manualFixedSlots = cleanSlots(S.manualFixedSlots);
+        render();
+      };
+    });
     var membersBack = root.querySelector('#manualMembersBack');
     if (membersBack) membersBack.onclick = function () { S.view = 'main'; render(false); };
     root.querySelectorAll('[data-source]').forEach(function (b) {
@@ -996,7 +1145,7 @@
     if (S.busy) return;
     var ids = manualMode() ? writtenIds() : selectedIds();
     if (!ids.length) { toast(manualMode() ? 'আগে কারো বক্সে টাকা লিখুন।' : 'আগে মেম্বার সিলেক্ট করুন।', 'error'); return; }
-    var meetingErr = meetingDraftError();
+    var meetingErr = meetingDraftError() || fixedDraftError();
     if (meetingErr) { toast(meetingErr, 'error'); return; }
     var at = sendAtMs();
     if (S.when === 'schedule' && (!at || at <= Date.now())) {
@@ -1219,9 +1368,15 @@
     // proof-এও থাকবে, যাতে মাঝপথে বদলানো না যায়।
     var meeting = S.kind === 'meeting' ? effectiveMeeting() : null;
     var manualMeeting = !!(meeting && S.source === 'manual');
+    // fix771: ফিক্সড মিলের তারিখ/বেলাও অর্ডারের সাথে যাবে;
+    // proof-এও থাকবে, যাতে মাঝপথে বদলানো না যায়।
+    var fixed = S.kind === 'fixed' ? effectiveFixed() : null;
+    var manualFixed = !!(fixed && S.source === 'manual');
     var proofText = hash + '|' + id + '|' + at + (amounts ? '|' + JSON.stringify(amounts) : '')
       + (meeting ? '|meeting:' + meeting.date + '|' + meeting.time + '|' + meeting.place
-        + '|manualMeeting:' + (manualMeeting ? '1' : '0') : '');
+        + '|manualMeeting:' + (manualMeeting ? '1' : '0') : '')
+      + (fixed ? '|fixed:' + fixed.date + '|' + fixed.slots.join(',')
+        + '|manualFixed:' + (manualFixed ? '1' : '0') : '');
     sha256Hex(proofText).then(function (proof) {
       var entry = {
         id: id, channel: S.channel, kind: S.kind, userIds: ids,
@@ -1230,6 +1385,7 @@
       };
       if (amounts) { entry.manualHisab = true; entry.amounts = amounts; }
       if (meeting) { entry.meeting = meeting; entry.manualMeeting = manualMeeting; }
+      if (fixed) { entry.fixed = fixed; entry.manualFixed = manualFixed; }
       return fetch(RTDB + '/chat/manualqueue/' + id + '.json', {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(entry)
@@ -1296,6 +1452,8 @@
     S.manualMeetingTime = '20:00';
     S.manualMeetingTimeSelected = false;
     S.manualMeetingPlace = '';
+    S.manualFixedDate = '';
+    S.manualFixedSlots = [];
     setNativeRefreshOff(false);
     if (prevBodyOverflow !== null) { document.body.style.overflow = prevBodyOverflow; prevBodyOverflow = null; }
     var cover = document.getElementById('manualRestoreCover');
