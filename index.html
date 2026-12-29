@@ -21815,7 +21815,7 @@ ${adminPanel ? '' : `
     function toggleSmsSelectIfActive(id){if(smsSelectedIds.length)toggleSmsSelect(id);}
     function toggleSmsSelect(id){const i=smsSelectedIds.indexOf(id);if(i>=0)smsSelectedIds.splice(i,1);else smsSelectedIds.push(id);const row=document.querySelector('[data-sms-row="'+id+'"]');const mark=row?row.querySelector('[data-sms-mark]'):null;if(mark&&smsSelectedIds.length){const on=smsSelectedIds.includes(id);mark.textContent=on?'✓':'';mark.style.background=on?'#DC2626':'#fff';const btn=document.querySelector('[data-sms-delete-btn]');if(btn)btn.textContent='ডিলিট ('+smsSelectedIds.length+')';}else render();}
     function deleteOuterSmsUsers(){if(!smsOuterSelectedUsers.length)return;const c=histIsCall();appConfirmDelete(smsOuterSelectedUsers.length+' জন মেম্বারের সব '+(c?'কল':'SMS')+' হিস্ট্রি ডিলিট করবেন?',()=>{const logs=histAllLogs().filter(l=>smsOuterSelectedUsers.includes(l.userId));delHistRtdb(logs,c);if(c)callLogs=callLogs.filter(l=>!smsOuterSelectedUsers.includes(l.userId));else{markDeletedIds(logs.map(l=>l.id));state.smsLogs=(state.smsLogs||[]).filter(l=>!smsOuterSelectedUsers.includes(l.userId));saveData();}smsOuterSelectedUsers=[];render();});} function deleteSelectedSmsLogs(){if(!smsSelectedIds.length)return;const c=histIsCall();appConfirmDelete(smsSelectedIds.length+'টি '+(c?'কল':'SMS')+' হিস্ট্রি ডিলিট করবেন?',()=>{delHistRtdb(histAllLogs().filter(l=>smsSelectedIds.includes(l.id)),c);if(c)callLogs=callLogs.filter(l=>!smsSelectedIds.includes(l.id));else{markDeletedIds(smsSelectedIds.slice());state.smsLogs=(state.smsLogs||[]).filter(l=>!smsSelectedIds.includes(l.id));saveData();}smsSelectedIds=[];render();});}
-    function smsLogKindLabel(kind) { if(histIsCall())return kind==='bazar'?'বাজারের কল':kind==='meeting'?'মিটিংয়ের কল':kind==='fixed'?'ফিক্সড মিলের কল':kind==='fine'?'জরিমানার কল':kind==='settlement'?'পরিশোধের কল':'বাকির কল'; return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : kind === 'meeting' ? 'মিটিংয়ের SMS' : kind === 'fine' ? 'জরিমানার SMS' : kind === 'fixed' ? 'ফিক্সড মিলের SMS' : 'বাকির SMS'; }
+    function smsLogKindLabel(kind) { if(histIsCall())return kind==='bazar'?'বাজারের কল':kind==='meeting'?'মিটিংয়ের কল':kind==='fixed'?'ফিক্সড মিলের কল':kind==='fine'?'জরিমানার কল':kind==='settlement'?'পরিশোধের কল':kind==='balance'?'ব্যালেন্স কল':'বাকির কল'; return kind === 'bazar' ? 'বাজারের SMS' : kind === 'registration' ? 'রেজিস্ট্রেশনের SMS' : kind === 'settlement' ? 'পরিশোধের SMS' : kind === 'meeting' ? 'মিটিংয়ের SMS' : kind === 'fine' ? 'জরিমানার SMS' : kind === 'fixed' ? 'ফিক্সড মিলের SMS' : kind === 'balance' ? 'ব্যালেন্স SMS' : 'বাকির SMS'; }
     function smsLogBadge(l) {
         if(l.status==='pending')return `<span style="font-size:11px;color:#D97706">অপেক্ষমাণ${[0,.2,.4].map(d=>`<span class="pending-dot" style="display:inline-block;font-size:4px;color:#F59E0B;margin-left:2px;animation-delay:${d}s">●</span>`).join('')}</span>`;
         if(histIsCall()){const t=l.status,ok=t==='answered'||t==='sent'||t==='delivered',amt=Number(l.amount??l.cost??l.charge),d=Number(l.duration||l.durationSeconds),b=(x,s)=>`<span style="display:inline-block;vertical-align:middle;font-size:8px;font-weight:700;border-radius:99px;padding:1px 5px;margin-right:6px;${s}">${x}</span>`;return (l.attempt==2?b('দ্বিতীয়','color:#2563EB;background:#EFF6FF;border:1px solid #BFDBFE'):'')+(ok&&d>0?b(Math.round(d)+' সেকেন্ড','color:#64748B;background:#F1F5F9;border:1px solid #E2E8F0'):'')+`<span class="text-sm font-extrabold shrink-0" style="${!ok?'font-size:11px;':''}color:${ok?'#059669':t==='rejected'||t==='failed'?'#DC2626':'#EAB308'}">${ok?(isNaN(amt)?'প্রদান':'৳'+amt.toFixed(2)):t==='rejected'?'কাটছেন':t==='failed'?'যায়নি':'ধরেননি'}</span>`;}
@@ -26033,7 +26033,7 @@ ${dot}
         sideMenuOpen = false; render(); setTimeout(saveSavedTab, 700);
         window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
         if (window.MANUALSMS) { window.MANUALSMS.open(); return; }
-        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=762';
+        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=763';
         sc.onload = () => window.MANUALSMS && window.MANUALSMS.open();
         sc.onerror = () => { const c = document.getElementById('manualRestoreCover'); if (c) c.remove(); showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -26047,7 +26047,7 @@ ${dot}
             if (!pend || !pend.id || !pend.at || Date.now() - pend.at > 10 * 60 * 1000) return;
             if (window.MANUALSMS) { window.MANUALSMS.resumeResult(); return; }
             window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
-            const sc2 = document.createElement('script'); sc2.src = 'manual/manual-sms-call.js?v=762';
+            const sc2 = document.createElement('script'); sc2.src = 'manual/manual-sms-call.js?v=763';
             document.head.appendChild(sc2);
         } catch (e) {}
     }, 600);
