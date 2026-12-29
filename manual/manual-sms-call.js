@@ -1,4 +1,5 @@
-/* fix720 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+/* fix723 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+ * fix723: ম্যানুয়াল পাঠানোর ফলাফল পপআপ (৯ নম্বর নমুনা)।
  * fix720: উপরে আলাপের মতো হেডিং (২৭ নম্বর নমুনা)।
  * fix719: refresh-এ ট্যাব/ধরন/তারিখ-সময়/মেম্বার সিলেকশনসহ
  * যেখানে ছিল সেখানেই ফিরে আসে (অবস্থা localStorage-এ সেভ)।
@@ -371,6 +372,108 @@
       }).join('');
     }).catch(function () { return sha256Fallback(text); });
   }
+  /* fix723: result popup (sample 9). Three boxes: kind (black,
+   * centred), sent count, total cost; small ash reason below, then
+   * a thin ash 5-second countdown; closes by itself or on ঠিক আছে. */
+  function resultKindLabel(res) {
+    var list = res.channel === 'call' ? CALL_KINDS : SMS_KINDS;
+    var k = list.filter(function (x) { return x[0] === res.kind; })[0];
+    return k ? k[1] : (res.channel === 'call' ? 'কল' : 'SMS');
+  }
+  function resultReason(res) {
+    var what = res.channel === 'call' ? 'কল' : 'SMS';
+    if (res.status === 'waiting') {
+      return 'সার্ভার আটকে আছে (কোটা শেষ হতে পারে)। অর্ডার জমা আছে, ঠিক হলেই নিজে থেকে যাবে।';
+    }
+    if (!res.notSent) {
+      return res.unanswered
+        ? 'যে কল ধরেননি, ১০ মিনিট পরে আবার একবার কল যাবে।'
+        : 'সবার কাছে গেছে।';
+    }
+    var ineligible = '';
+    if (res.kind === 'due') ineligible = 'যাদের বাকি নেই, তাদের কাছে ' + what + ' যায়নি';
+    else if (res.kind === 'bazar') ineligible = 'যাদের বাজার নেই, তাদের কাছে ' + what + ' যায়নি';
+    else if (res.kind === 'fine') ineligible = 'যাদের জরিমানা নেই, তাদের কাছে SMS যায়নি';
+    else if (res.kind === 'meeting') ineligible = 'মিটিং সেট করা না থাকলে ' + what + ' যায়নি';
+    else if (res.kind === 'settlement') ineligible = 'যাদের পরিশোধের হিসাব নেই, তাদের কাছে SMS যায়নি';
+    if (res.reason === 'cap') return 'আজকের পাঠানোর সীমা শেষ, তাই যায়নি।';
+    if (res.reason === 'ineligible' && ineligible) return ineligible;
+    if (res.reason === 'mixed' && ineligible) return ineligible + '। বাকিগুলো পাঠাতে সমস্যা হয়েছে।';
+    return 'পাঠাতে সমস্যা হয়েছে, তাই যায়নি।';
+  }
+  function showResultPopup(res) {
+    var C = res.channel === 'call' ? '#2563EB' : '#059669';
+    var what = res.channel === 'call' ? 'কল' : 'SMS';
+    var waiting = res.status === 'waiting';
+    var box = 'background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:13px 16px;margin-top:10px';
+    var row = function (label, value, valueColor) {
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;' + box + '">'
+        + '<span style="font-size:14px;color:#334155">' + label + '</span>'
+        + '<span style="font-size:15px;font-weight:800;color:' + valueColor + '">' + value + '</span></div>';
+    };
+    var overlay = document.createElement('div');
+    overlay.id = 'manualResultPopup';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
+    overlay.innerHTML = '<div style="background:#fff;border-radius:24px;padding:24px 20px 20px;max-width:340px;width:100%;box-sizing:border-box;text-align:center">'
+      + '<div style="width:56px;height:56px;border-radius:9999px;background:' + (waiting ? '#D97706' : C) + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;margin:0 auto">'
+      + (waiting ? '!' : '✓') + '</div>'
+      + '<div style="font-weight:800;font-size:17px;color:#111827;margin-top:14px">'
+      + (waiting ? what + ' পাঠানো আটকে আছে' : what + ' পাঠানো শেষ হয়েছে') + '</div>'
+      + '<div style="' + box + ';margin-top:18px;text-align:center;font-size:17px;font-weight:800;color:#000">'
+      + esc(resultKindLabel(res)) + '</div>'
+      + row('✓ গেছে', bn(res.sent) + ' জন', C)
+      + row('মোট খরচ', '৳' + (Number(res.cost) || 0).toFixed(2), '#111827')
+      + '<div style="font-size:12.5px;color:#64748B;line-height:1.6;margin-top:14px">' + esc(resultReason(res)) + '</div>'
+      + '<div id="manualResultTimer" style="font-size:11px;color:#94A3B8;margin-top:8px">◷ ' + bn(5) + ' সেকেন্ড</div>'
+      + '<button id="manualResultOk" style="width:100%;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;margin-top:18px">ঠিক আছে</button>'
+      + '</div>';
+    document.body.appendChild(overlay);
+    var left = 5;
+    var timerEl = overlay.querySelector('#manualResultTimer');
+    var tick = setInterval(function () {
+      left -= 1;
+      if (left <= 0) { clearInterval(tick); overlay.remove(); return; }
+      if (timerEl) timerEl.textContent = '◷ ' + bn(left) + ' সেকেন্ড';
+    }, 1000);
+    overlay.querySelector('#manualResultOk').onclick = function () {
+      clearInterval(tick);
+      overlay.remove();
+    };
+  }
+  function pollResult(id, channel, kind, total) {
+    var started = Date.now();
+    var limit = channel === 'call' ? 240000 : 90000;
+    var tick = function () {
+      fetch(RTDB + '/chat/manualresult/' + id + '.json')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (res) {
+          if (res && (res.status === 'done' || res.status === 'waiting')) {
+            fetch(RTDB + '/chat/manualresult/' + id + '.json', { method: 'DELETE' }).catch(function () {});
+            showResultPopup(res);
+            return;
+          }
+          if (Date.now() - started > limit) {
+            showResultPopup({
+              status: 'waiting', channel: channel, kind: kind,
+              total: total, sent: 0, notSent: total, cost: 0, reason: 'quota'
+            });
+            return;
+          }
+          setTimeout(tick, 2000);
+        })
+        .catch(function () {
+          if (Date.now() - started > limit) {
+            showResultPopup({
+              status: 'waiting', channel: channel, kind: kind,
+              total: total, sent: 0, notSent: total, cost: 0, reason: 'quota'
+            });
+            return;
+          }
+          setTimeout(tick, 2000);
+        });
+    };
+    setTimeout(tick, 1500);
+  }
   function doSend(ids, at) {
     S.busy = true; render();
     var id = 'mq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
@@ -378,7 +481,8 @@
     sha256Hex(hash + '|' + id + '|' + at).then(function (proof) {
       var entry = {
         id: id, channel: S.channel, kind: S.kind, userIds: ids,
-        sendAt: at, createdAt: Date.now(), proof: proof
+        sendAt: at, createdAt: Date.now(), proof: proof,
+        immediate: S.when === 'now'
       };
       return fetch(RTDB + '/chat/manualqueue/' + id + '.json', {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -392,6 +496,7 @@
         toast(what + ' সিডিউল করা হয়েছে — ' + fmtDate(S.date) + ', ' + fmtTime(S.time) + '।', 'success');
       } else {
         toast(what + ' পাঠানো হচ্ছে…', 'success');
+        pollResult(id, S.channel, S.kind, ids.length);
       }
       S.selected = {};
       render();
