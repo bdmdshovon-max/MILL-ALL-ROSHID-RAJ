@@ -5095,7 +5095,7 @@ width: 2rem;
         bazarDateAccess: true,
         groupChatAccess: true,
         mealCarryForward: false,
-        smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true}, callAccess: false, callKinds: {due:true,bazar:true,meeting:true,fixed:true}, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093',
+        smsSchedule: null, smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true}, callAccess: false, callKinds: {due:true,bazar:true,meeting:true,fixed:true}, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093',
         mealSheetPasswordHash: '',
         adminPasswordHash: '',
         adminFcmTokens: [],
@@ -5471,11 +5471,26 @@ width: 2rem;
 
     let bootSeededFresh = false;
 
-    let accessPasswordTab = (function(){try{return localStorage.getItem('accessPasswordTab')==='password'?'password':'access'}catch(e){return 'access'}})();
+    let accessPasswordTab = (function(){try{var t=localStorage.getItem('accessPasswordTab');return t==='password'||t==='schedule'?t:'access'}catch(e){return 'access'}})();
     function setAccessPasswordTab(tab) {
-        accessPasswordTab = tab === 'password' ? 'password' : 'access';
+        accessPasswordTab = tab === 'password' || tab === 'schedule' ? tab : 'access';
         try { localStorage.setItem('accessPasswordTab', accessPasswordTab); } catch (e) {}
         render();
+    }
+    /* fix755: Schedule ট্যাবের পেজ আলাদা lazy মডিউলে (schedule/schedule.js),
+     * মূল ফাইলের জায়গা বাঁচাতে; সেভ state.smsSchedule-এ shared হিসেবে যায়। */
+    function loadScheduleModule() {
+        window.__SCHED = { get state() { return state; }, bn: digitsToBn, toast: showToast, render: render, save: function(){ saveData({shared:true}); } };
+        if (window.SCHEDULE || window.__scheduleLoading) return;
+        window.__scheduleLoading = true;
+        const sc = document.createElement('script'); sc.src = 'schedule/schedule.js?v=755';
+        sc.onload = () => { window.__scheduleLoading = false; render(); };
+        sc.onerror = () => { window.__scheduleLoading = false; showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
+        document.head.appendChild(sc);
+    }
+    function scheduleTabHtml() {
+        loadScheduleModule();
+        return window.SCHEDULE ? window.SCHEDULE.html() : '<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600 text-center">লোড হচ্ছে...</div>';
     }
     let linkBrandingTab = (function(){try{return localStorage.getItem('linkBrandingTab')==='branding'?'branding':'link'}catch(e){return 'link'}})();
     function setLinkBrandingTab(tab) {
@@ -5486,7 +5501,7 @@ width: 2rem;
     let lastSetSheetPassword = '';
     let lastSetAdminPassword = '';
 
-    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'fixedMeal', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'deletedMembers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'callAccess', 'callKinds', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d'];
+    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'fixedMeal', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'deletedMembers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'callAccess', 'callKinds', 'smsSchedule', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d'];
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections'];
 
     const MONTH_STATS_KEY = STORAGE_KEY + '_monthstats';
@@ -6697,7 +6712,7 @@ width: 2rem;
                 changed = true;
             }
             });
-            ['smsKinds','callKinds','fixedMeal'].forEach(key=>{const b=JSON.stringify(basePayload?basePayload[key]||null:null),l=JSON.stringify(localPayload[key]||null),c=JSON.stringify(cloudPayload[key]||null);if(l!==b&&l!==c){cloudPayload[key]=localPayload[key];changed=true;}});
+            ['smsKinds','callKinds','fixedMeal','smsSchedule'].forEach(key=>{const b=JSON.stringify(basePayload?basePayload[key]||null:null),l=JSON.stringify(localPayload[key]||null),c=JSON.stringify(cloudPayload[key]||null);if(l!==b&&l!==c){cloudPayload[key]=localPayload[key];changed=true;}});
 
             const meetingBase = JSON.stringify(normalizeMeeting(basePayload ? basePayload.meeting : null));
             const meetingLocal = JSON.stringify(normalizeMeeting(localPayload.meeting));
@@ -9955,7 +9970,7 @@ width: 2rem;
         state.bazarDateAccess = parsed.bazarDateAccess !== false;
         state.groupChatAccess = parsed.groupChatAccess !== false;
         state.mealCarryForward = parsed.mealCarryForward === true;
-        state.smsAccess = parsed.smsAccess === true; state.smsKinds = parsed.smsKinds || {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true}; state.callAccess = parsed.callAccess === true; state.callKinds = parsed.callKinds || {due:true,bazar:true,meeting:true,fixed:true}; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
+        state.smsSchedule = (parsed.smsSchedule && typeof parsed.smsSchedule==='object') ? parsed.smsSchedule : null; state.smsAccess = parsed.smsAccess === true; state.smsKinds = parsed.smsKinds || {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true}; state.callAccess = parsed.callAccess === true; state.callKinds = parsed.callKinds || {due:true,bazar:true,meeting:true,fixed:true}; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
 
         if (typeof parsed.mealSheetPasswordHash === 'string' && parsed.mealSheetPasswordHash) state.mealSheetPasswordHash = parsed.mealSheetPasswordHash;
         else if (!state.mealSheetPasswordHash) state.mealSheetPasswordHash = '';
@@ -19446,18 +19461,20 @@ ${adminPanel ? '' : `
         const hasSheetPw = !!state.mealSheetPasswordHash;
         const hasAdminPw = !!state.adminPasswordHash;
         const adminUnlockedHere = isAdminPanelUnlocked();
-        const apTab = accessPasswordTab === 'password' ? 'password' : 'access';
+        const apTab = accessPasswordTab === 'password' || accessPasswordTab === 'schedule' ? accessPasswordTab : 'access';
         return `
                 <div class="space-y-5 animate-fade-up">
                     <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <h2 class="flex items-center gap-2 text-xl font-extrabold text-slate-900"><span style="color:#2563EB;display:inline-flex">${ICONS.shield.replace('class="w-5 h-5"', 'style="width:24px;height:24px"')}</span>Access &amp; Password</h2>
-                    <div class="grid grid-cols-2 gap-2.5 bg-white rounded-2xl p-2" style="border:1.5px solid #DBEAFE">
+                    <div class="grid grid-cols-3 gap-2.5 bg-white rounded-2xl p-2" style="border:1.5px solid #DBEAFE">
                         <button type="button" data-fn-click="setAccessPasswordTab" data-args-click="s:access" data-access-password-tab="access" class="rounded-xl font-extrabold transition" style="height:38px;font-size:13px;line-height:1;padding:0;${apTab === 'access' ? 'background:#2563EB;color:#FFFFFF;border:1.5px solid #2563EB' : 'background:#FFFFFF;color:#64748B;border:1.5px solid #E2E8F0'}">Access</button>
                         <button type="button" data-fn-click="setAccessPasswordTab" data-args-click="s:password" data-access-password-tab="password" class="rounded-xl font-extrabold transition" style="height:38px;font-size:13px;line-height:1;padding:0;${apTab === 'password' ? 'background:#7C3AED;color:#FFFFFF;border:1.5px solid #7C3AED' : 'background:#FFFFFF;color:#64748B;border:1.5px solid #E2E8F0'}">Password</button>
+                        <button type="button" data-fn-click="setAccessPasswordTab" data-args-click="s:schedule" data-access-password-tab="schedule" class="rounded-xl font-extrabold transition" style="height:38px;font-size:13px;line-height:1;padding:0;${apTab === 'schedule' ? 'background:#2563EB;color:#FFFFFF;border:1.5px solid #2563EB' : 'background:#FFFFFF;color:#64748B;border:1.5px solid #E2E8F0'}">Schedule</button>
                     </div>
-                    <div data-access-password-headline="${apTab}" class="flex items-center justify-center gap-1.5 bg-white rounded-xl font-extrabold" style="height:34px;font-size:13px;line-height:1;border:1.5px solid ${apTab === 'access' ? '#93C5FD' : '#C4B5FD'};color:${apTab === 'access' ? '#2563EB' : '#7C3AED'}">${apTab === 'access' ? `<span style="display:inline-flex;opacity:.75">${ICONS.shield.replace('class="w-5 h-5"', 'style="width:16px;height:16px"')}</span>সকল Access` : '🔑 সকল Password'}</div>
+                    ${apTab === 'schedule' ? scheduleTabHtml() : ''}
+                    ${apTab !== 'schedule' ? `<div data-access-password-headline="${apTab}" class="flex items-center justify-center gap-1.5 bg-white rounded-xl font-extrabold" style="height:34px;font-size:13px;line-height:1;border:1.5px solid ${apTab === 'access' ? '#93C5FD' : '#C4B5FD'};color:${apTab === 'access' ? '#2563EB' : '#7C3AED'}">${apTab === 'access' ? `<span style="display:inline-flex;opacity:.75">${ICONS.shield.replace('class="w-5 h-5"', 'style="width:16px;height:16px"')}</span>সকল Access` : '🔑 সকল Password'}</div>` : ''}
                     ${apTab === 'access' ? `
                     <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:2.5px solid #D1FAE5">
                         <div class="access-head" style="background:#D1FAE5;color:#047857">${ICONS.utensils} মিল ON/OFF এক্সেস</div>
@@ -25992,7 +26009,7 @@ ${dot}
         state.fixedMealDraft = fmSaved ? { date: fmSaved.date, slots: fmSaved.slots.slice() } : { date: getTodayStr(), slots: [] };
         sideMenuOpen = false; setActiveTab('meeting');
     }
-    function menuGoAdminMealAccess(tab) { if (tab === 'password' || tab === 'access') { accessPasswordTab = tab; try { localStorage.setItem('accessPasswordTab', tab); } catch (e) {} } sideMenuOpen = false; setActiveTab('mealaccess'); }
+    function menuGoAdminMealAccess(tab) { if (tab === 'password' || tab === 'access' || tab === 'schedule') { accessPasswordTab = tab; try { localStorage.setItem('accessPasswordTab', tab); } catch (e) {} } sideMenuOpen = false; setActiveTab('mealaccess'); }
     function menuGoAdminNazardari() { sideMenuOpen = false; setActiveTab('nazardari'); }
     function menuGoAdminMemberOnline() {
         if (!isMainAdmin(getCurrentUser())) {
