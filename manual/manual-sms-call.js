@@ -1,4 +1,6 @@
-/* fix739: চারটা ভয়েসের শেষ নমুনা লাইভ (বাকির ৬, বাজারের ৭,
+/* fix757: জরিমানার SMS-এর ON/OFF সুইচ Access-এ; বন্ধ থাকলে
+ * ম্যানুয়াল জরিমানার SMS যাবে না (সার্ভার আটকায়, যায়নি থাকে)।
+ * fix739: চারটা ভয়েসের শেষ নমুনা লাইভ (বাকির ৬, বাজারের ৭,
  * মিটিংয়ের ৬, ফিক্সড মিলের ১৬); ফিক্সড মিলের কলও ম্যানুয়াল
  * থেকে পাঠানো যায়। নামের উচ্চারণ সার্ভারে ঠিক হয়।
  * fix738: ফিক্সড মিল SMS ম্যানুয়াল থেকে পাঠানো যায় (সেট করা
@@ -213,7 +215,9 @@
     var whenTxt = S.when === 'now' ? 'এখনই' : (fmtDate(S.date) + ', ' + fmtTime(S.time) + '-এ');
     var extra = '';
     if (S.kind === 'due') extra = ' যার বাকি নেই, তার কাছে বাকির ' + what + ' যাবে না।';
-    if (S.kind === 'fine') extra = ' যার জরিমানা নেই, তার কাছে জরিমানার SMS যাবে না।';
+    if (S.kind === 'fine') extra = (state().smsKinds && state().smsKinds.fine === false)
+      ? ' জরিমানার SMS বন্ধ আছে, তাই যাবে না।'
+      : ' যার জরিমানা নেই, তার কাছে জরিমানার SMS যাবে না।';
     if (S.kind === 'meeting') extra = ' মিটিং সেট করা না থাকলে যাবে না।';
     if (S.kind === 'settlement') extra = ' যার পরিশোধের হিসাব নেই, তার কাছে যাবে না।';
     if (S.kind === 'fixed') extra = ' ফিক্সড মিল ডেট সেট করা না থাকলে যাবে না।';
@@ -560,6 +564,7 @@
     else if (res.kind === 'meeting') ineligible = 'মিটিং সেট করা না থাকলে ' + what + ' যায়নি';
     else if (res.kind === 'settlement') ineligible = 'যাদের পরিশোধের হিসাব নেই, তাদের কাছে SMS যায়নি';
     else if (res.kind === 'fixed') ineligible = 'ফিক্সড মিল ডেট সেট করা না থাকলে ' + what + ' যায়নি';
+    if (res.reason === 'kindoff') return 'জরিমানার SMS বন্ধ আছে, তাই যায়নি।';
     if (res.reason === 'cap') return 'আজকের পাঠানোর সীমা শেষ, তাই যায়নি।';
     if (res.reason === 'ineligible' && ineligible) return ineligible;
     if (res.reason === 'mixed' && ineligible) return ineligible + '। বাকিগুলো পাঠাতে সমস্যা হয়েছে।';
