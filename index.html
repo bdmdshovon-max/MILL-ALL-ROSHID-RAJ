@@ -18525,7 +18525,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                                 <div class="grid grid-cols-3 gap-3">${FIXED_MEAL_SLOTS.map(x => slotBtn(x[0], x[1])).join('')}</div>
                                 <div class="text-[11px] font-bold text-slate-400 text-center mt-2">যেকোনো একটা বা তিনটাই সিলেক্ট করা যাবে</div>
                             </div>
-                            <button data-fn-click="saveFixedMeal" class="rounded-full text-white text-sm font-extrabold shadow-sm transition" style="background:#EA580C;display:block;width:calc(100% - 24px);height:42px;margin:0 auto">ফিক্সড মিল ডেট সেট করুন</button>
+                            <button data-fn-click="saveFixedMeal" class="rounded-full text-white text-sm font-extrabold shadow-sm transition" style="background:#EA580C;display:block;width:calc(100% - 24px);height:42px;margin:16px auto 0">ফিক্সড মিল ডেট সেট করুন</button>
                             <p class="text-xs text-slate-500 leading-relaxed text-center">মাসে যেকোনো দিন ফিক্সড মিল হতে পারে—তারিখ আর বেলা সিলেক্ট করে সেট করলেই হবে। <b class="text-slate-700">এটা মিলের হিসাবের সাথে যুক্ত নয়, শুধু SMS/কল পাঠানোর জন্য।</b></p>
                         </div>
                     </div>`;
@@ -18562,7 +18562,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                                 <label class="block text-xs font-bold text-slate-500 mb-1.5">উপস্থিতির স্থান</label>
                                 <input id="meeting-place" type="text" value="${escapeHtml(draft.place || '')}" data-fn-input="setMeetingDraftField" data-args-input="s:place|tv" placeholder="স্থান লিখুন (যেমন: ছাত্রাবাসের ডাইনিং রুম)" class="w-full h-14 px-4 rounded-2xl border border-slate-300 focus:border-violet-500 outline-none text-sm font-extrabold text-slate-800 text-center">
                             </div>
-                            <button data-fn-click="saveMeeting" class="rounded-full text-white text-sm font-extrabold shadow-sm transition" style="background:#9333EA;display:block;width:calc(100% - 24px);height:42px;margin:0 auto">মিটিং ডেট সেট করুন</button>
+                            <button data-fn-click="saveMeeting" class="rounded-full text-white text-sm font-extrabold shadow-sm transition" style="background:#9333EA;display:block;width:calc(100% - 24px);height:42px;margin:16px auto 0">মিটিং ডেট সেট করুন</button>
                             <p class="text-xs text-slate-500 leading-relaxed text-center">তারিখ, সময় আর স্থান বসিয়ে সেট করলেই হবে। রিমাইন্ডার অটো যাবে মিটিংয়ের <b>২ ঘণ্টা আগে</b>${reminderLine ? ' — নোটিফিকেশন + SMS যাবে <b>' + escapeHtml(reminderLine) + '</b>-এ' : ''}। সময় বদলালে রিমাইন্ডারের সময়ও সাথে সাথে বদলে যাবে।</p>
                             ${saved ? `
                             <div class="rounded-2xl border p-4 text-center space-y-1" style="background:#F4EAFE;border-color:#DDD6FE">
