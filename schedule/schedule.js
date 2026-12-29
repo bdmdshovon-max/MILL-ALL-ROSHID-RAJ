@@ -1,4 +1,7 @@
-/* fix756: সময় পিকার ঠিক — হাইলাইট বক্স লেখার পেছনে, মাঝের
+/* fix767: জরিমানা/ব্যালেন্স/অন্যান্য/গ্যাসের সারি Schedule-এ —
+ * বাকির মতো তারিখ চিপ + নির্দিষ্ট সময়/কত ঘণ্টা আগে, SMS ও কল
+ * দুইটাতেই। রেজিস্ট্রেশন/পরিশোধ ঘটনা ঘটলেই যায়, সারি নেই।
+ * fix756: সময় পিকার ঠিক — হাইলাইট বক্স লেখার পেছনে, মাঝের
  * সারিতে সিলেক্ট করা বেলা/ঘণ্টা/মিনিট দেখা যায়, স্ক্রল করলে
  * মাঝের লেখা বোল্ড হয়। fix755: শিডিউল পেজ (৮ নম্বর নমুনা) — Access & Password পেজের
  * তৃতীয় বাটন Schedule; নিচে SMS | Call বাটন। সারিতে চাপ দিলে
@@ -12,21 +15,30 @@
   'use strict';
   var B = window.__SCHED || {};
   var KINDS = {
-    sms: [['due', 'বাকির SMS'], ['bazar', 'বাজার ডেট SMS'], ['meeting', 'মিটিংয়ের SMS'], ['fixed', 'ফিক্সড মিলের SMS']],
-    call: [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল']]
+    sms: [['due', 'বাকির SMS'], ['bazar', 'বাজার ডেট SMS'], ['meeting', 'মিটিংয়ের SMS'], ['fixed', 'ফিক্সড মিলের SMS'], ['fine', 'জরিমানার SMS'], ['balance', 'ব্যালেন্স SMS'], ['other', 'অন্যান্য SMS'], ['gas', 'গ্যাস SMS']],
+    call: [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['fine', 'জরিমানার কল'], ['balance', 'ব্যালেন্স কল'], ['other', 'অন্যান্য কল'], ['gas', 'গ্যাস কল']]
   };
+  var DATE_KINDS = ['due', 'fine', 'balance', 'other', 'gas'];
   var DEF = {
     sms: {
       due: { dates: [10, 15, 20, 25], mode: 'fixed', time: '17:30', before: 120 },
       bazar: { mode: 'fixed', time: '20:00', before: 240 },
       meeting: { mode: 'before', time: '18:00', before: 120 },
-      fixed: { mode: 'fixed', time: '22:00', before: 120 }
+      fixed: { mode: 'fixed', time: '22:00', before: 120 },
+      fine: { dates: [10, 15, 20, 25], mode: 'fixed', time: '17:30', before: 120 },
+      balance: { dates: [10, 15, 20, 25], mode: 'fixed', time: '17:30', before: 120 },
+      other: { dates: [10, 15, 20, 25], mode: 'fixed', time: '17:30', before: 120 },
+      gas: { dates: [10, 15, 20, 25], mode: 'fixed', time: '17:30', before: 120 }
     },
     call: {
       due: { dates: [10, 20], mode: 'fixed', time: '17:00', before: 120 },
       bazar: { mode: 'fixed', time: '19:30', before: 270 },
       meeting: { mode: 'before', time: '18:00', before: 90 },
-      fixed: { mode: 'fixed', time: '21:30', before: 150 }
+      fixed: { mode: 'fixed', time: '21:30', before: 150 },
+      fine: { dates: [10, 20], mode: 'fixed', time: '17:00', before: 120 },
+      balance: { dates: [10, 20], mode: 'fixed', time: '17:00', before: 120 },
+      other: { dates: [10, 20], mode: 'fixed', time: '17:00', before: 120 },
+      gas: { dates: [10, 20], mode: 'fixed', time: '17:00', before: 120 }
     }
   };
   var channel = 'sms';
@@ -83,7 +95,7 @@
     return (s || '০ মিনিট') + ' আগে';
   }
   function summary(ch, kind, v) {
-    if (kind === 'due') {
+    if (DATE_KINDS.indexOf(kind) !== -1) {
       var ds = v.dates.map(bn).join(', ') + ' তারিখ';
       if (v.mode === 'fixed') return ds + ' ' + timeText(v.time) + (String(v.time).endsWith(':00') ? 'য়' : '-এ');
       var mins = 1440 - v.before;
@@ -112,7 +124,7 @@
   function editorHtml(ch, kind) {
     var c = colors(ch), v = edit;
     var h = '<div style="padding:14px 16px 16px;background:' + c.soft + ';border-top:1px solid ' + c.border + '">';
-    if (kind === 'due') {
+    if (DATE_KINDS.indexOf(kind) !== -1) {
       h += '<div style="font-size:12px;font-weight:800;color:#475569;margin-bottom:8px">তারিখ (চাপ দিলে বাদ, + তারিখে নতুন যোগ)</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">';
       v.dates.forEach(function (d) {
         h += '<button type="button" onclick="SCHEDULE.removeDate(' + d + ')" style="height:32px;padding:0 14px;border-radius:999px;border:none;background:' + c.main + ';color:#fff;font-size:13px;font-weight:800">' + bn(d) + ' ×</button>';
