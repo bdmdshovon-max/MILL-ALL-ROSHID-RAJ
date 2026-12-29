@@ -1,4 +1,9 @@
-/* fix757: জরিমানার SMS-এর ON/OFF সুইচ Access-এ; বন্ধ থাকলে
+/* fix758: ম্যানুয়াল হিসাব (১৮ নম্বর নমুনা): মূল হিসাব থেকে /
+ * ম্যানুয়াল হিসাব বাটন; ম্যানুয়ালে বাকি/জরিমানা/পরিশোধের টাকা
+ * মেম্বারভিত্তিক লিখে কনফার্ম পেজ দেখে SMS/কল পাঠানো যায়।
+ * লেখা টাকা মূল হিসাবের সাথে plus-minus হয় না। জরিমানার কল
+ * ও পরিশোধের কল নতুন।
+ * fix757: জরিমানার SMS-এর ON/OFF সুইচ Access-এ; বন্ধ থাকলে
  * ম্যানুয়াল জরিমানার SMS যাবে না (সার্ভার আটকায়, যায়নি থাকে)।
  * fix739: চারটা ভয়েসের শেষ নমুনা লাইভ (বাকির ৬, বাজারের ৭,
  * মিটিংয়ের ৬, ফিক্সড মিলের ১৬); ফিক্সড মিলের কলও ম্যানুয়াল
@@ -31,9 +36,9 @@
     ['meeting', 'মিটিংয়ের SMS'], ['fine', 'জরিমানার SMS'], ['registration', 'রেজিস্ট্রেশন SMS'],
     ['fixed', 'ফিক্সড মিল SMS']
   ];
-  var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল']];
+  var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['fine', 'জরিমানার কল'], ['settlement', 'পরিশোধের কল']];
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
-  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main' };
+  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main', source: 'main', amounts: {} };
   var root = null;
   var SAVE_KEY = 'manualSmsCallStateV1';
   var savedScroll = 0;
@@ -43,7 +48,8 @@
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         open: 1, channel: S.channel, kind: S.kind, selected: selectedIds(),
         search: S.search, when: S.when, date: S.date, time: S.time,
-        view: S.view, scroll: root.scrollTop || 0
+        view: S.view, scroll: root.scrollTop || 0,
+        source: S.source, amounts: S.amounts
       }));
     } catch (e) {}
   }
@@ -61,7 +67,9 @@
     if (typeof saved.date === 'string') S.date = saved.date;
     if (typeof saved.time === 'string' && saved.time) S.time = saved.time;
     if (typeof saved.search === 'string') S.search = saved.search;
-    S.view = saved.view === 'members' ? 'members' : 'main';
+    S.view = (saved.view === 'members' || saved.view === 'confirm') ? saved.view : 'main';
+    if (saved.source === 'manual' || saved.source === 'main') S.source = saved.source;
+    if (saved.amounts && typeof saved.amounts === 'object') S.amounts = saved.amounts;
     savedScroll = Number(saved.scroll) || 0;
     S.selected = {};
     var valid = null;
@@ -167,6 +175,23 @@
   function selectedIds() {
     return Object.keys(S.selected).filter(function (id) { return S.selected[id]; });
   }
+  function isHisabKind() { return S.kind === 'due' || S.kind === 'fine' || S.kind === 'settlement'; }
+  function manualMode() { return S.source === 'manual' && isHisabKind(); }
+  function writtenOf(id) {
+    var a = S.amounts[id];
+    if (!a) return null;
+    var amt = Math.round(Number(a.amount) || 0);
+    if (!(amt > 0)) return null;
+    return { amount: amt, sub: a.sub === 'return' ? 'return' : 'due' };
+  }
+  function writtenIds() {
+    return membersAll().filter(function (u) { return writtenOf(u.id); }).map(function (u) { return u.id; });
+  }
+  function membersAll() {
+    var keep = S.search; S.search = '';
+    var list = members(); S.search = keep;
+    return list;
+  }
   function fmtDate(d) {
     if (!d) return '';
     var p = d.split('-').map(Number);
@@ -210,16 +235,18 @@
     return '<span style="' + box + '">' + initial + '</span>';
   }
   function previewText() {
-    var n = selectedIds().length;
+    var n = manualMode() ? writtenIds().length : selectedIds().length;
     var what = S.channel === 'call' ? 'কল' : 'SMS';
     var whenTxt = S.when === 'now' ? 'এখনই' : (fmtDate(S.date) + ', ' + fmtTime(S.time) + '-এ');
     var extra = '';
-    if (S.kind === 'due') extra = ' যার বাকি নেই, তার কাছে বাকির ' + what + ' যাবে না।';
-    if (S.kind === 'fine') extra = (state().smsKinds && state().smsKinds.fine === false)
+    if (S.kind === 'due' && !manualMode()) extra = ' যার বাকি নেই, তার কাছে বাকির ' + what + ' যাবে না।';
+    if (S.kind === 'fine' && S.channel === 'sms') extra = (state().smsKinds && state().smsKinds.fine === false)
       ? ' জরিমানার SMS বন্ধ আছে, তাই যাবে না।'
       : ' যার জরিমানা নেই, তার কাছে জরিমানার SMS যাবে না।';
+    if (S.kind === 'fine' && S.channel === 'call') extra = ' যার জরিমানা নেই, তার কাছে জরিমানার কল যাবে না।';
+    if (manualMode()) extra = ' লেখা টাকা মূল হিসাবের সাথে যোগ-বিয়োগ হবে না, শুধু এই ' + what + '-এর জন্যই যাবে।';
     if (S.kind === 'meeting') extra = ' মিটিং সেট করা না থাকলে যাবে না।';
-    if (S.kind === 'settlement') extra = ' যার পরিশোধের হিসাব নেই, তার কাছে যাবে না।';
+    if (S.kind === 'settlement' && !manualMode()) extra = ' যার পরিশোধের হিসাব নেই, তার কাছে যাবে না।';
     if (S.kind === 'fixed') extra = ' ফিক্সড মিল ডেট সেট করা না থাকলে যাবে না।';
     var cost = S.channel === 'call'
       ? ' খরচ: কল ধরলে প্রতি মিনিট ৳0.55 + ভয়েস তৈরির খরচ; না ধরলে/কাটছেন হলে মিনিটের খরচ নেই।'
@@ -253,6 +280,32 @@
         var mTime = fmtTime(mt.time); if (mt.time.slice(3) === '00') mTime = mTime.slice(0, -3);
         dueBox = infoBox('meeting', 118, '#DBEAFE', '#2563EB',
           'মিটিংঃ ' + bn(mp[2]) + ' ' + MONTHS[mp[1] - 1] + ', ' + mTime + 'টা');
+      }
+      if (manualMode()) {
+        var w = writtenOf(u.id);
+        var amtBox = function (sub, label, bg, border, fg) {
+          var val = (w && (S.kind !== 'settlement' || w.sub === sub)) ? String(w.amount) : '';
+          var locked = S.kind === 'settlement' && w && w.sub !== sub;
+          return '<label style="display:flex;align-items:center;gap:3px;height:30px;box-sizing:border-box;padding:0 7px;border-radius:9px;flex:none;background:'
+            + (locked ? '#F3F4F6' : val ? bg : '#fff') + ';border:1.5px ' + (val ? 'solid ' + border : 'dashed ' + border) + '">'
+            + '<span style="font-size:10px;color:' + (locked ? '#9CA3AF' : fg) + ';white-space:nowrap">' + label + ' ৳</span>'
+            + (locked
+              ? '<span style="font-size:11px;color:#9CA3AF">— 🔒</span>'
+              : '<input data-amt="' + esc(u.id) + '" data-sub="' + sub + '" type="text" inputmode="numeric" placeholder="লিখুন" value="' + val + '" style="width:52px;border:0;background:transparent;outline:none;padding:0;font-size:13px;font-weight:800;color:' + fg + '">')
+            + '</label>';
+        };
+        var boxes = S.kind === 'settlement'
+          ? amtBox('due', 'বাকি', '#FEF2F2', '#FECACA', '#DC2626') + amtBox('return', 'ফেরত', '#ECFDF5', '#A7F3D0', '#059669')
+          : amtBox('due', S.kind === 'fine' ? 'জরিমানা' : 'বাকি', '#FEF2F2', '#FECACA', '#DC2626');
+        return '<div data-row="' + esc(u.id) + '" style="width:100%;display:flex;align-items:center;gap:8px;background:'
+          + (w ? (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5') : '#fff') + ';border:1.5px solid ' + (w ? C : '#E2E8F0')
+          + ';border-radius:16px;padding:6px 10px;box-sizing:border-box">'
+          + avatar(u)
+          + '<span style="flex:1;min-width:0"><span style="display:block;font-weight:800;font-size:13px;color:#111827;line-height:1.35">' + esc(u.name || '') + '</span>'
+          + '<span style="display:block;font-size:10px;color:#64748B;margin-top:-2px">রুমঃ ' + esc(roomText(u)) + '</span></span>'
+          + boxes
+          + '<span data-tick="' + esc(u.id) + '" style="width:22px;height:22px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;'
+          + (w ? 'background:' + C + ';border:2px solid ' + C : 'background:#fff;border:2px solid #CBD5E1') + '">' + (w ? '✓' : '') + '</span></div>';
       }
       return '<button data-mid="' + esc(u.id) + '" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:'
         + (on ? '#ECFDF5' : '#fff') + ';border:1.5px solid ' + (on ? '#059669' : '#E2E8F0')
@@ -293,18 +346,28 @@
         + '<div style="font-size:12px;color:#475569;margin-top:8px;line-height:1.6">তারিখে ক্লিক করলে ক্যালেন্ডার আসবে, সময়ে ক্লিক করলে ঘড়ি আসবে। ওই তারিখ-সময়ে '
         + (S.channel === 'call' ? 'কল' : 'SMS') + ' নিজে থেকে যাবে।</div>'
       : '';
+    var sourcePill =
+      '<div style="max-width:340px;margin:0 auto;background:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px;display:flex;box-sizing:border-box">'
+      + [['main', 'মূল হিসাব থেকে', '#EAB308', '#111827'], ['manual', 'ম্যানুয়াল হিসাব', '#DC2626', '#fff']].map(function (t) {
+          var on = S.source === t[0];
+          return '<button data-source="' + t[0] + '" style="flex:1;height:30px;border:none;border-radius:999px;font-size:11px;cursor:pointer;'
+            + (on ? 'background:' + t[2] + ';color:' + t[3] : 'background:transparent;color:#111827')
+            + '">' + t[1] + '</button>';
+        }).join('')
+      + '</div>';
     var headingBox =
       '<div style="background:#fff;margin:-14px -14px 0;overflow:hidden;border-bottom:1px solid #E2E8F0">'
-      + '<div style="background:#059669;color:#fff;padding:13px 16px">'
+      + '<div style="background:' + C + ';color:#fff;padding:13px 16px">'
       + '<div style="display:flex;align-items:center;gap:10px">'
       + '<button id="manualBack" type="button" aria-label="হোমে ফিরুন" style="background:none;border:none;color:#fff;font-size:19px;font-weight:800;cursor:pointer;padding:0 2px">←</button>'
       + '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px">'
       + '<svg width="20" height="20" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:block;flex:none"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>'
       + '<span style="font-weight:800;font-size:19px;line-height:1.25">ADMIN SMS &amp; CALL</span></div>'
-      + '<div style="font-size:11.5px;color:#D1FAE5;padding-left:28px">শুধুমাত্র মেইন অ্যাডমিন</div></div>'
+      + '<div style="font-size:11.5px;color:#fff;opacity:.85;padding-left:28px">শুধুমাত্র মেইন অ্যাডমিন</div></div>'
+      + '<span style="background:#fff;color:#111827;border-radius:999px;padding:4px 10px;font-size:10px;white-space:nowrap;flex:none">'
+      + (S.channel === 'call' ? 'কল' : 'SMS') + '-' + (S.source === 'manual' ? 'ম্যানুয়াল হিসাব' : 'মূল হিসাব থেকে') + '</span>'
       + '</div></div>'
-      + '<div style="padding:26px 14px;text-align:center;font-size:24px;font-weight:800;color:' + C + '">'
-      + (S.channel === 'call' ? 'কল' : 'SMS') + '</div>'
+      + '<div style="padding:14px">' + sourcePill + '</div>'
       + '</div>';
     var channelPill =
       '<div style="max-width:340px;margin:14px auto 0;background:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px;display:flex;box-sizing:border-box">'
@@ -356,6 +419,11 @@
           + dateTime
           + (S.channel === 'call' ? '<div style="font-size:12px;color:#475569;margin-top:10px;line-height:1.6">কল না ধরলে বা কাটছেন হলে ১০ মিনিট পরে আবার একবার কল যাবে।</div>' : ''), 28)
       + '<button id="manualPickMembers" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer">মেম্বার সিলেক্ট করো</button>'
+      + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:10px 12px;font-size:12px;color:#92400E;line-height:1.7;margin-top:16px">⚠ '
+      + (S.source === 'manual'
+        ? 'ম্যানুয়াল হিসাব সিলেক্ট করলে মেম্বারদের বক্সে নিজে টাকা লিখে ' + (S.channel === 'call' ? 'কল পাঠানো' : 'SMS পাঠানো') + ' যাবে। লেখা টাকা মূল হিসাবের সাথে যোগ-বিয়োগ হবে না, শুধু এই ' + (S.channel === 'call' ? 'কলের' : 'SMS-এর') + ' জন্যই যাবে।'
+        : 'মূল হিসাব থেকে সিলেক্ট করলে এখনকার মতোই চলবে — বাকি / জরিমানা / পরিশোধের টাকা মূল হিসাব থেকে নিজে নিজে যাবে, টাকা লিখতে হবে না।')
+      + '</div>'
       + '</div>';
     var membersHtml =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
@@ -375,7 +443,73 @@
       + '<button id="manualSend" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer;opacity:' + (S.busy ? '.6' : '1') + '">'
       + (S.channel === 'call' ? 'কল' : 'SMS') + (S.when === 'schedule' ? ' সিডিউল করুন (' : ' পাঠান (') + bn(selCount) + ' জন)</button>'
       + '</div>';
-    root.innerHTML = S.view === 'members' ? membersHtml : mainHtml;
+    var writtenCount = writtenIds().length;
+    var manualMembersHtml =
+      '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
+      + headingBox
+      + '<button id="manualMembersBack" style="background:#1E293B;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer;margin-top:14px">← ফিরুন</button>'
+      + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-top:14px">'
+      + '<div style="background:#E5E7EB;display:flex;align-items:center;gap:8px;padding:12px 14px">'
+      + '<span style="font-weight:800;font-size:15px;color:#111827">মেম্বারদের বক্সে টাকা লিখুন</span></div>'
+      + '<div style="padding:14px">'
+      + '<input id="manualSearch" type="text" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" value="' + esc(S.search) + '" style="width:100%;height:30px;box-sizing:border-box;border:1.5px solid #E2E8F0;border-radius:999px;padding:0 14px;font-size:13px;outline:none">'
+      + '<div style="display:flex;justify-content:flex-end;margin-top:10px">'
+      + '<span id="manualWrittenCount" style="color:' + C + ';font-size:12px;font-weight:800">টাকা লেখা হয়েছে ' + bn(writtenCount) + ' জনের</span></div>'
+      + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' + (rows || '<div style="text-align:center;font-size:13px;color:#64748B;padding:14px">কোনো মেম্বার পাওয়া যায়নি।</div>') + '</div>'
+      + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:10px 12px;font-size:12px;color:#92400E;line-height:1.7;margin-top:14px">⚠ '
+      + (S.kind === 'settlement'
+        ? 'একজন মেম্বারের যেকোনো একটা বক্সেই টাকা লেখা যাবে, একটাতে লিখলে অন্যটাতে লেখা যাবে না। যার বক্সে টাকা লেখা হবে, শুধু তার কাছেই ওই টাকার ' + (S.channel === 'call' ? 'কল' : 'SMS') + ' যাবে। যার বক্স ফাঁকা থাকবে, তার কাছে যাবে না। লেখা টাকা মূল হিসাবের সাথে যোগ-বিয়োগ হবে না।'
+        : 'যার বক্সে টাকা লেখা হবে, শুধু তার কাছেই ওই টাকার ' + (S.channel === 'call' ? 'কল' : 'SMS') + ' যাবে। যার বক্স ফাঁকা থাকবে, তার কাছে যাবে না। লেখা টাকা মূল হিসাবের সাথে যোগ-বিয়োগ হবে না, শুধু এই ' + (S.channel === 'call' ? 'কলের' : 'SMS-এর') + ' জন্যই যাবে।')
+      + '</div></div></div>'
+      + '<button id="manualConfirmPage" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer">কনফার্ম করুন (' + bn(writtenCount) + ' জন)</button>'
+      + '</div>';
+    var confirmRows = membersAll().filter(function (u) { return writtenOf(u.id); }).map(function (u) {
+      var w = writtenOf(u.id);
+      var isReturn = S.kind === 'settlement' && w.sub === 'return';
+      var label = S.kind === 'fine' ? 'জরিমানা' : isReturn ? 'ফেরত' : 'বাকি';
+      var fg = isReturn ? '#059669' : '#DC2626';
+      return '<div style="width:100%;display:flex;align-items:center;gap:8px;background:' + (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5')
+        + ';border:1.5px solid ' + C + ';border-radius:16px;padding:6px 10px;box-sizing:border-box">'
+        + avatar(u)
+        + '<span style="flex:1;min-width:0"><span style="display:block;font-weight:800;font-size:13px;color:#111827;line-height:1.35">' + esc(u.name || '') + '</span>'
+        + '<span style="display:block;font-size:10px;color:#64748B;margin-top:-2px">রুমঃ ' + esc(roomText(u)) + '</span></span>'
+        + '<span style="display:flex;align-items:center;gap:3px;height:30px;box-sizing:border-box;padding:0 7px;border-radius:9px;flex:none;background:'
+        + (isReturn ? '#ECFDF5' : '#FEF2F2') + ';border:1.5px solid ' + (isReturn ? '#A7F3D0' : '#FECACA') + '">'
+        + '<span style="font-size:10px;color:' + fg + '">' + label + ' ৳</span>'
+        + '<span style="font-size:13px;font-weight:800;color:' + fg + '">' + esc(w.amount.toLocaleString('en-US')) + '</span></span></div>';
+    }).join('');
+    var totalDue = 0, totalReturn = 0;
+    writtenIds().forEach(function (id) {
+      var w = writtenOf(id);
+      if (S.kind === 'settlement' && w.sub === 'return') totalReturn += w.amount; else totalDue += w.amount;
+    });
+    var totalLabel = S.kind === 'fine' ? 'সর্বমোট জরিমানা' : 'সর্বমোট বাকি';
+    var confirmHtml =
+      '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
+      + headingBox
+      + '<button id="manualConfirmBack" style="background:#1E293B;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer;margin-top:14px">← ফিরুন</button>'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px">'
+      + '<span style="font-weight:800;font-size:15px;color:#111827">কার কত টাকা যাবে</span>'
+      + '<span style="color:' + C + ';font-size:12px;font-weight:800">' + bn(writtenCount) + ' জন</span></div>'
+      + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' + confirmRows + '</div>'
+      + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:12px 14px;margin-top:14px">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between">'
+      + '<span style="font-weight:800;font-size:14px;color:#111827">' + totalLabel + '</span>'
+      + '<span style="font-size:15px;font-weight:800;color:#DC2626">৳ ' + esc(totalDue.toLocaleString('en-US')) + '</span></div>'
+      + (S.kind === 'settlement'
+        ? '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">'
+          + '<span style="font-weight:800;font-size:14px;color:#111827">সর্বমোট ফেরত</span>'
+          + '<span style="font-size:15px;font-weight:800;color:#059669">৳ ' + esc(totalReturn.toLocaleString('en-US')) + '</span></div>'
+        : '')
+      + '</div>'
+      + '<div style="border:1.5px dashed #CBD5E1;border-radius:14px;padding:12px;font-size:13px;color:#1E293B;line-height:1.7;margin-top:14px;background:#fff">' + esc(previewText()) + '</div>'
+      + '<button id="manualSend" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer;opacity:' + (S.busy ? '.6' : '1') + '">'
+      + (S.channel === 'call' ? 'কল' : 'SMS') + (S.when === 'schedule' ? ' সিডিউল করুন (' : ' পাঠান (') + bn(writtenCount) + ' জন)</button>'
+      + '<div style="text-align:center;font-size:11px;color:#64748B;margin-top:8px">এই বাটনে চাপ দিলেই ' + (S.channel === 'call' ? 'কল' : 'SMS') + ' যাবে</div>'
+      + '</div>';
+    if (S.view === 'confirm' && !manualMode()) S.view = 'members';
+    root.innerHTML = S.view === 'confirm' ? confirmHtml
+      : S.view === 'members' ? (manualMode() ? manualMembersHtml : membersHtml) : mainHtml;
     bind();
     root.scrollTop = keepScroll === false ? 0 : prevScroll;
     saveState();
@@ -387,6 +521,46 @@
     if (pick) pick.onclick = function () { S.view = 'members'; render(false); };
     var membersBack = root.querySelector('#manualMembersBack');
     if (membersBack) membersBack.onclick = function () { S.view = 'main'; render(false); };
+    root.querySelectorAll('[data-source]').forEach(function (b) {
+      b.onclick = function () { S.source = b.getAttribute('data-source'); render(); };
+    });
+    var confirmPage = root.querySelector('#manualConfirmPage');
+    if (confirmPage) confirmPage.onclick = function () {
+      if (!writtenIds().length) { toast('আগে কারো বক্সে টাকা লিখুন।', 'error'); return; }
+      S.view = 'confirm'; render(false);
+    };
+    var confirmBack = root.querySelector('#manualConfirmBack');
+    if (confirmBack) confirmBack.onclick = function () { S.view = 'members'; render(false); };
+    root.querySelectorAll('[data-amt]').forEach(function (input) {
+      input.oninput = function () {
+        var id = input.getAttribute('data-amt');
+        var digits = input.value.replace(/[^0-9]/g, '').slice(0, 6);
+        if (input.value !== digits) input.value = digits;
+        var amt = Number(digits) || 0;
+        if (amt > 0) S.amounts[id] = { amount: amt, sub: input.getAttribute('data-sub') };
+        else delete S.amounts[id];
+        var n = writtenIds().length;
+        var countEl = root.querySelector('#manualWrittenCount');
+        if (countEl) countEl.textContent = 'টাকা লেখা হয়েছে ' + bn(n) + ' জনের';
+        var btn = root.querySelector('#manualConfirmPage');
+        if (btn) btn.textContent = 'কনফার্ম করুন (' + bn(n) + ' জন)';
+        var tick = root.querySelector('[data-tick="' + id + '"]');
+        if (tick) {
+          tick.textContent = amt > 0 ? '✓' : '';
+          tick.style.background = amt > 0 ? color() : '#fff';
+          tick.style.border = '2px solid ' + (amt > 0 ? color() : '#CBD5E1');
+        }
+        var lbl = input.parentNode;
+        if (lbl) lbl.style.borderStyle = amt > 0 ? 'solid' : 'dashed';
+        var row = root.querySelector('[data-row="' + id + '"]');
+        if (row) {
+          row.style.background = amt > 0 ? (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5') : '#fff';
+          row.style.borderColor = amt > 0 ? color() : '#E2E8F0';
+        }
+        saveState();
+      };
+      input.onchange = function () { render(); };
+    });
     root.querySelectorAll('[data-channel]').forEach(function (b) {
       b.onclick = function () {
         S.channel = b.getAttribute('data-channel');
@@ -474,11 +648,17 @@
   }
   function confirmSend() {
     if (S.busy) return;
-    var ids = selectedIds();
-    if (!ids.length) { toast('আগে মেম্বার সিলেক্ট করুন।', 'error'); return; }
+    var ids = manualMode() ? writtenIds() : selectedIds();
+    if (!ids.length) { toast(manualMode() ? 'আগে কারো বক্সে টাকা লিখুন।' : 'আগে মেম্বার সিলেক্ট করুন।', 'error'); return; }
     var at = sendAtMs();
     if (S.when === 'schedule' && (!at || at <= Date.now())) {
       toast('সামনের তারিখ ও সময় সিলেক্ট করুন।', 'error'); return;
+    }
+    if (manualMode()) {
+      var amounts = {};
+      ids.forEach(function (id) { amounts[id] = writtenOf(id); });
+      doSend(ids, at, amounts);
+      return;
     }
     var overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
@@ -560,9 +740,9 @@
     var ineligible = '';
     if (res.kind === 'due') ineligible = 'যাদের বাকি নেই, তাদের কাছে ' + what + ' যায়নি';
     else if (res.kind === 'bazar') ineligible = 'যাদের বাজার নেই, তাদের কাছে ' + what + ' যায়নি';
-    else if (res.kind === 'fine') ineligible = 'যাদের জরিমানা নেই, তাদের কাছে SMS যায়নি';
+    else if (res.kind === 'fine') ineligible = 'যাদের জরিমানা নেই, তাদের কাছে ' + what + ' যায়নি';
     else if (res.kind === 'meeting') ineligible = 'মিটিং সেট করা না থাকলে ' + what + ' যায়নি';
-    else if (res.kind === 'settlement') ineligible = 'যাদের পরিশোধের হিসাব নেই, তাদের কাছে SMS যায়নি';
+    else if (res.kind === 'settlement') ineligible = 'যাদের পরিশোধের হিসাব নেই, তাদের কাছে ' + what + ' যায়নি';
     else if (res.kind === 'fixed') ineligible = 'ফিক্সড মিল ডেট সেট করা না থাকলে ' + what + ' যায়নি';
     if (res.reason === 'kindoff') return 'জরিমানার SMS বন্ধ আছে, তাই যায়নি।';
     if (res.reason === 'cap') return 'আজকের পাঠানোর সীমা শেষ, তাই যায়নি।';
@@ -643,16 +823,18 @@
     };
     setTimeout(tick, 1500);
   }
-  function doSend(ids, at) {
+  function doSend(ids, at, amounts) {
     S.busy = true; render();
     var id = 'mq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     var hash = state().adminPasswordHash || '';
-    sha256Hex(hash + '|' + id + '|' + at).then(function (proof) {
+    var proofText = hash + '|' + id + '|' + at + (amounts ? '|' + JSON.stringify(amounts) : '');
+    sha256Hex(proofText).then(function (proof) {
       var entry = {
         id: id, channel: S.channel, kind: S.kind, userIds: ids,
         sendAt: at, createdAt: Date.now(), proof: proof,
         immediate: S.when === 'now'
       };
+      if (amounts) { entry.manualHisab = true; entry.amounts = amounts; }
       return fetch(RTDB + '/chat/manualqueue/' + id + '.json', {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(entry)
@@ -668,6 +850,7 @@
         pollResult(id, S.channel, S.kind, ids.length);
       }
       S.selected = {};
+      if (amounts) { S.amounts = {}; S.view = 'main'; }
       render();
     }).catch(function () {
       S.busy = false; render();
