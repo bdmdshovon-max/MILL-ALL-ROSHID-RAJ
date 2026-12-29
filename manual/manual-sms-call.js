@@ -1,4 +1,7 @@
-/* fix774: সব SMS/কলের কনফার্ম পপআপ (৪৬ ও ৪৭ নম্বর নমুনা) —
+/* fix775: তারিখ ও সময় সিলেক্ট বক্স — প্রথমে তারিখ ফাঁকা ও
+ * লাল, সময় সিলেক্ট না করা পর্যন্ত লাল; সিলেক্ট হলে অ্যাশ।
+ * সিলেক্ট না হলে সামনে যাওয়া যাবে না, লাল শর্ট পপআপ উঠবে।
+ * fix774: সব SMS/কলের কনফার্ম পপআপ (৪৬ ও ৪৭ নম্বর নমুনা) —
  * পিছনে ঘোলা, চারি সাইডে জায়গা, উপরে ধরন ও উৎসের হেডিং,
  * নিচে বাতিল করুন বামে ও SMS/কল পাঠান ডানে। পরিশোধ SMS-এ
  * বাকি পরিশোধ ও জমা ফেরতের সর্বমোট আলাদা আলাদা। হিসাব বদলায় না।
@@ -88,7 +91,7 @@
   ];
   var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['settlement', 'পরিশোধের কল'], ['balance', 'ব্যালেন্স কল']];
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
-  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main', confirmOpen: false, source: 'main', amounts: {}, meetingDate: '', manualMeetingDate: '', manualMeetingTime: '20:00', manualMeetingTimeSelected: false, manualMeetingPlace: '', fixedDate: '', manualFixedDate: '', manualFixedSlots: [], bazarDate: '', bazarIds: [], bazarTouched: false, manualBazarDate: '', manualBazarIds: [] };
+  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', dateSelected: false, timeSelected: false, busy: false, view: 'main', confirmOpen: false, source: 'main', amounts: {}, meetingDate: '', manualMeetingDate: '', manualMeetingTime: '20:00', manualMeetingTimeSelected: false, manualMeetingPlace: '', fixedDate: '', manualFixedDate: '', manualFixedSlots: [], bazarDate: '', bazarIds: [], bazarTouched: false, manualBazarDate: '', manualBazarIds: [] };
   var root = null;
   var SAVE_KEY = 'manualSmsCallStateV1';
   var savedScroll = 0;
@@ -98,6 +101,7 @@
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         open: 1, channel: S.channel, kind: S.kind, selected: selectedIds(),
         search: S.search, when: S.when, date: S.date, time: S.time,
+        dateSelected: S.dateSelected, timeSelected: S.timeSelected,
         view: S.view, confirmOpen: S.confirmOpen, scroll: root.scrollTop || 0,
         source: S.source, amounts: S.amounts,
         meetingDate: S.meetingDate, manualMeetingDate: S.manualMeetingDate,
@@ -122,8 +126,13 @@
     if (kinds().some(function (k) { return k[0] === saved.kind; })) S.kind = saved.kind;
     else S.kind = 'due';
     if (saved.when === 'now' || saved.when === 'schedule') S.when = saved.when;
-    if (typeof saved.date === 'string') S.date = saved.date;
-    if (typeof saved.time === 'string' && saved.time) S.time = saved.time;
+    // fix775: পুরনো সেভের অটো-বসা তারিখ/সময় সিলেক্ট করা ধরা
+    // হবে না — শুধু নতুন ফ্ল্যাগ থাকলেই ফিরবে, নইলে ফাঁকা-লাল।
+    S.dateSelected = saved.dateSelected === true;
+    S.timeSelected = saved.timeSelected === true;
+    S.date = S.dateSelected && typeof saved.date === 'string' ? saved.date : '';
+    if (!S.date) S.dateSelected = false;
+    S.time = typeof saved.time === 'string' && /^\d{2}:\d{2}$/.test(saved.time) ? saved.time : '16:00';
     if (typeof saved.search === 'string') S.search = saved.search;
     S.view = saved.view === 'members' ? 'members' : 'main';
     // fix774: পুরনো সেভের পুরো-স্ক্রিন কনফার্ম পেজ এখন পপআপ;
@@ -568,14 +577,22 @@
     var d = new Date(Date.now() + 60000);
     return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   }
-  // সেভ করা/পুরনো তারিখ-সময় পার হয়ে গেলে সামনের মিনিটে এগিয়ে দেয়।
+  // fix775: পার হয়ে যাওয়া তারিখ থাকলে ফাঁকা-লাল হয়ে যাবে;
+  // নিজে নিজে সামনের তারিখ-সময় বসবে না।
   function normalizeSchedule() {
-    if (S.when !== 'schedule' || !S.date) return;
-    if (S.date < todayStr() || sendAtMs() <= Date.now()) {
-      var d = new Date(Date.now() + 60000);
-      S.date = dateStrOf(d);
-      S.time = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-    }
+    if (S.date && S.date < todayStr()) { S.date = ''; S.dateSelected = false; }
+  }
+  // fix775: তারিখ-সময় সিলেক্ট না হলে সামনে যাওয়া যাবে না।
+  function scheduleDraftError() {
+    if (S.when !== 'schedule') return '';
+    normalizeSchedule();
+    var noDate = !S.dateSelected || !validDateStr(S.date);
+    var noTime = !S.timeSelected;
+    if (noDate && noTime) return 'তারিখ ও সময় সিলেক্ট করা নাই';
+    if (noDate) return 'তারিখ সিলেক্ট করা নাই';
+    if (noTime) return 'সময় সিলেক্ট করা নাই';
+    if (sendAtMs() <= Date.now()) return 'সামনের তারিখ ও সময় সিলেক্ট করুন।';
+    return '';
   }
   function avatar(u, borderColor) {
     var src = typeof u.avatar === 'string' ? u.avatar.trim() : '';
@@ -587,7 +604,7 @@
   function previewText() {
     var n = manualMode() ? writtenIds().length : S.kind === 'bazar' ? bazarShownIds().length : selectedIds().length;
     var what = S.channel === 'call' ? 'কল' : 'SMS';
-    var whenTxt = S.when === 'now' ? 'এখনই' : (fmtDate(S.date) + ', ' + fmtTime(S.time) + '-এ');
+    var whenTxt = S.when === 'now' ? 'এখনই' : scheduleDraftError() ? 'তারিখ ও সময় সিলেক্ট করুন' : (fmtDate(S.date) + ', ' + fmtTime(S.time) + '-এ');
     var extra = '';
     if (S.kind === 'due' && !manualMode()) extra = ' যার বাকি নেই, তার কাছে বাকির ' + what + ' যাবে না।';
     if (S.kind === 'balance' && !manualMode()) extra = ' যার ব্যালেন্স নেই, তার কাছে ব্যালেন্স ' + what + ' যাবে না।';
@@ -739,15 +756,30 @@
         + ';background:' + (on ? C : '#fff') + ';color:' + (on ? '#fff' : '#334155')
         + ';border-radius:999px;padding:0 6px;font-size:13px;font-weight:800;cursor:pointer">' + label + '</button>';
     };
-    var dtBox = function (id, type, label, value, min) {
-      return '<label style="flex:1;display:flex;align-items:center;height:42px;background:#F9FAFB;border:1.5px solid #D1D5DB;border-radius:12px;padding:0 10px;box-sizing:border-box">'
-        + '<span style="font-size:11px;font-weight:700;color:#64748B;flex:none">' + label + '</span>'
-        + '<input id="' + id + '" type="' + type + '" value="' + esc(value) + '"' + (min ? ' min="' + min + '"' : '') + ' style="flex:1;min-width:0;border:0;background:transparent;font-size:14px;font-weight:800;color:#111827;outline:none;text-align:center;padding:0"></label>';
+    // fix775: মিটিংয়ের বক্সের মতোই — সিলেক্ট না করা/ফাঁকা বক্স
+    // লাল, সিলেক্ট হয়ে গেলে অ্যাশ। প্রথমে তারিখ ফাঁকা থাকবে।
+    var dtRed = '#FCA5A5', dtAsh = '#D1D5DB';
+    var dtDateDone = S.dateSelected && validDateStr(S.date);
+    var dtTimeDone = S.timeSelected;
+    var dtField = function (flex, label, value, done, icon, input) {
+      return '<label style="position:relative;flex:' + flex + ';min-width:0;display:flex;align-items:center;gap:6px;height:42px;background:#fff;border:1.5px solid ' + (done ? dtAsh : dtRed) + ';border-radius:12px;padding:0 10px;box-sizing:border-box">'
+        + '<span style="font-size:11px;color:#64748B;flex:none">' + label + '</span>'
+        + '<span style="flex:1;min-width:0;text-align:center;font-size:13px;font-weight:800;color:' + (done ? '#111827' : '#94A3B8') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + value + '</span>'
+        + icon + input + '</label>';
+    };
+    var dtCalIcon = '<svg width="15" height="15" fill="none" stroke="#DC2626" stroke-width="2" viewBox="0 0 24 24" style="flex:none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+    var dtClockIcon = '<svg width="15" height="15" fill="none" stroke="' + (dtTimeDone ? '#64748B' : '#DC2626') + '" stroke-width="2" viewBox="0 0 24 24" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    var dtOverlay = function (id, type, value, min) {
+      return '<input id="' + id + '" type="' + type + '" value="' + esc(value) + '"'
+        + (min ? ' min="' + min + '"' : '')
+        + ' style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0">';
     };
     var dateTime = S.when === 'schedule'
       ? '<div style="display:flex;gap:8px;margin-top:10px">'
-        + dtBox('manualDate', 'date', 'তারিখ', S.date, todayStr())
-        + dtBox('manualTime', 'time', 'সময়', S.time, S.date === todayStr() ? minTimeToday() : '')
+        + dtField('1.25', 'তারিখ', dtDateDone ? esc(fmtDate(S.date)) : 'তারিখ সিলেক্ট করুন', dtDateDone, dtCalIcon,
+            dtOverlay('manualDate', 'date', dtDateDone ? S.date : '', todayStr()))
+        + dtField('.85', 'সময়', esc(fmtTime(S.time)), dtTimeDone, dtClockIcon,
+            dtOverlay('manualTime', 'time', dtTimeDone ? S.time : '', S.date === todayStr() ? minTimeToday() : ''))
         + '</div>'
         + '<div style="font-size:12px;color:#475569;margin-top:8px;line-height:1.6">তারিখে ক্লিক করলে ক্যালেন্ডার আসবে, সময়ে ক্লিক করলে ঘড়ি আসবে। ওই তারিখ-সময়ে '
         + (S.channel === 'call' ? 'কল' : 'SMS') + ' নিজে থেকে যাবে।</div>'
@@ -1197,7 +1229,7 @@
     if (back) back.onclick = close;
     var pick = root.querySelector('#manualPickMembers');
     if (pick) pick.onclick = function () {
-      var meetingErr = meetingDraftError() || fixedDraftError() || bazarDraftError();
+      var meetingErr = meetingDraftError() || fixedDraftError() || bazarDraftError() || scheduleDraftError();
       if (meetingErr) { toast(meetingErr, 'error'); return; }
       S.view = 'members'; render(false);
     };
@@ -1295,7 +1327,7 @@
     });
     var confirmPage = root.querySelector('#manualConfirmPage');
     if (confirmPage) confirmPage.onclick = function () {
-      var draftErr = meetingDraftError() || fixedDraftError() || bazarDraftError();
+      var draftErr = meetingDraftError() || fixedDraftError() || bazarDraftError() || scheduleDraftError();
       if (draftErr) { toast(draftErr, 'error'); return; }
       if (manualMode() && !writtenIds().length) { toast('আগে কারো বক্সে টাকা লিখুন।', 'error'); return; }
       if (!manualMode() && !selectedIds().length) { toast('আগে মেম্বার সিলেক্ট করুন।', 'error'); return; }
@@ -1373,10 +1405,6 @@
     root.querySelectorAll('[data-when]').forEach(function (b) {
       b.onclick = function () {
         S.when = b.getAttribute('data-when');
-        if (S.when === 'schedule' && !S.date) {
-          var d = new Date(Date.now() + 86400000);
-          S.date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-        }
         render();
       };
     });
@@ -1439,7 +1467,10 @@
           render(); return;
         }
         S.date = dateInput.value;
-        normalizeSchedule();
+        S.dateSelected = true;
+        // আজকের তারিখে আগে সিলেক্ট করা সময় পার হয়ে গেলে সময়
+        // আবার লাল হয়ে যাবে, নতুন করে সিলেক্ট করতে হবে।
+        if (S.date === todayStr() && S.timeSelected && S.time < minTimeToday()) S.timeSelected = false;
         render();
       };
     }
@@ -1450,12 +1481,12 @@
       };
       timeInput.onchange = function () {
         if (!timeInput.value) { render(); return; }
-        if (S.date === todayStr() && timeInput.value < minTimeToday()) {
+        if (S.dateSelected && S.date === todayStr() && timeInput.value < minTimeToday()) {
           toast('পার হয়ে যাওয়া সময় সিলেক্ট করা যাবে না।', 'error');
           render(); return;
         }
         S.time = timeInput.value;
-        normalizeSchedule();
+        S.timeSelected = true;
         render();
       };
     }
@@ -1464,7 +1495,7 @@
   }
   function confirmSend() {
     if (S.busy) return;
-    var draftErr = meetingDraftError() || fixedDraftError() || bazarDraftError();
+    var draftErr = meetingDraftError() || fixedDraftError() || bazarDraftError() || scheduleDraftError();
     if (draftErr) { toast(draftErr, 'error'); return; }
     var ids = manualMode() ? writtenIds() : S.kind === 'bazar' ? bazarShownIds() : selectedIds();
     if (!ids.length) { toast(manualMode() ? 'আগে কারো বক্সে টাকা লিখুন।' : 'আগে মেম্বার সিলেক্ট করুন।', 'error'); return; }
@@ -1778,6 +1809,10 @@
     S.manualFixedSlots = [];
     S.manualBazarDate = '';
     S.manualBazarIds = [];
+    S.date = '';
+    S.time = '16:00';
+    S.dateSelected = false;
+    S.timeSelected = false;
     S.bazarTouched = false;
     setNativeRefreshOff(false);
     if (prevBodyOverflow !== null) { document.body.style.overflow = prevBodyOverflow; prevBodyOverflow = null; }
