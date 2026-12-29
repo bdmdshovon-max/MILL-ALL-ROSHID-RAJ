@@ -1,4 +1,7 @@
-/* fix762: ফলাফল পপআপ সাথে সাথে — প্রথম fetch তৎক্ষণাৎ,
+/* fix763: ব্যালেন্স SMS ও ব্যালেন্স কল (৩০ নম্বর নমুনা) — মূল
+ * হিসাব থেকেও, ম্যানুয়াল হিসাব লিখেও পাঠানো যায়। মূল হিসাবে
+ * ব্যালেন্স না থাকলে যাবে না; লেখা টাকা হিসাব বদলায় না।
+ * fix762: ফলাফল পপআপ সাথে সাথে — প্রথম fetch তৎক্ষণাৎ,
  * 700ms পরপর cache-bust সহ; pending ফলাফল localStorage-এ থাকে,
  * রিলোড/পেজ বদল হলেও resume হয়ে পপআপ আসে।
  * fix759: মূল হিসাব থেকেও (২০ নম্বর নমুনা) বাকি/জরিমানা/
@@ -40,9 +43,9 @@
   var SMS_KINDS = [
     ['due', 'বাকির SMS'], ['bazar', 'বাজার ডেট SMS'], ['settlement', 'পরিশোধ SMS'],
     ['meeting', 'মিটিংয়ের SMS'], ['fine', 'জরিমানার SMS'], ['registration', 'রেজিস্ট্রেশন SMS'],
-    ['fixed', 'ফিক্সড মিল SMS']
+    ['fixed', 'ফিক্সড মিল SMS'], ['balance', 'ব্যালেন্স SMS']
   ];
-  var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['fine', 'জরিমানার কল'], ['settlement', 'পরিশোধের কল']];
+  var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['fine', 'জরিমানার কল'], ['settlement', 'পরিশোধের কল'], ['balance', 'ব্যালেন্স কল']];
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
   var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', busy: false, view: 'main', source: 'main', amounts: {} };
   var root = null;
@@ -123,6 +126,10 @@
     var bal = ctx().balanceOf ? Number(ctx().balanceOf(u.id)) || 0 : 0;
     return bal < 0 ? -bal : 0;
   }
+  function balanceOf(u) {
+    var bal = ctx().balanceOf ? Number(ctx().balanceOf(u.id)) || 0 : 0;
+    return bal > 0 ? bal : 0;
+  }
   // কারেন্ট মাসে মেম্বারের বাজার ডেটের দিন (আগের/পরের যাই হোক); না থাকলে 0।
   function bazarDayOf(u) {
     var now = new Date(), y = now.getFullYear(), m = now.getMonth();
@@ -170,6 +177,7 @@
   // ধরন অনুযায়ী মেম্বার ওই ধরনের আওতায় পড়ে কিনা।
   function kindMatch(u) {
     if (S.kind === 'due') return dueOf(u) > 0;
+    if (S.kind === 'balance') return balanceOf(u) > 0;
     if (S.kind === 'bazar') return bazarDayOf(u) > 0;
     if (S.kind === 'settlement') return settlementOf(u) > 0;
     if (S.kind === 'fine') return fineOf(u) > 0;
@@ -181,11 +189,12 @@
   function selectedIds() {
     return Object.keys(S.selected).filter(function (id) { return S.selected[id]; });
   }
-  function isHisabKind() { return S.kind === 'due' || S.kind === 'fine' || S.kind === 'settlement'; }
+  function isHisabKind() { return S.kind === 'due' || S.kind === 'balance' || S.kind === 'fine' || S.kind === 'settlement'; }
   function manualMode() { return S.source === 'manual' && isHisabKind(); }
   function mainConfirmMode() { return !manualMode() && isHisabKind(); }
   function mainAmountOf(u) {
     if (S.kind === 'due') return dueOf(u);
+    if (S.kind === 'balance') return balanceOf(u);
     if (S.kind === 'fine') return fineOf(u);
     if (S.kind === 'settlement') return settlementOf(u);
     return 0;
@@ -253,6 +262,7 @@
     var whenTxt = S.when === 'now' ? 'এখনই' : (fmtDate(S.date) + ', ' + fmtTime(S.time) + '-এ');
     var extra = '';
     if (S.kind === 'due' && !manualMode()) extra = ' যার বাকি নেই, তার কাছে বাকির ' + what + ' যাবে না।';
+    if (S.kind === 'balance' && !manualMode()) extra = ' যার ব্যালেন্স নেই, তার কাছে ব্যালেন্স ' + what + ' যাবে না।';
     if (S.kind === 'fine' && S.channel === 'sms') extra = (state().smsKinds && state().smsKinds.fine === false)
       ? ' জরিমানার SMS বন্ধ আছে, তাই যাবে না।'
       : ' যার জরিমানা নেই, তার কাছে জরিমানার SMS যাবে না।';
@@ -282,6 +292,10 @@
       var amt = function (n) { return esc(Math.round(n).toLocaleString('en-US')); };
       if (S.kind === 'due' && dueOf(u) > 0) {
         dueBox = infoBox('due', 63, '#FEE2E2', '#DC2626', 'বাকি ৳' + amt(dueOf(u)));
+      } else if (S.kind === 'balance') {
+        dueBox = balanceOf(u) > 0
+          ? infoBox('balance', 82, '#D1FAE5', '#059669', 'ব্যালেন্স ৳' + amt(balanceOf(u)))
+          : infoBox('balance', 82, '#F3F4F6', '#9CA3AF', 'ব্যালেন্স নেই');
       } else if (S.kind === 'bazar' && bazarDayOf(u)) {
         dueBox = infoBox('bazar', 88, '#FFEDD5', '#EA580C', 'বাজারঃ ' + bn(bazarDayOf(u)) + ' ' + MONTHS[new Date().getMonth()]);
       } else if (S.kind === 'settlement' && settlementOf(u) > 0) {
@@ -309,7 +323,9 @@
         };
         var boxes = S.kind === 'settlement'
           ? amtBox('due', 'বাকি', '#FEF2F2', '#FECACA', '#DC2626') + amtBox('return', 'ফেরত', '#ECFDF5', '#A7F3D0', '#059669')
-          : amtBox('due', S.kind === 'fine' ? 'জরিমানা' : 'বাকি', '#FEF2F2', '#FECACA', '#DC2626');
+          : S.kind === 'balance'
+            ? amtBox('due', 'ব্যালেন্স', '#ECFDF5', '#A7F3D0', '#059669')
+            : amtBox('due', S.kind === 'fine' ? 'জরিমানা' : 'বাকি', '#FEF2F2', '#FECACA', '#DC2626');
         return '<div data-row="' + esc(u.id) + '" style="width:100%;display:flex;align-items:center;gap:8px;background:'
           + (w ? (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5') : '#fff') + ';border:1.5px solid ' + (w ? C : '#E2E8F0')
           + ';border-radius:16px;padding:6px 10px;box-sizing:border-box">'
@@ -415,7 +431,8 @@
       due: ['সকল বকেয়া মেম্বার', '#FEF2F2', '#FECACA', '#F87878'],
       bazar: ['সকল বাজার মেম্বার', '#FFF7ED', '#FED7AA', '#F59E0B'],
       settlement: ['সকল পরিশোধ মেম্বার', '#ECFDF5', '#A7F3D0', '#3ED59E'],
-      fine: ['সকল জরিমানা মেম্বার', '#FEF2F2', '#FECACA', '#F87878']
+      fine: ['সকল জরিমানা মেম্বার', '#FEF2F2', '#FECACA', '#F87878'],
+      balance: ['সকল ব্যালেন্স মেম্বার', '#ECFDF5', '#A7F3D0', '#3ED59E']
     }[S.kind];
     var secondRow = kindBtn
       ? selRow('manualAllDue', kindBtn[0], kindBtn[1], kindBtn[2], kindBtn[3], dueOn)
@@ -435,7 +452,7 @@
       + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:10px 12px;font-size:12px;color:#92400E;line-height:1.7;margin-top:16px">⚠ '
       + (S.source === 'manual'
         ? 'ম্যানুয়াল হিসাব সিলেক্ট করলে মেম্বারদের বক্সে নিজে টাকা লিখে ' + (S.channel === 'call' ? 'কল পাঠানো' : 'SMS পাঠানো') + ' যাবে। লেখা টাকা মূল হিসাবের সাথে যোগ-বিয়োগ হবে না, শুধু এই ' + (S.channel === 'call' ? 'কলের' : 'SMS-এর') + ' জন্যই যাবে।'
-        : 'মূল হিসাব থেকে সিলেক্ট করলে এখনকার মতোই চলবে — বাকি / জরিমানা / পরিশোধের টাকা মূল হিসাব থেকে নিজে নিজে যাবে, টাকা লিখতে হবে না।')
+        : 'মূল হিসাব থেকে সিলেক্ট করলে এখনকার মতোই চলবে — বাকি / ব্যালেন্স / জরিমানা / পরিশোধের টাকা মূল হিসাব থেকে নিজে নিজে যাবে, টাকা লিখতে হবে না।')
       + '</div>'
       + '</div>';
     var membersHtml =
@@ -486,15 +503,16 @@
       var w = manualMode() ? writtenOf(u.id) : { amount: Math.round(mainAmountOf(u)), sub: 'due' };
       var isReturn = manualMode() && S.kind === 'settlement' && w.sub === 'return';
       var isSettle = !manualMode() && S.kind === 'settlement';
-      var label = S.kind === 'fine' ? 'জরিমানা' : isReturn ? 'ফেরত' : isSettle ? 'পরিশোধ' : 'বাকি';
-      var fg = (isReturn || isSettle) ? '#059669' : '#DC2626';
+      var label = S.kind === 'fine' ? 'জরিমানা' : S.kind === 'balance' ? 'ব্যালেন্স' : isReturn ? 'ফেরত' : isSettle ? 'পরিশোধ' : 'বাকি';
+      var greenAmt = isReturn || isSettle || S.kind === 'balance';
+      var fg = greenAmt ? '#059669' : '#DC2626';
       return '<div style="width:100%;display:flex;align-items:center;gap:8px;background:' + (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5')
         + ';border:1.5px solid ' + C + ';border-radius:16px;padding:6px 10px;box-sizing:border-box">'
         + avatar(u)
         + '<span style="flex:1;min-width:0"><span style="display:block;font-weight:800;font-size:13px;color:#111827;line-height:1.35">' + esc(u.name || '') + '</span>'
         + '<span style="display:block;font-size:10px;color:#64748B;margin-top:-2px">রুমঃ ' + esc(roomText(u)) + '</span></span>'
         + '<span style="display:flex;align-items:center;gap:3px;height:30px;box-sizing:border-box;padding:0 7px;border-radius:9px;flex:none;background:'
-        + ((isReturn || isSettle) ? '#ECFDF5' : '#FEF2F2') + ';border:1.5px solid ' + ((isReturn || isSettle) ? '#A7F3D0' : '#FECACA') + '">'
+        + (greenAmt ? '#ECFDF5' : '#FEF2F2') + ';border:1.5px solid ' + (greenAmt ? '#A7F3D0' : '#FECACA') + '">'
         + '<span style="font-size:10px;color:' + fg + '">' + label + ' ৳</span>'
         + '<span style="font-size:13px;font-weight:800;color:' + fg + '">' + esc(w.amount.toLocaleString('en-US')) + '</span></span></div>';
     }).join('');
@@ -504,6 +522,7 @@
       if (manualMode() && S.kind === 'settlement' && w.sub === 'return') totalReturn += w.amount; else totalDue += w.amount;
     });
     var totalLabel = S.kind === 'fine' ? 'সর্বমোট জরিমানা'
+      : S.kind === 'balance' ? 'সর্বমোট ব্যালেন্স'
       : (!manualMode() && S.kind === 'settlement') ? 'সর্বমোট পরিশোধ' : 'সর্বমোট বাকি';
     var confirmHtml =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
@@ -516,7 +535,7 @@
       + '<div style="background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:12px 14px;margin-top:14px">'
       + '<div style="display:flex;align-items:center;justify-content:space-between">'
       + '<span style="font-weight:800;font-size:14px;color:#111827">' + totalLabel + '</span>'
-      + '<span style="font-size:15px;font-weight:800;color:' + (!manualMode() && S.kind === 'settlement' ? '#059669' : '#DC2626') + '">৳ ' + esc(totalDue.toLocaleString('en-US')) + '</span></div>'
+      + '<span style="font-size:15px;font-weight:800;color:' + ((S.kind === 'balance' || (!manualMode() && S.kind === 'settlement')) ? '#059669' : '#DC2626') + '">৳ ' + esc(totalDue.toLocaleString('en-US')) + '</span></div>'
       + (manualMode() && S.kind === 'settlement'
         ? '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">'
           + '<span style="font-weight:800;font-size:14px;color:#111827">সর্বমোট ফেরত</span>'
@@ -583,7 +602,10 @@
         }
         saveState();
       };
-      input.onchange = function () { render(); };
+      // Only settlement needs a rerender (to lock the other box);
+      // rerendering the one-box kinds on blur eats the tap/fill on
+      // the next member's box, losing that member's written amount.
+      input.onchange = function () { if (S.kind === 'settlement') render(); };
     });
     root.querySelectorAll('[data-channel]').forEach(function (b) {
       b.onclick = function () {
@@ -764,6 +786,7 @@
     }
     var ineligible = '';
     if (res.kind === 'due') ineligible = 'যাদের বাকি নেই, তাদের কাছে ' + what + ' যায়নি';
+    else if (res.kind === 'balance') ineligible = 'যাদের ব্যালেন্স নেই, তাদের কাছে ' + what + ' যায়নি';
     else if (res.kind === 'bazar') ineligible = 'যাদের বাজার নেই, তাদের কাছে ' + what + ' যায়নি';
     else if (res.kind === 'fine') ineligible = 'যাদের জরিমানা নেই, তাদের কাছে ' + what + ' যায়নি';
     else if (res.kind === 'meeting') ineligible = 'মিটিং সেট করা না থাকলে ' + what + ' যায়নি';
