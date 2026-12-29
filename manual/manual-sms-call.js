@@ -1,4 +1,4 @@
-/* fix717 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+/* fix718 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
  * অটোমেটিক সিস্টেম থেকে সম্পূর্ণ আলাদা: Access বন্ধ থাকলেও
  * এখান থেকে ধরন ও তারিখ-সময় সিলেক্ট করে, আলাদা পেজে
  * মেম্বার সিলেক্ট করে এখনই বা তারিখ-সময় দিয়ে SMS/কল
@@ -120,12 +120,16 @@
         + ';background:' + (on ? C : '#fff') + ';color:' + (on ? '#fff' : '#334155')
         + ';border-radius:999px;padding:0 6px;font-size:13px;font-weight:800;cursor:pointer">' + label + '</button>';
     };
+    var dtBox = function (id, type, label, value) {
+      return '<label style="flex:1;display:flex;align-items:center;height:42px;background:#F9FAFB;border:1.5px solid #D1D5DB;border-radius:12px;padding:0 10px;box-sizing:border-box">'
+        + '<span style="font-size:11px;font-weight:700;color:#64748B;flex:none">' + label + '</span>'
+        + '<input id="' + id + '" type="' + type + '" value="' + esc(value) + '" style="flex:1;min-width:0;border:0;background:transparent;font-size:14px;font-weight:800;color:#111827;outline:none;text-align:center;padding:0"></label>';
+    };
     var dateTime = S.when === 'schedule'
       ? '<div style="display:flex;gap:8px;margin-top:10px">'
-        + '<label style="flex:1;background:' + (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5') + ';border:1.5px solid ' + (S.channel === 'call' ? '#BFDBFE' : '#A7F3D0') + ';border-radius:14px;padding:8px 10px;box-sizing:border-box"><span style="display:block;font-size:11px;font-weight:700;color:#64748B">তারিখ</span>'
-        + '<input id="manualDate" type="date" value="' + esc(S.date) + '" style="width:100%;border:0;background:transparent;font-size:14px;font-weight:800;color:#111827;outline:none;padding:2px 0"></label>'
-        + '<label style="flex:1;background:' + (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5') + ';border:1.5px solid ' + (S.channel === 'call' ? '#BFDBFE' : '#A7F3D0') + ';border-radius:14px;padding:8px 10px;box-sizing:border-box"><span style="display:block;font-size:11px;font-weight:700;color:#64748B">সময়</span>'
-        + '<input id="manualTime" type="time" value="' + esc(S.time) + '" style="width:100%;border:0;background:transparent;font-size:14px;font-weight:800;color:#111827;outline:none;padding:2px 0"></label></div>'
+        + dtBox('manualDate', 'date', 'তারিখ', S.date)
+        + dtBox('manualTime', 'time', 'সময়', S.time)
+        + '</div>'
         + '<div style="font-size:12px;color:#475569;margin-top:8px;line-height:1.6">তারিখে ক্লিক করলে ক্যালেন্ডার আসবে, সময়ে ক্লিক করলে ঘড়ি আসবে। ওই তারিখ-সময়ে '
         + (S.channel === 'call' ? 'কল' : 'SMS') + ' নিজে থেকে যাবে।</div>'
       : '';
@@ -166,7 +170,7 @@
           '<div style="display:flex;gap:8px">' + whenBtn('now', 'এখনই পাঠান') + whenBtn('schedule', 'তারিখ-সময় সিলেক্ট করুন') + '</div>'
           + dateTime
           + (S.channel === 'call' ? '<div style="font-size:12px;color:#475569;margin-top:10px;line-height:1.6">কল না ধরলে বা কাটছেন হলে ১০ মিনিট পরে আবার একবার কল যাবে।</div>' : ''), 28)
-      + '<button id="manualPickMembers" style="width:100%;height:30px;box-sizing:border-box;margin-top:14px;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer">মেম্বার সিলেক্ট করো</button>'
+      + '<button id="manualPickMembers" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer">মেম্বার সিলেক্ট করো</button>'
       + '</div>';
     var membersHtml =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
@@ -185,7 +189,7 @@
       + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">৪. পাঠানোর আগে দেখুন</div>'
       + '<div style="border:1.5px dashed #CBD5E1;border-radius:14px;padding:12px;font-size:13px;color:#1E293B;line-height:1.7">' + esc(previewText()) + '</div>'
       + '</div></div>'
-      + '<button id="manualSend" style="width:100%;height:30px;box-sizing:border-box;margin-top:14px;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer;opacity:' + (S.busy ? '.6' : '1') + '">'
+      + '<button id="manualSend" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer;opacity:' + (S.busy ? '.6' : '1') + '">'
       + (S.channel === 'call' ? 'কল' : 'SMS') + (S.when === 'schedule' ? ' সিডিউল করুন (' : ' পাঠান (') + bn(selCount) + ' জন)</button>'
       + '</div>';
     root.innerHTML = S.view === 'members' ? membersHtml : mainHtml;
