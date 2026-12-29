@@ -1,4 +1,5 @@
-/* fix723 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+/* fix724 (fix711): ADMIN SMS & CALL (শুধুমাত্র মেইন অ্যাডমিন)।
+ * fix724: মেম্বার সিলেক্টে বাকির বক্স + সকল বকেয়া মেম্বার (১২ নম্বর নমুনা)।
  * fix723: ম্যানুয়াল পাঠানোর ফলাফল পপআপ (৯ নম্বর নমুনা)।
  * fix720: উপরে আলাপের মতো হেডিং (২৭ নম্বর নমুনা)।
  * fix719: refresh-এ ট্যাব/ধরন/তারিখ-সময়/মেম্বার সিলেকশনসহ
@@ -89,6 +90,13 @@
         || (serial != null && String(serial) === q);
     });
   }
+  function dueOf(u) {
+    var bal = ctx().balanceOf ? Number(ctx().balanceOf(u.id)) || 0 : 0;
+    return bal < 0 ? -bal : 0;
+  }
+  function roomText(u) {
+    return String(u.room || '').replace(/^\s*রুমঃ\s*/, '');
+  }
   function selectedIds() {
     return Object.keys(S.selected).filter(function (id) { return S.selected[id]; });
   }
@@ -139,12 +147,18 @@
     var selCount = selectedIds().length;
     var rows = list.map(function (u) {
       var on = !!S.selected[u.id];
+      var due = dueOf(u);
+      var dueBox = due > 0
+        ? '<span data-due="1" style="width:78px;height:20px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#FEE2E2;border-radius:999px;font-size:11px;color:#DC2626;white-space:nowrap;overflow:hidden;margin-right:16px">বাকি ৳'
+          + esc(Math.round(due).toLocaleString('en-US')) + '</span>'
+        : '';
       return '<button data-mid="' + esc(u.id) + '" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:'
         + (on ? '#ECFDF5' : '#fff') + ';border:1.5px solid ' + (on ? '#059669' : '#E2E8F0')
         + ';border-radius:16px;padding:6px 10px;box-sizing:border-box;cursor:pointer">'
         + avatar(u)
         + '<span style="flex:1;min-width:0"><span style="display:block;font-weight:800;font-size:13px;color:#111827;line-height:1.35">' + esc(u.name || '') + '</span>'
-        + '<span style="display:block;font-size:10px;color:#64748B;margin-top:-2px">রুমঃ ' + esc(u.room || '') + '</span></span>'
+        + '<span style="display:block;font-size:10px;color:#64748B;margin-top:-2px">রুমঃ ' + esc(roomText(u)) + '</span></span>'
+        + dueBox
         + '<span style="width:22px;height:22px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;'
         + (on ? 'background:#059669;border:2px solid #059669' : 'background:#fff;border:2px solid #CBD5E1') + '">' + (on ? '✓' : '') + '</span></button>';
     }).join('');
@@ -209,6 +223,15 @@
         + '<div style="padding:14px">' + inner + '</div></div>';
     };
     var allOn = list.length > 0 && list.every(function (u) { return S.selected[u.id]; });
+    var dueList = list.filter(function (u) { return dueOf(u) > 0; });
+    var dueOn = dueList.length > 0 && dueList.every(function (u) { return S.selected[u.id]; });
+    var selRow = function (id, label, bg, border, fg, on) {
+      return '<button id="' + id + '" style="width:100%;height:30px;display:flex;align-items:center;gap:10px;text-align:left;background:' + bg
+        + ';border:1px solid ' + border + ';border-radius:12px;padding:0 10px;box-sizing:border-box;cursor:pointer;margin-top:8px">'
+        + '<span style="flex:1;min-width:0;font-size:13px;color:' + fg + '">✓ ' + label + '</span>'
+        + '<span style="width:18px;height:18px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;'
+        + (on ? 'background:#059669;border:2px solid #059669' : 'background:#fff;border:2px solid #CBD5E1') + '">' + (on ? '✓' : '') + '</span></button>';
+    };
     var mainHtml =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
       + headingBox
@@ -230,10 +253,8 @@
       + '<input id="manualSearch" type="text" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" value="' + esc(S.search) + '" style="width:100%;height:30px;box-sizing:border-box;border:1.5px solid #E2E8F0;border-radius:999px;padding:0 14px;font-size:13px;outline:none">'
       + '<div style="display:flex;justify-content:flex-end;align-items:center;margin-top:10px">'
       + '<span style="color:#047857;font-size:13px;font-weight:800">সিলেক্ট হয়েছে ' + bn(selCount) + ' জন</span></div>'
-      + '<button id="manualAll" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#ECFDF5;border:1.5px solid #A7F3D0;border-radius:16px;padding:9px 10px;box-sizing:border-box;cursor:pointer;margin-top:10px">'
-      + '<span style="flex:1;min-width:0;font-weight:800;font-size:13px;color:#111827">ALL MEMBER SELECT</span>'
-      + '<span style="width:22px;height:22px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;'
-      + (allOn ? 'background:#059669;border:2px solid #059669' : 'background:#fff;border:2px solid #CBD5E1') + '">' + (allOn ? '✓' : '') + '</span></button>'
+      + selRow('manualAll', 'সকল মেম্বার সিলেক্ট', '#ECFDF5', '#A7F3D0', '#3ED59E', allOn)
+      + selRow('manualAllDue', 'সকল বকেয়া মেম্বার', '#FEF2F2', '#FECACA', '#F87878', dueOn)
       + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' + (rows || '<div style="text-align:center;font-size:13px;color:#64748B;padding:14px">কোনো মেম্বার পাওয়া যায়নি।</div>') + '</div>'
       + '<div style="font-weight:800;font-size:15px;color:#111827;margin:18px 0 8px">৪. পাঠানোর আগে দেখুন</div>'
       + '<div style="border:1.5px dashed #CBD5E1;border-radius:14px;padding:12px;font-size:13px;color:#1E293B;line-height:1.7">' + esc(previewText()) + '</div>'
@@ -296,6 +317,13 @@
       var list = members();
       var allOn = list.length && list.every(function (u) { return S.selected[u.id]; });
       list.forEach(function (u) { S.selected[u.id] = !allOn; });
+      render();
+    };
+    var allDue = root.querySelector('#manualAllDue');
+    if (allDue) allDue.onclick = function () {
+      var list = members().filter(function (u) { return dueOf(u) > 0; });
+      var on = list.length && list.every(function (u) { return S.selected[u.id]; });
+      list.forEach(function (u) { S.selected[u.id] = !on; });
       render();
     };
     var dateInput = root.querySelector('#manualDate');
