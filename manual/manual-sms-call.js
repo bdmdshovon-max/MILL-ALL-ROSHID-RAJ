@@ -1,4 +1,10 @@
-/* fix776: কনফার্ম পপআপের হেডিং পপআপের উপরে ও দুই পাশে
+/* fix777: ম্যানুয়াল হিসাবের লেখা যায় এমন সব ধরনে উপরে
+ * বাম দিকে সবার অ্যামাউন্ট বক্স (৫২ নম্বর নমুনা) — উপরের
+ * বক্সের প্রস্থ ভিতরের লেখার বক্সের সমান, উচ্চতা একটু কম;
+ * ফাঁকা থাকলে লিখুন। উপরে অ্যামাউন্ট লিখে নিচে মেম্বার
+ * সিলেক্ট করলেই ওই অ্যামাউন্ট অটোমেটিক বসবে। পরিশোধ SMS-এ
+ * বাকি ও ফেরতের জন্য আলাদা দুইটা সবার বক্স। হিসাব বদলায় না।
+ * fix776: কনফার্ম পপআপের হেডিং পপআপের উপরে ও দুই পাশে
  * হুবহু মিলিয়ে (কর্নারসহ) বসানো, বাটন দুইটা আরো অনেক নিচে
  * (৪৯ নম্বর নমুনা)। হিসাব বদলায় না।
  * fix775: তারিখ ও সময় সিলেক্ট বক্স — প্রথমে তারিখ ফাঁকা ও
@@ -94,7 +100,7 @@
   ];
   var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['settlement', 'পরিশোধের কল'], ['balance', 'ব্যালেন্স কল']];
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
-  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', dateSelected: false, timeSelected: false, busy: false, view: 'main', confirmOpen: false, source: 'main', amounts: {}, meetingDate: '', manualMeetingDate: '', manualMeetingTime: '20:00', manualMeetingTimeSelected: false, manualMeetingPlace: '', fixedDate: '', manualFixedDate: '', manualFixedSlots: [], bazarDate: '', bazarIds: [], bazarTouched: false, manualBazarDate: '', manualBazarIds: [] };
+  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', dateSelected: false, timeSelected: false, busy: false, view: 'main', confirmOpen: false, source: 'main', amounts: {}, commonAmounts: {}, commonSub: 'due', commonApplied: {}, meetingDate: '', manualMeetingDate: '', manualMeetingTime: '20:00', manualMeetingTimeSelected: false, manualMeetingPlace: '', fixedDate: '', manualFixedDate: '', manualFixedSlots: [], bazarDate: '', bazarIds: [], bazarTouched: false, manualBazarDate: '', manualBazarIds: [] };
   var root = null;
   var SAVE_KEY = 'manualSmsCallStateV1';
   var savedScroll = 0;
@@ -106,7 +112,8 @@
         search: S.search, when: S.when, date: S.date, time: S.time,
         dateSelected: S.dateSelected, timeSelected: S.timeSelected,
         view: S.view, confirmOpen: S.confirmOpen, scroll: root.scrollTop || 0,
-        source: S.source, amounts: S.amounts,
+        source: S.source, amounts: S.amounts, commonAmounts: S.commonAmounts,
+        commonSub: S.commonSub, commonApplied: S.commonApplied,
         meetingDate: S.meetingDate, manualMeetingDate: S.manualMeetingDate,
         manualMeetingTime: S.manualMeetingTime,
         manualMeetingTimeSelected: S.manualMeetingTimeSelected,
@@ -144,6 +151,9 @@
     if (saved.view === 'confirm') S.view = 'members';
     if (saved.source === 'manual' || saved.source === 'main') S.source = saved.source;
     if (saved.amounts && typeof saved.amounts === 'object') S.amounts = saved.amounts;
+    if (saved.commonAmounts && typeof saved.commonAmounts === 'object') S.commonAmounts = saved.commonAmounts;
+    if (saved.commonSub === 'return' || saved.commonSub === 'due') S.commonSub = saved.commonSub;
+    if (saved.commonApplied && typeof saved.commonApplied === 'object') S.commonApplied = saved.commonApplied;
     if (typeof saved.meetingDate === 'string') S.meetingDate = saved.meetingDate;
     // fix770: পুরনো সেভের ম্যানুয়াল ড্রাফট ধরা হবে না — প্রথমে
     // তারিখ ফাঁকা ও লাল থাকবে; শুধু নতুন ফিল্ড থাকলেই ফিরবে।
@@ -544,6 +554,38 @@
   function writtenIds() {
     return membersAll().filter(function (u) { return writtenOf(u.id); }).map(function (u) { return u.id; });
   }
+  // fix777 (৫২ নম্বর নমুনা): লেখা যায় এমন সব ধরনেই উপরে
+  // সবার অ্যামাউন্ট বক্স। পরিশোধ SMS-এ বাকি/ফেরত আলাদা বক্স,
+  // বাকি সব ধরনে একটা বক্স; রং ওই ধরনের লেখার বক্সের মতোই।
+  function commonSpecs() {
+    if (S.kind === 'settlement' && S.channel === 'sms') {
+      return [
+        { sub: 'due', label: 'সবার বাকি', compact: true, bg: '#FEF2F2', border: '#FECACA', fg: '#DC2626', width: 102 },
+        { sub: 'return', label: 'সবার ফেরত', compact: true, bg: '#ECFDF5', border: '#A7F3D0', fg: '#059669', width: 102 }
+      ];
+    }
+    var spec = S.kind === 'balance'
+      ? { bg: '#ECFDF5', border: '#A7F3D0', fg: '#059669', width: 114 }
+      : S.kind === 'other'
+        ? { bg: '#EFF6FF', border: '#BFDBFE', fg: '#2563EB', width: 114 }
+        : S.kind === 'gas'
+          ? { bg: '#FFF7ED', border: '#FED7AA', fg: '#EA580C', width: 97 }
+          : S.kind === 'fine'
+            ? { bg: '#FEF2F2', border: '#FECACA', fg: '#DC2626', width: 110 }
+            : { bg: '#FEF2F2', border: '#FECACA', fg: '#DC2626', width: 94 };
+    spec.sub = 'due'; spec.label = 'সবার';
+    return [spec];
+  }
+  function commonKey(sub) { return S.channel + ':' + S.kind + ':' + sub; }
+  function commonAmountOf(sub) {
+    var amt = Math.round(Number(S.commonAmounts[commonKey(sub)]) || 0);
+    return amt > 0 ? amt : 0;
+  }
+  function activeCommonSpec() {
+    var specs = commonSpecs();
+    var active = specs.filter(function (x) { return x.sub === S.commonSub && commonAmountOf(x.sub) > 0; })[0];
+    return active || specs.filter(function (x) { return commonAmountOf(x.sub) > 0; })[0] || null;
+  }
   function membersAll() {
     var keep = S.search; S.search = '';
     var list = members(); S.search = keep;
@@ -704,7 +746,7 @@
         var amtBox = function (sub, label, bg, border, fg) {
           var val = (w && (S.kind !== 'settlement' || w.sub === sub)) ? String(w.amount) : '';
           var locked = S.kind === 'settlement' && w && w.sub !== sub;
-          return '<label style="display:flex;align-items:center;gap:3px;height:30px;box-sizing:border-box;padding:0 7px;border-radius:9px;flex:none;background:'
+          return '<label data-amt-box="' + sub + '" data-bg="' + bg + '" style="display:flex;align-items:center;gap:3px;height:30px;box-sizing:border-box;padding:0 7px;border-radius:9px;flex:none;background:'
             + (locked ? '#F3F4F6' : val ? bg : '#fff') + ';border:1.5px ' + (val ? 'solid ' + border : 'dashed ' + border) + '">'
             + '<span style="font-size:10px;color:' + (locked ? '#9CA3AF' : fg) + ';white-space:nowrap">' + label + ' ৳</span>'
             + (locked
@@ -725,7 +767,7 @@
               : amtBox('due', S.kind === 'fine' ? 'জরিমানা' : 'বাকি', '#FEF2F2', '#FECACA', '#DC2626');
         return '<div data-row="' + esc(u.id) + '" style="width:100%;display:flex;align-items:center;gap:8px;background:'
           + (w ? (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5') : '#fff') + ';border:1.5px solid ' + (w ? C : '#E2E8F0')
-          + ';border-radius:16px;padding:6px 10px;box-sizing:border-box">'
+          + ';border-radius:16px;padding:6px 10px;box-sizing:border-box;cursor:pointer">'
           + avatar(u)
           + '<span style="flex:1;min-width:0"><span style="display:block;font-weight:800;font-size:13px;color:#111827;line-height:1.35">' + esc(u.name || '') + '</span>'
           + '<span style="display:block;font-size:10px;color:#64748B;margin-top:-2px">রুমঃ ' + esc(roomText(u)) + '</span></span>'
@@ -1062,6 +1104,16 @@
         : '<button id="manualConfirmPage" style="display:block;width:260px;max-width:100%;height:48px;box-sizing:border-box;margin:28px auto 0;background:' + C + ';color:#fff;border:0;border-radius:999px;padding:0;font-size:13px;font-weight:800;cursor:pointer">কনফার্ম করুন (' + bn(selCount) + ' জন)</button>')
       + '</div>';
     var writtenCount = writtenIds().length;
+    // fix777: উপরের সবার বক্স — প্রস্থ ভিতরের বক্সের সমান
+    // (render-এর পর মেপে বসানো হয়), উচ্চতা ২৪ (ভিতরে ৩০)।
+    var commonBoxes = commonSpecs().map(function (spec) {
+      var val = commonAmountOf(spec.sub);
+      return '<label data-common-box="' + spec.sub + '" data-bg="' + spec.bg + '" style="display:flex;align-items:center;gap:' + (spec.compact ? 2 : 3) + 'px;width:' + spec.width + 'px;height:24px;box-sizing:border-box;padding:0 ' + (spec.compact ? 5 : 7) + 'px;border-radius:9px;flex:none;background:'
+        + (val ? spec.bg : '#fff') + ';border:1.5px ' + (val ? 'solid ' + spec.border : 'dashed ' + spec.border) + '">'
+        + '<span style="font-size:' + (spec.compact ? 9 : 10) + 'px;color:' + spec.fg + ';white-space:nowrap">' + spec.label + (spec.compact ? '' : ' ৳') + '</span>'
+        + '<input data-common-amt="' + spec.sub + '" type="text" inputmode="numeric" placeholder="লিখুন" value="' + (val || '') + '" style="flex:1;min-width:0;width:0;border:0;background:transparent;outline:none;padding:0;font-size:' + (spec.compact ? 12 : 13) + 'px;font-weight:800;color:' + spec.fg + '">'
+        + '</label>';
+    }).join('');
     var manualMembersHtml =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
       + headingBox
@@ -1071,8 +1123,9 @@
       + '<span style="font-weight:800;font-size:15px;color:#111827">মেম্বারদের বক্সে টাকা লিখুন</span></div>'
       + '<div style="padding:14px">'
       + '<input id="manualSearch" type="text" placeholder="নাম / রুম / সিরিয়াল দিয়ে খুঁজুন" value="' + esc(S.search) + '" style="width:100%;height:30px;box-sizing:border-box;border:1.5px solid #E2E8F0;border-radius:999px;padding:0 14px;font-size:13px;outline:none">'
-      + '<div style="display:flex;justify-content:flex-end;margin-top:10px">'
-      + '<span id="manualWrittenCount" style="color:' + C + ';font-size:12px;font-weight:800">টাকা লেখা হয়েছে ' + bn(writtenCount) + ' জনের</span></div>'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px">'
+      + '<span style="display:flex;gap:8px;flex:none">' + commonBoxes + '</span>'
+      + '<span id="manualWrittenCount" style="color:' + C + ';font-size:12px;font-weight:800;text-align:right">টাকা লেখা হয়েছে ' + bn(writtenCount) + ' জনের</span></div>'
       + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' + (rows || '<div style="text-align:center;font-size:13px;color:#64748B;padding:14px">কোনো মেম্বার পাওয়া যায়নি।</div>') + '</div>'
       + '<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:10px 12px;font-size:12px;color:#92400E;line-height:1.7;margin-top:14px">⚠ '
       + (S.kind === 'settlement' && S.channel === 'sms'
@@ -1223,9 +1276,52 @@
         : 'এই বাটনে চাপ দিলেই ' + (S.channel === 'call' ? 'কল' : 'SMS') + ' যাবে')
       + '</div></div></div></div>';
     root.innerHTML = (S.view === 'members' ? (manualMode() ? manualMembersHtml : membersHtml) : mainHtml) + confirmHtml;
+    // fix777: সবার বক্সের প্রস্থ ভিতরের লেখার বক্সের হুবহু সমান।
+    root.querySelectorAll('[data-common-box]').forEach(function (box) {
+      var inner = root.querySelector('[data-amt-box="' + box.getAttribute('data-common-box') + '"]');
+      if (inner) box.style.width = inner.getBoundingClientRect().width + 'px';
+    });
     bind();
     root.scrollTop = keepScroll === false ? 0 : prevScroll;
     saveState();
+  }
+  // fix777: সবার অ্যামাউন্ট বদলালে সিলেক্ট করা মেম্বারদের বক্সও
+  // সাথে সাথে বদলাবে; নিজে আলাদা টাকা লিখলে সে আর বদলাবে না।
+  function refreshWrittenCount() {
+    var n = writtenIds().length;
+    var countEl = root.querySelector('#manualWrittenCount');
+    if (countEl) countEl.textContent = 'টাকা লেখা হয়েছে ' + bn(n) + ' জনের';
+    var btn = root.querySelector('#manualConfirmPage');
+    if (btn) btn.textContent = 'কনফার্ম করুন (' + bn(n) + ' জন)';
+  }
+  function refreshWrittenDom(id) {
+    var w = writtenOf(id);
+    root.querySelectorAll('[data-amt]').forEach(function (input) {
+      if (input.getAttribute('data-amt') !== id) return;
+      var val = w && (S.kind !== 'settlement' || w.sub === input.getAttribute('data-sub')) ? String(w.amount) : '';
+      if (input.value !== val) input.value = val;
+      var lbl = input.parentNode;
+      if (lbl) {
+        lbl.style.borderStyle = val ? 'solid' : 'dashed';
+        lbl.style.background = val ? (lbl.getAttribute('data-bg') || '#fff') : '#fff';
+      }
+    });
+    root.querySelectorAll('[data-tick]').forEach(function (tick) {
+      if (tick.getAttribute('data-tick') !== id) return;
+      tick.textContent = w ? '✓' : '';
+      tick.style.background = w ? color() : '#fff';
+      tick.style.border = '2px solid ' + (w ? color() : '#CBD5E1');
+    });
+    root.querySelectorAll('[data-row]').forEach(function (row) {
+      if (row.getAttribute('data-row') !== id) return;
+      row.style.background = w ? (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5') : '#fff';
+      row.style.borderColor = w ? color() : '#E2E8F0';
+    });
+  }
+  function applyCommon(id, spec) {
+    S.amounts[id] = { amount: commonAmountOf(spec.sub), sub: spec.sub };
+    S.commonApplied[id] = commonKey(spec.sub);
+    S.commonSub = spec.sub;
   }
   function bind() {
     var back = root.querySelector('#manualBack');
@@ -1347,6 +1443,61 @@
     };
     var confirmSendBtn = root.querySelector('#manualConfirmSend');
     if (confirmSendBtn) confirmSendBtn.onclick = confirmSend;
+    root.querySelectorAll('[data-common-amt]').forEach(function (input) {
+      input.onfocus = function () { S.commonSub = input.getAttribute('data-common-amt'); saveState(); };
+      input.oninput = function () {
+        var sub = input.getAttribute('data-common-amt');
+        var digits = input.value.replace(/[^0-9]/g, '').slice(0, 6);
+        if (input.value !== digits) input.value = digits;
+        var amt = Number(digits) || 0;
+        var key = commonKey(sub);
+        if (amt > 0) S.commonAmounts[key] = amt; else delete S.commonAmounts[key];
+        S.commonSub = sub;
+        var lbl = input.parentNode;
+        if (lbl) {
+          lbl.style.borderStyle = amt > 0 ? 'solid' : 'dashed';
+          lbl.style.background = amt > 0 ? (lbl.getAttribute('data-bg') || '#fff') : '#fff';
+        }
+        Object.keys(S.commonApplied).forEach(function (id) {
+          if (S.commonApplied[id] !== key) return;
+          if (amt > 0) S.amounts[id] = { amount: amt, sub: sub };
+          else { delete S.amounts[id]; delete S.commonApplied[id]; }
+          refreshWrittenDom(id);
+        });
+        refreshWrittenCount();
+        saveState();
+      };
+    });
+    if (manualMode()) root.querySelectorAll('[data-row]').forEach(function (row) {
+      row.onclick = function (e) {
+        var id = row.getAttribute('data-row');
+        var box = e.target && e.target.closest ? e.target.closest('[data-amt-box]') : null;
+        if (box) {
+          var sub = box.getAttribute('data-amt-box');
+          var spec = commonSpecs().filter(function (x) { return x.sub === sub; })[0];
+          var amt = spec ? commonAmountOf(sub) : 0;
+          var cur = writtenOf(id);
+          if (amt > 0 && !(cur && cur.amount === amt && cur.sub === sub)) {
+            e.preventDefault();
+            applyCommon(id, spec);
+            render();
+          }
+          return;
+        }
+        var active = activeCommonSpec();
+        var current = writtenOf(id);
+        if (active) {
+          if (current && current.amount === commonAmountOf(active.sub) && current.sub === active.sub) {
+            delete S.amounts[id]; delete S.commonApplied[id];
+          } else applyCommon(id, active);
+          render();
+          return;
+        }
+        if (current) { delete S.amounts[id]; delete S.commonApplied[id]; render(); return; }
+        var commonInput = root.querySelector('[data-common-amt]');
+        if (commonInput) commonInput.focus();
+      };
+    });
     root.querySelectorAll('[data-amt]').forEach(function (input) {
       input.oninput = function () {
         var id = input.getAttribute('data-amt');
@@ -1355,6 +1506,7 @@
         var amt = Number(digits) || 0;
         if (amt > 0) S.amounts[id] = { amount: amt, sub: input.getAttribute('data-sub') };
         else delete S.amounts[id];
+        delete S.commonApplied[id];
         var n = writtenIds().length;
         var countEl = root.querySelector('#manualWrittenCount');
         if (countEl) countEl.textContent = 'টাকা লেখা হয়েছে ' + bn(n) + ' জনের';
@@ -1367,7 +1519,10 @@
           tick.style.border = '2px solid ' + (amt > 0 ? color() : '#CBD5E1');
         }
         var lbl = input.parentNode;
-        if (lbl) lbl.style.borderStyle = amt > 0 ? 'solid' : 'dashed';
+        if (lbl) {
+          lbl.style.borderStyle = amt > 0 ? 'solid' : 'dashed';
+          lbl.style.background = amt > 0 ? (lbl.getAttribute('data-bg') || '#fff') : '#fff';
+        }
         var row = root.querySelector('[data-row="' + id + '"]');
         if (row) {
           row.style.background = amt > 0 ? (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5') : '#fff';
@@ -1755,7 +1910,7 @@
         if (manualBazar) S.manualBazarIds = [];
         else S.bazarTouched = false;
       }
-      if (amounts) { S.amounts = {}; }
+      if (amounts) { S.amounts = {}; S.commonAmounts = {}; S.commonApplied = {}; S.commonSub = 'due'; }
       S.confirmOpen = false;
       S.view = 'main';
       render();
