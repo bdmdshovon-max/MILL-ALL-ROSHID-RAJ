@@ -4510,49 +4510,49 @@ width: 2rem;
         morning: { key: 'morning', label: 'সকাল', defaultRate: 10 }
     };
     const ICONS = {
-        link: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>`,
-        download: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/></svg>`,
-        copy: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`,
-        phone: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>`,
-        home: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>`,
-        utensils: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2v0a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>`,
-        basket: `<img src="data:image/webp;base64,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" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover;vertical-align:-5px;display:inline-block;flex-shrink:0">`,
-        cash: `<svg class="w-5 h-5" viewBox="0 0 24 24"><text x="12" y="12" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="800" fill="currentColor">৳</text></svg>`,
-        percent: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`,
-        bazar: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>`,
-        expense: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>`,
-        users: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`,
-        guest: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>`,
-        bell: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>`,
-        logout: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>`,
-        wallet: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>`,
-        clock: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>`,
-        calendar: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
-        newspaper: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a2 2 0 012-2h11v16H6a2 2 0 00-2 2V5zm13 3h2a2 2 0 012 2v8a2 2 0 01-2 2h-2M7 7h6M7 11h6M7 15h4"/></svg>`,
-        moon: `<svg class="w-5 h-5" viewBox="0 0 24 24"><circle cx="10" cy="13" r="6.5" fill="currentColor"/><circle cx="13" cy="11" r="5.5" fill="#0F766E"/><path d="M16.5 4l.9 2.1 2.3.2-1.7 1.5.5 2.2-2-1.2-2 1.2.5-2.2-1.7-1.5 2.3-.2z" fill="currentColor"/></svg>`,
-        tv: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3l4 4 4-4"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M10.5 10.5l5 3-5 3z" fill="currentColor" stroke="none"/></svg>`,
-        meetingPeople: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><circle cx="5" cy="10" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="10" r="1.6" fill="currentColor" stroke="none"/><path stroke-linecap="round" d="M5.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M2.8 19.2c.5-2.4 2-3.9 4-4.4M21.2 19.2c-.5-2.4-2-3.9-4-4.4"/></svg>`,
-        check: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`,
-        eye: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`,
-        eyeOff: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>`,
-        x: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`,
-        plus: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>`,
-        minus: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/></svg>`,
-        trash: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`,
-        edit: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`,
-        shield: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
-        lock: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`,
-        unlock: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>`,
-        ban: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>`,
-        camera: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
-        building: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`,
-        flame: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"/></svg>`,
-        fine: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>`,
-        menu: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>`,
-        calendarX: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3v4m8-4v4M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 12l4 4m0-4l-4 4"/></svg>`,
-        history: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l4 2"/></svg>`,
-        sms: `<svg class="w-5 h-5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>`,
-        reset: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-2.64-6.36L21 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 3v5h-5"/></svg>`,
+    link: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>`,
+    download: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/></svg>`,
+    copy: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`,
+    phone: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>`,
+    home: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>`,
+    utensils: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2v0a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>`,
+    basket: `<img src="data:image/webp;base64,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" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover;vertical-align:-5px;display:inline-block;flex-shrink:0">`,
+    cash: `<svg class="w-5 h-5" viewBox="0 0 24 24"><text x="12" y="12" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="800" fill="currentColor">৳</text></svg>`,
+    percent: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`,
+    bazar: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>`,
+    expense: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>`,
+    users: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`,
+    guest: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>`,
+    bell: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>`,
+    logout: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>`,
+    wallet: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>`,
+    clock: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>`,
+    calendar: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
+    newspaper: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a2 2 0 012-2h11v16H6a2 2 0 00-2 2V5zm13 3h2a2 2 0 012 2v8a2 2 0 01-2 2h-2M7 7h6M7 11h6M7 15h4"/></svg>`,
+    moon: `<svg class="w-5 h-5" viewBox="0 0 24 24"><circle cx="10" cy="13" r="6.5" fill="currentColor"/><circle cx="13" cy="11" r="5.5" fill="#0F766E"/><path d="M16.5 4l.9 2.1 2.3.2-1.7 1.5.5 2.2-2-1.2-2 1.2.5-2.2-1.7-1.5 2.3-.2z" fill="currentColor"/></svg>`,
+    tv: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3l4 4 4-4"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M10.5 10.5l5 3-5 3z" fill="currentColor" stroke="none"/></svg>`,
+    meetingPeople: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><circle cx="5" cy="10" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="10" r="1.6" fill="currentColor" stroke="none"/><path stroke-linecap="round" d="M5.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M2.8 19.2c.5-2.4 2-3.9 4-4.4M21.2 19.2c-.5-2.4-2-3.9-4-4.4"/></svg>`,
+    check: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`,
+    eye: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`,
+    eyeOff: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>`,
+    x: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`,
+    plus: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>`,
+    minus: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/></svg>`,
+    trash: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`,
+    edit: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`,
+    shield: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
+    lock: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`,
+    unlock: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>`,
+    ban: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>`,
+    camera: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
+    building: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`,
+    flame: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"/></svg>`,
+    fine: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>`,
+    menu: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>`,
+    calendarX: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3v4m8-4v4M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 12l4 4m0-4l-4 4"/></svg>`,
+    history: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l4 2"/></svg>`,
+    sms: `<svg class="w-5 h-5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>`,
+    reset: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-2.64-6.36L21 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 3v5h-5"/></svg>`,
     };
 
     function generateId(prefix = 'id') {
@@ -4980,133 +4980,133 @@ width: 2rem;
         INITIAL_MONTH = CURRENT_DATE.getMonth();
     }
     const state = {
-        messName: 'আল-রশিদ ছাত্রাবাস',
-        messSubtitle: 'মালোপাড়া, রাজশাহী',
-        messLogo: '',
-        announcement: '',
-        announcementDraft: '',
-        urgentAnnouncement: '',
-        urgentAnnouncementDraft: '',
-        meeting: null,
-        meetingDraft: null,
-        fixedMeal: null,
-        fixedMealDraft: null,
-        emergencyContacts: [],
-        dismissedNotifications: [],
-        hiddenLedgerTxIdsByUserByMonth: {},
-        ledgerHiddenAllByMonth: {}, deletedIdsByMonth: {},
-        ledgerSelection: [],
-        adminDrawerFilter: 'none',
-        emergencyContactDraft: { name: '', title: '', mobile: '' },
-        emergencyContactEditingId: null,
-        messBrandingDraft: null,
-        regAvatarData: '',
-        profileEditDraft: null,
-        currentUserId: null,
-        authMode: 'login',
-        activeTab: 'home',
-        selectedYear: INITIAL_YEAR,
-        selectedMonth: INITIAL_MONTH,
-        mealDraft: {
-            date: getTodayStr(),
-            slots: {
-            lunch:   { rate: 50, toggles: {}, guests: {} },
-            dinner:  { rate: 50, toggles: {}, guests: {} },
-            morning: { rate: 10, toggles: {}, guests: {} }
-            },
-            extras: { lunch: 3, dinner: 3, morning: 3 }
+    messName: 'আল-রশিদ ছাত্রাবাস',
+    messSubtitle: 'মালোপাড়া, রাজশাহী',
+    messLogo: '',
+    announcement: '',
+    announcementDraft: '',
+    urgentAnnouncement: '',
+    urgentAnnouncementDraft: '',
+    meeting: null,
+    meetingDraft: null,
+    fixedMeal: null,
+    fixedMealDraft: null,
+    emergencyContacts: [],
+    dismissedNotifications: [],
+    hiddenLedgerTxIdsByUserByMonth: {},
+    ledgerHiddenAllByMonth: {}, deletedIdsByMonth: {},
+    ledgerSelection: [],
+    adminDrawerFilter: 'none',
+    emergencyContactDraft: { name: '', title: '', mobile: '' },
+    emergencyContactEditingId: null,
+    messBrandingDraft: null,
+    regAvatarData: '',
+    profileEditDraft: null,
+    currentUserId: null,
+    authMode: 'login',
+    activeTab: 'home',
+    selectedYear: INITIAL_YEAR,
+    selectedMonth: INITIAL_MONTH,
+    mealDraft: {
+        date: getTodayStr(),
+        slots: {
+        lunch:   { rate: 50, toggles: {}, guests: {} },
+        dinner:  { rate: 50, toggles: {}, guests: {} },
+        morning: { rate: 10, toggles: {}, guests: {} }
         },
-        otherDraft: {
-            date: getTodayStr(),
-            title: '',
-            amount: ''
-        },
-        billDraft: {
-            editId: null,
-            date: getTodayStr(),
-            amount: '',
-            memberToggles: {}
-        },
-        fineDraft: {
-            date: getTodayStr(),
-            kind: 'fine',
-            amount: '',
-            memberToggles: {}
-        },
-        adminOtherSubTab: 'expense',
-        memberBillsTab: 'gas', memberMealTab: 'onoff',
-        memberCollectDate: null,
-        adminCollectDate: null, adminCollectOpen: false,
-        adminCollectSlot: 'lunch', collectSearch: '',
-        gasDraft: {
-            editId: null,
-            date: getTodayStr(),
-            gasPrice: '',
-            transportCost: '',
-            note: ''
-        },
-        bazarDraft: {
-            editId: null,
-            date: getTodayStr(),
-            userId: '',
-            userIds: []
-        },
-        adminBazarSubTab: (function(){try{return localStorage.getItem('adminBazarSubTab')||'daily'}catch(e){return 'daily'}})(),
-        dailyBazarDraft: {
-            editId: null,
-            date: getTodayStr(),
-            userId: '',
-            userIds: [],
-            budget: '',
-            spent: ''
-        },
-        foodQualityDraft: { score: 80 },
-        historyEditDraft: null,
-        historyMemberPopupDraft: null,
-        mealPdfDate: null,
-        bazarListDate: null, bazarListOpen: false, bazarEditorReturn: null,
-        mealPdfReturnTo: null,
-        bazarPickerFor: null,
-        bazarPickerSelection: [],
-        memberDetailModal: null,
-        userSearch: '',
+        extras: { lunch: 3, dinner: 3, morning: 3 }
+    },
+    otherDraft: {
+        date: getTodayStr(),
+        title: '',
+        amount: ''
+    },
+    billDraft: {
+        editId: null,
+        date: getTodayStr(),
+        amount: '',
+        memberToggles: {}
+    },
+    fineDraft: {
+        date: getTodayStr(),
+        kind: 'fine',
+        amount: '',
+        memberToggles: {}
+    },
+    adminOtherSubTab: 'expense',
+    memberBillsTab: 'gas', memberMealTab: 'onoff',
+    memberCollectDate: null,
+    adminCollectDate: null, adminCollectOpen: false,
+    adminCollectSlot: 'lunch', collectSearch: '',
+    gasDraft: {
+        editId: null,
+        date: getTodayStr(),
+        gasPrice: '',
+        transportCost: '',
+        note: ''
+    },
+    bazarDraft: {
+        editId: null,
+        date: getTodayStr(),
+        userId: '',
+        userIds: []
+    },
+    adminBazarSubTab: (function(){try{return localStorage.getItem('adminBazarSubTab')||'daily'}catch(e){return 'daily'}})(),
+    dailyBazarDraft: {
+        editId: null,
+        date: getTodayStr(),
+        userId: '',
+        userIds: [],
+        budget: '',
+        spent: ''
+    },
+    foodQualityDraft: { score: 80 },
+    historyEditDraft: null,
+    historyMemberPopupDraft: null,
+    mealPdfDate: null,
+    bazarListDate: null, bazarListOpen: false, bazarEditorReturn: null,
+    mealPdfReturnTo: null,
+    bazarPickerFor: null,
+    bazarPickerSelection: [],
+    memberDetailModal: null,
+    userSearch: '',
 
-        subAdminGrant: null,
-        panelMode: 'admin', adminViewKind: 'main',
-        blockedUsers: [],
-        deletedMembers: [], purgedTotalsByMonth: {}, purgedMealCountsByMonth: {},
-        userLicenses: [],
-        ownerMessages: [],
-        monthsIndex: [],
-        users: [],
-        meals: [],
-        bazarSchedule: [],
-        dailyBazarLogs: [],
-        otherExpenses: [],
-        otherBills: [],
-        fines: [],
-        gasPurchases: [],
-        transactions: [],
-        foodQualityVotes: [],
-        smsLogs: [],
-        mealCollections: [],
-        correctionNotices: [],
-        memberMealAccess: false,
-        mealCollectAccess: false,
-        scanMealCollectAccess: true,
-        scanMealOnOffAccess: true,
-        bazarDateAccess: true,
-        groupChatAccess: true,
-        mealCarryForward: false,
-        smsSchedule: null, smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true,balance:true,other:true,gas:true}, callAccess: false, callKinds: {due:true,bazar:true,meeting:true,fixed:true,balance:true}, subAdminSmsCallAccess: false, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093',
-        mealSheetPasswordHash: '',
-        adminPasswordHash: '',
-        adminFcmTokens: [],
-        adminRecoveryCodeHash: '',
-        linkCodes: { member: '', admin: '', sheet: '' },
-        memberMealChoices: [],
-        memberMealEditingDate: null,
-        extraMeals: []
+    subAdminGrant: null,
+    panelMode: 'admin', adminViewKind: 'main',
+    blockedUsers: [],
+    deletedMembers: [], purgedTotalsByMonth: {}, purgedMealCountsByMonth: {},
+    userLicenses: [],
+    ownerMessages: [],
+    monthsIndex: [],
+    users: [],
+    meals: [],
+    bazarSchedule: [],
+    dailyBazarLogs: [],
+    otherExpenses: [],
+    otherBills: [],
+    fines: [],
+    gasPurchases: [],
+    transactions: [],
+    foodQualityVotes: [],
+    smsLogs: [],
+    mealCollections: [],
+    correctionNotices: [],
+    memberMealAccess: false,
+    mealCollectAccess: false,
+    scanMealCollectAccess: true,
+    scanMealOnOffAccess: true,
+    bazarDateAccess: true,
+    groupChatAccess: true,
+    mealCarryForward: false,
+    smsSchedule: null, smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true,balance:true,other:true,gas:true}, callAccess: false, callKinds: {due:true,bazar:true,meeting:true,fixed:true,balance:true}, subAdminSmsCallAccess: false, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093',
+    mealSheetPasswordHash: '',
+    adminPasswordHash: '',
+    adminFcmTokens: [],
+    adminRecoveryCodeHash: '',
+    linkCodes: { member: '', admin: '', sheet: '' },
+    memberMealChoices: [],
+    memberMealEditingDate: null,
+    extraMeals: []
     };
     function getCurrentUser() {
         if (!state.currentUserId) return null;
@@ -5421,6 +5421,7 @@ getMonthsIndex().forEach(key => {
     stats.gasCount += cached.gasCount || 0;
     stats.txCount += cached.txCount || 0;
     stats.extraMain = (stats.extraMain || 0) + (cached.extraMain || 0);
+    ['voteCount','choiceCount','extraMealCount','correctionCount','mealCollectionCount'].forEach(k => { stats[k] = (stats[k] || 0) + (cached[k] || 0); });
     stats.totalEntries += cached.totalEntries || 0;
     stats.totalDeposits += cached.totalDeposits || 0;
     stats.totalCharges += cached.totalCharges || 0;
@@ -5889,8 +5890,10 @@ const totalChargesGross = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct'
 const refundTotal = txs.filter(tx => tx.type === 'refund').reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
 const totalCharges = Math.max(0, totalChargesGross - refundTotal);
 const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
-const extraMain = (arrs.foodQualityVotes || []).length + (arrs.memberMealChoices || []).length
-    + (arrs.extraMeals || []).length + (arrs.correctionNotices || []).length + (arrs.mealCollections || []).length;
+const voteCount = (arrs.foodQualityVotes || []).length, choiceCount = (arrs.memberMealChoices || []).length,
+    extraMealCount = (arrs.extraMeals || []).length, correctionCount = (arrs.correctionNotices || []).length,
+    mealCollectionCount = (arrs.mealCollections || []).length;
+const extraMain = voteCount + choiceCount + extraMealCount + correctionCount + mealCollectionCount;
 const totalEntries = (arrs.meals || []).length + (arrs.bazarSchedule || []).length
     + (arrs.dailyBazarLogs || []).length + (arrs.otherExpenses || []).length
     + (arrs.otherBills || []).length + (arrs.fines || []).length
@@ -5904,6 +5907,7 @@ return {
     fineCount: (arrs.fines || []).length,
     gasCount: (arrs.gasPurchases || []).length,
     txCount: txs.length,
+    voteCount, choiceCount, extraMealCount, correctionCount, mealCollectionCount,
     extraMain,
     totalEntries,
     totalDeposits,
@@ -10156,189 +10160,191 @@ return out;
     }
 
     let pendingResetMonths = [];
-    function seedDemoData() {
-        const y = INITIAL_YEAR;
-        const m = INITIAL_MONTH;
-        const mStr = pad2(m + 1);
-        state.messName = 'আল-রশিদ ছাত্রাবাস';
-        state.messSubtitle = 'মালোপাড়া, রাজশাহী';
-        state.messLogo = '';
-        state.memberMealAccess = false;
-        state.mealCarryForward = false;
-        state.smsAccess = false;
-        state.subAdminSmsCallAccess = false;
-        state.mealSheetPasswordHash = '';
-        state.adminPasswordHash = '';
-        state.adminRecoveryCodeHash = '';
-        state.linkCodes = { member: '', admin: '', sheet: '' };
-        state.memberMealChoices = [];
+function seedDemoData() {
+    const y = INITIAL_YEAR;
+    const m = INITIAL_MONTH;
+    const mStr = pad2(m + 1);
+    state.messName = 'আল-রশিদ ছাত্রাবাস';
+    state.messSubtitle = 'মালোপাড়া, রাজশাহী';
+    state.messLogo = '';
+    state.memberMealAccess = false;
+    state.mealCarryForward = false;
+    state.smsAccess = false;
+    state.subAdminSmsCallAccess = false;
+    state.mealSheetPasswordHash = '';
+    state.adminPasswordHash = '';
+    state.adminRecoveryCodeHash = '';
+    state.linkCodes = { member: '', admin: '', sheet: '' };
+    state.memberMealChoices = [];
+    state.fines = []; state.foodQualityVotes = []; state.mealCollections = [];
+    state.extraMeals = []; state.correctionNotices = []; state.smsLogs = [];
 
-        state.users = [
-            {
-            id: 'u_1',
-            name: 'রাহুল ইসলাম',
-            mobile: '01711111111',
-            room: 'রুম ২০১',
-            password: '1234',
-            role: 'member',
-            status: 'approved',
-            balance: 2030,
-            joinedAt: `${y}-${mStr}-01`
-            },
-            {
-            id: 'u_2',
-            name: 'তানভীর আহমেদ',
-            mobile: '01722222222',
-            room: 'রুম ২০২',
-            password: '1234',
-            role: 'member',
-            status: 'approved',
-            balance: 1490,
-            joinedAt: `${y}-${mStr}-01`,
-            isSubAdmin: true,
-            subAdminMonths: [`${y}-${mStr}`]
-            },
-            {
-            id: 'u_3',
-            name: 'সাকিব হাসান',
-            mobile: '01733333333',
-            room: 'রুম ২০৩',
-            password: '1234',
-            role: 'member',
-            status: 'approved',
-            balance: -150,
-            joinedAt: `${y}-${mStr}-01`
-            },
-            {
-            id: 'u_4',
-            name: 'মাহমুদুল হক',
-            mobile: '01744444444',
-            room: 'রুম ২০৪',
-            password: '1234',
-            role: 'member',
-            status: 'approved',
-            balance: 1090,
-            joinedAt: `${y}-${mStr}-01`
-            },
-            {
-            id: 'u_5',
-            name: 'নাঈম হোসেন (নতুন)',
-            mobile: '01755555555',
-            room: 'রুম ২০৫',
-            password: '1234',
-            role: 'member',
-            status: 'pending',
-            balance: 0,
-            joinedAt: getTodayStr()
-            },
-            {
-            id: 'u_6',
-            name: 'আরিফুল ইসলাম',
-            mobile: '01766666666',
-            room: 'রুম ২০৬',
-            password: '1234',
-            role: 'member',
-            status: 'approved',
-            balance: 750,
-            joinedAt: `${y}-${mStr}-01`
-            }
-        ];
-        const day1 = `${y}-${mStr}-01`;
-        const day2 = `${y}-${mStr}-02`;
-        state.meals = [
-            {
-            id: generateId('meal'), year: y, month: m, date: day1, slot: 'morning', rate: 10,
-            records: { u_1: true, u_2: true, u_3: false, u_4: true },
-            guestRecords: { u_1: 0, u_2: 0, u_3: 0, u_4: 0 }
-            },
-            {
-            id: generateId('meal'), year: y, month: m, date: day1, slot: 'lunch', rate: 50,
-            records: { u_1: true, u_2: true, u_3: true, u_4: true },
-            guestRecords: { u_1: 1, u_2: 0, u_3: 0, u_4: 0 }
-            },
-            {
-            id: generateId('meal'), year: y, month: m, date: day1, slot: 'dinner', rate: 50,
-            records: { u_1: false, u_2: true, u_3: true, u_4: true },
-            guestRecords: { u_1: 0, u_2: 0, u_3: 0, u_4: 0 }
-            },
-            {
-            id: generateId('meal'), year: y, month: m, date: day2, slot: 'lunch', rate: 50,
-            records: { u_1: true, u_2: false, u_3: true, u_4: true },
-            guestRecords: { u_1: 0, u_2: 0, u_3: 0, u_4: 0 }
-            },
-            {
-            id: generateId('meal'), year: y, month: m, date: day2, slot: 'dinner', rate: 50,
-            records: { u_1: true, u_2: true, u_3: true, u_4: false },
-            guestRecords: { u_1: 0, u_2: 0, u_3: 0, u_4: 0 }
-            }
-        ];
-        state.bazarSchedule = [
-            { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-03`, userId: 'u_1', note: 'সকালের কাঁচাবাজার ও মাছ' },
-            { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-07`, userId: 'u_2', note: 'চাল, ডাল ও তেল' },
-            { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-11`, userId: 'u_3', note: 'মুরগি ও সবজি' },
-            { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-15`, userId: 'u_4', note: 'সাপ্তাহিক বাজার' },
-            { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-19`, userId: 'u_1', note: 'মাছ, ডিম ও মসলা' }
-        ];
-        state.dailyBazarLogs = createDefaultDailyBazarLogs(y, m);
-        state.otherExpenses = [
-            {
-            id: generateId('oth'), year: y, month: m, date: day1,
-            title: 'ছাত্রাবাসের পানির ফিল্টার ও পরিষ্কার সামগ্রী', amount: 1200
-            }
-        ];
-        state.otherBills = [
-            {
-            id: 'gasbill-' + year + '-' + month + '-' + Date.now(), year: y, month: m, date: day1,
-            title: 'বুয়া ও Wi-Fi বিল', amount: 250,
-            memberIds: ['u_1', 'u_2', 'u_3', 'u_4']
-            }
-        ];
-        state.gasPurchases = createDefaultGasPurchases(y, m);
-        state.transactions = [
-            { id: generateId('tx'), userId: 'u_6', year: y, month: m, date: day1, type: 'deposit', amount: 1000, description: 'মাসের শুরুতে জমা' },
-            { id: generateId('tx'), userId: 'u_6', year: y, month: m, date: day1, type: 'other_bill', amount: -250, description: 'অন্যান্য বিল: বুয়া ও Wi-Fi বিল' },
-            { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'deposit', amount: 2500, description: 'মাসের শুরুতে জমা' },
-            { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day1, type: 'deposit', amount: 1900, description: 'মাসের শুরুতে জমা' },
-            { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day1, type: 'deposit', amount: 300, description: 'আংশিক জমা' },
-            { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day1, type: 'deposit', amount: 1500, description: 'মাসের শুরুতে জমা' },
-            { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'other_bill', amount: -250, description: 'অন্যান্য বিল: বুয়া ও Wi-Fi বিল' },
-            { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day1, type: 'other_bill', amount: -250, description: 'অন্যান্য বিল: বুয়া ও Wi-Fi বিল' },
-            { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day1, type: 'other_bill', amount: -250, description: 'অন্যান্য বিল: বুয়া ও Wi-Fi বিল' },
-            { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day1, type: 'other_bill', amount: -250, description: 'অন্যান্য বিল: বুয়া ও Wi-Fi বিল' },
-            { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'meal', amount: -10, description: `সকাল মিল (${formatDateBN(day1)})` },
-            { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day1, type: 'meal', amount: -10, description: `সকাল মিল (${formatDateBN(day1)})` },
-            { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day1, type: 'meal', amount: -10, description: `সকাল মিল (${formatDateBN(day1)})` },
-            { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'meal', amount: -100, description: `দুপুর মিল + ১ গেস্ট মিল (${formatDateBN(day1)})` },
-            { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'guest_fee', amount: -10, description: `গেস্ট মিল অতিরিক্ত চার্জ (দুপুর ১ জন × ৳10) — ${formatDateBN(day1)}` },
-            { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day1)})` },
-            { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day1)})` },
-            { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day1)})` },
-            { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day1)})` },
-            { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day1)})` },
-            { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day1)})` },
-            { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day2)})` },
-            { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day2)})` },
-            { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day2)})` },
-            { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day2)})` },
-            { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day2)})` },
-            { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day2)})` }
-        ];
-        syncDocumentTitle();
+    state.users = [
+        {
+        id: 'u_1',
+        name: 'রাহুল ইসলাম',
+        mobile: '01711111111',
+        room: 'রুম ২০১',
+        password: '1234',
+        role: 'member',
+        status: 'approved',
+        balance: 2030,
+        joinedAt: `${y}-${mStr}-01`
+        },
+        {
+        id: 'u_2',
+        name: 'তানভীর আহমেদ',
+        mobile: '01722222222',
+        room: 'রুম ২০২',
+        password: '1234',
+        role: 'member',
+        status: 'approved',
+        balance: 1490,
+        joinedAt: `${y}-${mStr}-01`,
+        isSubAdmin: true,
+        subAdminMonths: [`${y}-${mStr}`]
+        },
+        {
+        id: 'u_3',
+        name: 'সাকিব হাসান',
+        mobile: '01733333333',
+        room: 'রুম ২০৩',
+        password: '1234',
+        role: 'member',
+        status: 'approved',
+        balance: -150,
+        joinedAt: `${y}-${mStr}-01`
+        },
+        {
+        id: 'u_4',
+        name: 'মাহমুদুল হক',
+        mobile: '01744444444',
+        room: 'রুম ২০৪',
+        password: '1234',
+        role: 'member',
+        status: 'approved',
+        balance: 1090,
+        joinedAt: `${y}-${mStr}-01`
+        },
+        {
+        id: 'u_5',
+        name: 'নাঈম হোসেন (নতুন)',
+        mobile: '01755555555',
+        room: 'রুম ২০৫',
+        password: '1234',
+        role: 'member',
+        status: 'pending',
+        balance: 0,
+        joinedAt: getTodayStr()
+        },
+        {
+        id: 'u_6',
+        name: 'আরিফুল ইসলাম',
+        mobile: '01766666666',
+        room: 'রুম ২০৬',
+        password: '1234',
+        role: 'member',
+        status: 'approved',
+        balance: 750,
+        joinedAt: `${y}-${mStr}-01`
+        }
+    ];
+    const day1 = `${y}-${mStr}-01`;
+    const day2 = `${y}-${mStr}-02`;
+    state.meals = [
+        {
+        id: generateId('meal'), year: y, month: m, date: day1, slot: 'morning', rate: 10,
+        records: { u_1: true, u_2: true, u_3: false, u_4: true },
+        guestRecords: { u_1: 0, u_2: 0, u_3: 0, u_4: 0 }
+        },
+        {
+        id: generateId('meal'), year: y, month: m, date: day1, slot: 'lunch', rate: 50,
+        records: { u_1: true, u_2: true, u_3: true, u_4: true },
+        guestRecords: { u_1: 1, u_2: 0, u_3: 0, u_4: 0 }
+        },
+        {
+        id: generateId('meal'), year: y, month: m, date: day1, slot: 'dinner', rate: 50,
+        records: { u_1: false, u_2: true, u_3: true, u_4: true },
+        guestRecords: { u_1: 0, u_2: 0, u_3: 0, u_4: 0 }
+        },
+        {
+        id: generateId('meal'), year: y, month: m, date: day2, slot: 'lunch', rate: 50,
+        records: { u_1: true, u_2: false, u_3: true, u_4: true },
+        guestRecords: { u_1: 0, u_2: 0, u_3: 0, u_4: 0 }
+        },
+        {
+        id: generateId('meal'), year: y, month: m, date: day2, slot: 'dinner', rate: 50,
+        records: { u_1: true, u_2: true, u_3: true, u_4: false },
+        guestRecords: { u_1: 0, u_2: 0, u_3: 0, u_4: 0 }
+        }
+    ];
+    state.bazarSchedule = [
+        { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-03`, userId: 'u_1', note: 'সকালের কাঁচাবাজার ও মাছ' },
+        { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-07`, userId: 'u_2', note: 'চাল, ডাল ও তেল' },
+        { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-11`, userId: 'u_3', note: 'মুরগি ও সবজি' },
+        { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-15`, userId: 'u_4', note: 'সাপ্তাহিক বাজার' },
+        { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-19`, userId: 'u_1', note: 'মাছ, ডিম ও মসলা' }
+    ];
+    state.dailyBazarLogs = createDefaultDailyBazarLogs(y, m);
+    state.otherExpenses = [
+        {
+        id: generateId('oth'), year: y, month: m, date: day1,
+        title: 'ছাত্রাবাসের পানির ফিল্টার ও পরিষ্কার সামগ্রী', amount: 1200
+        }
+    ];
+    state.otherBills = [
+        {
+        id: 'gasbill-' + year + '-' + month + '-' + Date.now(), year: y, month: m, date: day1,
+        title: 'বুয়া ও Wi-Fi বিল', amount: 250,
+        memberIds: ['u_1', 'u_2', 'u_3', 'u_4']
+        }
+    ];
+    state.gasPurchases = createDefaultGasPurchases(y, m);
+    state.transactions = [
+        { id: generateId('tx'), userId: 'u_6', year: y, month: m, date: day1, type: 'deposit', amount: 1000, description: 'মাসের শুরুতে জমা' },
+        { id: generateId('tx'), userId: 'u_6', year: y, month: m, date: day1, type: 'other_bill', amount: -250, description: 'অন্যান্য বিল: বুয়া ও Wi-Fi বিল' },
+        { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'deposit', amount: 2500, description: 'মাসের শুরুতে জমা' },
+        { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day1, type: 'deposit', amount: 1900, description: 'মাসের শুরুতে জমা' },
+        { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day1, type: 'deposit', amount: 300, description: 'আংশিক জমা' },
+        { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day1, type: 'deposit', amount: 1500, description: 'মাসের শুরুতে জমা' },
+        { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'other_bill', amount: -250, description: 'অন্যান্য বিল: বুয়া ও Wi-Fi বিল' },
+        { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day1, type: 'other_bill', amount: -250, description: 'অন্যান্য বিল: বুয়া ও Wi-Fi বিল' },
+        { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day1, type: 'other_bill', amount: -250, description: 'অন্যান্য বিল: বুয়া ও Wi-Fi বিল' },
+        { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day1, type: 'other_bill', amount: -250, description: 'অন্যান্য বিল: বুয়া ও Wi-Fi বিল' },
+        { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'meal', amount: -10, description: `সকাল মিল (${formatDateBN(day1)})` },
+        { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day1, type: 'meal', amount: -10, description: `সকাল মিল (${formatDateBN(day1)})` },
+        { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day1, type: 'meal', amount: -10, description: `সকাল মিল (${formatDateBN(day1)})` },
+        { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'meal', amount: -100, description: `দুপুর মিল + ১ গেস্ট মিল (${formatDateBN(day1)})` },
+        { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'guest_fee', amount: -10, description: `গেস্ট মিল অতিরিক্ত চার্জ (দুপুর ১ জন × ৳10) — ${formatDateBN(day1)}` },
+        { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day1)})` },
+        { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day1)})` },
+        { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day1)})` },
+        { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day1)})` },
+        { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day1)})` },
+        { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day1, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day1)})` },
+        { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day2)})` },
+        { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day2)})` },
+        { id: generateId('tx'), userId: 'u_4', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `দুপুর মিল (${formatDateBN(day2)})` },
+        { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day2)})` },
+        { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day2)})` },
+        { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day2)})` }
+    ];
+    syncDocumentTitle();
 
-        saveData(pendingResetMonths.length > 0
-            ? { months: pendingResetMonths.concat([monthKey(y, m)]), emptyMonths: pendingResetMonths, shared: true }
-            : undefined);
-        pendingResetMonths = [];
-    }
+    saveData(pendingResetMonths.length > 0
+        ? { months: pendingResetMonths.concat([monthKey(y, m)]), emptyMonths: pendingResetMonths, shared: true }
+        : undefined);
+    pendingResetMonths = [];
+}
 
-    function askResetDemoData() {
+function askResetDemoData() {
 if (!isMainAdmin(getCurrentUser())) {
-    showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-    return;
+showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+return;
 }
 if (!state.adminPasswordHash) {
-    showToast('অ্যাডমিন প্যানেলের পাসওয়ার্ড সেট করা নেই — আগে মিল এক্সেস পেজ থেকে পাসওয়ার্ড সেট করুন, তারপর রিসেট করা যাবে।', 'error');
-    return;
+showToast('অ্যাডমিন প্যানেলের পাসওয়ার্ড সেট করা নেই — আগে মিল এক্সেস পেজ থেকে পাসওয়ার্ড সেট করুন, তারপর রিসেট করা যাবে।', 'error');
+return;
 }
 openModal(`
                 <form data-fn-submit="verifyResetDemoPassword" data-args-submit="e" class="p-6 space-y-4">
@@ -10360,179 +10366,217 @@ openModal(`
                 </form>
             `);
 }
-    function verifyResetDemoPassword(ev) {
-        if (ev && ev.preventDefault) ev.preventDefault();
-        if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        const pw = ((document.getElementById('reset-demo-password') || {}).value || '').trim();
-        if (!pw) {
-            showToast('পাসওয়ার্ড লিখুন।', 'error');
-            return;
-        }
-        if (!state.adminPasswordHash || hashAdminPassword(pw) !== state.adminPasswordHash) {
-            showToast('ভুল পাসওয়ার্ড — ডেমো ডেটা রিসেট করা হয়নি।', 'error');
-            return;
-        }
-        askResetDemoDataConfirm();
-    }
-    function askResetDemoDataConfirm() {
+function verifyResetDemoPassword(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
     if (!isMainAdmin(getCurrentUser())) {
         showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
         return;
     }
-    openConfirmModal(
-        'ডেমো ডেটা রিসেট করবেন?',
-        'এতে আপনার করা সব পরিবর্তন মুছে গিয়ে অ্যাপটি আবার শুরুর ডেমো অবস্থায় ফিরে যাবে — মেম্বারদের অ্যাকাউন্ট, সব হিসাব, ছাত্রাবাসের নাম-লোগো ও পাসওয়ার্ডসহ সবকিছু মুছে যাবে। এই কাজটি আর ফেরানো যাবে না।',
-        'আমি বুঝেছি, পরের ধাপে যান',
-        'bg-rose-600 hover:bg-rose-700',
-        () => { askResetDemoDataFinal(); }
-    );
-    }
-    function askResetDemoDataFinal() {
-    if (!isMainAdmin(getCurrentUser())) {
-        showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+    const pw = ((document.getElementById('reset-demo-password') || {}).value || '').trim();
+    if (!pw) {
+        showToast('পাসওয়ার্ড লিখুন।', 'error');
         return;
     }
-    openConfirmModal(
-        'শেষ নিশ্চিতকরণ — সত্যিই ডেমো ডেটা রিসেট করবেন?',
-        'এটি শেষ ধাপ। নিচের বাটনে চাপলেই সব ডেটা মুছে অ্যাপটি শুরুর ডেমো অবস্থায় ফিরে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না।',
-        'হ্যাঁ, রিসেট করুন',
-        'bg-rose-700 hover:bg-rose-800',
-        () => { doResetDemoData(); }
-    );
+    if (!state.adminPasswordHash || hashAdminPassword(pw) !== state.adminPasswordHash) {
+        showToast('ভুল পাসওয়ার্ড — ডেমো ডেটা রিসেট করা হয়নি।', 'error');
+        return;
     }
-    function doResetDemoData() {
-        if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-
-        pendingResetMonths = getMonthsIndex();
-        Object.keys(monthCache).forEach(k => { MONTH_FIELDS.forEach(f => { monthCache[k][f] = []; }); });
-        monthStatsCache = {};
-        persistMonthStatsCache();
-        setMonthsIndex([]);
+    askResetDemoDataConfirm();
+}
+function askResetDemoDataConfirm() {
+if (!isMainAdmin(getCurrentUser())) {
+    showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+    return;
+}
+openConfirmModal(
+    'ডেমো ডেটা রিসেট করবেন?',
+    'এতে আপনার করা সব পরিবর্তন মুছে গিয়ে অ্যাপটি আবার শুরুর ডেমো অবস্থায় ফিরে যাবে — মেম্বারদের অ্যাকাউন্ট, সব হিসাব, SMS/কল হিস্ট্রি, আলাপ চ্যাট, বাজার তালিকা, খাবার মেনু, ছাত্রাবাসের নাম-লোগো, পাসওয়ার্ড ও সব সেটিংসসহ সবকিছু মুছে যাবে। এই কাজটি আর ফেরানো যাবে না।',
+    'আমি বুঝেছি, পরের ধাপে যান',
+    'bg-rose-600 hover:bg-rose-700',
+    () => { askResetDemoDataFinal(); }
+);
+}
+function askResetDemoDataFinal() {
+if (!isMainAdmin(getCurrentUser())) {
+    showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+    return;
+}
+openConfirmModal(
+    'শেষ নিশ্চিতকরণ — সত্যিই ডেমো ডেটা রিসেট করবেন?',
+    'এটি শেষ ধাপ। নিচের বাটনে চাপলেই সব ডেটা মুছে অ্যাপটি শুরুর ডেমো অবস্থায় ফিরে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না।',
+    'হ্যাঁ, রিসেট করুন',
+    'bg-rose-700 hover:bg-rose-800',
+    () => { doResetDemoData(); }
+);
+}
+async function doResetDemoData() {
+    if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
+    if (deleteHistoryRunning) { showToast('একটি ডিলিট চলছে — শেষ হলে আবার চেষ্টা করুন।', 'error'); return; }
+    if (!window.DELEXTRA || !window.DELEXTRA.factoryExtra) { loadDelExtra(); showToast('একটু অপেক্ষা করে আবার ফ্যাক্টরি রিসেট চাপুন।', 'error'); return; }
+    deleteHistoryRunning = true;
+    try {
+        await window.DELEXTRA.check(null);
+        const mm = await window.DELEXTRA.months();
+        const months = new Set([...getMonthsIndex(), ...Object.keys(monthCache), ...(mm.keys || []), ...((window.__DXC || {}).extraMonths || [])]);
+        const all = collectAllMonthRecords();
+        MONTH_FIELDS.forEach(k => (all[k] || []).forEach(it => { if (it && it.id && typeof it.year === 'number') { months.add(monthKey(it.year, it.month)); markDeletedIds([it.id], it.year, it.month); } }));
+        (state.smsLogs || []).forEach(l => { if (l && l.id && typeof l.year === 'number') markDeletedIds([l.id], l.year, l.month); });
+        Object.keys(mm.ids || {}).forEach(key => { const [y, m] = parseMonthKey(key); markDeletedIds(mm.ids[key], y, m); });
+        await window.DELEXTRA.factoryExtra();
+        const demoKey = monthKey(INITIAL_YEAR, INITIAL_MONTH);
+        months.add(demoKey);
+        Object.assign(state, { announcement:'', announcementDraft:'', urgentAnnouncement:'', urgentAnnouncementDraft:'', meeting:null, meetingDraft:null, fixedMeal:null, fixedMealDraft:null, emergencyContacts:[], dismissedNotifications:[], blockedUsers:[], deletedMembers:[], userLicenses:[], ownerMessages:[], adminFcmTokens:[], mealCollectAccess:false, scanMealCollectAccess:true, scanMealOnOffAccess:true, bazarDateAccess:true, groupChatAccess:true, callAccess:false, smsSchedule:null, smsBalance:null, smsTotalSent:null, smsLogs:[], hiddenLedgerTxIdsByUserByMonth:{}, ledgerHiddenAllByMonth:{}, purgedTotalsByMonth:{}, purgedMealCountsByMonth:{}, ledgerSelection:[], regAvatarData:'', profileEditDraft:null, historyEditDraft:null, historyMemberPopupDraft:null });
+        state.smsKinds = {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true,balance:true,other:true,gas:true};
+        state.callKinds = {due:true,bazar:true,meeting:true,fixed:true,balance:true};
+        MONTH_FIELDS.forEach(k => { state[k] = []; });
+        callLogs = [];
+        monthCache = {}; monthStatsCache = {}; persistMonthStatsCache(); setMonthsIndex([]);
+        const gen = Date.now();
+        [...months, 'main'].forEach(k => {
+            lastKnownCleanupGenByDoc[k] = gen;
+            delete lastCloudJsonByDoc[k]; delete deferredCloudJsonByDoc[k];
+            pendingCloudJsonByDoc[k] = null; localDirtyByDoc[k] = false; pendingLocalPushByDoc[k] = false;
+            if (cloudPushTimerByDoc[k]) { clearTimeout(cloudPushTimerByDoc[k]); cloudPushTimerByDoc[k] = null; }
+            if (cloudPushRetryTimerByDoc[k]) { clearTimeout(cloudPushRetryTimerByDoc[k]); cloudPushRetryTimerByDoc[k] = null; }
+            try { localStorage.removeItem(cloudJsonKeyFor(k)); localStorage.removeItem(monthLocalKey(k)); } catch (e) {}
+        });
+        pendingResetMonths = [...months].filter(k => k !== demoKey);
         seedDemoData();
-
-        state.currentUserId = null;
-        clearSession();
-        state.authMode = 'login';
+        setMonthsIndex([demoKey]);
+        for (const key of months) {
+            const [y, m] = parseMonthKey(key);
+            let payload;
+            if (key === demoKey) payload = buildMonthPayload(y, m);
+            else { payload = { updateTime: Date.now() }; MONTH_FIELDS.forEach(k => { payload[k] = []; }); }
+            const dids = (state.deletedIdsByMonth || {})[key] || [];
+            if (dids.length) payload.deletedIds = dids.slice();
+            const v3 = cleanupV3TombstoneIds();
+            if (v3.length) payload.cleanupV3DeletedIds = v3.slice();
+            await writeDeleteMonthDoc(y, m, JSON.stringify(payload));
+        }
+        await writeDeleteSharedDoc(JSON.stringify(buildSharedPayload()));
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSharedPayload())); } catch (e) {}
+        [...months, 'main'].forEach(k => { pendingCloudJsonByDoc[k] = null; localDirtyByDoc[k] = false; pendingLocalPushByDoc[k] = false; });
+        state.currentUserId = null; clearSession(); state.authMode = 'login';
         syncMealDraftWithExisting();
         showToast('সব ডেটা রিসেট করা হয়েছে।', 'info');
         render();
-    }
+    } catch (e) {
+        console.warn('ফ্যাক্টরি রিসেট ব্যর্থ:', e);
+        showToast('ফ্যাক্টরি রিসেট সম্পূর্ণ হয়নি — আবার চেষ্টা করুন।', 'error');
+        render();
+    } finally { deleteHistoryRunning = false; }
+}
 
-    function showToast(message, type = 'success') {
-        const root = document.getElementById('toast-root');
-        if (!root) return;
-        const colors = {
-            success: 'bg-emerald-600 text-white border-emerald-500',
-            error: 'bg-rose-600 text-white border-rose-500',
-            info: 'bg-slate-800 text-white border-slate-700'
-        };
-        const toast = document.createElement('div');
-        toast.className = `pointer-events-auto animate-fade-up flex items-center justify-between gap-3 px-4 py-3 rounded-2xl shadow-lg border text-sm font-medium ${colors[type] || colors.info}`;
-        toast.innerHTML = `
+function showToast(message, type = 'success') {
+    const root = document.getElementById('toast-root');
+    if (!root) return;
+    const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-800 text-white border-slate-700'
+    };
+    const toast = document.createElement('div');
+    toast.className = `pointer-events-auto animate-fade-up flex items-center justify-between gap-3 px-4 py-3 rounded-2xl shadow-lg border text-sm font-medium ${colors[type] || colors.info}`;
+    toast.innerHTML = `
                 <span>${escapeHtml(message)}</span>
                 <button data-fn-click="removeParentEl" data-args-click="t" class="opacity-80 hover:opacity-100 p-1 shrink-0">${ICONS.x}</button>
             `;
-        root.appendChild(toast);
-        setTimeout(() => {
-            if (toast && toast.parentElement) toast.remove();
-        }, 3800);
-    }
-    let popupAutoCloseInterval = null;
-    function popupTimerHtml(s) {
-        if (s) return '<div style="color:#94A3B8;font-size:11px"><span data-popup-timer-count>৩</span> সেকেন্ড পর হোমে যাবে</div>';
-        return `<div class="flex justify-center"><span class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold" style="background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412">⏱ কিছু না করলে <span data-popup-timer-count style="color:#EA580C">১০</span> সেকেন্ডে নিজে বন্ধ হবে</span></div>`;
-    }
-    function stopPopupAutoClose() {
-        if (popupAutoCloseInterval) { clearInterval(popupAutoCloseInterval); popupAutoCloseInterval = null; }
-    }
-    function startPopupAutoClose(onClose, s) {
-        stopPopupAutoClose();
-        let left = s || 10;
-        popupAutoCloseInterval = setInterval(function () {
-            left -= 1;
-            const el = document.querySelector('[data-popup-timer-count]');
-            if (!el) { stopPopupAutoClose(); return; }
-            if (left <= 0) { stopPopupAutoClose(); onClose(); return; }
-            el.textContent = digitsToBn(String(left));
-        }, 1000);
-    }
-    function openModal(innerHtml) {
-        stopPopupAutoClose();
-        const root = document.getElementById('modal-root');
-        if (!root) return;
+    root.appendChild(toast);
+    setTimeout(() => {
+        if (toast && toast.parentElement) toast.remove();
+    }, 3800);
+}
+let popupAutoCloseInterval = null;
+function popupTimerHtml(s) {
+    if (s) return '<div style="color:#94A3B8;font-size:11px"><span data-popup-timer-count>৩</span> সেকেন্ড পর হোমে যাবে</div>';
+    return `<div class="flex justify-center"><span class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold" style="background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412">⏱ কিছু না করলে <span data-popup-timer-count style="color:#EA580C">১০</span> সেকেন্ডে নিজে বন্ধ হবে</span></div>`;
+}
+function stopPopupAutoClose() {
+    if (popupAutoCloseInterval) { clearInterval(popupAutoCloseInterval); popupAutoCloseInterval = null; }
+}
+function startPopupAutoClose(onClose, s) {
+    stopPopupAutoClose();
+    let left = s || 10;
+    popupAutoCloseInterval = setInterval(function () {
+        left -= 1;
+        const el = document.querySelector('[data-popup-timer-count]');
+        if (!el) { stopPopupAutoClose(); return; }
+        if (left <= 0) { stopPopupAutoClose(); onClose(); return; }
+        el.textContent = digitsToBn(String(left));
+    }, 1000);
+}
+function openModal(innerHtml) {
+    stopPopupAutoClose();
+    const root = document.getElementById('modal-root');
+    if (!root) return;
 
-        if (document.body && document.body.dataset) {
-            if (!('prevOverflow' in document.body.dataset)) {
-            document.body.dataset.prevOverflow = document.body.style.overflow || '';
-            }
-            document.body.style.overflow = 'hidden';
+    if (document.body && document.body.dataset) {
+        if (!('prevOverflow' in document.body.dataset)) {
+        document.body.dataset.prevOverflow = document.body.style.overflow || '';
         }
-        root.innerHTML = `
+        document.body.style.overflow = 'hidden';
+    }
+    root.innerHTML = `
                 <div class="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-200 animate-fade-up" style="max-height:90dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch">
                     ${innerHtml}
                 </div>
             `;
-        root.onclick = (e) => { if (e.target === root) closeModal(); };
-        root.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60';
-    }
+    root.onclick = (e) => { if (e.target === root) closeModal(); };
+    root.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60';
+}
 
-    function openSidePanel(innerHtml) {
-        const root = document.getElementById('modal-root');
-        if (!root) return;
+function openSidePanel(innerHtml) {
+    const root = document.getElementById('modal-root');
+    if (!root) return;
 
-        if (document.body && document.body.dataset) {
-            if (!('prevOverflow' in document.body.dataset)) {
-            document.body.dataset.prevOverflow = document.body.style.overflow || '';
-            }
-            document.body.style.overflow = 'hidden';
+    if (document.body && document.body.dataset) {
+        if (!('prevOverflow' in document.body.dataset)) {
+        document.body.dataset.prevOverflow = document.body.style.overflow || '';
         }
-        root.innerHTML = `
+        document.body.style.overflow = 'hidden';
+    }
+    root.innerHTML = `
                 <div class="ntf-panel side-menu-panel bg-white w-[78vw] max-w-md h-[82vh] mr-3 rounded-3xl shadow-2xl flex flex-col overflow-hidden" style="max-height:82dvh">
                     ${innerHtml}
                 </div>
             `;
-        root.onclick = (e) => { if (e.target === root) closeModal(); };
-        root.className = 'fixed inset-0 z-50 flex items-center justify-end bg-black/70';
-    }
-    function closeModal() {
-        stopPopupAutoClose();
-        const root = document.getElementById('modal-root');
-        if (!root) return;
-        root.className = 'fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60';
-        root.innerHTML = '';
+    root.onclick = (e) => { if (e.target === root) closeModal(); };
+    root.className = 'fixed inset-0 z-50 flex items-center justify-end bg-black/70';
+}
+function closeModal() {
+    stopPopupAutoClose();
+    const root = document.getElementById('modal-root');
+    if (!root) return;
+    root.className = 'fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60';
+    root.innerHTML = '';
 
-        if (typeof window !== 'undefined') window.__pendingConfirmAction = null;
+    if (typeof window !== 'undefined') window.__pendingConfirmAction = null;
 
-        if (document.body && document.body.dataset && ('prevOverflow' in document.body.dataset)) {
-            document.body.style.overflow = document.body.dataset.prevOverflow || '';
-            delete document.body.dataset.prevOverflow;
-        }
-        state.historyEditDraft = null;
-        state.historyMemberPopupDraft = null;
-        state.bazarPickerFor = null;
-        state.bazarPickerSelection = [];
-        state.memberDetailModal = null;
-        state.profileEditDraft = null;
-        state.subAdminGrant = null;
-        state.blockDraft = null;
-        state.licenseDraft = null;
-        state.messageDraft = null;
-        state.messBrandingDraft = null;
+    if (document.body && document.body.dataset && ('prevOverflow' in document.body.dataset)) {
+        document.body.style.overflow = document.body.dataset.prevOverflow || '';
+        delete document.body.dataset.prevOverflow;
     }
-    function appSound(kind){try{ntfInitAudio();if(!ntfCtx)return;const _play=()=>{if(kind==='delete'){const o=ntfCtx.createOscillator(),g=ntfCtx.createGain(),t=ntfCtx.currentTime;o.type='sine';o.frequency.setValueAtTime(600,t);o.frequency.exponentialRampToValueAtTime(285,t+.35);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);g.connect(ntfCtx.destination);o.start(t);o.stop(t+.36);return;}const notes=kind==='pending'?[880,880,1318.5]:[660,990];notes.forEach((f,i)=>{const o=ntfCtx.createOscillator(),g=ntfCtx.createGain(),t=ntfCtx.currentTime+i*.12;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(ntfCtx.destination);o.start(t);o.stop(t+.26);});};if(ntfCtx.state==='suspended'){ntfCtx.resume().then(_play).catch(()=>{});}else _play();if(navigator.vibrate)navigator.vibrate(kind==='delete'?60:30);}catch(e){}}
-    function openConfirmModal(title, description, confirmLabel, confirmClass, onConfirmCallback) {
-        window.__pendingConfirmKind=/(ডিলিট|মুছুন|বাতিল|রিমুভ)/.test(confirmLabel||'')?'delete':'confirm';
-        window.__pendingConfirmAction = () => {
-            closeModal();
-            onConfirmCallback();
-        };
-        openModal(`
+    state.historyEditDraft = null;
+    state.historyMemberPopupDraft = null;
+    state.bazarPickerFor = null;
+    state.bazarPickerSelection = [];
+    state.memberDetailModal = null;
+    state.profileEditDraft = null;
+    state.subAdminGrant = null;
+    state.blockDraft = null;
+    state.licenseDraft = null;
+    state.messageDraft = null;
+    state.messBrandingDraft = null;
+}
+function appSound(kind){try{ntfInitAudio();if(!ntfCtx)return;const _play=()=>{if(kind==='delete'){const o=ntfCtx.createOscillator(),g=ntfCtx.createGain(),t=ntfCtx.currentTime;o.type='sine';o.frequency.setValueAtTime(600,t);o.frequency.exponentialRampToValueAtTime(285,t+.35);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);g.connect(ntfCtx.destination);o.start(t);o.stop(t+.36);return;}const notes=kind==='pending'?[880,880,1318.5]:[660,990];notes.forEach((f,i)=>{const o=ntfCtx.createOscillator(),g=ntfCtx.createGain(),t=ntfCtx.currentTime+i*.12;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(ntfCtx.destination);o.start(t);o.stop(t+.26);});};if(ntfCtx.state==='suspended'){ntfCtx.resume().then(_play).catch(()=>{});}else _play();if(navigator.vibrate)navigator.vibrate(kind==='delete'?60:30);}catch(e){}}
+function openConfirmModal(title, description, confirmLabel, confirmClass, onConfirmCallback) {
+    window.__pendingConfirmKind=/(ডিলিট|মুছুন|বাতিল|রিমুভ)/.test(confirmLabel||'')?'delete':'confirm';
+    window.__pendingConfirmAction = () => {
+        closeModal();
+        onConfirmCallback();
+    };
+    openModal(`
                 <div class="p-6 space-y-4">
                     <div class="flex items-start justify-between gap-3">
                         <h3 class="text-lg font-bold text-slate-900">${escapeHtml(title)}</h3>
@@ -10547,189 +10591,189 @@ openModal(`
                     </div>
                 </div>
             `);
-    }
-    function appConfirmDelete(msg,cb){openConfirmModal('ডিলিট করবেন?',msg,'ডিলিট করুন','bg-rose-600 hover:bg-rose-700',cb);}
+}
+function appConfirmDelete(msg,cb){openConfirmModal('ডিলিট করবেন?',msg,'ডিলিট করুন','bg-rose-600 hover:bg-rose-700',cb);}
 
-    function switchAuthMode(mode) {
-        if (isAdminEntry() && mode === 'register') return;
-        state.authMode = mode;
-        render();
-    }
+function switchAuthMode(mode) {
+    if (isAdminEntry() && mode === 'register') return;
+    state.authMode = mode;
+    render();
+}
 
-    let fcmTokenSaving = false;
-    function saveFcmTokenForCurrentUser(token) {
-        try {
-            const t = typeof token === 'string' ? token.trim() : '';
-            if (!t || fcmTokenSaving) return false;
-            const me = getCurrentUser();
-            if (!me || (me.status && me.status !== 'approved') || isAccessBlocked(me)) return false;
-            const cur = normalizeFcmTokens(me.fcmTokens);
-            const admCur = normalizeFcmTokens(state.adminFcmTokens);
-            const admAdd = isAdminEntry() && (isOriginalMainAdmin(me) || isMasterAdmin(me)) && admCur.indexOf(t) === -1;
-            if (cur.indexOf(t) !== -1 && !admAdd) return false;
-            if (cur.indexOf(t) === -1) me.fcmTokens = cur.concat([t]).slice(-5);
-            if (admAdd) state.adminFcmTokens = admCur.concat([t]).slice(-5);
-            fcmTokenSaving = true;
-            try { saveData(); } finally { fcmTokenSaving = false; }
-            return true;
-        } catch (e) { return false; }
-    }
-    function pollMessAppFcmToken() {
-        try {
-            const bridge = window.MessAppBridge;
-            if (!bridge || typeof bridge.getFcmToken !== 'function') return;
-            const result = bridge.getFcmToken();
-            if (result && typeof result.then === 'function') {
-            result.then(t => saveFcmTokenForCurrentUser(t)).catch(() => {});
-            } else {
-            saveFcmTokenForCurrentUser(result);
-            }
-        } catch (e) {   }
-    }
-    window.onMessAppFcmToken = function (token) { saveFcmTokenForCurrentUser(token); };
-    function handleLogin(event) {
-        event.preventDefault();
-        const mobile = (document.getElementById('login-mobile')?.value || '').trim();
-        const password = (document.getElementById('login-password')?.value || '').trim();
-        if (!mobile || !password) {
-            showToast('মোবাইল নাম্বার এবং পাসওয়ার্ড দিন।', 'error');
-            return;
-        }
-        const user = state.users.find(u => isSameMobile(u.mobile, mobile) && u.password === password);
-        if (!user) {
-            showToast('ভুল মোবাইল নাম্বার অথবা পাসওয়ার্ড!', 'error');
-            return;
-        }
-        if (user.status === 'pending') {
-
-            saveMyRequest(user);
-            showToast('আপনার রেজিস্ট্রেশন এখনো অ্যাডমিন অ্যাপ্রুভ করেননি। নিচে আপনার আবেদনটি পেন্ডিং অবস্থায় দেখা যাচ্ছে — অনুগ্রহ করে অপেক্ষা করুন।', 'info');
-            render();
-            return;
-        }
-        if (user.status === 'deleted') {
-            showToast('আপনার আইডি বন্ধ করা হয়েছে। মেইন অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error');
-            render();
-            return;
-        }
-        if (user.status === 'rejected') {
-            saveMyRequest(user);
-            showToast('আপনার রেজিস্ট্রেশন বাতিল করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error');
-            render();
-            return;
-        }
-        if (isUserBlocked(user)) {
-            showToast('আপনার আইডি ব্লক করা হয়েছে। আনব্লক করতে মেইন অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error');
-            render();
-            return;
-        }
-
-        if (isMemberEntry() && isMainAdmin(user)) {
-            showToast('এটি মেম্বারদের লিংক — মেইন অ্যাডমিন এই লিংক দিয়ে ঢুকতে পারবেন না। অ্যাডমিন প্যানেলের জন্য অ্যাডমিন লিংকটি ব্যবহার করুন।', 'error');
-            return;
-        }
-        if (isAdminEntry() && !hasAdminAccess(user)) {
-            showToast('এটি অ্যাডমিন প্যানেলের লিংক — সাধারণ মেম্বার এই লিংক দিয়ে ঢুকতে পারবেন না। মেম্বারদের জন্য মেম্বার লিংকটি ব্যবহার করুন।', 'error');
-            return;
-        }
-        loginUser(user);
-    }
-    function loginUser(user, options) {
-        const opts = options || {};
-        state.currentUserId = user.id;
-        bumpPerfDataVersion();
-
-        const blockedNow = isAccessBlocked(user);
-        if (!blockedNow) pollMessAppFcmToken();
-
-        saveSession(user);
-
-        if (user.approvedAt && user.approvedNoticeSeen !== true) {
-            user.approvedNoticeSeen = true;
-            saveData();
-        }
-
-        const myReqSaved = readMyRequest();
-        if (!myReqSaved || myReqSaved.userId === user.id) clearMyRequest();
-
-        if (isMainAdmin(user) && !isMemberEntry() && !blockedNow) {
-            const pendingCountNow = getPendingMembers().length;
-            if (pendingCountNow > 0) {
-            setTimeout(() => { appSound('pending'); showToast(`নোটিফিকেশন: ${pendingCountNow} জন নতুন মেম্বারের রেজিস্ট্রেশন আবেদন অ্যাপ্রুভের অপেক্ষায় আছে — হোম পেজে ও মেম্বার ট্যাবে অ্যাপ্রুভ/বাতিল করতে পারবেন।`, 'info'); }, 700);
-            }
-        }
-
-        state.panelMode = isMemberEntry() ? 'member' : 'admin';
-
-        let freshLaunch = false;
-        if (opts.silent) {
-            freshLaunch = !isSheetEntry() && consumeFreshLaunch();
-            if (freshLaunch) {
-            if (isMasterAdmin(user) || isSubAdminActive(user)) state.panelMode = 'member';
-            } else {
-            restorePanelMode();
-            }
+let fcmTokenSaving = false;
+function saveFcmTokenForCurrentUser(token) {
+    try {
+        const t = typeof token === 'string' ? token.trim() : '';
+        if (!t || fcmTokenSaving) return false;
+        const me = getCurrentUser();
+        if (!me || (me.status && me.status !== 'approved') || isAccessBlocked(me)) return false;
+        const cur = normalizeFcmTokens(me.fcmTokens);
+        const admCur = normalizeFcmTokens(state.adminFcmTokens);
+        const admAdd = isAdminEntry() && (isOriginalMainAdmin(me) || isMasterAdmin(me)) && admCur.indexOf(t) === -1;
+        if (cur.indexOf(t) !== -1 && !admAdd) return false;
+        if (cur.indexOf(t) === -1) me.fcmTokens = cur.concat([t]).slice(-5);
+        if (admAdd) state.adminFcmTokens = admCur.concat([t]).slice(-5);
+        fcmTokenSaving = true;
+        try { saveData(); } finally { fcmTokenSaving = false; }
+        return true;
+    } catch (e) { return false; }
+}
+function pollMessAppFcmToken() {
+    try {
+        const bridge = window.MessAppBridge;
+        if (!bridge || typeof bridge.getFcmToken !== 'function') return;
+        const result = bridge.getFcmToken();
+        if (result && typeof result.then === 'function') {
+        result.then(t => saveFcmTokenForCurrentUser(t)).catch(() => {});
         } else {
-            markSessionAlive();
+        saveFcmTokenForCurrentUser(result);
         }
-        savePanelMode();
-        state.activeTab = 'home';
-        if (opts.silent && !freshLaunch) restoreSavedTab(user);
-        if (freshLaunch) saveSavedTab();
-        syncMealDraftWithExisting();
-        applySubAdminLandingMonth(user);
-        const approved = getApprovedMembers();
-
-        if (!state.dailyBazarDraft.userId && approved.length > 0) {
-            applyDailyBazarAutoWho();
-        }
-        if (!opts.silent && !blockedNow) {
-            showToast(`স্বাগতম, ${user.name}!`, 'success');
-        }
-        if (!opts.skipRender) render();
-        maybeRunDataCleanup();
-        maybeRunDataCleanupV2();
-        maybeRunDataCleanupV3();
+    } catch (e) {   }
+}
+window.onMessAppFcmToken = function (token) { saveFcmTokenForCurrentUser(token); };
+function handleLogin(event) {
+    event.preventDefault();
+    const mobile = (document.getElementById('login-mobile')?.value || '').trim();
+    const password = (document.getElementById('login-password')?.value || '').trim();
+    if (!mobile || !password) {
+        showToast('মোবাইল নাম্বার এবং পাসওয়ার্ড দিন।', 'error');
+        return;
     }
-    function hasMainAdminAccount() {
-        return state.users.some(u => u.role === 'admin');
+    const user = state.users.find(u => isSameMobile(u.mobile, mobile) && u.password === password);
+    if (!user) {
+        showToast('ভুল মোবাইল নাম্বার অথবা পাসওয়ার্ড!', 'error');
+        return;
     }
-    function getMainAdminAccount() {
-        return state.users.find(u => u.role === 'admin') || null;
+    if (user.status === 'pending') {
+
+        saveMyRequest(user);
+        showToast('আপনার রেজিস্ট্রেশন এখনো অ্যাডমিন অ্যাপ্রুভ করেননি। নিচে আপনার আবেদনটি পেন্ডিং অবস্থায় দেখা যাচ্ছে — অনুগ্রহ করে অপেক্ষা করুন।', 'info');
+        render();
+        return;
+    }
+    if (user.status === 'deleted') {
+        showToast('আপনার আইডি বন্ধ করা হয়েছে। মেইন অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error');
+        render();
+        return;
+    }
+    if (user.status === 'rejected') {
+        saveMyRequest(user);
+        showToast('আপনার রেজিস্ট্রেশন বাতিল করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error');
+        render();
+        return;
+    }
+    if (isUserBlocked(user)) {
+        showToast('আপনার আইডি ব্লক করা হয়েছে। আনব্লক করতে মেইন অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error');
+        render();
+        return;
     }
 
-    function tryAdminLinkAutoEnter() {
-        if (!isAdminEntry() || state.currentUserId) return false;
-        let admin = getMainAdminAccount();
-        if (!admin && cloudReady) {
-            admin = {
-            id: generateId('admin'),
-            name: 'মেইন অ্যাডমিন',
-            mobile: '',
-            room: 'অফিস',
-            password: generateId('pw'),
-            avatar: '',
-            role: 'admin',
-            status: 'approved',
-            balance: 0,
-            joinedAt: getTodayStr()
-            };
-            state.users.unshift(admin);
-            saveData();
-        }
-        if (!admin) return false;
+    if (isMemberEntry() && isMainAdmin(user)) {
+        showToast('এটি মেম্বারদের লিংক — মেইন অ্যাডমিন এই লিংক দিয়ে ঢুকতে পারবেন না। অ্যাডমিন প্যানেলের জন্য অ্যাডমিন লিংকটি ব্যবহার করুন।', 'error');
+        return;
+    }
+    if (isAdminEntry() && !hasAdminAccess(user)) {
+        showToast('এটি অ্যাডমিন প্যানেলের লিংক — সাধারণ মেম্বার এই লিংক দিয়ে ঢুকতে পারবেন না। মেম্বারদের জন্য মেম্বার লিংকটি ব্যবহার করুন।', 'error');
+        return;
+    }
+    loginUser(user);
+}
+function loginUser(user, options) {
+    const opts = options || {};
+    state.currentUserId = user.id;
+    bumpPerfDataVersion();
 
-        const blockedAdmin = getBlockedMainAdminRecord();
-        if (blockedAdmin) {
-            state.currentUserId = blockedAdmin.id;
-            return true;
+    const blockedNow = isAccessBlocked(user);
+    if (!blockedNow) pollMessAppFcmToken();
+
+    saveSession(user);
+
+    if (user.approvedAt && user.approvedNoticeSeen !== true) {
+        user.approvedNoticeSeen = true;
+        saveData();
+    }
+
+    const myReqSaved = readMyRequest();
+    if (!myReqSaved || myReqSaved.userId === user.id) clearMyRequest();
+
+    if (isMainAdmin(user) && !isMemberEntry() && !blockedNow) {
+        const pendingCountNow = getPendingMembers().length;
+        if (pendingCountNow > 0) {
+        setTimeout(() => { appSound('pending'); showToast(`নোটিফিকেশন: ${pendingCountNow} জন নতুন মেম্বারের রেজিস্ট্রেশন আবেদন অ্যাপ্রুভের অপেক্ষায় আছে — হোম পেজে ও মেম্বার ট্যাবে অ্যাপ্রুভ/বাতিল করতে পারবেন।`, 'info'); }, 700);
         }
-        loginUser(admin, { silent: true, skipRender: true });
+    }
+
+    state.panelMode = isMemberEntry() ? 'member' : 'admin';
+
+    let freshLaunch = false;
+    if (opts.silent) {
+        freshLaunch = !isSheetEntry() && consumeFreshLaunch();
+        if (freshLaunch) {
+        if (isMasterAdmin(user) || isSubAdminActive(user)) state.panelMode = 'member';
+        } else {
+        restorePanelMode();
+        }
+    } else {
+        markSessionAlive();
+    }
+    savePanelMode();
+    state.activeTab = 'home';
+    if (opts.silent && !freshLaunch) restoreSavedTab(user);
+    if (freshLaunch) saveSavedTab();
+    syncMealDraftWithExisting();
+    applySubAdminLandingMonth(user);
+    const approved = getApprovedMembers();
+
+    if (!state.dailyBazarDraft.userId && approved.length > 0) {
+        applyDailyBazarAutoWho();
+    }
+    if (!opts.silent && !blockedNow) {
+        showToast(`স্বাগতম, ${user.name}!`, 'success');
+    }
+    if (!opts.skipRender) render();
+    maybeRunDataCleanup();
+    maybeRunDataCleanupV2();
+    maybeRunDataCleanupV3();
+}
+function hasMainAdminAccount() {
+    return state.users.some(u => u.role === 'admin');
+}
+function getMainAdminAccount() {
+    return state.users.find(u => u.role === 'admin') || null;
+}
+
+function tryAdminLinkAutoEnter() {
+    if (!isAdminEntry() || state.currentUserId) return false;
+    let admin = getMainAdminAccount();
+    if (!admin && cloudReady) {
+        admin = {
+        id: generateId('admin'),
+        name: 'মেইন অ্যাডমিন',
+        mobile: '',
+        room: 'অফিস',
+        password: generateId('pw'),
+        avatar: '',
+        role: 'admin',
+        status: 'approved',
+        balance: 0,
+        joinedAt: getTodayStr()
+        };
+        state.users.unshift(admin);
+        saveData();
+    }
+    if (!admin) return false;
+
+    const blockedAdmin = getBlockedMainAdminRecord();
+    if (blockedAdmin) {
+        state.currentUserId = blockedAdmin.id;
         return true;
     }
+    loginUser(admin, { silent: true, skipRender: true });
+    return true;
+}
 
-    function renderAdminEntryLoading() {
-        return `
+function renderAdminEntryLoading() {
+    return `
                 <div class="min-h-screen flex flex-col items-center justify-center p-4 auth-premium-bg">
                     <div class="w-full max-w-md space-y-5 animate-fade-up">
                         <div class="text-center space-y-2">
@@ -10757,150 +10801,150 @@ openModal(`
                     </div>
                 </div>
             `;
+}
+
+function handleAdminSetup(event) {
+    event.preventDefault();
+    if (isMemberEntry()) {
+        showToast('মেম্বার লিংক থেকে অ্যাডমিন অ্যাকাউন্ট তৈরি করা যায় না।', 'error');
+        return;
+    }
+    if (hasMainAdminAccount()) {
+        showToast('ইতিমধ্যে একটি মেইন অ্যাডমিন অ্যাকাউন্ট আছে — সেই নাম্বার-পাসওয়ার্ড দিয়ে লগইন করুন।', 'error');
+        return;
+    }
+    const name = (document.getElementById('setup-name')?.value || '').trim();
+    const mobile = (document.getElementById('setup-mobile')?.value || '').trim();
+    const room = (document.getElementById('setup-room')?.value || '').trim();
+    const password = (document.getElementById('setup-password')?.value || '').trim();
+    if (!name || !mobile || !password) {
+        showToast('নাম, মোবাইল নাম্বার এবং পাসওয়ার্ড দেওয়া বাধ্যতামূলক।', 'error');
+        return;
+    }
+    if (mobile.length < 6) {
+        showToast('সঠিক মোবাইল নাম্বার লিখুন।', 'error');
+        return;
+    }
+    if (password.length < 4) {
+        showToast('পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।', 'error');
+        return;
+    }
+    const exists = findDuplicateMobileUser(mobile);
+    if (exists) {
+        showToast('এই মোবাইল নাম্বার দিয়ে আগেই একটি অ্যাকাউন্ট আছে — অন্য নাম্বার দিন অথবা লগইন করুন।', 'error');
+        return;
+    }
+    const admin = {
+        id: generateId('admin'),
+        name,
+        mobile: normalizeMobile(mobile) || mobile,
+        room: room || 'অফিস',
+        password,
+        avatar: '',
+        role: 'admin',
+        status: 'approved',
+        balance: 0,
+        joinedAt: getTodayStr()
+    };
+    state.users.unshift(admin);
+    saveData();
+    showToast('মেইন অ্যাডমিন অ্যাকাউন্ট তৈরি হয়েছে! এই নাম্বার-পাসওয়ার্ড দিয়েই এখন থেকে অ্যাডমিন লগইন হবে।', 'success');
+    loginUser(admin);
+}
+function handleRegister(event) {
+    event.preventDefault();
+    if (isAdminEntry()) {
+        showToast('অ্যাডমিন লিংকে নতুন রেজিস্ট্রেশন করা যায় না — মেম্বার রেজিস্ট্রেশনের জন্য মেম্বার লিংকটি ব্যবহার করুন।', 'error');
+        return;
+    }
+    const name = (document.getElementById('reg-name')?.value || '').trim();
+    const mobile = (document.getElementById('reg-mobile')?.value || '').trim();
+    const room = (document.getElementById('reg-room')?.value || '').trim();
+    const password = (document.getElementById('reg-password')?.value || '').trim();
+    if (!name || !mobile || !room || !password) {
+        showToast('সবগুলো ঘর (নাম, মোবাইল, রুম নাম্বার, পাসওয়ার্ড) পূরণ করা বাধ্যতামূলক।', 'error');
+        return;
+    }
+    const canonicalMobile = normalizeMobile(mobile) || mobile;
+    if (canonicalMobile.length < 6) {
+        showToast('সঠিক মোবাইল নাম্বার লিখুন।', 'error');
+        return;
     }
 
-    function handleAdminSetup(event) {
-        event.preventDefault();
-        if (isMemberEntry()) {
-            showToast('মেম্বার লিংক থেকে অ্যাডমিন অ্যাকাউন্ট তৈরি করা যায় না।', 'error');
-            return;
-        }
-        if (hasMainAdminAccount()) {
-            showToast('ইতিমধ্যে একটি মেইন অ্যাডমিন অ্যাকাউন্ট আছে — সেই নাম্বার-পাসওয়ার্ড দিয়ে লগইন করুন।', 'error');
-            return;
-        }
-        const name = (document.getElementById('setup-name')?.value || '').trim();
-        const mobile = (document.getElementById('setup-mobile')?.value || '').trim();
-        const room = (document.getElementById('setup-room')?.value || '').trim();
-        const password = (document.getElementById('setup-password')?.value || '').trim();
-        if (!name || !mobile || !password) {
-            showToast('নাম, মোবাইল নাম্বার এবং পাসওয়ার্ড দেওয়া বাধ্যতামূলক।', 'error');
-            return;
-        }
-        if (mobile.length < 6) {
-            showToast('সঠিক মোবাইল নাম্বার লিখুন।', 'error');
-            return;
-        }
-        if (password.length < 4) {
-            showToast('পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।', 'error');
-            return;
-        }
-        const exists = findDuplicateMobileUser(mobile);
-        if (exists) {
-            showToast('এই মোবাইল নাম্বার দিয়ে আগেই একটি অ্যাকাউন্ট আছে — অন্য নাম্বার দিন অথবা লগইন করুন।', 'error');
-            return;
-        }
-        const admin = {
-            id: generateId('admin'),
-            name,
-            mobile: normalizeMobile(mobile) || mobile,
-            room: room || 'অফিস',
-            password,
-            avatar: '',
-            role: 'admin',
-            status: 'approved',
-            balance: 0,
-            joinedAt: getTodayStr()
-        };
-        state.users.unshift(admin);
-        saveData();
-        showToast('মেইন অ্যাডমিন অ্যাকাউন্ট তৈরি হয়েছে! এই নাম্বার-পাসওয়ার্ড দিয়েই এখন থেকে অ্যাডমিন লগইন হবে।', 'success');
-        loginUser(admin);
+    const replacedApplications = findReplaceableMobileUsers(canonicalMobile);
+    if (replacedApplications.length > 0) {
+        const replacedIds = replacedApplications.map(u => u.id);
+        state.users = state.users.filter(u => replacedIds.indexOf(u.id) === -1);
     }
-    function handleRegister(event) {
-        event.preventDefault();
-        if (isAdminEntry()) {
-            showToast('অ্যাডমিন লিংকে নতুন রেজিস্ট্রেশন করা যায় না — মেম্বার রেজিস্ট্রেশনের জন্য মেম্বার লিংকটি ব্যবহার করুন।', 'error');
-            return;
-        }
-        const name = (document.getElementById('reg-name')?.value || '').trim();
-        const mobile = (document.getElementById('reg-mobile')?.value || '').trim();
-        const room = (document.getElementById('reg-room')?.value || '').trim();
-        const password = (document.getElementById('reg-password')?.value || '').trim();
-        if (!name || !mobile || !room || !password) {
-            showToast('সবগুলো ঘর (নাম, মোবাইল, রুম নাম্বার, পাসওয়ার্ড) পূরণ করা বাধ্যতামূলক।', 'error');
-            return;
-        }
-        const canonicalMobile = normalizeMobile(mobile) || mobile;
-        if (canonicalMobile.length < 6) {
-            showToast('সঠিক মোবাইল নাম্বার লিখুন।', 'error');
-            return;
-        }
+    const newMember = {
+        id: generateId('u'),
+        name,
+        mobile: canonicalMobile,
+        room,
+        password,
+        avatar: state.regAvatarData || '',
+        role: 'member',
+        status: 'pending',
+        balance: 0,
+        joinedAt: getTodayStr(),
+        joinedAtTs: Date.now()
+    };
+    state.users.unshift(newMember);
+    state.regAvatarData = '';
+    saveData();
 
-        const replacedApplications = findReplaceableMobileUsers(canonicalMobile);
-        if (replacedApplications.length > 0) {
-            const replacedIds = replacedApplications.map(u => u.id);
-            state.users = state.users.filter(u => replacedIds.indexOf(u.id) === -1);
-        }
-        const newMember = {
-            id: generateId('u'),
-            name,
-            mobile: canonicalMobile,
-            room,
-            password,
-            avatar: state.regAvatarData || '',
-            role: 'member',
-            status: 'pending',
-            balance: 0,
-            joinedAt: getTodayStr(),
-            joinedAtTs: Date.now()
-        };
-        state.users.unshift(newMember);
-        state.regAvatarData = '';
-        saveData();
-
-        saveMyRequest(newMember);
-        state.authMode = 'login';
-        if (replacedApplications.length > 0) {
-            showToast('রেজিস্ট্রেশন সম্পন্ন! এই নাম্বারে আগের আবেদনটির জায়গায় নতুন আবেদনটি পেন্ডিং হিসেবে জমা হয়েছে — অ্যাডমিনের কাছে নোটিফিকেশন গেছে। এখন লগইন পেজের উপরে সবুজ বক্সে আপনার পেন্ডিং আবেদনটি দেখা যাচ্ছে; অ্যাপ্রুভ হলেই লগইন করতে পারবেন।', 'success');
-        } else {
-            showToast('রেজিস্ট্রেশন সম্পন্ন! অ্যাডমিনের কাছে নোটিফিকেশন গেছে — এখন লগইন পেজের উপরে সবুজ বক্সে আপনার পেন্ডিং আবেদনটি দেখা যাচ্ছে। মেইন অ্যাডমিন অ্যাপ্রুভ না করা পর্যন্ত এটি থাকবে; অ্যাপ্রুভ হলেই লগইন করতে পারবেন।', 'success');
-        }
-        render();
+    saveMyRequest(newMember);
+    state.authMode = 'login';
+    if (replacedApplications.length > 0) {
+        showToast('রেজিস্ট্রেশন সম্পন্ন! এই নাম্বারে আগের আবেদনটির জায়গায় নতুন আবেদনটি পেন্ডিং হিসেবে জমা হয়েছে — অ্যাডমিনের কাছে নোটিফিকেশন গেছে। এখন লগইন পেজের উপরে সবুজ বক্সে আপনার পেন্ডিং আবেদনটি দেখা যাচ্ছে; অ্যাপ্রুভ হলেই লগইন করতে পারবেন।', 'success');
+    } else {
+        showToast('রেজিস্ট্রেশন সম্পন্ন! অ্যাডমিনের কাছে নোটিফিকেশন গেছে — এখন লগইন পেজের উপরে সবুজ বক্সে আপনার পেন্ডিং আবেদনটি দেখা যাচ্ছে। মেইন অ্যাডমিন অ্যাপ্রুভ না করা পর্যন্ত এটি থাকবে; অ্যাপ্রুভ হলেই লগইন করতে পারবেন।', 'success');
     }
-    function onRegAvatarChange(input) {
-        const file = input.files && input.files[0];
-        if (!file) return;
-        compressImageFile(file, (dataUrl) => {
-            state.regAvatarData = dataUrl;
-            const preview = document.getElementById('reg-avatar-preview');
-            if (preview) {
-            preview.innerHTML = `<img src="${dataUrl}" alt="প্রিভিউ" class="w-full h-full object-cover">`;
-            }
-            showToast('প্রোফাইল ছবি সিলেক্ট হয়েছে।', 'success');
-        });
-    }
-    function clearRegAvatar() {
-        state.regAvatarData = '';
+    render();
+}
+function onRegAvatarChange(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    compressImageFile(file, (dataUrl) => {
+        state.regAvatarData = dataUrl;
         const preview = document.getElementById('reg-avatar-preview');
         if (preview) {
-            preview.innerHTML = `<span class="text-slate-400">${ICONS.camera}</span>`;
+        preview.innerHTML = `<img src="${dataUrl}" alt="প্রিভিউ" class="w-full h-full object-cover">`;
         }
-        const inp = document.getElementById('reg-avatar-input');
-        if (inp) inp.value = '';
+        showToast('প্রোফাইল ছবি সিলেক্ট হয়েছে।', 'success');
+    });
+}
+function clearRegAvatar() {
+    state.regAvatarData = '';
+    const preview = document.getElementById('reg-avatar-preview');
+    if (preview) {
+        preview.innerHTML = `<span class="text-slate-400">${ICONS.camera}</span>`;
     }
+    const inp = document.getElementById('reg-avatar-input');
+    if (inp) inp.value = '';
+}
 
-    function openEditMessNameModal(part) {
-        if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, ছাত্রাবাসের নাম ও লোগো পরিবর্তনের অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        state.messBrandingDraft = {
-            name: state.messName || '',
-            subtitle: state.messSubtitle || '',
-            logo: state.messLogo || '',
-            part: ['logo', 'name', 'subtitle'].includes(part) ? part : ''
-        };
-        openModal(buildEditMessModalHtml());
+function openEditMessNameModal(part) {
+    if (!isMainAdmin(getCurrentUser())) {
+        showToast('দুঃখিত, ছাত্রাবাসের নাম ও লোগো পরিবর্তনের অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+        return;
     }
-    function setMessBrandingField(field, value) {
-        if (!state.messBrandingDraft) return;
-        state.messBrandingDraft[field] = value;
-    }
-    function buildEditMessModalHtml() {
-        const draft = state.messBrandingDraft;
-        if (!draft) return '';
-        return `
+    state.messBrandingDraft = {
+        name: state.messName || '',
+        subtitle: state.messSubtitle || '',
+        logo: state.messLogo || '',
+        part: ['logo', 'name', 'subtitle'].includes(part) ? part : ''
+    };
+    openModal(buildEditMessModalHtml());
+}
+function setMessBrandingField(field, value) {
+    if (!state.messBrandingDraft) return;
+    state.messBrandingDraft[field] = value;
+}
+function buildEditMessModalHtml() {
+    const draft = state.messBrandingDraft;
+    if (!draft) return '';
+    return `
                 <form data-fn-submit="saveMessName" data-args-submit="e" class="p-6 space-y-4">
                     <div class="flex items-start justify-between gap-3">
                         <div>
@@ -10911,115 +10955,115 @@ openModal(`
                     </div>
 
                     ${(!draft.part || draft.part === 'logo') ? `
-                    <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div class="w-20 h-20 rounded-3xl overflow-hidden border-4 border-white shadow bg-emerald-600 flex items-center justify-center shrink-0">
-                            ${draft.logo
-                ? `<img src="${draft.logo}" alt="ছাত্রাবাসের লোগো" class="w-full h-full object-contain bg-white">`
-                : `<span class="text-white">${ICONS.building}</span>`
-    }
-                        </div>
-                        <div class="flex-1 text-center sm:text-left space-y-2">
-                            <div class="text-xs font-bold text-slate-700">ছাত্রাবাসের লোগো</div>
-                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">
-                                    ${ICONS.camera}
-                                    <span>${draft.logo ? 'লোগো বদলান' : 'লোগো আপলোড করুন'}</span>
-                                    <input type="file" accept="image/*" class="hidden" data-fn-change="onMessLogoChange" data-args-change="t">
-                                </label>
-                                ${draft.logo ? `
+                <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="w-20 h-20 rounded-3xl overflow-hidden border-4 border-white shadow bg-emerald-600 flex items-center justify-center shrink-0">
+                        ${draft.logo
+            ? `<img src="${draft.logo}" alt="ছাত্রাবাসের লোগো" class="w-full h-full object-contain bg-white">`
+            : `<span class="text-white">${ICONS.building}</span>`
+}
+                    </div>
+                    <div class="flex-1 text-center sm:text-left space-y-2">
+                        <div class="text-xs font-bold text-slate-700">ছাত্রাবাসের লোগো</div>
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">
+                                ${ICONS.camera}
+                                <span>${draft.logo ? 'লোগো বদলান' : 'লোগো আপলোড করুন'}</span>
+                                <input type="file" accept="image/*" class="hidden" data-fn-change="onMessLogoChange" data-args-change="t">
+                            </label>
+                            ${draft.logo ? `
                                     <button type="button" data-fn-click="clearMessLogo"
                                         class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
                                         লোগো মুছুন
                                     </button>
                                 ` : ''}
-                            </div>
-                            <p class="text-[11px] text-slate-500">JPG বা PNG ছবি দিন — ছবিটি ছোট করে সেভ হবে, অনুপাত ঠিক থাকবে।</p>
                         </div>
+                        <p class="text-[11px] text-slate-500">JPG বা PNG ছবি দিন — ছবিটি ছোট করে সেভ হবে, অনুপাত ঠিক থাকবে।</p>
                     </div>
-                    ` : ''}
+                </div>
+                ` : ''}
                     ${(!draft.part || draft.part === 'name') ? `
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">ছাত্রাবাসের নাম *</label>
-                        <input id="edit-mess-name" type="text" required value="${escapeHtml(draft.name)}"
-                            data-fn-input="setMessBrandingField" data-args-input="s:name|tv"
-                            placeholder="যেমন: আল-রশিদ ছাত্রাবাস"
-                            class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold">
-                    </div>
-                    ` : ''}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">ছাত্রাবাসের নাম *</label>
+                    <input id="edit-mess-name" type="text" required value="${escapeHtml(draft.name)}"
+                        data-fn-input="setMessBrandingField" data-args-input="s:name|tv"
+                        placeholder="যেমন: আল-রশিদ ছাত্রাবাস"
+                        class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold">
+                </div>
+                ` : ''}
                     ${(!draft.part || draft.part === 'subtitle') ? `
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">সাবটাইটেল / ঠিকানা (ঐচ্ছিক)</label>
-                        <input id="edit-mess-subtitle" type="text" value="${escapeHtml(draft.subtitle)}"
-                            data-fn-input="setMessBrandingField" data-args-input="s:subtitle|tv"
-                            placeholder="যেমন: কলেজ রোড, বদরগঞ্জ"
-                            class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm">
-                    </div>
-                    ` : ''}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">সাবটাইটেল / ঠিকানা (ঐচ্ছিক)</label>
+                    <input id="edit-mess-subtitle" type="text" value="${escapeHtml(draft.subtitle)}"
+                        data-fn-input="setMessBrandingField" data-args-input="s:subtitle|tv"
+                        placeholder="যেমন: কলেজ রোড, বদরগঞ্জ"
+                        class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm">
+                </div>
+                ` : ''}
                     <div class="flex items-center justify-end gap-2 pt-2">
                         <button type="button" data-fn-click="closeModal" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">বাতিল</button>
                         <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">সেভ করুন</button>
                     </div>
                 </form>
             `;
-    }
-    function onMessLogoChange(input) {
-        const file = input.files && input.files[0];
-        if (!file || !state.messBrandingDraft) return;
-        compressLogoFile(file, (dataUrl) => {
-            state.messBrandingDraft.logo = dataUrl;
-            openModal(buildEditMessModalHtml());
-            showToast('লোগো সিলেক্ট হয়েছে — সেভ করলেই সব জায়গায় দেখাবে।', 'success');
-        });
-    }
-    function clearMessLogo() {
-        if (!state.messBrandingDraft) return;
-        state.messBrandingDraft.logo = '';
+}
+function onMessLogoChange(input) {
+    const file = input.files && input.files[0];
+    if (!file || !state.messBrandingDraft) return;
+    compressLogoFile(file, (dataUrl) => {
+        state.messBrandingDraft.logo = dataUrl;
         openModal(buildEditMessModalHtml());
+        showToast('লোগো সিলেক্ট হয়েছে — সেভ করলেই সব জায়গায় দেখাবে।', 'success');
+    });
+}
+function clearMessLogo() {
+    if (!state.messBrandingDraft) return;
+    state.messBrandingDraft.logo = '';
+    openModal(buildEditMessModalHtml());
+}
+function saveMessName(event) {
+    event.preventDefault();
+    if (!isMainAdmin(getCurrentUser())) {
+        showToast('দুঃখিত, ছাত্রাবাসের নাম ও লোগো পরিবর্তনের অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+        return;
     }
-    function saveMessName(event) {
-        event.preventDefault();
-        if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, ছাত্রাবাসের নাম ও লোগো পরিবর্তনের অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        const draft = state.messBrandingDraft;
-        const newName = ((draft ? draft.name : '') || (document.getElementById('edit-mess-name')?.value || '')).trim();
-        const newSub = ((draft ? draft.subtitle : '') || (document.getElementById('edit-mess-subtitle')?.value || '')).trim();
-        if (!newName) {
-            showToast('ছাত্রাবাসের নাম লিখুন।', 'error');
-            return;
-        }
-        const part = draft ? draft.part : '';
-        if (!part || part === 'name') state.messName = newName;
-        if (!part || part === 'subtitle') state.messSubtitle = newSub || 'মালোপাড়া, রাজশাহী';
-        if (draft && (!part || part === 'logo')) state.messLogo = draft.logo || '';
-        syncDocumentTitle();
-        saveData();
-        closeModal();
-        showToast(part === 'logo' ? 'লোগো সফলভাবে আপডেট হয়েছে!' : part === 'name' ? 'নাম সফলভাবে আপডেট হয়েছে!' : part === 'subtitle' ? 'ঠিকানা সফলভাবে আপডেট হয়েছে!' : 'ছাত্রাবাসের নাম ও লোগো সফলভাবে আপডেট হয়েছে!', 'success');
-        render();
+    const draft = state.messBrandingDraft;
+    const newName = ((draft ? draft.name : '') || (document.getElementById('edit-mess-name')?.value || '')).trim();
+    const newSub = ((draft ? draft.subtitle : '') || (document.getElementById('edit-mess-subtitle')?.value || '')).trim();
+    if (!newName) {
+        showToast('ছাত্রাবাসের নাম লিখুন।', 'error');
+        return;
     }
+    const part = draft ? draft.part : '';
+    if (!part || part === 'name') state.messName = newName;
+    if (!part || part === 'subtitle') state.messSubtitle = newSub || 'মালোপাড়া, রাজশাহী';
+    if (draft && (!part || part === 'logo')) state.messLogo = draft.logo || '';
+    syncDocumentTitle();
+    saveData();
+    closeModal();
+    showToast(part === 'logo' ? 'লোগো সফলভাবে আপডেট হয়েছে!' : part === 'name' ? 'নাম সফলভাবে আপডেট হয়েছে!' : part === 'subtitle' ? 'ঠিকানা সফলভাবে আপডেট হয়েছে!' : 'ছাত্রাবাসের নাম ও লোগো সফলভাবে আপডেট হয়েছে!', 'success');
+    render();
+}
 
-    function openEditProfileModal() {
-        const user = getCurrentUser();
-        if (!user) return;
-        state.profileEditDraft = {
-            name: user.name || '',
-            mobile: user.mobile || '',
-            room: user.room || '',
-            password: '',
-            avatar: user.avatar || ''
-        };
-        openModal(buildEditProfileModalHtml());
-    }
-    function setProfileEditField(field, value) {
-        if (!state.profileEditDraft) return;
-        state.profileEditDraft[field] = value;
-    }
-    function buildEditProfileModalHtml() {
-        const draft = state.profileEditDraft;
-        if (!draft) return '';
-        return `
+function openEditProfileModal() {
+    const user = getCurrentUser();
+    if (!user) return;
+    state.profileEditDraft = {
+        name: user.name || '',
+        mobile: user.mobile || '',
+        room: user.room || '',
+        password: '',
+        avatar: user.avatar || ''
+    };
+    openModal(buildEditProfileModalHtml());
+}
+function setProfileEditField(field, value) {
+    if (!state.profileEditDraft) return;
+    state.profileEditDraft[field] = value;
+}
+function buildEditProfileModalHtml() {
+    const draft = state.profileEditDraft;
+    if (!draft) return '';
+    return `
                 <form data-fn-submit="saveMemberProfile" data-args-submit="e" class="p-5 sm:p-6 space-y-4">
                     <div class="flex items-start justify-between gap-3">
                         <div>
@@ -11045,11 +11089,11 @@ openModal(`
                                     <input type="file" accept="image/*" class="hidden" data-fn-change="onProfileEditAvatarChange" data-args-change="t">
                                 </label>
                                 ${draft.avatar ? `
-                                    <button type="button" data-fn-click="clearProfileEditAvatar"
-                                        class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
-                                        ছবি মুছুন
-                                    </button>
-                                ` : ''}
+                                <button type="button" data-fn-click="clearProfileEditAvatar"
+                                    class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                                    ছবি মুছুন
+                                </button>
+                            ` : ''}
                             </div>
                         </div>
                     </div>
@@ -11099,76 +11143,76 @@ openModal(`
                     </div>
                 </form>
             `;
-    }
-    function onProfileEditAvatarChange(input) {
-        const file = input.files && input.files[0];
-        if (!file || !state.profileEditDraft) return;
-        compressImageFile(file, (dataUrl) => {
-            state.profileEditDraft.avatar = dataUrl;
-            openModal(buildEditProfileModalHtml());
-        });
-    }
-    function clearProfileEditAvatar() {
-        if (!state.profileEditDraft) return;
-        state.profileEditDraft.avatar = '';
+}
+function onProfileEditAvatarChange(input) {
+    const file = input.files && input.files[0];
+    if (!file || !state.profileEditDraft) return;
+    compressImageFile(file, (dataUrl) => {
+        state.profileEditDraft.avatar = dataUrl;
         openModal(buildEditProfileModalHtml());
+    });
+}
+function clearProfileEditAvatar() {
+    if (!state.profileEditDraft) return;
+    state.profileEditDraft.avatar = '';
+    openModal(buildEditProfileModalHtml());
+}
+function saveMemberProfile(event) {
+    event.preventDefault();
+    const user = getCurrentUser();
+    const draft = state.profileEditDraft;
+    if (!user || !draft) return;
+    const name = (draft.name || '').trim();
+    const mobile = (draft.mobile || '').trim();
+    const room = (draft.room || '').trim();
+    const newPassword = (draft.password || '').trim();
+    if (!name || !mobile || !room) {
+        showToast('নাম, মোবাইল নাম্বার এবং রুম নাম্বার অবশ্যই পূরণ করতে হবে।', 'error');
+        return;
     }
-    function saveMemberProfile(event) {
-        event.preventDefault();
-        const user = getCurrentUser();
-        const draft = state.profileEditDraft;
-        if (!user || !draft) return;
-        const name = (draft.name || '').trim();
-        const mobile = (draft.mobile || '').trim();
-        const room = (draft.room || '').trim();
-        const newPassword = (draft.password || '').trim();
-        if (!name || !mobile || !room) {
-            showToast('নাম, মোবাইল নাম্বার এবং রুম নাম্বার অবশ্যই পূরণ করতে হবে।', 'error');
-            return;
-        }
-        if (mobile.length < 6) {
-            showToast('সঠিক মোবাইল নাম্বার লিখুন।', 'error');
-            return;
-        }
-        const duplicateMobile = state.users.some(u => u.id !== user.id && isSameMobile(u.mobile, mobile));
-        if (duplicateMobile) {
-            showToast('এই মোবাইল নাম্বারটি ইতিমধ্যেই অন্য একজন মেম্বার ব্যবহার করছেন — একই নাম্বার দুই অ্যাকাউন্টে ব্যবহার করা যাবে না।', 'error');
-            return;
-        }
-        user.name = name;
-        user.mobile = normalizeMobile(mobile) || mobile;
-        user.room = room;
-        user.avatar = draft.avatar || '';
-        if (newPassword) {
-            user.password = newPassword;
-        }
-        saveData();
-        saveSession(user);
-        refreshStoredSessions(user);
-        closeModal();
-        showToast('আপনার প্রোফাইল সফলভাবে আপডেট করা হয়েছে!', 'success');
-        render();
+    if (mobile.length < 6) {
+        showToast('সঠিক মোবাইল নাম্বার লিখুন।', 'error');
+        return;
     }
-    function logout() {
-        urgentEntryKey = ''; urgentBoxKey = '';
-        bumpPerfDataVersion();
-        state.currentUserId = null;
-        clearSession();
-        clearSavedTab();
-        state.authMode = 'login';
-        closeModal();
-        showToast('সফলভাবে লগআউট হয়েছেন।', 'info');
-        render();
+    const duplicateMobile = state.users.some(u => u.id !== user.id && isSameMobile(u.mobile, mobile));
+    if (duplicateMobile) {
+        showToast('এই মোবাইল নাম্বারটি ইতিমধ্যেই অন্য একজন মেম্বার ব্যবহার করছেন — একই নাম্বার দুই অ্যাকাউন্টে ব্যবহার করা যাবে না।', 'error');
+        return;
     }
+    user.name = name;
+    user.mobile = normalizeMobile(mobile) || mobile;
+    user.room = room;
+    user.avatar = draft.avatar || '';
+    if (newPassword) {
+        user.password = newPassword;
+    }
+    saveData();
+    saveSession(user);
+    refreshStoredSessions(user);
+    closeModal();
+    showToast('আপনার প্রোফাইল সফলভাবে আপডেট করা হয়েছে!', 'success');
+    render();
+}
+function logout() {
+    urgentEntryKey = ''; urgentBoxKey = '';
+    bumpPerfDataVersion();
+    state.currentUserId = null;
+    clearSession();
+    clearSavedTab();
+    state.authMode = 'login';
+    closeModal();
+    showToast('সফলভাবে লগআউট হয়েছেন।', 'info');
+    render();
+}
 
-    function copyEntryLink(mode) {
-        if (mode === 'admin' && !isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, অ্যাডমিন লিংক কপি করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        const link = mode === 'sheet' ? getSheetLink() : mode === 'collect' ? getCollectLink() : mode === 'scancollect' ? getScanCollectLink() : mode === 'scanmeal' ? getScanMealLink() : mode === 'scan' ? getScanLink() : mode === 'app' ? getAppDownloadLink() : getEntryLink(mode);
-        const done = () => showToast(mode === 'member' ? 'মেম্বার লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : mode === 'sheet' ? 'মিলশীট লিংক কপি হয়েছে।' : mode === 'collect' ? 'মিল সংগ্রহ লিংক কপি হয়েছে।' : mode === 'scancollect' ? 'স্ক্যান মিল সংগ্রহ লিংক কপি হয়েছে।' : mode === 'scanmeal' ? 'স্ক্যান মিল ON/OFF লিংক কপি হয়েছে।' : mode === 'scan' ? 'স্ক্যান লিংক কপি হয়েছে।' : mode === 'app' ? 'অ্যাপ ডাউনলোড লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : 'মেইন অ্যাডমিন লিংক কপি হয়েছে।', 'success');
-        if (navigator.clipboard && navigator.clipboard.writeText) {
+function copyEntryLink(mode) {
+    if (mode === 'admin' && !isMainAdmin(getCurrentUser())) {
+        showToast('দুঃখিত, অ্যাডমিন লিংক কপি করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+        return;
+    }
+    const link = mode === 'sheet' ? getSheetLink() : mode === 'collect' ? getCollectLink() : mode === 'scancollect' ? getScanCollectLink() : mode === 'scanmeal' ? getScanMealLink() : mode === 'scan' ? getScanLink() : mode === 'app' ? getAppDownloadLink() : getEntryLink(mode);
+    const done = () => showToast(mode === 'member' ? 'মেম্বার লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : mode === 'sheet' ? 'মিলশীট লিংক কপি হয়েছে।' : mode === 'collect' ? 'মিল সংগ্রহ লিংক কপি হয়েছে।' : mode === 'scancollect' ? 'স্ক্যান মিল সংগ্রহ লিংক কপি হয়েছে।' : mode === 'scanmeal' ? 'স্ক্যান মিল ON/OFF লিংক কপি হয়েছে।' : mode === 'scan' ? 'স্ক্যান লিংক কপি হয়েছে।' : mode === 'app' ? 'অ্যাপ ডাউনলোড লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : 'মেইন অ্যাডমিন লিংক কপি হয়েছে।', 'success');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(link).then(done).catch(() => fallbackCopyText(link, done));
         } else {
             fallbackCopyText(link, done);
@@ -11698,8 +11742,8 @@ for (let attempt = 0; attempt < 3; attempt++) {
     await monthDocRef(year, month).set(cloudDocDataFor(docId, payloadJson));
     const back = await monthDocRef(year, month).get();
     const backData = back && back.data ? back.data() : null;
-    if (!backData || backData.data !== payloadJson) throw new Error('month doc verify failed: ' + docId);
-    storeCloudJsonFor(docId, payloadJson);
+    if (!backData || stripUpdateTime(backData.data || '') !== stripUpdateTime(payloadJson)) throw new Error('month doc verify failed: ' + docId);
+    storeCloudJsonFor(docId, backData.data);
     localDirtyByDoc[docId] = false;
     pendingCloudJsonByDoc[docId] = null;
     return;
@@ -11717,8 +11761,8 @@ for (let attempt = 0; attempt < 3; attempt++) {
     await sharedDocRef().set(cloudDocDataFor('main', sharedJson));
     const back = await sharedDocRef().get();
     const backData = back && back.data ? back.data() : null;
-    if (!backData || backData.data !== sharedJson) throw new Error('shared doc verify failed');
-    storeCloudJsonFor('main', sharedJson);
+    if (!backData || stripUpdateTime(backData.data || '') !== stripUpdateTime(sharedJson)) throw new Error('shared doc verify failed');
+    storeCloudJsonFor('main', backData.data);
     localDirtyByDoc['main'] = false;
     pendingCloudJsonByDoc['main'] = null;
     return;
@@ -11827,15 +11871,17 @@ const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((s, tx) => s +
 const dxc = k => (window.__DXC || {})[k + monthKey(year, month)] || 0;
 const smsCount = Math.max((state.smsLogs || []).filter(inMonth).length, dxc('sms'));
 const callCount = dxc('call'), bazarListCount = dxc('bazarlist'), foodMenuCount = dxc('foodmenu');
-const extraMain = slice.foodQualityVotes.filter(inMonth).length + slice.memberMealChoices.filter(inMonth).length
-    + slice.extraMeals.filter(inMonth).length + slice.correctionNotices.filter(inMonth).length
-    + (slice.mealCollections || []).filter(inMonth).length;
+const voteCount = slice.foodQualityVotes.filter(inMonth).length, choiceCount = slice.memberMealChoices.filter(inMonth).length,
+    extraMealCount = slice.extraMeals.filter(inMonth).length, correctionCount = slice.correctionNotices.filter(inMonth).length,
+    mealCollectionCount = (slice.mealCollections || []).filter(inMonth).length;
+const extraMain = voteCount + choiceCount + extraMealCount + correctionCount + mealCollectionCount;
 const otherCount = dxc('other');
 const extraCount = smsCount + callCount + bazarListCount + foodMenuCount + otherCount;
 const totalEntries = meals.length + bazarSchedule.length + dailyBazarLogs.length
     + otherExpenses.length + otherBills.length + fines.length + gasPurchases.length + txs.length + extraMain + extraCount;
 return {
     smsCount, callCount, bazarListCount, foodMenuCount, otherCount, extraCount, extraMain,
+    voteCount, choiceCount, extraMealCount, correctionCount, mealCollectionCount,
     mealCount: meals.length,
     bazarScheduleCount: bazarSchedule.length,
     dailyBazarCount: new Set(dailyBazarLogs.map(b => b.date)).size,
@@ -18267,14 +18313,14 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const el = document.getElementById('idcard-print-overlay');
         if (el) el.remove();
     }
-    /*fix799*/
+    /*fix800*/
     function loadDelExtra() {
 if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selectedMonth); return; }
 if (window.__dxL) return;
 window.__dxL = 1;
 window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); }, clearAll: () => { callLogs = []; }, state: () => state };
-const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=797';
-sc.onload = () => { window.__dxL = 0; loadDelExtra(); };
+const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=800';
+sc.onload = () => { window.__dxL = 0; loadDelExtra(); render(); };
 sc.onerror = () => { window.__dxL = 0; };
 document.head.appendChild(sc);
 }
@@ -18345,13 +18391,7 @@ return `
 </div>
 ${monthStats.totalEntries > 0 ? `
 <div class="flex flex-col flex-1" style="padding:14px">
-<div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
-<span class="px-2 py-1 rounded-lg" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট ${monthStats.totalEntries}টি রেকর্ড</span>
-<span class="px-2 py-1 rounded-lg" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মিল ${monthStats.mealCount}টি</span>
-<span class="px-2 py-1 rounded-lg" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">জমা-খরচ ${monthStats.txCount}টি</span>
-<span class="px-2 py-1 rounded-lg" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট জমা ৳${monthStats.totalDeposits}</span>
-<span class="px-2 py-1 rounded-lg" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট কাটা/খরচ ৳${monthStats.totalCharges}</span>${monthStats.deductTotal > 0 ? `<span class="px-2 py-1 rounded-lg" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মাইনাস ৳${monthStats.deductTotal}</span>` : ''}
-</div>
+<div class="flex flex-wrap gap-1.5 text-[11px] font-bold">${window.DELEXTRA?window.DELEXTRA.chips(monthStats,monthKey(state.selectedYear,state.selectedMonth)):''}</div>
 <button data-fn-click="askDeleteMonthHistory" data-args-click="n:${state.selectedYear}|n:${state.selectedMonth}" class="mx-auto px-4 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#EA580C;color:#FFFFFF;width:252px;height:42px;margin-top:auto">
 <span class="delete-head-icon flex items-center">${ICONS.calendarX}</span> মাসের হিস্ট্রি ডিলিট
 </button>
@@ -18370,14 +18410,7 @@ ${monthStats.totalEntries > 0 ? `
 </div>
 ${historyStats.totalEntries > 0 ? `
 <div class="flex flex-col flex-1" style="padding:14px">
-<div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
-<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">${historyStats.monthCount} মাসের হিস্ট্রি</span>
-<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট ${historyStats.totalEntries}টি রেকর্ড</span>
-<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মিল ${historyStats.mealCount}টি</span>
-<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">জমা-খরচ ${historyStats.txCount}টি</span>
-<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট জমা ৳${historyStats.totalDeposits}</span>
-<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট কাটা/খরচ ৳${historyStats.totalCharges}</span>${historyStats.deductTotal > 0 ? `<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মাইনাস ৳${historyStats.deductTotal}</span>` : ''}
-</div>
+<div class="flex flex-wrap gap-1.5 text-[11px] font-bold">${window.DELEXTRA?window.DELEXTRA.chips(historyStats,null):''}</div>
 <button data-fn-click="askDeleteAllHistory" class="mx-auto px-4 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#DC2626;color:#FFFFFF;width:252px;height:42px;margin-top:auto">
 <span class="delete-head-icon flex items-center">${ICONS.trash}</span> সব মাসের হিস্ট্রি ডিলিট
 </button>
