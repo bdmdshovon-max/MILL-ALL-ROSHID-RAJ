@@ -1,4 +1,8 @@
-/* fix783: সাব-অ্যাডমিন SMS ও কল (৬২/৬৪ নম্বর নমুনা) — হোমের
+/* fix789: সাব-অ্যাডমিন এক্সেস বন্ধ থাকলে হোমের বাটনে তালা
+ * থাকবে না; হিসাব/ম্যানুয়াল পেজ খুলবে, ভিতরে ঝাপসা নকল
+ * বক্স ও লাল কার্ড আসবে (৭৩ নম্বর নমুনা)। আসল মেম্বারের
+ * নাম/টাকা/হিসাব দেখা যাবে না, পাঠানোও যাবে না।
+ * fix783: সাব-অ্যাডমিন SMS ও কল (৬২/৬৪ নম্বর নমুনা) — হোমের
  * সুইচ থেকে হিসাব/ম্যানুয়াল সরাসরি সেই পেজে, পেজের ভিতরে
  * সোর্স বদলানো যাবে না; এক্সেস বন্ধ থাকলে পাঠানো যাবে না
  * (সার্ভারও আটকায়)। হিসাব বদলায় না।
@@ -705,8 +709,67 @@
       : ' খরচ: প্রতি SMS ৳0.35';
     return bn(n) + ' জন মেম্বারকে ' + kindLabel() + ' যাবে ' + whenTxt + '।' + extra + cost;
   }
+  function renderLocked() {
+    var C = color();
+    var sourceFake = S.source === 'manual'
+      ? '<div style="flex:1;border-radius:999px"></div><div style="flex:1;border-radius:999px;background:#DC2626"></div>'
+      : '<div style="flex:1;border-radius:999px;background:#EAB308"></div><div style="flex:1;border-radius:999px"></div>';
+    var channelFake = S.channel === 'call'
+      ? '<div style="flex:1;border-radius:999px"></div><div style="flex:1;border-radius:999px;background:#2563EB"></div>'
+      : '<div style="flex:1;border-radius:999px;background:#059669"></div><div style="flex:1;border-radius:999px"></div>';
+    var fakeBox = function (inner, mt) {
+      return '<div style="background:#fff;border:1.5px solid #CBD5E1;border-radius:20px;overflow:hidden;margin-top:' + mt + 'px;box-shadow:0 1px 3px rgba(15,23,42,.06)">'
+        + '<div style="background:#E5E7EB;display:flex;align-items:center;gap:8px;padding:12px 14px">'
+        + '<span style="width:20px;height:20px;border-radius:9999px;background:' + (S.channel === 'call' ? '#DBEAFE' : '#D1FAE5') + ';flex:none"></span>'
+        + '<span style="width:46%;height:10px;border-radius:999px;background:#CBD5E1"></span></div>'
+        + '<div style="padding:14px">' + inner + '</div></div>';
+    };
+    var chips = '';
+    for (var i = 0; i < 9; i++) {
+      chips += '<div style="height:30px;box-sizing:border-box;border-radius:999px;border:1.5px solid ' + (i === 0 ? C : '#E2E8F0')
+        + ';background:' + (i === 0 ? C : '#fff') + '"></div>';
+    }
+    var fake = '<div aria-hidden="true" style="filter:blur(6px);opacity:.92;pointer-events:none;user-select:none;padding:0 14px 30px;box-sizing:border-box;display:flex;flex-direction:column;min-height:min(620px,calc(100dvh - 190px))">'
+      + '<div style="max-width:340px;margin:14px auto 0;background:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px;display:flex;box-sizing:border-box;height:38px">' + channelFake + '</div>'
+      + fakeBox('<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">' + chips + '</div>', 14)
+      + fakeBox('<div style="display:flex;gap:8px">'
+        + '<div style="flex:1;height:30px;box-sizing:border-box;border-radius:999px;border:1.5px solid ' + C + ';background:' + C + '"></div>'
+        + '<div style="flex:1;height:30px;box-sizing:border-box;border-radius:999px;border:1.5px solid #E2E8F0;background:#fff"></div></div>', 28)
+      + '<div style="width:260px;max-width:100%;height:48px;border-radius:999px;background:' + C + ';margin:auto auto 0"></div>'
+      + '</div>';
+    var lockSvg = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+    var card = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box">'
+      + '<div data-sub-sms-lock-card="1" style="background:#fff;border:1.5px solid #FCA5A5;border-radius:18px;padding:28px 24px;width:100%;max-width:330px;box-sizing:border-box;text-align:center;box-shadow:0 14px 38px rgba(15,23,42,.14)">'
+      + '<div style="width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:#FEF2F2;border:1.5px solid #FECACA;display:flex;align-items:center;justify-content:center">' + lockSvg + '</div>'
+      + '<div style="font-size:19px;font-weight:800;color:#DC2626;line-height:1.45">আপনি SMS ও কল<br>পাঠাতে পারবেন না</div>'
+      + '<div style="font-size:11.5px;color:#475569;line-height:1.65;margin-top:12px">মেইন অ্যাডমিন চালু করলে<br>আবার SMS ও কল পাঠাতে পারবেন।</div>'
+      + '</div></div>';
+    root.innerHTML =
+      '<div style="max-width:440px;margin:0 auto;padding:14px 14px 0;box-sizing:border-box">'
+      + '<div style="background:#fff;margin:-14px -14px 0;overflow:hidden;border-bottom:1px solid #E2E8F0">'
+      + '<div style="background:#059669;color:#fff;padding:13px 16px">'
+      + '<div style="display:flex;align-items:center;gap:10px">'
+      + '<button id="manualBack" type="button" aria-label="হোমে ফিরুন" style="background:none;border:none;color:#fff;font-size:19px;font-weight:800;cursor:pointer;padding:0 2px">←</button>'
+      + '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px">'
+      + '<svg width="20" height="20" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:block;flex:none"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>'
+      + '<span style="font-weight:800;font-size:19px;line-height:1.25;white-space:nowrap">ADMIN SMS &amp; CALL</span></div>'
+      + '<div style="font-size:11.5px;color:#fff;opacity:.85;padding-left:28px">সাব-অ্যাডমিন</div></div>'
+      + '<span style="background:#fff;color:#111827;border-radius:999px;padding:4px 10px;font-size:10px;white-space:nowrap;flex:none">'
+      + (S.channel === 'call' ? 'কল' : 'SMS') + '-' + (S.source === 'manual' ? 'ম্যানুয়াল হিসাব' : 'মূল হিসাব থেকে') + '</span>'
+      + '</div></div>'
+      + '<div aria-hidden="true" style="padding:14px;filter:blur(6px);opacity:.92;pointer-events:none;user-select:none">'
+      + '<div style="max-width:340px;margin:0 auto;background:#fff;border:1px solid #CBD5E1;border-radius:999px;padding:3px;display:flex;box-sizing:border-box;height:38px">' + sourceFake + '</div>'
+      + '</div></div></div>'
+      + '<div style="position:relative;max-width:440px;margin:0 auto;min-height:calc(100dvh - 131px);overflow:hidden;box-sizing:border-box">'
+      + fake + card + '</div>';
+    var back = root.querySelector('#manualBack');
+    if (back) back.onclick = close;
+    root.scrollTop = 0;
+    saveState();
+  }
   function render(keepScroll) {
     if (!root) return;
+    if (S.senderRole === 'sub' && state().subAdminSmsCallAccess !== true) { renderLocked(); return; }
     normalizeSchedule();
     ensureMeetingDraft();
     ensureFixedDraft();
