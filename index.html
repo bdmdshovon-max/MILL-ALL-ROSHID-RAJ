@@ -5461,7 +5461,7 @@ return { ...stats, monthCount: coveredMonths.size, totalBalance };
         'stopContactPropagation', 'removeParentEl',
         'dismissUserMessages', 'markBlockedMessagesSeen', 'clearNotifications',
         'saveUrgentAnnouncement', 'clearUrgentAnnouncement', 'setUrgentAnnouncementDraft',
-        'menuGoAdminMeeting', 'saveMeeting', 'clearMeeting', 'setMeetingDraftField', 'setFixedMealDate', 'toggleFixedMealSlot', 'saveFixedMeal',
+        'menuGoAdminMeeting', 'saveMeeting', 'clearMeeting', 'setMeetingDraftField', 'setFixedMealDate', 'toggleFixedMealSlot', 'saveFixedMeal', 'removeFixedMeal',
         'dismissEntryPopup',
         'menuGoAdminBalanceAddMinus', 'setBalanceAddMinusMode', 'applyBalanceAddMinus',
         'filterMemberSearch'
@@ -5997,82 +5997,82 @@ return true;
     let perfCollectCache = { version: -1, fp: '', value: null };
     function collectAllMonthRecordsCached() {
         const fp = perfLengthsFingerprint() + '|' + perfBazarFingerprint();
-        if (perfCollectCache.version !== perfDataVersion || perfCollectCache.fp !== fp) {
-            perfCollectCache = { version: perfDataVersion, fp, value: collectAllMonthRecords() };
-        }
-        return perfCollectCache.value;
+    if (perfCollectCache.version !== perfDataVersion || perfCollectCache.fp !== fp) {
+        perfCollectCache = { version: perfDataVersion, fp, value: collectAllMonthRecords() };
+    }
+    return perfCollectCache.value;
     }
     let perfBalanceCache = { version: -1, map: null };
     let perfNotifCache = { key: '', value: null };
     let perfSummaryCache = { v: -1, map: {} };
     let perfSavedMonthRef = {};
     function perfLengthsFingerprint() {
-        let fp = 0;
-        MONTH_FIELDS.forEach(k => { fp = fp * 31 + (Array.isArray(state[k]) ? state[k].length : 0); });
-        Object.keys(monthCache).forEach(key => {
-            const c = monthCache[key] || {};
-            MONTH_FIELDS.forEach(k => { fp = fp * 31 + (Array.isArray(c[k]) ? c[k].length : 0); });
-        });
-        return fp;
+    let fp = 0;
+    MONTH_FIELDS.forEach(k => { fp = fp * 31 + (Array.isArray(state[k]) ? state[k].length : 0); });
+    Object.keys(monthCache).forEach(key => {
+        const c = monthCache[key] || {};
+        MONTH_FIELDS.forEach(k => { fp = fp * 31 + (Array.isArray(c[k]) ? c[k].length : 0); });
+    });
+    return fp;
     }
 
     function perfBazarFingerprint() {
-        let h = 5381;
-        const mix = (arr) => {
-            if (!Array.isArray(arr)) return;
-            for (let j = 0; j < arr.length; j++) {
-            const b = arr[j];
-            const t = b ? ((b.id || '') + '|' + (b.date || '') + '|' + (b.userId || '')) : '';
-            for (let i = 0; i < t.length; i++) h = ((h * 31) + t.charCodeAt(i)) | 0;
-            }
-        };
-        mix(state.bazarSchedule);
-        Object.keys(monthCache).forEach(key => mix((monthCache[key] || {}).bazarSchedule));
-        return h;
+    let h = 5381;
+    const mix = (arr) => {
+        if (!Array.isArray(arr)) return;
+        for (let j = 0; j < arr.length; j++) {
+        const b = arr[j];
+        const t = b ? ((b.id || '') + '|' + (b.date || '') + '|' + (b.userId || '')) : '';
+        for (let i = 0; i < t.length; i++) h = ((h * 31) + t.charCodeAt(i)) | 0;
+        }
+    };
+    mix(state.bazarSchedule);
+    Object.keys(monthCache).forEach(key => mix((monthCache[key] || {}).bazarSchedule));
+    return h;
     }
     const perfMonthNumKey = { transactions: 'amount', correctionNotices: 'amount', fines: 'amount',
-        otherBills: 'amount', otherExpenses: 'amount', dailyBazarLogs: 'spent', gasPurchases: 'total',
-        meals: 'rate', foodQualityVotes: 'score', memberMealChoices: 'guests', extraMeals: 'guests', mealCollections: 'collectedAt' };
+    otherBills: 'amount', otherExpenses: 'amount', dailyBazarLogs: 'spent', gasPurchases: 'total',
+    meals: 'rate', foodQualityVotes: 'score', memberMealChoices: 'guests', extraMeals: 'guests', mealCollections: 'collectedAt' };
     function perfMonthCacheFingerprint(key) {
-        const c = monthCache[key];
-        if (!c) return '';
-        let fp = '';
-        let h = 5381;
-        MONTH_FIELDS.forEach(k => {
-            const arr = Array.isArray(c[k]) ? c[k] : [];
-            fp += arr.length + ',';
+    const c = monthCache[key];
+    if (!c) return '';
+    let fp = '';
+    let h = 5381;
+    MONTH_FIELDS.forEach(k => {
+        const arr = Array.isArray(c[k]) ? c[k] : [];
+        fp += arr.length + ',';
 
-            const nk = perfMonthNumKey[k];
-            if (nk) {
-            for (let j = 0; j < arr.length; j++) {
-                const v = arr[j] ? arr[j][nk] : 0;
-                h = ((h * 31) + (typeof v === 'number' ? v * 100 : 0)) | 0;
-            }
-            const nk2 = k === 'dailyBazarLogs' ? 'budget' : (k === 'gasPurchases' ? 'gasPrice' : null);
-            if (nk2) for (let j = 0; j < arr.length; j++) {
-                const v = arr[j] ? arr[j][nk2] : 0;
-                h = ((h * 31) + (typeof v === 'number' ? v * 100 : 0)) | 0;
-            }
-            } else if (k === 'bazarSchedule') {
-            for (let j = 0; j < arr.length; j++) {
-                const r = arr[j];
-                const t = r ? ((r.id || '') + '|' + (r.date || '') + '|' + (r.userId || '')) : '';
-                for (let i = 0; i < t.length; i++) h = ((h * 31) + t.charCodeAt(i)) | 0;
-            }
-            }
-        });
-        const hid = c.hiddenLedgerTxIdsByUser;
-        if (hid && typeof hid === 'object') Object.keys(hid).forEach(u => { fp += u + ':' + (Array.isArray(hid[u]) ? hid[u].length : 0) + ','; });
-        return fp + h + (c.ledgerHiddenAll === true ? 'H' : '');
+        const nk = perfMonthNumKey[k];
+        if (nk) {
+        for (let j = 0; j < arr.length; j++) {
+            const v = arr[j] ? arr[j][nk] : 0;
+            h = ((h * 31) + (typeof v === 'number' ? v * 100 : 0)) | 0;
+        }
+        const nk2 = k === 'dailyBazarLogs' ? 'budget' : (k === 'gasPurchases' ? 'gasPrice' : null);
+        if (nk2) for (let j = 0; j < arr.length; j++) {
+            const v = arr[j] ? arr[j][nk2] : 0;
+            h = ((h * 31) + (typeof v === 'number' ? v * 100 : 0)) | 0;
+        }
+        } else if (k === 'bazarSchedule') {
+        for (let j = 0; j < arr.length; j++) {
+            const r = arr[j];
+            const t = r ? ((r.id || '') + '|' + (r.date || '') + '|' + (r.userId || '')) : '';
+            for (let i = 0; i < t.length; i++) h = ((h * 31) + t.charCodeAt(i)) | 0;
+        }
+        }
+    });
+    const hid = c.hiddenLedgerTxIdsByUser;
+    if (hid && typeof hid === 'object') Object.keys(hid).forEach(u => { fp += u + ':' + (Array.isArray(hid[u]) ? hid[u].length : 0) + ','; });
+    return fp + h + (c.ledgerHiddenAll === true ? 'H' : '');
     }
     let perfLastWrittenStripped = {};
 
     function perfSetAppHtml(root, html) {
-        if (root.__ph === html) return false;
-        root.__ph = html;
-        root.innerHTML = html;
-        if (html.indexOf('<img') > -1) { var _im = root.querySelectorAll('img'); for (var _i = 0; _i < _im.length; _i++) { _im[_i].decoding = 'async'; } }
-        return true;
+    if (root.__ph === html) return false;
+    root.__ph = html;
+    root.innerHTML = html;
+    if (html.indexOf('<img') > -1) { var _im = root.querySelectorAll('img'); for (var _i = 0; _i < _im.length; _i++) { _im[_i].decoding = 'async'; } }
+    return true;
     }
     function collectAllMonthRecords() {
 const out = {};
@@ -6092,147 +6092,147 @@ return out;
 }
 
     function getDerivedBalance(userId, year, month) {
-        if (!userId) return 0;
-        const _y = year === undefined ? state.selectedYear : year;
-        const _m = month === undefined ? state.selectedMonth : month;
-        if (perfBalanceCache.version !== perfDataVersion || perfBalanceCache.fp !== perfLengthsFingerprint()) {
-            const map = {};
-            (collectAllMonthRecordsCached().transactions || []).forEach(tx => {
-            if (tx && tx.userId) { const k = tx.userId + '|' + tx.year + '-' + tx.month; map[k] = (map[k] || 0) + (Number(tx.amount) || 0); map[tx.userId] = (map[tx.userId] || 0) + (Number(tx.amount) || 0); }
-            });
-            perfBalanceCache = { version: perfDataVersion, fp: perfLengthsFingerprint(), map };
-        }
-        triggerDerivedBalanceLoad();
-        if (_y === null) return perfBalanceCache.map[userId] || 0;
-        return perfBalanceCache.map[userId + '|' + _y + '-' + _m] || 0;
+    if (!userId) return 0;
+    const _y = year === undefined ? state.selectedYear : year;
+    const _m = month === undefined ? state.selectedMonth : month;
+    if (perfBalanceCache.version !== perfDataVersion || perfBalanceCache.fp !== perfLengthsFingerprint()) {
+        const map = {};
+        (collectAllMonthRecordsCached().transactions || []).forEach(tx => {
+        if (tx && tx.userId) { const k = tx.userId + '|' + tx.year + '-' + tx.month; map[k] = (map[k] || 0) + (Number(tx.amount) || 0); map[tx.userId] = (map[tx.userId] || 0) + (Number(tx.amount) || 0); }
+        });
+        perfBalanceCache = { version: perfDataVersion, fp: perfLengthsFingerprint(), map };
+    }
+    triggerDerivedBalanceLoad();
+    if (_y === null) return perfBalanceCache.map[userId] || 0;
+    return perfBalanceCache.map[userId + '|' + _y + '-' + _m] || 0;
     }
 
     function derivedBalanceMissingKeys() {
-        const keys = getMonthsIndex();
-        const missing = [];
-        const selectedKey = monthKey(state.selectedYear, state.selectedMonth);
-        (keys || []).forEach(k => {
-            if (k === selectedKey) return;
-            if (!monthCache[k]) missing.push(k);
-        });
-        return missing;
+    const keys = getMonthsIndex();
+    const missing = [];
+    const selectedKey = monthKey(state.selectedYear, state.selectedMonth);
+    (keys || []).forEach(k => {
+        if (k === selectedKey) return;
+        if (!monthCache[k]) missing.push(k);
+    });
+    return missing;
     }
 
     let derivedBalanceLoadPending = false;
     function triggerDerivedBalanceLoad() {
-        if (derivedBalanceLoadPending) return;
-        if (dataCleanupV2Running || dataCleanupV3Running || deleteHistoryRunning) return;
-        const before = derivedBalanceMissingKeys().length;
-        if (before === 0) return;
-        derivedBalanceLoadPending = true;
-        ensureAllMonthsLoaded().then(() => {
-            derivedBalanceLoadPending = false;
-            if (derivedBalanceMissingKeys().length < before) render();
-        }, () => { derivedBalanceLoadPending = false; });
+    if (derivedBalanceLoadPending) return;
+    if (dataCleanupV2Running || dataCleanupV3Running || deleteHistoryRunning) return;
+    const before = derivedBalanceMissingKeys().length;
+    if (before === 0) return;
+    derivedBalanceLoadPending = true;
+    ensureAllMonthsLoaded().then(() => {
+        derivedBalanceLoadPending = false;
+        if (derivedBalanceMissingKeys().length < before) render();
+    }, () => { derivedBalanceLoadPending = false; });
     }
 
     function clearSelectedMonthArrays(prevYear, prevMonth) {
-        MONTH_FIELDS.forEach(k => {
-            state[k] = (state[k] || []).filter(it => it && (it.year !== prevYear || it.month !== prevMonth) && (it.year !== state.selectedYear || it.month !== state.selectedMonth));
-        });
+    MONTH_FIELDS.forEach(k => {
+        state[k] = (state[k] || []).filter(it => it && (it.year !== prevYear || it.month !== prevMonth) && (it.year !== state.selectedYear || it.month !== state.selectedMonth));
+    });
     }
 
     const LAST_CLOUD_KEY = STORAGE_KEY + '_cloudjson';
     function cloudJsonKeyFor(docId) { return STORAGE_KEY + '_cloudjson_' + docId; }
     function readStoredCloudJsonFor(docId) {
-        try { return localStorage.getItem(cloudJsonKeyFor(docId)); } catch (e) { return null; }
+    try { return localStorage.getItem(cloudJsonKeyFor(docId)); } catch (e) { return null; }
     }
     function storeCloudJsonFor(docId, json) {
-        const _same = lastCloudJsonByDoc[docId] === json;
-        lastCloudJsonByDoc[docId] = json;
-        if (_same) return;
-        try {
-            if (json) localStorage.setItem(cloudJsonKeyFor(docId), json);
-        } catch (e) {   }
+    const _same = lastCloudJsonByDoc[docId] === json;
+    lastCloudJsonByDoc[docId] = json;
+    if (_same) return;
+    try {
+        if (json) localStorage.setItem(cloudJsonKeyFor(docId), json);
+    } catch (e) {   }
     }
     function cloudStatusText() {
-        if (cloudStatus === 'online') return 'ক্লাউড ডাটাবেইজ (Firebase) সংযুক্ত — সব ফোনে একই ডেটা ও লাইভ আপডেট চলছে';
-        if (cloudStatus === 'offline') return 'ক্লাউডে সংযোগ নেই — ডেটা আপাতত এই ফোনে সেভ হচ্ছে, সংযোগ ফিরলেই সিঙ্ক হবে';
-        return 'ক্লাউড ডাটাবেইজে (Firebase) সংযোগ হচ্ছে…';
+    if (cloudStatus === 'online') return 'ক্লাউড ডাটাবেইজ (Firebase) সংযুক্ত — সব ফোনে একই ডেটা ও লাইভ আপডেট চলছে';
+    if (cloudStatus === 'offline') return 'ক্লাউডে সংযোগ নেই — ডেটা আপাতত এই ফোনে সেভ হচ্ছে, সংযোগ ফিরলেই সিঙ্ক হবে';
+    return 'ক্লাউড ডাটাবেইজে (Firebase) সংযোগ হচ্ছে…';
     }
     function setCloudStatus(next) {
-        if (cloudStatus === next && setCloudStatus._applied) return;
-        cloudStatus = next;
-        setCloudStatus._applied = true;
+    if (cloudStatus === next && setCloudStatus._applied) return;
+    cloudStatus = next;
+    setCloudStatus._applied = true;
 
-        document.querySelectorAll('.cloud-status-text').forEach(function (el) { el.textContent = cloudStatusText(); });
-        document.querySelectorAll('.cloud-status-dot').forEach(function (el) {
-            el.className = 'cloud-status-dot w-2 h-2 rounded-full shrink-0 ' +
-            (next === 'online' ? 'bg-emerald-500' : next === 'offline' ? 'bg-rose-500' : 'bg-amber-400');
-        });
+    document.querySelectorAll('.cloud-status-text').forEach(function (el) { el.textContent = cloudStatusText(); });
+    document.querySelectorAll('.cloud-status-dot').forEach(function (el) {
+        el.className = 'cloud-status-dot w-2 h-2 rounded-full shrink-0 ' +
+        (next === 'online' ? 'bg-emerald-500' : next === 'offline' ? 'bg-rose-500' : 'bg-amber-400');
+    });
     }
     function cloudDocRef(docId) {
-        return cloudDb.collection('messApp').doc(docId || 'main');
+    return cloudDb.collection('messApp').doc(docId || 'main');
     }
     function sharedDocRef() { return cloudDocRef('main'); }
     function monthDocRef(year, month) { return cloudDocRef(monthKey(year, month)); }
     function cloudDocDataFor(docId, json) {
-        if (docVersionOf(json) === 0) json = stampDocVersion(json, docVersionOf(lastCloudJsonByDoc[docId]) + 1);
-        const doc = {
-            data: json,
-            updatedBy: CLOUD_CLIENT_ID,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-            schemaVersion: 2,
-            updateTimeMs: Date.now(),
+    if (docVersionOf(json) === 0) json = stampDocVersion(json, docVersionOf(lastCloudJsonByDoc[docId]) + 1);
+    const doc = {
+        data: json,
+        updatedBy: CLOUD_CLIENT_ID,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        schemaVersion: 2,
+        updateTimeMs: Date.now(),
 
-            cleanupGen: (lastKnownCleanupGenByDoc[docId] || 0)
-        };
-        if (docId === 'main') {
-            doc.pendingRegistrations = state.users.filter(u => u.role === 'member' && u.status === 'pending').length;
-        } else {
-            try { doc.stats = computeMonthStatsFromJson(json); } catch (e) {   }
-        }
-        return doc;
+        cleanupGen: (lastKnownCleanupGenByDoc[docId] || 0)
+    };
+    if (docId === 'main') {
+        doc.pendingRegistrations = state.users.filter(u => u.role === 'member' && u.status === 'pending').length;
+    } else {
+        try { doc.stats = computeMonthStatsFromJson(json); } catch (e) {   }
+    }
+    return doc;
     }
 
     function scheduleCloudPush(docIds) {
-        if (isSheetEntry()) return;
-        if (dataCleanupV2Running || dataCleanupV3Running) return;
-        if (deleteHistoryRunning) return;
-        if (cloudApplying) return;
-        const ids = docIds || Object.keys(localDirtyByDoc).filter(k => localDirtyByDoc[k]);
-        ids.forEach(docId => {
-            localDirtyByDoc[docId] = true;
-            if (!cloudReady || !cloudDb) { pendingLocalPushByDoc[docId] = true; return; }
-            if (cloudPushTimerByDoc[docId]) clearTimeout(cloudPushTimerByDoc[docId]);
-            cloudPushTimerByDoc[docId] = setTimeout(() => pushToCloud(docId), 700);
-        });
+    if (isSheetEntry()) return;
+    if (dataCleanupV2Running || dataCleanupV3Running) return;
+    if (deleteHistoryRunning) return;
+    if (cloudApplying) return;
+    const ids = docIds || Object.keys(localDirtyByDoc).filter(k => localDirtyByDoc[k]);
+    ids.forEach(docId => {
+        localDirtyByDoc[docId] = true;
+        if (!cloudReady || !cloudDb) { pendingLocalPushByDoc[docId] = true; return; }
+        if (cloudPushTimerByDoc[docId]) clearTimeout(cloudPushTimerByDoc[docId]);
+        cloudPushTimerByDoc[docId] = setTimeout(() => pushToCloud(docId), 700);
+    });
     }
     async function pushToCloud(docId) {
-        if (isSheetEntry()) return;
-        if (dataCleanupV2Running || dataCleanupV3Running) { pendingLocalPushByDoc[docId] = true; return; }
-        if (deleteHistoryRunning) { pendingLocalPushByDoc[docId] = true; return; }
-        cloudPushTimerByDoc[docId] = null;
-        if (!cloudReady || !cloudDb) { pendingLocalPushByDoc[docId] = true; return; }
+    if (isSheetEntry()) return;
+    if (dataCleanupV2Running || dataCleanupV3Running) { pendingLocalPushByDoc[docId] = true; return; }
+    if (deleteHistoryRunning) { pendingLocalPushByDoc[docId] = true; return; }
+    cloudPushTimerByDoc[docId] = null;
+    if (!cloudReady || !cloudDb) { pendingLocalPushByDoc[docId] = true; return; }
 
-        const _knownBefore = (lastKnownCleanupGenByDoc[docId] || 0);
-        const _ref0 = docId === 'main' ? sharedDocRef() : monthDocRef(parseMonthKey(docId)[0], parseMonthKey(docId)[1]);
-        let _cloudGen = 0;
-        let _fetchedSheetHash = '';
-        let _fetchedAdminHash = '';
-        let _fetchedAdminRecoveryHash = '';
-        let _fetchedLinkCodes = null;
-        try {
-            const _snap0 = await _ref0.get();
-            if (_snap0 && _snap0.exists) {
-            const _raw0 = _snap0.data();
-            _cloudGen = Number((_raw0 && _raw0.cleanupGen) || 0);
-            if (_cloudGen > _knownBefore) {
-                pendingCloudJsonByDoc[docId] = null;
-                localDirtyByDoc[docId] = false;
-                pendingLocalPushByDoc[docId] = false;
-                try { await cleanupV3HealFromCloud(docId); } catch (e) {   }
-                return;
-            }
-            cleanupV3NoteGen(docId, _cloudGen);
+    const _knownBefore = (lastKnownCleanupGenByDoc[docId] || 0);
+    const _ref0 = docId === 'main' ? sharedDocRef() : monthDocRef(parseMonthKey(docId)[0], parseMonthKey(docId)[1]);
+    let _cloudGen = 0;
+    let _fetchedSheetHash = '';
+    let _fetchedAdminHash = '';
+    let _fetchedAdminRecoveryHash = '';
+    let _fetchedLinkCodes = null;
+    try {
+        const _snap0 = await _ref0.get();
+        if (_snap0 && _snap0.exists) {
+        const _raw0 = _snap0.data();
+        _cloudGen = Number((_raw0 && _raw0.cleanupGen) || 0);
+        if (_cloudGen > _knownBefore) {
+            pendingCloudJsonByDoc[docId] = null;
+            localDirtyByDoc[docId] = false;
+            pendingLocalPushByDoc[docId] = false;
+            try { await cleanupV3HealFromCloud(docId); } catch (e) {   }
+            return;
+        }
+        cleanupV3NoteGen(docId, _cloudGen);
 
-            if (docId === 'main') {
-                try {
+        if (docId === 'main') {
+            try {
     const _cloudShared = (_raw0 && typeof _raw0.data === 'string') ? JSON.parse(_raw0.data) : null;
     if (_cloudShared) {
     if (!state.mealSheetPasswordHash && typeof _cloudShared.mealSheetPasswordHash === 'string' && _cloudShared.mealSheetPasswordHash) {
@@ -6248,985 +6248,985 @@ return out;
     const _fc = normalizeLinkCodes(_cloudShared.linkCodes);
     if (_fc.member || _fc.admin || _fc.sheet) state.linkCodes = _fc;
     }
-                _fetchedSheetHash = (typeof _cloudShared.mealSheetPasswordHash === 'string') ? _cloudShared.mealSheetPasswordHash : '';
-                _fetchedAdminHash = (typeof _cloudShared.adminPasswordHash === 'string') ? _cloudShared.adminPasswordHash : '';
-                _fetchedAdminRecoveryHash = (typeof _cloudShared.adminRecoveryCodeHash === 'string') ? _cloudShared.adminRecoveryCodeHash : '';
-                _fetchedLinkCodes = normalizeLinkCodes(_cloudShared.linkCodes);
+            _fetchedSheetHash = (typeof _cloudShared.mealSheetPasswordHash === 'string') ? _cloudShared.mealSheetPasswordHash : '';
+            _fetchedAdminHash = (typeof _cloudShared.adminPasswordHash === 'string') ? _cloudShared.adminPasswordHash : '';
+            _fetchedAdminRecoveryHash = (typeof _cloudShared.adminRecoveryCodeHash === 'string') ? _cloudShared.adminRecoveryCodeHash : '';
+            _fetchedLinkCodes = normalizeLinkCodes(_cloudShared.linkCodes);
     }
-                } catch (e) {   }
-            }
-            }
-        } catch (e) {
-            pendingLocalPushByDoc[docId] = true;
-            if (!cloudPushRetryTimerByDoc[docId]) {
-            cloudPushRetryTimerByDoc[docId] = setTimeout(() => { cloudPushRetryTimerByDoc[docId] = null; pushToCloud(docId); }, 5000);
-            }
-            return;
-        }
-
-        let json = (pendingCloudJsonByDoc[docId] !== null && pendingCloudJsonByDoc[docId] !== undefined)
-            ? pendingCloudJsonByDoc[docId] : null;
-        if (json === null) {
-            if (docId === 'main') json = JSON.stringify(buildSharedPayload());
-            else {
-            const [y, m] = parseMonthKey(docId);
-            const payload = buildMonthPayload(y, m);
-            json = payload ? JSON.stringify(payload) : null;
-            }
-        }
-        pendingCloudJsonByDoc[docId] = null;
-        if (json === null) { localDirtyByDoc[docId] = false; return; }
-
-        if (docId === 'main' && (_fetchedSheetHash || _fetchedAdminHash || _fetchedAdminRecoveryHash || (_fetchedLinkCodes && (_fetchedLinkCodes.member || _fetchedLinkCodes.admin || _fetchedLinkCodes.sheet)))) {
-            try {
-            const _pj = JSON.parse(json);
-            if (!_pj.mealSheetPasswordHash && _fetchedSheetHash) _pj.mealSheetPasswordHash = _fetchedSheetHash;
-            if (!_pj.adminPasswordHash && _fetchedAdminHash) _pj.adminPasswordHash = _fetchedAdminHash;
-            if (!_pj.adminRecoveryCodeHash && _fetchedAdminRecoveryHash) _pj.adminRecoveryCodeHash = _fetchedAdminRecoveryHash;
-            const _pc = normalizeLinkCodes(_pj.linkCodes);
-            if (!_pc.member && !_pc.admin && !_pc.sheet && _fetchedLinkCodes && (_fetchedLinkCodes.member || _fetchedLinkCodes.admin || _fetchedLinkCodes.sheet)) _pj.linkCodes = _fetchedLinkCodes;
-            json = JSON.stringify(_pj);
             } catch (e) {   }
         }
+        }
+    } catch (e) {
+        pendingLocalPushByDoc[docId] = true;
+        if (!cloudPushRetryTimerByDoc[docId]) {
+        cloudPushRetryTimerByDoc[docId] = setTimeout(() => { cloudPushRetryTimerByDoc[docId] = null; pushToCloud(docId); }, 5000);
+        }
+        return;
+    }
 
-        const forcePush = !!forcePushByDoc[docId];
-        forcePushByDoc[docId] = false;
-        if (!forcePush && stripUpdateTime(json) === stripUpdateTime(lastCloudJsonByDoc[docId])) { localDirtyByDoc[docId] = false; return; }
-        const ref = docId === 'main' ? sharedDocRef() : monthDocRef(parseMonthKey(docId)[0], parseMonthKey(docId)[1]);
-        const _baseJson = lastCloudJsonByDoc[docId] || null;
-        const _baseV = docVersionOf(_baseJson);
-        let _writtenJson = null;
-        let _mergedFromCloud = false;
-        cloudDb.runTransaction(async (tx) => {
-            const snap = await tx.get(ref);
-            const raw = snap && snap.exists ? snap.data() : null;
-            const cloudJson = raw && typeof raw.data === 'string' ? raw.data : null;
-            const cloudV = docVersionOf(cloudJson);
-            let outJson = json;
-            if (cloudJson && cloudV > _baseV && stripUpdateTime(cloudJson) !== stripUpdateTime(json)) {
-            const merged = docId === 'main' ? mergeSharedLocalChanges(cloudJson, json, _baseJson) : mergeMonthLocalChanges(cloudJson, json, _baseJson);
-            outJson = merged || cloudJson;
-            _mergedFromCloud = true;
-            }
-            _writtenJson = stampDocVersion(outJson, Math.max(cloudV, _baseV) + 1);
-            tx.set(ref, cloudDocDataFor(docId, _writtenJson));
-        }).then(() => {
-            json = _writtenJson || json;
+    let json = (pendingCloudJsonByDoc[docId] !== null && pendingCloudJsonByDoc[docId] !== undefined)
+        ? pendingCloudJsonByDoc[docId] : null;
+    if (json === null) {
+        if (docId === 'main') json = JSON.stringify(buildSharedPayload());
+        else {
+        const [y, m] = parseMonthKey(docId);
+        const payload = buildMonthPayload(y, m);
+        json = payload ? JSON.stringify(payload) : null;
+        }
+    }
+    pendingCloudJsonByDoc[docId] = null;
+    if (json === null) { localDirtyByDoc[docId] = false; return; }
 
-            if (dataCleanupV2Running || dataCleanupV3Running) { localDirtyByDoc[docId] = true; pendingLocalPushByDoc[docId] = true; return; }
+    if (docId === 'main' && (_fetchedSheetHash || _fetchedAdminHash || _fetchedAdminRecoveryHash || (_fetchedLinkCodes && (_fetchedLinkCodes.member || _fetchedLinkCodes.admin || _fetchedLinkCodes.sheet)))) {
+        try {
+        const _pj = JSON.parse(json);
+        if (!_pj.mealSheetPasswordHash && _fetchedSheetHash) _pj.mealSheetPasswordHash = _fetchedSheetHash;
+        if (!_pj.adminPasswordHash && _fetchedAdminHash) _pj.adminPasswordHash = _fetchedAdminHash;
+        if (!_pj.adminRecoveryCodeHash && _fetchedAdminRecoveryHash) _pj.adminRecoveryCodeHash = _fetchedAdminRecoveryHash;
+        const _pc = normalizeLinkCodes(_pj.linkCodes);
+        if (!_pc.member && !_pc.admin && !_pc.sheet && _fetchedLinkCodes && (_fetchedLinkCodes.member || _fetchedLinkCodes.admin || _fetchedLinkCodes.sheet)) _pj.linkCodes = _fetchedLinkCodes;
+        json = JSON.stringify(_pj);
+        } catch (e) {   }
+    }
 
-            if (deleteHistoryRunning) { localDirtyByDoc[docId] = true; pendingLocalPushByDoc[docId] = true; return; }
-            storeCloudJsonFor(docId, json);
-            localDirtyByDoc[docId] = false;
-            if (_mergedFromCloud) {
-            try {
-                if (docId === 'main') applySharedPayload(json, { notify: true });
-                else { const _pm = parseMonthKey(docId); applyMonthPayload(_pm[0], _pm[1], json, { notify: true }); }
-                const _rebuilt = docId === 'main' ? JSON.stringify(buildSharedPayload()) : (() => { const _pm = parseMonthKey(docId); const _pl = buildMonthPayload(_pm[0], _pm[1]); return _pl ? JSON.stringify(_pl) : null; })();
-                if (_rebuilt && stripUpdateTime(_rebuilt) !== stripUpdateTime(json)) { pendingCloudJsonByDoc[docId] = _rebuilt; localDirtyByDoc[docId] = true; scheduleCloudPush([docId]); }
-            } catch (e) {}
-            }
-            cloudPushErrorShown = false;
-            if (cloudPushRetryTimerByDoc[docId]) { clearTimeout(cloudPushRetryTimerByDoc[docId]); cloudPushRetryTimerByDoc[docId] = null; }
-            setCloudStatus('online');
-        }).catch(err => {
-            console.warn('Firestore-এ সেভ করা যায়নি:', err);
-            setCloudStatus('offline');
+    const forcePush = !!forcePushByDoc[docId];
+    forcePushByDoc[docId] = false;
+    if (!forcePush && stripUpdateTime(json) === stripUpdateTime(lastCloudJsonByDoc[docId])) { localDirtyByDoc[docId] = false; return; }
+    const ref = docId === 'main' ? sharedDocRef() : monthDocRef(parseMonthKey(docId)[0], parseMonthKey(docId)[1]);
+    const _baseJson = lastCloudJsonByDoc[docId] || null;
+    const _baseV = docVersionOf(_baseJson);
+    let _writtenJson = null;
+    let _mergedFromCloud = false;
+    cloudDb.runTransaction(async (tx) => {
+        const snap = await tx.get(ref);
+        const raw = snap && snap.exists ? snap.data() : null;
+        const cloudJson = raw && typeof raw.data === 'string' ? raw.data : null;
+        const cloudV = docVersionOf(cloudJson);
+        let outJson = json;
+        if (cloudJson && cloudV > _baseV && stripUpdateTime(cloudJson) !== stripUpdateTime(json)) {
+        const merged = docId === 'main' ? mergeSharedLocalChanges(cloudJson, json, _baseJson) : mergeMonthLocalChanges(cloudJson, json, _baseJson);
+        outJson = merged || cloudJson;
+        _mergedFromCloud = true;
+        }
+        _writtenJson = stampDocVersion(outJson, Math.max(cloudV, _baseV) + 1);
+        tx.set(ref, cloudDocDataFor(docId, _writtenJson));
+    }).then(() => {
+        json = _writtenJson || json;
 
-            pendingLocalPushByDoc[docId] = true;
-            if (!cloudPushRetryTimerByDoc[docId]) {
-            cloudPushRetryTimerByDoc[docId] = setTimeout(() => { cloudPushRetryTimerByDoc[docId] = null; pushToCloud(docId); }, 5000);
-            }
-            if (!cloudPushErrorShown) {
-            cloudPushErrorShown = true;
-            showToast('ক্লাউডে ডেটা সেভ করা যায়নি — এই ফোনে সেভ আছে, সংযোগ ফিরলে আবার সেভ হবে।', 'error');
-            }
-        });
+        if (dataCleanupV2Running || dataCleanupV3Running) { localDirtyByDoc[docId] = true; pendingLocalPushByDoc[docId] = true; return; }
+
+        if (deleteHistoryRunning) { localDirtyByDoc[docId] = true; pendingLocalPushByDoc[docId] = true; return; }
+        storeCloudJsonFor(docId, json);
+        localDirtyByDoc[docId] = false;
+        if (_mergedFromCloud) {
+        try {
+            if (docId === 'main') applySharedPayload(json, { notify: true });
+            else { const _pm = parseMonthKey(docId); applyMonthPayload(_pm[0], _pm[1], json, { notify: true }); }
+            const _rebuilt = docId === 'main' ? JSON.stringify(buildSharedPayload()) : (() => { const _pm = parseMonthKey(docId); const _pl = buildMonthPayload(_pm[0], _pm[1]); return _pl ? JSON.stringify(_pl) : null; })();
+            if (_rebuilt && stripUpdateTime(_rebuilt) !== stripUpdateTime(json)) { pendingCloudJsonByDoc[docId] = _rebuilt; localDirtyByDoc[docId] = true; scheduleCloudPush([docId]); }
+        } catch (e) {}
+        }
+        cloudPushErrorShown = false;
+        if (cloudPushRetryTimerByDoc[docId]) { clearTimeout(cloudPushRetryTimerByDoc[docId]); cloudPushRetryTimerByDoc[docId] = null; }
+        setCloudStatus('online');
+    }).catch(err => {
+        console.warn('Firestore-এ সেভ করা যায়নি:', err);
+        setCloudStatus('offline');
+
+        pendingLocalPushByDoc[docId] = true;
+        if (!cloudPushRetryTimerByDoc[docId]) {
+        cloudPushRetryTimerByDoc[docId] = setTimeout(() => { cloudPushRetryTimerByDoc[docId] = null; pushToCloud(docId); }, 5000);
+        }
+        if (!cloudPushErrorShown) {
+        cloudPushErrorShown = true;
+        showToast('ক্লাউডে ডেটা সেভ করা যায়নি — এই ফোনে সেভ আছে, সংযোগ ফিরলে আবার সেভ হবে।', 'error');
+        }
+    });
     }
 
     async function cleanupV3HealFromCloud(docId) {
-        if (docId === 'main') {
-            const snap = await sharedDocRef().get();
-            const raw = snap && snap.exists ? snap.data() : null;
-            if (!raw || typeof raw.data !== 'string') return;
-            cleanupV3NoteGen('main', raw.cleanupGen);
-            storeCloudJsonFor('main', raw.data);
-            applySharedPayload(raw.data, { notify: false });
-            return;
-        }
-        const parts = parseMonthKey(docId);
-        const snap = await monthDocRef(parts[0], parts[1]).get();
+    if (docId === 'main') {
+        const snap = await sharedDocRef().get();
         const raw = snap && snap.exists ? snap.data() : null;
         if (!raw || typeof raw.data !== 'string') return;
-        cleanupV3NoteGen(docId, raw.cleanupGen);
-        storeCloudJsonFor(docId, raw.data);
-        applyMonthPayload(parts[0], parts[1], raw.data, { notify: false });
+        cleanupV3NoteGen('main', raw.cleanupGen);
+        storeCloudJsonFor('main', raw.data);
+        applySharedPayload(raw.data, { notify: false });
+        return;
+    }
+    const parts = parseMonthKey(docId);
+    const snap = await monthDocRef(parts[0], parts[1]).get();
+    const raw = snap && snap.exists ? snap.data() : null;
+    if (!raw || typeof raw.data !== 'string') return;
+    cleanupV3NoteGen(docId, raw.cleanupGen);
+    storeCloudJsonFor(docId, raw.data);
+    applyMonthPayload(parts[0], parts[1], raw.data, { notify: false });
     }
 
     function flushPendingPushes() {
-        const ids = Object.keys(localDirtyByDoc).filter(k => localDirtyByDoc[k]);
-        if (ids.length > 0) scheduleCloudPush(ids);
+    const ids = Object.keys(localDirtyByDoc).filter(k => localDirtyByDoc[k]);
+    if (ids.length > 0) scheduleCloudPush(ids);
     }
 
     function applySharedPayload(json, opts) {
-        if (dataCleanupV2Running || dataCleanupV3Running) return;
-        if (deleteHistoryRunning) return;
-        const notify = !opts || opts.notify !== false;
-        let parsed = null;
-        try { parsed = JSON.parse(json); } catch (e) { return; }
-        if (!parsed || !Array.isArray(parsed.users) || parsed.users.length === 0) return;
-        const prevPendingIds = {};
-        getPendingMembers().forEach(u => { prevPendingIds[u.id] = true; });
+    if (dataCleanupV2Running || dataCleanupV3Running) return;
+    if (deleteHistoryRunning) return;
+    const notify = !opts || opts.notify !== false;
+    let parsed = null;
+    try { parsed = JSON.parse(json); } catch (e) { return; }
+    if (!parsed || !Array.isArray(parsed.users) || parsed.users.length === 0) return;
+    const prevPendingIds = {};
+    getPendingMembers().forEach(u => { prevPendingIds[u.id] = true; });
 
-        const myReqUserBefore = getMyRequestUser();
-        const myStatusBefore = myReqUserBefore ? myReqUserBefore.status : null;
-        cloudApplying = true;
-        assignSharedToState(parsed);
-        const _migratedShared = subAdminMonthsMigrated || messNameMigrated;
-        if (_migratedShared) { subAdminMonthsMigrated = false; messNameMigrated = false; saveData(); }
-        const _syncMe = getCurrentUser();
-        if (_syncMe && state.panelMode === 'admin' && !isOriginalMainAdmin(_syncMe) && !isMasterAdmin(_syncMe) && !isSubAdminActive(_syncMe)) { state.panelMode = 'member'; savePanelMode(); }
-        if (_syncMe && isSubAdminActive(_syncMe) && state.panelMode === 'admin' && !isMonthAllocatedForUser(_syncMe, state.selectedYear, state.selectedMonth)) applySubAdminLandingMonth(_syncMe);
-        try {
+    const myReqUserBefore = getMyRequestUser();
+    const myStatusBefore = myReqUserBefore ? myReqUserBefore.status : null;
+    cloudApplying = true;
+    assignSharedToState(parsed);
+    const _migratedShared = subAdminMonthsMigrated || messNameMigrated;
+    if (_migratedShared) { subAdminMonthsMigrated = false; messNameMigrated = false; saveData(); }
+    const _syncMe = getCurrentUser();
+    if (_syncMe && state.panelMode === 'admin' && !isOriginalMainAdmin(_syncMe) && !isMasterAdmin(_syncMe) && !isSubAdminActive(_syncMe)) { state.panelMode = 'member'; savePanelMode(); }
+    if (_syncMe && isSubAdminActive(_syncMe) && state.panelMode === 'admin' && !isMonthAllocatedForUser(_syncMe, state.selectedYear, state.selectedMonth)) applySubAdminLandingMonth(_syncMe);
+    try {
 
-            const _hashGuardDiffers = (!parsed.mealSheetPasswordHash && knownMealSheetPasswordHash()) ||
-            (!parsed['admin' + 'PasswordHash'] && knownAdminPasswordHash()) ||
-            (!parsed.adminRecoveryCodeHash && knownAdminRecoveryCodeHash());
-            if (!_hashGuardDiffers && !_migratedShared) {
-            const _strippedIncoming = stripUpdateTime(json);
-            if (perfLastWrittenStripped['main'] !== _strippedIncoming) {
-                localStorage.setItem(STORAGE_KEY, json);
-                perfLastWrittenStripped['main'] = _strippedIncoming;
-            }
-            } else {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSharedPayload()));
-            delete perfLastWrittenStripped['main'];
-            }
-        } catch (e) {   }
-        cloudApplying = false;
-
-        if (!parsed.mealSheetPasswordHash && state.mealSheetPasswordHash) {
-            markDocDirty('main', JSON.stringify(buildSharedPayload()));
-            scheduleCloudPush(['main']);
+        const _hashGuardDiffers = (!parsed.mealSheetPasswordHash && knownMealSheetPasswordHash()) ||
+        (!parsed['admin' + 'PasswordHash'] && knownAdminPasswordHash()) ||
+        (!parsed.adminRecoveryCodeHash && knownAdminRecoveryCodeHash());
+        if (!_hashGuardDiffers && !_migratedShared) {
+        const _strippedIncoming = stripUpdateTime(json);
+        if (perfLastWrittenStripped['main'] !== _strippedIncoming) {
+            localStorage.setItem(STORAGE_KEY, json);
+            perfLastWrittenStripped['main'] = _strippedIncoming;
         }
-        if (!parsed.adminPasswordHash && state.adminPasswordHash) {
-            markDocDirty('main', JSON.stringify(buildSharedPayload()));
-            scheduleCloudPush(['main']);
+        } else {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSharedPayload()));
+        delete perfLastWrittenStripped['main'];
         }
-        if (typeof revalidateSessionAfterSync === 'function') revalidateSessionAfterSync();
-        if (notify) {
-            const me = getCurrentUser();
-            if (me && isMainAdmin(me) && !isMemberEntry()) {
-            getPendingMembers().forEach(u => {
-                if (!prevPendingIds[u.id]) {
-                appSound('pending'); showToast(`নতুন রেজিস্ট্রেশন আবেদন এসেছে: ${u.name} (${u.mobile}) — অ্যাপ্রুভের জন্য অপেক্ষা করছে।`, 'info');
-                }
-            });
-            }
+    } catch (e) {   }
+    cloudApplying = false;
 
-            if (!state.currentUserId && !isAdminEntry() && myStatusBefore === 'pending') {
-            const myAfter = getMyRequestUser();
-            if (myAfter && myAfter.status === 'approved' && myAfter.approvedAt) {
-                setTimeout(() => showToast(`অভিনন্দন, ${myAfter.name}! মেইন অ্যাডমিন আপনার রেজিস্ট্রেশন অ্যাপ্রুভ করেছেন — আপনার অ্যাকাউন্ট এখন সক্রিয় হয়েছে। এখন আপনার নাম্বার-পাসওয়ার্ড দিয়ে লগইন করুন।`, 'success'), 350);
+    if (!parsed.mealSheetPasswordHash && state.mealSheetPasswordHash) {
+        markDocDirty('main', JSON.stringify(buildSharedPayload()));
+        scheduleCloudPush(['main']);
+    }
+    if (!parsed.adminPasswordHash && state.adminPasswordHash) {
+        markDocDirty('main', JSON.stringify(buildSharedPayload()));
+        scheduleCloudPush(['main']);
+    }
+    if (typeof revalidateSessionAfterSync === 'function') revalidateSessionAfterSync();
+    if (notify) {
+        const me = getCurrentUser();
+        if (me && isMainAdmin(me) && !isMemberEntry()) {
+        getPendingMembers().forEach(u => {
+            if (!prevPendingIds[u.id]) {
+            appSound('pending'); showToast(`নতুন রেজিস্ট্রেশন আবেদন এসেছে: ${u.name} (${u.mobile}) — অ্যাপ্রুভের জন্য অপেক্ষা করছে।`, 'info');
             }
-            }
+        });
         }
-        render();
+
+        if (!state.currentUserId && !isAdminEntry() && myStatusBefore === 'pending') {
+        const myAfter = getMyRequestUser();
+        if (myAfter && myAfter.status === 'approved' && myAfter.approvedAt) {
+            setTimeout(() => showToast(`অভিনন্দন, ${myAfter.name}! মেইন অ্যাডমিন আপনার রেজিস্ট্রেশন অ্যাপ্রুভ করেছেন — আপনার অ্যাকাউন্ট এখন সক্রিয় হয়েছে। এখন আপনার নাম্বার-পাসওয়ার্ড দিয়ে লগইন করুন।`, 'success'), 350);
+        }
+        }
+    }
+    render();
     }
 
     function applyMonthPayload(year, month, json, opts) {
-        if (dataCleanupV2Running || dataCleanupV3Running) return;
-        if (deleteHistoryRunning) return;
-        const notify = !opts || opts.notify !== false;
-        let parsed = null;
-        try { parsed = JSON.parse(json); } catch (e) { return; }
-        if (!parsed) return;
-        dedupeMonthArrays(parsed);
-        const isSelected = (year === state.selectedYear && month === state.selectedMonth);
-        let draftSlotEntriesJson = '';
-        let draftSnapshot = null;
-        if (isSelected) {
-        draftSlotEntriesJson = (() => {
-            const d = state.mealDraft;
-            return ['lunch', 'dinner', 'morning'].map(sk => {
-            const m = state.meals.find(x => x.date === d.date && x.slot === sk);
-            return m ? JSON.stringify(m) : '';
-            }).join('|');
-        })();
-        draftSnapshot = JSON.parse(JSON.stringify(state.mealDraft));
-        }
-        cloudApplying = true;
-        const migrated = assignMonthToState(year, month, parsed);
-        cloudApplying = false;
-        if (isSelected) {
-        const draftSlotEntriesAfter = (() => {
-            const d = state.mealDraft;
-            return ['lunch', 'dinner', 'morning'].map(sk => {
-            const m = state.meals.find(x => x.date === d.date && x.slot === sk);
-            return m ? JSON.stringify(m) : '';
-            }).join('|');
-        })();
-        if (draftSlotEntriesJson === draftSlotEntriesAfter) {
-            state.mealDraft = draftSnapshot;
-        }
-            syncMealDraftWithExisting();
-        }
-        if (migrated || assignMonthExtrasMerged) {
-            assignMonthExtrasMerged = false;
-            saveData();
-        }
-        if (notify || isSelected) render();
+    if (dataCleanupV2Running || dataCleanupV3Running) return;
+    if (deleteHistoryRunning) return;
+    const notify = !opts || opts.notify !== false;
+    let parsed = null;
+    try { parsed = JSON.parse(json); } catch (e) { return; }
+    if (!parsed) return;
+    dedupeMonthArrays(parsed);
+    const isSelected = (year === state.selectedYear && month === state.selectedMonth);
+    let draftSlotEntriesJson = '';
+    let draftSnapshot = null;
+    if (isSelected) {
+    draftSlotEntriesJson = (() => {
+        const d = state.mealDraft;
+        return ['lunch', 'dinner', 'morning'].map(sk => {
+        const m = state.meals.find(x => x.date === d.date && x.slot === sk);
+        return m ? JSON.stringify(m) : '';
+        }).join('|');
+    })();
+    draftSnapshot = JSON.parse(JSON.stringify(state.mealDraft));
+    }
+    cloudApplying = true;
+    const migrated = assignMonthToState(year, month, parsed);
+    cloudApplying = false;
+    if (isSelected) {
+    const draftSlotEntriesAfter = (() => {
+        const d = state.mealDraft;
+        return ['lunch', 'dinner', 'morning'].map(sk => {
+        const m = state.meals.find(x => x.date === d.date && x.slot === sk);
+        return m ? JSON.stringify(m) : '';
+        }).join('|');
+    })();
+    if (draftSlotEntriesJson === draftSlotEntriesAfter) {
+        state.mealDraft = draftSnapshot;
+    }
+        syncMealDraftWithExisting();
+    }
+    if (migrated || assignMonthExtrasMerged) {
+        assignMonthExtrasMerged = false;
+        saveData();
+    }
+    if (notify || isSelected) render();
     }
     function revalidateSessionAfterSync() {
-        if (state.currentUserId) {
-            const u = state.users.find(x => x.id === state.currentUserId);
-            let valid = Boolean(u);
-            if (valid && !isMainAdmin(u) && u.status !== 'approved') valid = false;
+    if (state.currentUserId) {
+        const u = state.users.find(x => x.id === state.currentUserId);
+        let valid = Boolean(u);
+        if (valid && !isMainAdmin(u) && u.status !== 'approved') valid = false;
 
-            if (valid && isUserBlocked(u)) { valid = false; showToast('আপনার আইডি ব্লক করা হয়েছে। আনব্লক করতে মেইন অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error'); }
-            if (valid && isMemberEntry() && isMainAdmin(u)) valid = false;
-            if (valid && isAdminEntry() && !hasAdminAccess(u)) valid = false;
+        if (valid && isUserBlocked(u)) { valid = false; showToast('আপনার আইডি ব্লক করা হয়েছে। আনব্লক করতে মেইন অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error'); }
+        if (valid && isMemberEntry() && isMainAdmin(u)) valid = false;
+        if (valid && isAdminEntry() && !hasAdminAccess(u)) valid = false;
 
-            if (valid && isAdminEntry() && !isOriginalMainAdmin(u) && !isMasterAdmin(u)) valid = false;
-            if (!valid) {
-            state.currentUserId = null;
-            clearSession();
-            }
+        if (valid && isAdminEntry() && !isOriginalMainAdmin(u) && !isMasterAdmin(u)) valid = false;
+        if (!valid) {
+        state.currentUserId = null;
+        clearSession();
         }
-        if (!state.currentUserId) {
-            if (isAdminEntry()) {
-            tryAdminLinkAutoEnter();
-            } else {
-            const restored = restoreSession();
-            if (restored) loginUser(restored, { silent: true, skipRender: true });
-            }
+    }
+    if (!state.currentUserId) {
+        if (isAdminEntry()) {
+        tryAdminLinkAutoEnter();
+        } else {
+        const restored = restoreSession();
+        if (restored) loginUser(restored, { silent: true, skipRender: true });
         }
-        syncMealDraftWithExisting();
-        const approved = getApprovedMembers();
-        if (approved.length > 0) {
-            if (!approved.some(u => u.id === state.bazarDraft.userId)) { state.bazarDraft.userId = ''; state.bazarDraft.userIds = []; }
-            if (!approved.some(u => u.id === state.dailyBazarDraft.userId)) {
-            state.dailyBazarDraft.userId = '';
-            state.dailyBazarDraft.userIds = [];
-            applyDailyBazarAutoWho();
-            }
+    }
+    syncMealDraftWithExisting();
+    const approved = getApprovedMembers();
+    if (approved.length > 0) {
+        if (!approved.some(u => u.id === state.bazarDraft.userId)) { state.bazarDraft.userId = ''; state.bazarDraft.userIds = []; }
+        if (!approved.some(u => u.id === state.dailyBazarDraft.userId)) {
+        state.dailyBazarDraft.userId = '';
+        state.dailyBazarDraft.userIds = [];
+        applyDailyBazarAutoWho();
         }
+    }
     }
 
     function isCloudApplySafe(docId) {
 
-        if (dataCleanupV2Running || dataCleanupV3Running) return false;
+    if (dataCleanupV2Running || dataCleanupV3Running) return false;
 
-        if (deleteHistoryRunning) return false;
+    if (deleteHistoryRunning) return false;
 
-        if (docId) {
-            if (localDirtyByDoc[docId]) return false;
-        } else if (Object.keys(localDirtyByDoc).some(k => localDirtyByDoc[k])) {
-            return false;
-        }
-        const mr = document.getElementById('modal-root');
-        if (mr && !mr.classList.contains('hidden')) return false;
-        const ae = document.activeElement;
-        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return false;
-        return true;
+    if (docId) {
+        if (localDirtyByDoc[docId]) return false;
+    } else if (Object.keys(localDirtyByDoc).some(k => localDirtyByDoc[k])) {
+        return false;
+    }
+    const mr = document.getElementById('modal-root');
+    if (mr && !mr.classList.contains('hidden')) return false;
+    const ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return false;
+    return true;
     }
     setInterval(() => {
-        Object.keys(deferredCloudJsonByDoc).forEach(docId => {
-            const json = deferredCloudJsonByDoc[docId];
-            if (!json || !isCloudApplySafe(docId)) return;
+    Object.keys(deferredCloudJsonByDoc).forEach(docId => {
+        const json = deferredCloudJsonByDoc[docId];
+        if (!json || !isCloudApplySafe(docId)) return;
 
-            if ((deferredCleanupGenByDoc[docId] || 0) < (lastKnownCleanupGenByDoc[docId] || 0)) {
-            delete deferredCloudJsonByDoc[docId];
-            delete deferredCleanupGenByDoc[docId];
-            return;
-            }
-            delete deferredCloudJsonByDoc[docId];
-            delete deferredCleanupGenByDoc[docId];
+        if ((deferredCleanupGenByDoc[docId] || 0) < (lastKnownCleanupGenByDoc[docId] || 0)) {
+        delete deferredCloudJsonByDoc[docId];
+        delete deferredCleanupGenByDoc[docId];
+        return;
+        }
+        delete deferredCloudJsonByDoc[docId];
+        delete deferredCleanupGenByDoc[docId];
 
-            let merged = null;
-            let toApply = json;
-            if (docId === 'main') {
-            const localJson = JSON.stringify(buildSharedPayload());
-            merged = mergeSharedLocalChanges(json, localJson, lastCloudJsonByDoc['main']);
+        let merged = null;
+        let toApply = json;
+        if (docId === 'main') {
+        const localJson = JSON.stringify(buildSharedPayload());
+        merged = mergeSharedLocalChanges(json, localJson, lastCloudJsonByDoc['main']);
+        if (merged) toApply = merged;
+        storeCloudJsonFor('main', json);
+        applySharedPayload(toApply, { notify: true });
+        if (merged) markDocDirty('main', JSON.stringify(buildSharedPayload()));
+        } else {
+        const [y, m] = parseMonthKey(docId);
+        const payload = buildMonthPayload(y, m);
+        const localJson = payload ? JSON.stringify(payload) : null;
+        if (localJson) {
+            merged = mergeMonthLocalChanges(json, localJson, lastCloudJsonByDoc[docId]);
             if (merged) toApply = merged;
-            storeCloudJsonFor('main', json);
-            applySharedPayload(toApply, { notify: true });
-            if (merged) markDocDirty('main', JSON.stringify(buildSharedPayload()));
-            } else {
-            const [y, m] = parseMonthKey(docId);
-            const payload = buildMonthPayload(y, m);
-            const localJson = payload ? JSON.stringify(payload) : null;
-            if (localJson) {
-                merged = mergeMonthLocalChanges(json, localJson, lastCloudJsonByDoc[docId]);
-                if (merged) toApply = merged;
-            }
-            storeCloudJsonFor(docId, json);
-            applyMonthPayload(y, m, toApply, { notify: true });
-            if (merged) {
-                const payload2 = buildMonthPayload(y, m);
-                if (payload2) markDocDirty(docId, JSON.stringify(payload2));
-            }
-            }
-            if (merged) scheduleCloudPush([docId]);
-        });
+        }
+        storeCloudJsonFor(docId, json);
+        applyMonthPayload(y, m, toApply, { notify: true });
+        if (merged) {
+            const payload2 = buildMonthPayload(y, m);
+            if (payload2) markDocDirty(docId, JSON.stringify(payload2));
+        }
+        }
+        if (merged) scheduleCloudPush([docId]);
+    });
     }, 1500);
 
     function dedupeMonthArrays(o) {
-        if (!o || typeof o !== 'object') return o;
-        const uniq = (arr, keyFn, keepLast) => {
-            if (!Array.isArray(arr)) return arr;
-            const seen = {}; const out = [];
-            const list = keepLast ? arr.slice().reverse() : arr;
-            list.forEach(it => { const k = it ? keyFn(it) : null; if (k && seen[k]) return; if (k) seen[k] = 1; out.push(it); });
-            return keepLast ? out.reverse() : out;
-        };
-        const dstr = b => (typeof b.date === 'string' && b.date.indexOf('-') !== -1) ? b.date : `${b.year}-${String((b.month||0)+1).padStart(2,'0')}-${String(Number(b.date)||1).padStart(2,'0')}`;
-        if (Array.isArray(o.bazarSchedule)) {
-            const _bzSeen = {}; const _bzOut = []; const _bzDropped = [];
-            o.bazarSchedule.forEach(b => {
-            if (!b || !b.userId || !b.date) { _bzOut.push(b); return; }
-            const k = dstr(b) + '|' + b.userId;
-            const ix = _bzSeen[k];
-            if (ix === undefined) { _bzSeen[k] = _bzOut.length; _bzOut.push(b); return; }
-            const cur = _bzOut[ix];
-            const score = x => (x.byAdmin ? 4 : 0) + (x.done ? 2 : 0) + (x.mealOff ? 1 : 0);
-            const keep = score(b) > score(cur) ? b : cur;
-            const drop = keep === b ? cur : b;
-            const merged = { ...keep };
-            if (cur.done || b.done) merged.done = true;
-            if (cur.mealOff || b.mealOff) merged.mealOff = true;
-            if (!merged.note && drop.note) merged.note = drop.note;
-            _bzOut[ix] = merged;
-            if (drop.id) _bzDropped.push(String(drop.id));
-            });
-            o.bazarSchedule = _bzOut;
-            if (_bzDropped.length) {
-            const _ds = new Set(Array.isArray(o.deletedIds) ? o.deletedIds.map(String) : []);
-            _bzDropped.forEach(id => _ds.add(id));
-            o.deletedIds = Array.from(_ds);
-            }
+    if (!o || typeof o !== 'object') return o;
+    const uniq = (arr, keyFn, keepLast) => {
+        if (!Array.isArray(arr)) return arr;
+        const seen = {}; const out = [];
+        const list = keepLast ? arr.slice().reverse() : arr;
+        list.forEach(it => { const k = it ? keyFn(it) : null; if (k && seen[k]) return; if (k) seen[k] = 1; out.push(it); });
+        return keepLast ? out.reverse() : out;
+    };
+    const dstr = b => (typeof b.date === 'string' && b.date.indexOf('-') !== -1) ? b.date : `${b.year}-${String((b.month||0)+1).padStart(2,'0')}-${String(Number(b.date)||1).padStart(2,'0')}`;
+    if (Array.isArray(o.bazarSchedule)) {
+        const _bzSeen = {}; const _bzOut = []; const _bzDropped = [];
+        o.bazarSchedule.forEach(b => {
+        if (!b || !b.userId || !b.date) { _bzOut.push(b); return; }
+        const k = dstr(b) + '|' + b.userId;
+        const ix = _bzSeen[k];
+        if (ix === undefined) { _bzSeen[k] = _bzOut.length; _bzOut.push(b); return; }
+        const cur = _bzOut[ix];
+        const score = x => (x.byAdmin ? 4 : 0) + (x.done ? 2 : 0) + (x.mealOff ? 1 : 0);
+        const keep = score(b) > score(cur) ? b : cur;
+        const drop = keep === b ? cur : b;
+        const merged = { ...keep };
+        if (cur.done || b.done) merged.done = true;
+        if (cur.mealOff || b.mealOff) merged.mealOff = true;
+        if (!merged.note && drop.note) merged.note = drop.note;
+        _bzOut[ix] = merged;
+        if (drop.id) _bzDropped.push(String(drop.id));
+        });
+        o.bazarSchedule = _bzOut;
+        if (_bzDropped.length) {
+        const _ds = new Set(Array.isArray(o.deletedIds) ? o.deletedIds.map(String) : []);
+        _bzDropped.forEach(id => _ds.add(id));
+        o.deletedIds = Array.from(_ds);
         }
-        o.dailyBazarLogs = uniq(o.dailyBazarLogs, b => b.id ? 'id:' + b.id : null);
-        o.otherExpenses = uniq(o.otherExpenses, b => b.id ? 'id:' + b.id : null);
-        o.gasPurchases = uniq(o.gasPurchases, b => b.id ? 'id:' + b.id : null);
-        o.otherBills = uniq(o.otherBills, b => b.id ? 'id:' + b.id : null);
-        o.meals = uniq(o.meals, b => b.date + '|' + b.slot, true);
-        o.transactions = uniq(o.transactions, b => b.id ? 'id:' + b.id : ((b.settle===true||b.description==='বকেয়া পরিশোধ') ? ['settle',b.userId,b.year,b.month,b.type,b.amount].join('|') : null));
-        o.mealCollections = uniq(o.mealCollections, b => [b.date,b.userId,b.slot].join('|'));
-        o.foodQualityVotes = uniq(o.foodQualityVotes, b => [b.date,b.userId].join('|'), true);
-        return o;
+    }
+    o.dailyBazarLogs = uniq(o.dailyBazarLogs, b => b.id ? 'id:' + b.id : null);
+    o.otherExpenses = uniq(o.otherExpenses, b => b.id ? 'id:' + b.id : null);
+    o.gasPurchases = uniq(o.gasPurchases, b => b.id ? 'id:' + b.id : null);
+    o.otherBills = uniq(o.otherBills, b => b.id ? 'id:' + b.id : null);
+    o.meals = uniq(o.meals, b => b.date + '|' + b.slot, true);
+    o.transactions = uniq(o.transactions, b => b.id ? 'id:' + b.id : ((b.settle===true||b.description==='বকেয়া পরিশোধ') ? ['settle',b.userId,b.year,b.month,b.type,b.amount].join('|') : null));
+    o.mealCollections = uniq(o.mealCollections, b => [b.date,b.userId,b.slot].join('|'));
+    o.foodQualityVotes = uniq(o.foodQualityVotes, b => [b.date,b.userId].join('|'), true);
+    return o;
     }
     function mergeCollectionsInto(cloudPayload, localPayload, basePayload, collections) {
-        let changed = false;
-        collections.forEach(key => {
-            const cloudArr = Array.isArray(cloudPayload[key]) ? cloudPayload[key] : [];
-            const localArr = Array.isArray(localPayload[key]) ? localPayload[key] : [];
-            const baseArr = basePayload && Array.isArray(basePayload[key]) ? basePayload[key] : [];
+    let changed = false;
+    collections.forEach(key => {
+        const cloudArr = Array.isArray(cloudPayload[key]) ? cloudPayload[key] : [];
+        const localArr = Array.isArray(localPayload[key]) ? localPayload[key] : [];
+        const baseArr = basePayload && Array.isArray(basePayload[key]) ? basePayload[key] : [];
 
-            const isPrimitive = (cloudArr.length > 0 && typeof cloudArr[0] !== 'object') || (localArr.length > 0 && typeof localArr[0] !== 'object');
-            if (isPrimitive) {
-            const mergedArr = cloudArr.slice();
-            localArr.forEach(v => { if (mergedArr.indexOf(v) === -1) mergedArr.push(v); });
+        const isPrimitive = (cloudArr.length > 0 && typeof cloudArr[0] !== 'object') || (localArr.length > 0 && typeof localArr[0] !== 'object');
+        if (isPrimitive) {
+        const mergedArr = cloudArr.slice();
+        localArr.forEach(v => { if (mergedArr.indexOf(v) === -1) mergedArr.push(v); });
 
-            if (JSON.stringify(mergedArr) !== JSON.stringify(cloudArr)) changed = true;
-            cloudPayload[key] = mergedArr;
-            return;
-            }
-            const baseById = {};
-            baseArr.forEach(it => { if (it && it.id) baseById[it.id] = JSON.stringify(it); });
-            const localById = {};
-            localArr.forEach(it => { if (it && it.id) localById[it.id] = it; });
-            const cloudIds = {};
-            cloudArr.forEach(it => { if (it && it.id) cloudIds[it.id] = true; });
-            const mergedArr = [];
-            cloudArr.forEach(cu => {
-            if (!cu || !cu.id) { mergedArr.push(cu); return; }
+        if (JSON.stringify(mergedArr) !== JSON.stringify(cloudArr)) changed = true;
+        cloudPayload[key] = mergedArr;
+        return;
+        }
+        const baseById = {};
+        baseArr.forEach(it => { if (it && it.id) baseById[it.id] = JSON.stringify(it); });
+        const localById = {};
+        localArr.forEach(it => { if (it && it.id) localById[it.id] = it; });
+        const cloudIds = {};
+        cloudArr.forEach(it => { if (it && it.id) cloudIds[it.id] = true; });
+        const mergedArr = [];
+        cloudArr.forEach(cu => {
+        if (!cu || !cu.id) { mergedArr.push(cu); return; }
 
-            if (cleanupV3IsTombstoned(cu.id)) return;
-            const lu = localById[cu.id];
-            if (!lu) {
+        if (cleanupV3IsTombstoned(cu.id)) return;
+        const lu = localById[cu.id];
+        if (!lu) {
 
-                if (baseById[cu.id] !== undefined) return;
-                mergedArr.push(cu);
-                return;
-            }
-            if (baseById[cu.id] !== undefined && JSON.stringify(lu) !== baseById[cu.id]) {
-                mergedArr.push(lu);
-                return;
-            }
+            if (baseById[cu.id] !== undefined) return;
             mergedArr.push(cu);
-            });
-            localArr.forEach(lu => {
-            if (!lu || !lu.id || cloudIds[lu.id]) return;
-            if (cleanupV3IsTombstoned(lu.id)) return;
-
-            if (baseById[lu.id] !== undefined && JSON.stringify(lu) === baseById[lu.id]) return;
+            return;
+        }
+        if (baseById[cu.id] !== undefined && JSON.stringify(lu) !== baseById[cu.id]) {
             mergedArr.push(lu);
-            });
-
-            if (JSON.stringify(mergedArr) !== JSON.stringify(cloudArr)) changed = true;
-            cloudPayload[key] = mergedArr;
+            return;
+        }
+        mergedArr.push(cu);
         });
-        return changed;
+        localArr.forEach(lu => {
+        if (!lu || !lu.id || cloudIds[lu.id]) return;
+        if (cleanupV3IsTombstoned(lu.id)) return;
+
+        if (baseById[lu.id] !== undefined && JSON.stringify(lu) === baseById[lu.id]) return;
+        mergedArr.push(lu);
+        });
+
+        if (JSON.stringify(mergedArr) !== JSON.stringify(cloudArr)) changed = true;
+        cloudPayload[key] = mergedArr;
+    });
+    return changed;
     }
 
     function normalizeFcmTokens(value) {
-        if (!Array.isArray(value)) return [];
-        const out = [];
-        value.forEach(t => {
-            if (typeof t === 'string' && t && out.indexOf(t) === -1) out.push(t);
-        });
-        return out.slice(-5);
+    if (!Array.isArray(value)) return [];
+    const out = [];
+    value.forEach(t => {
+        if (typeof t === 'string' && t && out.indexOf(t) === -1) out.push(t);
+    });
+    return out.slice(-5);
     }
 
     function mergeFcmTokensIntoUsers(cloudPayload, localPayload, cloudTokensById) {
-        let changed = false;
-        const byId = (arr) => {
-            const map = {};
-            (Array.isArray(arr) ? arr : []).forEach(u => { if (u && u.id) map[u.id] = u; });
-            return map;
-        };
-        const localById = byId(localPayload.users);
-        (Array.isArray(cloudPayload.users) ? cloudPayload.users : []).forEach(u => {
-            if (!u || !u.id) return;
-            const cloudTokens = normalizeFcmTokens(cloudTokensById && cloudTokensById[u.id]);
-            const localTokens = normalizeFcmTokens(localById[u.id] && localById[u.id].fcmTokens);
-            const merged = normalizeFcmTokens(cloudTokens.concat(localTokens));
-            if (merged.length === 0) return;
-            if (JSON.stringify(merged) !== JSON.stringify(normalizeFcmTokens(u.fcmTokens))) u.fcmTokens = merged;
-            if (JSON.stringify(merged) !== JSON.stringify(cloudTokens)) changed = true;
-        });
-        return changed;
+    let changed = false;
+    const byId = (arr) => {
+        const map = {};
+        (Array.isArray(arr) ? arr : []).forEach(u => { if (u && u.id) map[u.id] = u; });
+        return map;
+    };
+    const localById = byId(localPayload.users);
+    (Array.isArray(cloudPayload.users) ? cloudPayload.users : []).forEach(u => {
+        if (!u || !u.id) return;
+        const cloudTokens = normalizeFcmTokens(cloudTokensById && cloudTokensById[u.id]);
+        const localTokens = normalizeFcmTokens(localById[u.id] && localById[u.id].fcmTokens);
+        const merged = normalizeFcmTokens(cloudTokens.concat(localTokens));
+        if (merged.length === 0) return;
+        if (JSON.stringify(merged) !== JSON.stringify(normalizeFcmTokens(u.fcmTokens))) u.fcmTokens = merged;
+        if (JSON.stringify(merged) !== JSON.stringify(cloudTokens)) changed = true;
+    });
+    return changed;
     }
     function mergeSharedLocalChanges(cloudJson, localJson, baseJson) {
-        try {
-            const cloudPayload = JSON.parse(cloudJson);
-            const localPayload = JSON.parse(localJson);
-            if (!cloudPayload || !Array.isArray(cloudPayload.users)) return null;
-            if (!localPayload || !Array.isArray(localPayload.users)) return null;
-            const basePayload = baseJson ? JSON.parse(baseJson) : null;
-            if (baseJson && (!basePayload || !Array.isArray(basePayload.users))) return null;
-            const cloudFcmTokensById = {};
-            (cloudPayload.users || []).forEach(u => { if (u && u.id) cloudFcmTokensById[u.id] = normalizeFcmTokens(u.fcmTokens); });
-            let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload,
-            ['users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'emergencyContacts', 'dismissedNotifications']);
-            try{const _dm={};(localPayload.deletedMembers||[]).concat(cloudPayload.deletedMembers||[]).forEach(e=>{if(!e||!e.id)return;const cur=_dm[e.id];if(!cur||(e.purgedAt&&!cur.purgedAt)||(e.aggregatedAt&&!cur.aggregatedAt))_dm[e.id]={...cur,...e};});const _dmArr=Object.values(_dm);if(JSON.stringify(_dmArr)!==JSON.stringify(cloudPayload.deletedMembers||[])){cloudPayload.deletedMembers=_dmArr;changed=true;}const _purged=new Set(_dmArr.filter(e=>e.purgedAt).map(e=>e.id));if(_purged.size){const _bu=cloudPayload.users.length;cloudPayload.users=cloudPayload.users.filter(u=>!(u&&_purged.has(u.id)));if(cloudPayload.users.length!==_bu)changed=true;}_dmArr.forEach(e=>{if(e.purgedAt)return;const u=cloudPayload.users.find(x=>x&&x.id===e.id);if(u&&u.status!=='deleted'){u.status='deleted';u.deletedAt=e.deletedAt;u.purgeAt=e.purgeAt;changed=true;}});}catch(e){}
-            if (mergeFcmTokensIntoUsers(cloudPayload, localPayload, cloudFcmTokensById)) changed = true;
-            const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || []));
-            if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
-            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'callAccess', 'subAdminSmsCallAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
+    try {
+        const cloudPayload = JSON.parse(cloudJson);
+        const localPayload = JSON.parse(localJson);
+        if (!cloudPayload || !Array.isArray(cloudPayload.users)) return null;
+        if (!localPayload || !Array.isArray(localPayload.users)) return null;
+        const basePayload = baseJson ? JSON.parse(baseJson) : null;
+        if (baseJson && (!basePayload || !Array.isArray(basePayload.users))) return null;
+        const cloudFcmTokensById = {};
+        (cloudPayload.users || []).forEach(u => { if (u && u.id) cloudFcmTokensById[u.id] = normalizeFcmTokens(u.fcmTokens); });
+        let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload,
+        ['users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'emergencyContacts', 'dismissedNotifications']);
+        try{const _dm={};(localPayload.deletedMembers||[]).concat(cloudPayload.deletedMembers||[]).forEach(e=>{if(!e||!e.id)return;const cur=_dm[e.id];if(!cur||(e.purgedAt&&!cur.purgedAt)||(e.aggregatedAt&&!cur.aggregatedAt))_dm[e.id]={...cur,...e};});const _dmArr=Object.values(_dm);if(JSON.stringify(_dmArr)!==JSON.stringify(cloudPayload.deletedMembers||[])){cloudPayload.deletedMembers=_dmArr;changed=true;}const _purged=new Set(_dmArr.filter(e=>e.purgedAt).map(e=>e.id));if(_purged.size){const _bu=cloudPayload.users.length;cloudPayload.users=cloudPayload.users.filter(u=>!(u&&_purged.has(u.id)));if(cloudPayload.users.length!==_bu)changed=true;}_dmArr.forEach(e=>{if(e.purgedAt)return;const u=cloudPayload.users.find(x=>x&&x.id===e.id);if(u&&u.status!=='deleted'){u.status='deleted';u.deletedAt=e.deletedAt;u.purgeAt=e.purgeAt;changed=true;}});}catch(e){}
+        if (mergeFcmTokensIntoUsers(cloudPayload, localPayload, cloudFcmTokensById)) changed = true;
+        const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || []));
+        if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
+        ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'callAccess', 'subAdminSmsCallAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
 
-            if ((key === 'mealSheetPasswordHash' || key === 'adminPasswordHash' || key === 'adminRecoveryCodeHash') && !localPayload[key] && cloudPayload[key]) return;
-            const baseVal = basePayload ? basePayload[key] : undefined;
-            if (localPayload[key] !== baseVal && localPayload[key] !== cloudPayload[key]) {
-                cloudPayload[key] = localPayload[key];
-                changed = true;
-            }
-            });
-            ['smsKinds','callKinds','fixedMeal','smsSchedule'].forEach(key=>{const b=JSON.stringify(basePayload?basePayload[key]||null:null),l=JSON.stringify(localPayload[key]||null),c=JSON.stringify(cloudPayload[key]||null);if(l!==b&&l!==c){cloudPayload[key]=localPayload[key];changed=true;}});
-
-            const meetingBase = JSON.stringify(normalizeMeeting(basePayload ? basePayload.meeting : null));
-            const meetingLocal = JSON.stringify(normalizeMeeting(localPayload.meeting));
-            const meetingCloud = JSON.stringify(normalizeMeeting(cloudPayload.meeting));
-            if (meetingLocal !== meetingBase && meetingLocal !== meetingCloud) {
-            cloudPayload.meeting = normalizeMeeting(localPayload.meeting);
+        if ((key === 'mealSheetPasswordHash' || key === 'adminPasswordHash' || key === 'adminRecoveryCodeHash') && !localPayload[key] && cloudPayload[key]) return;
+        const baseVal = basePayload ? basePayload[key] : undefined;
+        if (localPayload[key] !== baseVal && localPayload[key] !== cloudPayload[key]) {
+            cloudPayload[key] = localPayload[key];
             changed = true;
-            }
-            const linkCodesBase = JSON.stringify(normalizeLinkCodes(basePayload ? basePayload.linkCodes : null));
-            const linkCodesLocal = JSON.stringify(normalizeLinkCodes(localPayload.linkCodes));
-            const linkCodesCloud = JSON.stringify(normalizeLinkCodes(cloudPayload.linkCodes));
-            if (linkCodesLocal !== linkCodesBase && linkCodesLocal !== linkCodesCloud) {
-            cloudPayload.linkCodes = normalizeLinkCodes(localPayload.linkCodes);
-            changed = true;
-            }
-
-            if (!cloudPayload.dataCleanupV1 && localPayload.dataCleanupV1) {
-            cloudPayload.dataCleanupV1 = localPayload.dataCleanupV1;
-            changed = true;
-            }
-            if (!cloudPayload.dataCleanupV2 && localPayload.dataCleanupV2) {
-            cloudPayload.dataCleanupV2 = localPayload.dataCleanupV2;
-            changed = true;
-            }
-
-            if (!cloudPayload.dataCleanupV3 && localPayload.dataCleanupV3) {
-            cloudPayload.dataCleanupV3 = localPayload.dataCleanupV3;
-            changed = true;
-            } else if (cloudPayload.dataCleanupV3 && localPayload.dataCleanupV3
-            && (Number(localPayload.dataCleanupV3.doneAt) || 0) > (Number(cloudPayload.dataCleanupV3.doneAt) || 0)) {
-            cloudPayload.dataCleanupV3 = localPayload.dataCleanupV3;
-            changed = true;
-            }
-            if (!cloudPayload.dataCleanupV3b && localPayload.dataCleanupV3b) {
-            cloudPayload.dataCleanupV3b = localPayload.dataCleanupV3b;
-            changed = true;
-            } else if (cloudPayload.dataCleanupV3b && localPayload.dataCleanupV3b
-            && (Number(localPayload.dataCleanupV3b.doneAt) || 0) > (Number(cloudPayload.dataCleanupV3b.doneAt) || 0)) {
-            cloudPayload.dataCleanupV3b = localPayload.dataCleanupV3b;
-            changed = true;
-            }
-            if (!cloudPayload.dataCleanupV3c && localPayload.dataCleanupV3c) {
-            cloudPayload.dataCleanupV3c = localPayload.dataCleanupV3c;
-            changed = true;
-            } else if (cloudPayload.dataCleanupV3c && localPayload.dataCleanupV3c
-            && (Number(localPayload.dataCleanupV3c.doneAt) || 0) > (Number(cloudPayload.dataCleanupV3c.doneAt) || 0)) {
-            cloudPayload.dataCleanupV3c = localPayload.dataCleanupV3c;
-            changed = true;
-            }
-            if (!cloudPayload.dataCleanupV3d && localPayload.dataCleanupV3d) {
-            cloudPayload.dataCleanupV3d = localPayload.dataCleanupV3d;
-            changed = true;
-            } else if (cloudPayload.dataCleanupV3d && localPayload.dataCleanupV3d
-            && (Number(localPayload.dataCleanupV3d.doneAt) || 0) > (Number(cloudPayload.dataCleanupV3d.doneAt) || 0)) {
-            cloudPayload.dataCleanupV3d = localPayload.dataCleanupV3d;
-            changed = true;
-            }
-
-            const cloudMonths = Array.isArray(cloudPayload.months) ? cloudPayload.months : [];
-            const localMonths = Array.isArray(localPayload.months) ? localPayload.months : [];
-            const baseMonths = basePayload && Array.isArray(basePayload.months) ? basePayload.months : [];
-            const mergedMonths = cloudMonths.slice();
-            localMonths.forEach(m => {
-            if (mergedMonths.indexOf(m) === -1 && baseMonths.indexOf(m) === -1) { mergedMonths.push(m); changed = true; }
-            });
-            cloudPayload.months = mergedMonths;
-            if (!changed) return null;
-            return JSON.stringify(cloudPayload);
-        } catch (e) {
-            return null;
         }
+        });
+        ['smsKinds','callKinds','fixedMeal','smsSchedule'].forEach(key=>{const b=JSON.stringify(basePayload?basePayload[key]||null:null),l=JSON.stringify(localPayload[key]||null),c=JSON.stringify(cloudPayload[key]||null);if(l!==b&&l!==c){cloudPayload[key]=localPayload[key];changed=true;}});
+
+        const meetingBase = JSON.stringify(normalizeMeeting(basePayload ? basePayload.meeting : null));
+        const meetingLocal = JSON.stringify(normalizeMeeting(localPayload.meeting));
+        const meetingCloud = JSON.stringify(normalizeMeeting(cloudPayload.meeting));
+        if (meetingLocal !== meetingBase && meetingLocal !== meetingCloud) {
+        cloudPayload.meeting = normalizeMeeting(localPayload.meeting);
+        changed = true;
+        }
+        const linkCodesBase = JSON.stringify(normalizeLinkCodes(basePayload ? basePayload.linkCodes : null));
+        const linkCodesLocal = JSON.stringify(normalizeLinkCodes(localPayload.linkCodes));
+        const linkCodesCloud = JSON.stringify(normalizeLinkCodes(cloudPayload.linkCodes));
+        if (linkCodesLocal !== linkCodesBase && linkCodesLocal !== linkCodesCloud) {
+        cloudPayload.linkCodes = normalizeLinkCodes(localPayload.linkCodes);
+        changed = true;
+        }
+
+        if (!cloudPayload.dataCleanupV1 && localPayload.dataCleanupV1) {
+        cloudPayload.dataCleanupV1 = localPayload.dataCleanupV1;
+        changed = true;
+        }
+        if (!cloudPayload.dataCleanupV2 && localPayload.dataCleanupV2) {
+        cloudPayload.dataCleanupV2 = localPayload.dataCleanupV2;
+        changed = true;
+        }
+
+        if (!cloudPayload.dataCleanupV3 && localPayload.dataCleanupV3) {
+        cloudPayload.dataCleanupV3 = localPayload.dataCleanupV3;
+        changed = true;
+        } else if (cloudPayload.dataCleanupV3 && localPayload.dataCleanupV3
+        && (Number(localPayload.dataCleanupV3.doneAt) || 0) > (Number(cloudPayload.dataCleanupV3.doneAt) || 0)) {
+        cloudPayload.dataCleanupV3 = localPayload.dataCleanupV3;
+        changed = true;
+        }
+        if (!cloudPayload.dataCleanupV3b && localPayload.dataCleanupV3b) {
+        cloudPayload.dataCleanupV3b = localPayload.dataCleanupV3b;
+        changed = true;
+        } else if (cloudPayload.dataCleanupV3b && localPayload.dataCleanupV3b
+        && (Number(localPayload.dataCleanupV3b.doneAt) || 0) > (Number(cloudPayload.dataCleanupV3b.doneAt) || 0)) {
+        cloudPayload.dataCleanupV3b = localPayload.dataCleanupV3b;
+        changed = true;
+        }
+        if (!cloudPayload.dataCleanupV3c && localPayload.dataCleanupV3c) {
+        cloudPayload.dataCleanupV3c = localPayload.dataCleanupV3c;
+        changed = true;
+        } else if (cloudPayload.dataCleanupV3c && localPayload.dataCleanupV3c
+        && (Number(localPayload.dataCleanupV3c.doneAt) || 0) > (Number(cloudPayload.dataCleanupV3c.doneAt) || 0)) {
+        cloudPayload.dataCleanupV3c = localPayload.dataCleanupV3c;
+        changed = true;
+        }
+        if (!cloudPayload.dataCleanupV3d && localPayload.dataCleanupV3d) {
+        cloudPayload.dataCleanupV3d = localPayload.dataCleanupV3d;
+        changed = true;
+        } else if (cloudPayload.dataCleanupV3d && localPayload.dataCleanupV3d
+        && (Number(localPayload.dataCleanupV3d.doneAt) || 0) > (Number(cloudPayload.dataCleanupV3d.doneAt) || 0)) {
+        cloudPayload.dataCleanupV3d = localPayload.dataCleanupV3d;
+        changed = true;
+        }
+
+        const cloudMonths = Array.isArray(cloudPayload.months) ? cloudPayload.months : [];
+        const localMonths = Array.isArray(localPayload.months) ? localPayload.months : [];
+        const baseMonths = basePayload && Array.isArray(basePayload.months) ? basePayload.months : [];
+        const mergedMonths = cloudMonths.slice();
+        localMonths.forEach(m => {
+        if (mergedMonths.indexOf(m) === -1 && baseMonths.indexOf(m) === -1) { mergedMonths.push(m); changed = true; }
+        });
+        cloudPayload.months = mergedMonths;
+        if (!changed) return null;
+        return JSON.stringify(cloudPayload);
+    } catch (e) {
+        return null;
+    }
     }
 
     function mergeHiddenLedgerMaps(cloudPayload, localPayload) {
-        const cloudMap = (cloudPayload.hiddenLedgerTxIdsByUser && typeof cloudPayload.hiddenLedgerTxIdsByUser === 'object') ? cloudPayload.hiddenLedgerTxIdsByUser : {};
-        const localMap = (localPayload.hiddenLedgerTxIdsByUser && typeof localPayload.hiddenLedgerTxIdsByUser === 'object') ? localPayload.hiddenLedgerTxIdsByUser : {};
-        const merged = copyHiddenLedgerMap(cloudMap);
-        unionHiddenLedgerMapInto(merged, localMap);
-        if (JSON.stringify(merged) === JSON.stringify(cloudMap)) return false;
-        cloudPayload.hiddenLedgerTxIdsByUser = merged;
-        return true;
+    const cloudMap = (cloudPayload.hiddenLedgerTxIdsByUser && typeof cloudPayload.hiddenLedgerTxIdsByUser === 'object') ? cloudPayload.hiddenLedgerTxIdsByUser : {};
+    const localMap = (localPayload.hiddenLedgerTxIdsByUser && typeof localPayload.hiddenLedgerTxIdsByUser === 'object') ? localPayload.hiddenLedgerTxIdsByUser : {};
+    const merged = copyHiddenLedgerMap(cloudMap);
+    unionHiddenLedgerMapInto(merged, localMap);
+    if (JSON.stringify(merged) === JSON.stringify(cloudMap)) return false;
+    cloudPayload.hiddenLedgerTxIdsByUser = merged;
+    return true;
     }
     function mergeLedgerHiddenAll(cloudPayload, localPayload) {
-        if (localPayload && localPayload.ledgerHiddenAll === true && cloudPayload.ledgerHiddenAll !== true) {
-            cloudPayload.ledgerHiddenAll = true;
-            return true;
-        }
-        return false;
+    if (localPayload && localPayload.ledgerHiddenAll === true && cloudPayload.ledgerHiddenAll !== true) {
+        cloudPayload.ledgerHiddenAll = true;
+        return true;
+    }
+    return false;
     }
     function mergeMonthLocalChanges(cloudJson, localJson, baseJson) {
-        try {
-            const cloudPayload = JSON.parse(cloudJson);
-            const localPayload = JSON.parse(localJson);
-            if (!cloudPayload || !localPayload) return null;
-            const basePayload = baseJson ? JSON.parse(baseJson) : null;
-            const _delSet=deletedIdSet(cloudPayload.deletedIds,localPayload.deletedIds,basePayload&&basePayload.deletedIds);
-            let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload, MONTH_FIELDS);
-            if(_delSet.size){const _b=JSON.stringify(cloudPayload);stripDeletedFromMonth(cloudPayload,_delSet);cloudPayload.deletedIds=Array.from(_delSet);if(JSON.stringify(cloudPayload)!==_b)changed=true;}
-            const _beforeDedupe = JSON.stringify(cloudPayload); dedupeMonthArrays(cloudPayload); if (JSON.stringify(cloudPayload) !== _beforeDedupe) changed = true;
+    try {
+        const cloudPayload = JSON.parse(cloudJson);
+        const localPayload = JSON.parse(localJson);
+        if (!cloudPayload || !localPayload) return null;
+        const basePayload = baseJson ? JSON.parse(baseJson) : null;
+        const _delSet=deletedIdSet(cloudPayload.deletedIds,localPayload.deletedIds,basePayload&&basePayload.deletedIds);
+        let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload, MONTH_FIELDS);
+        if(_delSet.size){const _b=JSON.stringify(cloudPayload);stripDeletedFromMonth(cloudPayload,_delSet);cloudPayload.deletedIds=Array.from(_delSet);if(JSON.stringify(cloudPayload)!==_b)changed=true;}
+        const _beforeDedupe = JSON.stringify(cloudPayload); dedupeMonthArrays(cloudPayload); if (JSON.stringify(cloudPayload) !== _beforeDedupe) changed = true;
 
-            if (mergeHiddenLedgerMaps(cloudPayload, localPayload)) changed = true;
-            if (mergeLedgerHiddenAll(cloudPayload, localPayload)) changed = true;
-            if (!changed) return null;
-            return JSON.stringify(cloudPayload);
-        } catch (e) {
-            return null;
-        }
+        if (mergeHiddenLedgerMaps(cloudPayload, localPayload)) changed = true;
+        if (mergeLedgerHiddenAll(cloudPayload, localPayload)) changed = true;
+        if (!changed) return null;
+        return JSON.stringify(cloudPayload);
+    } catch (e) {
+        return null;
+    }
     }
     function startSharedListener() {
-        if (sharedListenerOn || !cloudDb) return;
-        sharedListenerOn = true;
-        sharedListenerUnsub = sharedDocRef().onSnapshot(snap => {
-            setCloudStatus('online');
-            if (!snap.exists) return;
-            const raw = snap.data();
-            if (!raw || typeof raw.data !== 'string') return;
+    if (sharedListenerOn || !cloudDb) return;
+    sharedListenerOn = true;
+    sharedListenerUnsub = sharedDocRef().onSnapshot(snap => {
+        setCloudStatus('online');
+        if (!snap.exists) return;
+        const raw = snap.data();
+        if (!raw || typeof raw.data !== 'string') return;
 
-            if (raw.schemaVersion !== 2) return;
-            if (raw.updatedBy === CLOUD_CLIENT_ID) { storeCloudJsonFor('main', raw.data); cleanupV3NoteGen('main', raw.cleanupGen); return; }
-            if (docVersionOf(raw.data) > 0 && docVersionOf(raw.data) < docVersionOf(lastCloudJsonByDoc['main'])) return;
-            if (stripUpdateTime(raw.data) === stripUpdateTime(lastCloudJsonByDoc['main'])) return;
+        if (raw.schemaVersion !== 2) return;
+        if (raw.updatedBy === CLOUD_CLIENT_ID) { storeCloudJsonFor('main', raw.data); cleanupV3NoteGen('main', raw.cleanupGen); return; }
+        if (docVersionOf(raw.data) > 0 && docVersionOf(raw.data) < docVersionOf(lastCloudJsonByDoc['main'])) return;
+        if (stripUpdateTime(raw.data) === stripUpdateTime(lastCloudJsonByDoc['main'])) return;
 
-            if (Number(raw.cleanupGen || 0) < (lastKnownCleanupGenByDoc['main'] || 0)) return;
-            cleanupV3NoteGen('main', raw.cleanupGen);
-            if (isCloudApplySafe('main')) {
-            storeCloudJsonFor('main', raw.data);
-            applySharedPayload(raw.data, { notify: true });
-            } else {
+        if (Number(raw.cleanupGen || 0) < (lastKnownCleanupGenByDoc['main'] || 0)) return;
+        cleanupV3NoteGen('main', raw.cleanupGen);
+        if (isCloudApplySafe('main')) {
+        storeCloudJsonFor('main', raw.data);
+        applySharedPayload(raw.data, { notify: true });
+        } else {
 
-            deferredCloudJsonByDoc['main'] = raw.data;
-            deferredCleanupGenByDoc['main'] = Number(raw.cleanupGen || 0);
-            }
-        }, err => {
-            console.warn('Firestore লিসেনারে সমস্যা:', err);
-            setCloudStatus('offline');
-        });
+        deferredCloudJsonByDoc['main'] = raw.data;
+        deferredCleanupGenByDoc['main'] = Number(raw.cleanupGen || 0);
+        }
+    }, err => {
+        console.warn('Firestore লিসেনারে সমস্যা:', err);
+        setCloudStatus('offline');
+    });
     }
     function startMonthListener(year, month) {
-        if (!cloudDb) return;
-        const key = monthKey(year, month);
-        if (monthListenerUnsub[key]) return;
-        monthListenerUnsub[key] = monthDocRef(year, month).onSnapshot(snap => {
-            setCloudStatus('online');
-            if (!snap.exists) return;
-            const raw = snap.data();
-            if (!raw || typeof raw.data !== 'string') return;
-            if (raw.updatedBy === CLOUD_CLIENT_ID) { storeCloudJsonFor(key, raw.data); cleanupV3NoteGen(key, raw.cleanupGen); return; }
-            if (docVersionOf(raw.data) > 0 && docVersionOf(raw.data) < docVersionOf(lastCloudJsonByDoc[key])) return;
-            if (stripUpdateTime(raw.data) === stripUpdateTime(lastCloudJsonByDoc[key])) return;
-            if (Number(raw.cleanupGen || 0) < (lastKnownCleanupGenByDoc[key] || 0)) return;
-            cleanupV3NoteGen(key, raw.cleanupGen);
-            if (isCloudApplySafe(key)) {
-            storeCloudJsonFor(key, raw.data);
-            applyMonthPayload(year, month, raw.data, { notify: true });
-            } else {
-            deferredCloudJsonByDoc[key] = raw.data;
-            deferredCleanupGenByDoc[key] = Number(raw.cleanupGen || 0);
-            }
-        }, err => {
-            console.warn('Firestore লিসেনারে সমস্যা:', err);
-            setCloudStatus('offline');
-        });
+    if (!cloudDb) return;
+    const key = monthKey(year, month);
+    if (monthListenerUnsub[key]) return;
+    monthListenerUnsub[key] = monthDocRef(year, month).onSnapshot(snap => {
+        setCloudStatus('online');
+        if (!snap.exists) return;
+        const raw = snap.data();
+        if (!raw || typeof raw.data !== 'string') return;
+        if (raw.updatedBy === CLOUD_CLIENT_ID) { storeCloudJsonFor(key, raw.data); cleanupV3NoteGen(key, raw.cleanupGen); return; }
+        if (docVersionOf(raw.data) > 0 && docVersionOf(raw.data) < docVersionOf(lastCloudJsonByDoc[key])) return;
+        if (stripUpdateTime(raw.data) === stripUpdateTime(lastCloudJsonByDoc[key])) return;
+        if (Number(raw.cleanupGen || 0) < (lastKnownCleanupGenByDoc[key] || 0)) return;
+        cleanupV3NoteGen(key, raw.cleanupGen);
+        if (isCloudApplySafe(key)) {
+        storeCloudJsonFor(key, raw.data);
+        applyMonthPayload(year, month, raw.data, { notify: true });
+        } else {
+        deferredCloudJsonByDoc[key] = raw.data;
+        deferredCleanupGenByDoc[key] = Number(raw.cleanupGen || 0);
+        }
+    }, err => {
+        console.warn('Firestore লিসেনারে সমস্যা:', err);
+        setCloudStatus('offline');
+    });
     }
 
     function stopMonthListener(year, month) {
-        const key = monthKey(year, month);
-        if (monthListenerUnsub[key]) {
-            try { monthListenerUnsub[key](); } catch (e) {   }
-            delete monthListenerUnsub[key];
-        }
+    const key = monthKey(year, month);
+    if (monthListenerUnsub[key]) {
+        try { monthListenerUnsub[key](); } catch (e) {   }
+        delete monthListenerUnsub[key];
+    }
     }
     function switchMonthListener(prevYear, prevMonth, nextYear, nextMonth) {
-        if (prevYear !== undefined && prevMonth !== undefined) stopMonthListener(prevYear, prevMonth);
-        startMonthListener(nextYear, nextMonth);
+    if (prevYear !== undefined && prevMonth !== undefined) stopMonthListener(prevYear, prevMonth);
+    startMonthListener(nextYear, nextMonth);
     }
 
     let monthLoadPromises = {};
     function loadMonthDoc(year, month, opts) {
-        const key = monthKey(year, month);
-        if (monthCache[key] && !(opts && opts.refresh)) {
-            applyMonthFromCache(year, month);
-            return Promise.resolve('cache');
-        }
-        if (monthLoadPromises[key]) return monthLoadPromises[key];
-        const p = loadMonthDocInner(year, month, opts);
-        monthLoadPromises[key] = p;
-        p.then(() => { delete monthLoadPromises[key]; }, () => { delete monthLoadPromises[key]; });
-        return p;
+    const key = monthKey(year, month);
+    if (monthCache[key] && !(opts && opts.refresh)) {
+        applyMonthFromCache(year, month);
+        return Promise.resolve('cache');
+    }
+    if (monthLoadPromises[key]) return monthLoadPromises[key];
+    const p = loadMonthDocInner(year, month, opts);
+    monthLoadPromises[key] = p;
+    p.then(() => { delete monthLoadPromises[key]; }, () => { delete monthLoadPromises[key]; });
+    return p;
     }
 
     function localMonthJson(year, month) {
-        const key = monthKey(year, month);
-        if (monthCache[key]) {
-            const payload = buildMonthPayload(year, month);
-            return payload ? JSON.stringify(payload) : null;
+    const key = monthKey(year, month);
+    if (monthCache[key]) {
+        const payload = buildMonthPayload(year, month);
+        return payload ? JSON.stringify(payload) : null;
+    }
+    let localParsed = null;
+    try {
+        const raw = localStorage.getItem(monthLocalKey(key));
+        if (raw) localParsed = JSON.parse(raw);
+    } catch (e) {   }
+    if (localParsed) {
+        const payload = monthPayloadFromObject(localParsed, year, month);
+        MONTH_FIELDS.forEach(k => (state[k] || []).forEach(it => {
+        if (it && it.year === year && it.month === month) {
+            const ix = payload[k].findIndex(x => x && x.id === it.id);
+            if (ix >= 0) payload[k][ix] = it; else payload[k].push(it);
         }
-        let localParsed = null;
-        try {
-            const raw = localStorage.getItem(monthLocalKey(key));
-            if (raw) localParsed = JSON.parse(raw);
-        } catch (e) {   }
-        if (localParsed) {
-            const payload = monthPayloadFromObject(localParsed, year, month);
-            MONTH_FIELDS.forEach(k => (state[k] || []).forEach(it => {
-            if (it && it.year === year && it.month === month) {
-                const ix = payload[k].findIndex(x => x && x.id === it.id);
-                if (ix >= 0) payload[k][ix] = it; else payload[k].push(it);
-            }
-            }));
-            return JSON.stringify(payload);
-        }
-        const strays = monthPayloadFromObject(state, year, month);
-        return monthPayloadHasContent(strays) ? JSON.stringify(strays) : null;
+        }));
+        return JSON.stringify(payload);
+    }
+    const strays = monthPayloadFromObject(state, year, month);
+    return monthPayloadHasContent(strays) ? JSON.stringify(strays) : null;
     }
     function loadMonthDocInner(year, month) {
-        const key = monthKey(year, month);
-        const isSelected = (year === state.selectedYear && month === state.selectedMonth);
-        if (!cloudDb) {
-            const localJson = localMonthJson(year, month);
-            if (localJson) {
-            let parsed = null;
-            try { parsed = JSON.parse(localJson); } catch (e) {   }
-            if (parsed) {
-                assignMonthToState(year, month, parsed);
-                if (isSelected) render();
-                return Promise.resolve('local');
-            }
-            }
-            if (isSelected) applyEmptyMonth(year, month);
-            return Promise.resolve('empty');
-        }
-        const docId = key;
-        const storedBase = readStoredCloudJsonFor(docId);
+    const key = monthKey(year, month);
+    const isSelected = (year === state.selectedYear && month === state.selectedMonth);
+    if (!cloudDb) {
         const localJson = localMonthJson(year, month);
-        return monthDocRef(year, month).get().then(snap => {
-            if (snap.exists && typeof snap.data().data === 'string') {
-            const cloudJson = snap.data().data;
-            cleanupV3NoteGen(docId, snap.data().cleanupGen);
-            const localEditedOffline = !bootSeededFresh && storedBase !== null && localJson !== null &&
-                stripUpdateTime(localJson) !== stripUpdateTime(storedBase);
-            let toApply = cloudJson;
-            let merged = null;
-            if (!bootSeededFresh && (localEditedOffline || pendingLocalPushByDoc[docId])) {
-                merged = mergeMonthLocalChanges(cloudJson, localJson, storedBase);
-                if (merged) toApply = merged;
-            }
-            storeCloudJsonFor(docId, cloudJson);
-            applyMonthPayload(year, month, toApply, { notify: false });
-            if (merged) {
-                const payload = buildMonthPayload(year, month);
-                if (payload) markDocDirty(docId, JSON.stringify(payload));
-                scheduleCloudPush([docId]);
-            }
-            return 'cloud';
-            }
-
-            return getLegacyMainPayload().then(legacy => {
-            if (!legacy) { applyEmptyMonth(year, month); return 'empty'; }
-            const slice = monthPayloadFromObject(legacy, year, month);
-            if (!monthPayloadHasContent(slice)) { applyEmptyMonth(year, month); return 'empty'; }
-            let toApply = slice;
-            if (localJson && !bootSeededFresh) {
-                const merged = mergeMonthLocalChanges(JSON.stringify(slice), localJson, storedBase);
-                if (merged) { try { toApply = JSON.parse(merged); } catch (e) {   } }
-            }
-            applyMonthPayload(year, month, JSON.stringify(toApply), { notify: false });
-            markDocDirty(docId, JSON.stringify(toApply));
+        if (localJson) {
+        let parsed = null;
+        try { parsed = JSON.parse(localJson); } catch (e) {   }
+        if (parsed) {
+            assignMonthToState(year, month, parsed);
+            if (isSelected) render();
+            return Promise.resolve('local');
+        }
+        }
+        if (isSelected) applyEmptyMonth(year, month);
+        return Promise.resolve('empty');
+    }
+    const docId = key;
+    const storedBase = readStoredCloudJsonFor(docId);
+    const localJson = localMonthJson(year, month);
+    return monthDocRef(year, month).get().then(snap => {
+        if (snap.exists && typeof snap.data().data === 'string') {
+        const cloudJson = snap.data().data;
+        cleanupV3NoteGen(docId, snap.data().cleanupGen);
+        const localEditedOffline = !bootSeededFresh && storedBase !== null && localJson !== null &&
+            stripUpdateTime(localJson) !== stripUpdateTime(storedBase);
+        let toApply = cloudJson;
+        let merged = null;
+        if (!bootSeededFresh && (localEditedOffline || pendingLocalPushByDoc[docId])) {
+            merged = mergeMonthLocalChanges(cloudJson, localJson, storedBase);
+            if (merged) toApply = merged;
+        }
+        storeCloudJsonFor(docId, cloudJson);
+        applyMonthPayload(year, month, toApply, { notify: false });
+        if (merged) {
+            const payload = buildMonthPayload(year, month);
+            if (payload) markDocDirty(docId, JSON.stringify(payload));
             scheduleCloudPush([docId]);
-            return 'legacy';
-            });
-        }).catch(err => {
-            console.warn('মাসের ডেটা লোড করা যায়নি:', err);
-            const localJson2 = localMonthJson(year, month);
-            if (localJson2) {
-            try {
-                assignMonthToState(year, month, JSON.parse(localJson2));
-                if (isSelected) render();
-                return 'local-fallback';
-            } catch (e) {   }
-            }
-            return 'error';
+        }
+        return 'cloud';
+        }
+
+        return getLegacyMainPayload().then(legacy => {
+        if (!legacy) { applyEmptyMonth(year, month); return 'empty'; }
+        const slice = monthPayloadFromObject(legacy, year, month);
+        if (!monthPayloadHasContent(slice)) { applyEmptyMonth(year, month); return 'empty'; }
+        let toApply = slice;
+        if (localJson && !bootSeededFresh) {
+            const merged = mergeMonthLocalChanges(JSON.stringify(slice), localJson, storedBase);
+            if (merged) { try { toApply = JSON.parse(merged); } catch (e) {   } }
+        }
+        applyMonthPayload(year, month, JSON.stringify(toApply), { notify: false });
+        markDocDirty(docId, JSON.stringify(toApply));
+        scheduleCloudPush([docId]);
+        return 'legacy';
         });
+    }).catch(err => {
+        console.warn('মাসের ডেটা লোড করা যায়নি:', err);
+        const localJson2 = localMonthJson(year, month);
+        if (localJson2) {
+        try {
+            assignMonthToState(year, month, JSON.parse(localJson2));
+            if (isSelected) render();
+            return 'local-fallback';
+        } catch (e) {   }
+        }
+        return 'error';
+    });
     }
 
     function applyEmptyMonth(year, month) {
-        const empty = {};
-        MONTH_FIELDS.forEach(k => { empty[k] = []; });
-        assignMonthToState(year, month, empty);
-        if (year === state.selectedYear && month === state.selectedMonth) render();
+    const empty = {};
+    MONTH_FIELDS.forEach(k => { empty[k] = []; });
+    assignMonthToState(year, month, empty);
+    if (year === state.selectedYear && month === state.selectedMonth) render();
     }
 
     let legacyMainPayloadCache = null;
     let legacyMainPayloadLoaded = false;
     const LEGACY_BACKUP_DOC_ID = 'main-backup-2026-12-10';
     function getLegacyMainPayload() {
-        if (legacyMainPayloadLoaded) return Promise.resolve(legacyMainPayloadCache);
-        if (!cloudDb) return Promise.resolve(null);
-        return sharedDocRef().get().then(snap => {
-            if (snap.exists) {
-            const raw = snap.data();
-            if (raw && typeof raw.data === 'string' && raw.schemaVersion !== 2) {
-                try {
-                legacyMainPayloadCache = JSON.parse(raw.data);
-                legacyMainPayloadLoaded = true;
+    if (legacyMainPayloadLoaded) return Promise.resolve(legacyMainPayloadCache);
+    if (!cloudDb) return Promise.resolve(null);
+    return sharedDocRef().get().then(snap => {
+        if (snap.exists) {
+        const raw = snap.data();
+        if (raw && typeof raw.data === 'string' && raw.schemaVersion !== 2) {
+            try {
+            legacyMainPayloadCache = JSON.parse(raw.data);
+            legacyMainPayloadLoaded = true;
     return legacyMainPayloadCache;
-                } catch (e) {   }
-            }
-            }
-            return cloudDb.collection('messApp').doc(LEGACY_BACKUP_DOC_ID).get().then(bsnap => {
-            legacyMainPayloadLoaded = true;
-            if (bsnap.exists) {
-                const braw = bsnap.data();
-                if (braw && typeof braw.data === 'string') {
+            } catch (e) {   }
+        }
+        }
+        return cloudDb.collection('messApp').doc(LEGACY_BACKUP_DOC_ID).get().then(bsnap => {
+        legacyMainPayloadLoaded = true;
+        if (bsnap.exists) {
+            const braw = bsnap.data();
+            if (braw && typeof braw.data === 'string') {
     try { legacyMainPayloadCache = JSON.parse(braw.data); } catch (e) {   }
-                }
             }
-            return legacyMainPayloadCache;
-            });
-        }).catch(() => {
-            legacyMainPayloadLoaded = true;
-            return legacyMainPayloadCache;
+        }
+        return legacyMainPayloadCache;
         });
+    }).catch(() => {
+        legacyMainPayloadLoaded = true;
+        return legacyMainPayloadCache;
+    });
     }
 
     function backupLegacyMainDoc(raw, cloudJson) {
-        const backupRef = cloudDb.collection('messApp').doc(LEGACY_BACKUP_DOC_ID);
-        return backupRef.get().then(snap => {
-            if (snap.exists) return 'exists';
-            return backupRef.set({
-            data: cloudJson,
-            schemaVersion: 1,
-            updatedAt: raw.updatedAt || firebase.firestore.FieldValue.serverTimestamp(),
-            updateTimeMs: raw.updateTimeMs || Date.now(),
-            backedUpAt: Date.now(),
-            note: 'legacy messApp/main before data-split migration (2026-12-10)'
-            }).then(() => 'written');
-        }).catch(err => {
-            console.warn('legacy ব্যাকআপ লেখা যায়নি:', err);
-            return 'backup-failed';
-        });
+    const backupRef = cloudDb.collection('messApp').doc(LEGACY_BACKUP_DOC_ID);
+    return backupRef.get().then(snap => {
+        if (snap.exists) return 'exists';
+        return backupRef.set({
+        data: cloudJson,
+        schemaVersion: 1,
+        updatedAt: raw.updatedAt || firebase.firestore.FieldValue.serverTimestamp(),
+        updateTimeMs: raw.updateTimeMs || Date.now(),
+        backedUpAt: Date.now(),
+        note: 'legacy messApp/main before data-split migration (2026-12-10)'
+        }).then(() => 'written');
+    }).catch(err => {
+        console.warn('legacy ব্যাকআপ লেখা যায়নি:', err);
+        return 'backup-failed';
+    });
     }
 
     function migrateLegacyMonthDoc(key, legacy) {
-        const [y, m] = parseMonthKey(key);
-        return monthDocRef(y, m).get().then(snap => {
-            if (snap.exists && typeof snap.data().data === 'string') return 'exists';
-            const legacyMonthJson = JSON.stringify(monthPayloadFromObject(legacy, y, m));
-            const localJson = localMonthJson(y, m);
-            const storedBase = readStoredCloudJsonFor(key);
-            let toWrite = legacyMonthJson;
-            if (localJson) {
-            const merged = mergeMonthLocalChanges(legacyMonthJson, localJson, storedBase);
-            if (merged) toWrite = merged;
-            }
-            let parsed = null;
-            try { parsed = JSON.parse(toWrite); } catch (e) {   }
-            if (!monthPayloadHasContent(parsed)) return 'empty';
-            return monthDocRef(y, m).set(cloudDocDataFor(key, toWrite)).then(() => {
-            storeCloudJsonFor(key, toWrite);
-            return 'written';
-            });
+    const [y, m] = parseMonthKey(key);
+    return monthDocRef(y, m).get().then(snap => {
+        if (snap.exists && typeof snap.data().data === 'string') return 'exists';
+        const legacyMonthJson = JSON.stringify(monthPayloadFromObject(legacy, y, m));
+        const localJson = localMonthJson(y, m);
+        const storedBase = readStoredCloudJsonFor(key);
+        let toWrite = legacyMonthJson;
+        if (localJson) {
+        const merged = mergeMonthLocalChanges(legacyMonthJson, localJson, storedBase);
+        if (merged) toWrite = merged;
+        }
+        let parsed = null;
+        try { parsed = JSON.parse(toWrite); } catch (e) {   }
+        if (!monthPayloadHasContent(parsed)) return 'empty';
+        return monthDocRef(y, m).set(cloudDocDataFor(key, toWrite)).then(() => {
+        storeCloudJsonFor(key, toWrite);
+        return 'written';
         });
+    });
     }
 
     function uploadFreshCloudToDocs() {
-        if (isSheetEntry()) return Promise.resolve('sheet-readonly');
-        const sharedJson = JSON.stringify(buildSharedPayload());
-        const monthPayload = buildMonthPayload(state.selectedYear, state.selectedMonth);
-        const monthJson = JSON.stringify(monthPayload || monthPayloadFromObject(state, state.selectedYear, state.selectedMonth));
-        const key = monthKey(state.selectedYear, state.selectedMonth);
-        return sharedDocRef().set(cloudDocDataFor('main', sharedJson)).then(() => {
-            storeCloudJsonFor('main', sharedJson);
-            localDirtyByDoc['main'] = false;
-            pendingLocalPushByDoc['main'] = false;
-            return monthDocRef(state.selectedYear, state.selectedMonth).set(cloudDocDataFor(key, monthJson));
-        }).then(() => {
-            storeCloudJsonFor(key, monthJson);
-            localDirtyByDoc[key] = false;
-            pendingLocalPushByDoc[key] = false;
-            const extraMonths = getMonthsIndex().filter(k => k !== key);
-            let chain = Promise.resolve();
-            extraMonths.forEach(k => {
-            chain = chain.then(() => {
-                let raw = null;
-                try { raw = localStorage.getItem(monthLocalKey(k)); } catch (e) {   }
-                if (!raw) return;
-                let parsed = null;
-                try { parsed = JSON.parse(raw); } catch (e) { return; }
-                if (!monthPayloadHasContent(parsed)) return;
-                const [y, m] = parseMonthKey(k);
-                const mJson = JSON.stringify(monthPayloadFromObject(parsed, y, m));
-                return monthDocRef(y, m).set(cloudDocDataFor(k, mJson)).then(() => {
-                storeCloudJsonFor(k, mJson);
-                localDirtyByDoc[k] = false;
-                pendingLocalPushByDoc[k] = false;
-                });
+    if (isSheetEntry()) return Promise.resolve('sheet-readonly');
+    const sharedJson = JSON.stringify(buildSharedPayload());
+    const monthPayload = buildMonthPayload(state.selectedYear, state.selectedMonth);
+    const monthJson = JSON.stringify(monthPayload || monthPayloadFromObject(state, state.selectedYear, state.selectedMonth));
+    const key = monthKey(state.selectedYear, state.selectedMonth);
+    return sharedDocRef().set(cloudDocDataFor('main', sharedJson)).then(() => {
+        storeCloudJsonFor('main', sharedJson);
+        localDirtyByDoc['main'] = false;
+        pendingLocalPushByDoc['main'] = false;
+        return monthDocRef(state.selectedYear, state.selectedMonth).set(cloudDocDataFor(key, monthJson));
+    }).then(() => {
+        storeCloudJsonFor(key, monthJson);
+        localDirtyByDoc[key] = false;
+        pendingLocalPushByDoc[key] = false;
+        const extraMonths = getMonthsIndex().filter(k => k !== key);
+        let chain = Promise.resolve();
+        extraMonths.forEach(k => {
+        chain = chain.then(() => {
+            let raw = null;
+            try { raw = localStorage.getItem(monthLocalKey(k)); } catch (e) {   }
+            if (!raw) return;
+            let parsed = null;
+            try { parsed = JSON.parse(raw); } catch (e) { return; }
+            if (!monthPayloadHasContent(parsed)) return;
+            const [y, m] = parseMonthKey(k);
+            const mJson = JSON.stringify(monthPayloadFromObject(parsed, y, m));
+            return monthDocRef(y, m).set(cloudDocDataFor(k, mJson)).then(() => {
+            storeCloudJsonFor(k, mJson);
+            localDirtyByDoc[k] = false;
+            pendingLocalPushByDoc[k] = false;
             });
-            });
-            return chain;
         });
+        });
+        return chain;
+    });
     }
     function handshakeSharedV2(raw, cloudJson) {
-        const storedShared = readStoredCloudJsonFor('main');
-        const localSharedJson = JSON.stringify(buildSharedPayload());
-        if (bootSeededFresh) discardSeededPendingPushes();
-        storeCloudJsonFor('main', cloudJson);
-        cleanupV3NoteGen('main', raw ? raw.cleanupGen : 0);
+    const storedShared = readStoredCloudJsonFor('main');
+    const localSharedJson = JSON.stringify(buildSharedPayload());
+    if (bootSeededFresh) discardSeededPendingPushes();
+    storeCloudJsonFor('main', cloudJson);
+    cleanupV3NoteGen('main', raw ? raw.cleanupGen : 0);
+    cloudReady = true;
+    setCloudStatus('online');
+    startSharedListener();
+    if (stripUpdateTime(cloudJson) !== stripUpdateTime(localSharedJson)) {
+        const localEditedOffline = !bootSeededFresh && storedShared !== null &&
+        stripUpdateTime(localSharedJson) !== stripUpdateTime(storedShared);
+        if (localEditedOffline && storedShared !== null && stripUpdateTime(storedShared) === stripUpdateTime(cloudJson)) {
+
+        markDocDirty('main', localSharedJson);
+        scheduleCloudPush(['main']);
+        } else {
+        let toApply = cloudJson;
+        let merged = null;
+        if (!bootSeededFresh && (localEditedOffline || pendingLocalPushByDoc['main'])) {
+            merged = mergeSharedLocalChanges(cloudJson, localSharedJson, storedShared);
+            if (merged) toApply = merged;
+        }
+        applySharedPayload(toApply, { notify: false });
+        if (merged) {
+            markDocDirty('main', JSON.stringify(buildSharedPayload()));
+            scheduleCloudPush(['main']);
+        }
+        }
+    } else {
+        localDirtyByDoc['main'] = false;
+    }
+    pendingLocalPushByDoc['main'] = false;
+    return loadMonthDoc(state.selectedYear, state.selectedMonth).then(() => {
+        startMonthListener(state.selectedYear, state.selectedMonth);
+        flushPendingPushes();
+        afterHandshakeReady();
+    });
+    }
+    function handshakeLegacyV1(raw, cloudJson) {
+    let legacy = null;
+    try { legacy = JSON.parse(cloudJson); } catch (e) { legacy = null; }
+    if (!legacy || !Array.isArray(legacy.users) || legacy.users.length === 0) {
+        return uploadFreshCloudToDocs().then(() => {
         cloudReady = true;
         setCloudStatus('online');
         startSharedListener();
-        if (stripUpdateTime(cloudJson) !== stripUpdateTime(localSharedJson)) {
-            const localEditedOffline = !bootSeededFresh && storedShared !== null &&
-            stripUpdateTime(localSharedJson) !== stripUpdateTime(storedShared);
-            if (localEditedOffline && storedShared !== null && stripUpdateTime(storedShared) === stripUpdateTime(cloudJson)) {
-
-            markDocDirty('main', localSharedJson);
-            scheduleCloudPush(['main']);
-            } else {
-            let toApply = cloudJson;
-            let merged = null;
-            if (!bootSeededFresh && (localEditedOffline || pendingLocalPushByDoc['main'])) {
-                merged = mergeSharedLocalChanges(cloudJson, localSharedJson, storedShared);
-                if (merged) toApply = merged;
-            }
-            applySharedPayload(toApply, { notify: false });
-            if (merged) {
-                markDocDirty('main', JSON.stringify(buildSharedPayload()));
-                scheduleCloudPush(['main']);
-            }
-            }
-        } else {
-            localDirtyByDoc['main'] = false;
-        }
-        pendingLocalPushByDoc['main'] = false;
-        return loadMonthDoc(state.selectedYear, state.selectedMonth).then(() => {
-            startMonthListener(state.selectedYear, state.selectedMonth);
-            flushPendingPushes();
-            afterHandshakeReady();
+        return loadMonthDoc(state.selectedYear, state.selectedMonth);
+        }).then(() => {
+        startMonthListener(state.selectedYear, state.selectedMonth);
+        flushPendingPushes();
+        afterHandshakeReady();
         });
     }
-    function handshakeLegacyV1(raw, cloudJson) {
-        let legacy = null;
-        try { legacy = JSON.parse(cloudJson); } catch (e) { legacy = null; }
-        if (!legacy || !Array.isArray(legacy.users) || legacy.users.length === 0) {
-            return uploadFreshCloudToDocs().then(() => {
-            cloudReady = true;
-            setCloudStatus('online');
-            startSharedListener();
-            return loadMonthDoc(state.selectedYear, state.selectedMonth);
-            }).then(() => {
-            startMonthListener(state.selectedYear, state.selectedMonth);
-            flushPendingPushes();
-            afterHandshakeReady();
-            });
-        }
-        if (isSheetEntry()) {
+    if (isSheetEntry()) {
 
-            const legacySharedJson = JSON.stringify(sharedPayloadFromObject(legacy));
-            if (bootSeededFresh) discardSeededPendingPushes();
-            storeCloudJsonFor('main', legacySharedJson);
-            applySharedPayload(legacySharedJson, { notify: false });
-            cloudReady = true;
-            setCloudStatus('online');
-            startSharedListener();
-            return loadMonthDoc(state.selectedYear, state.selectedMonth).then(() => {
-            startMonthListener(state.selectedYear, state.selectedMonth);
-            afterHandshakeReady();
-            });
-        }
-        return backupLegacyMainDoc(raw, cloudJson).then(() => {
-            const legacySharedJson = JSON.stringify(sharedPayloadFromObject(legacy));
-            const localSharedJson = JSON.stringify(buildSharedPayload());
-            const storedShared = readStoredCloudJsonFor('main');
-            const localEditedOffline = !bootSeededFresh && storedShared !== null &&
-            stripUpdateTime(localSharedJson) !== stripUpdateTime(storedShared);
-            let sharedToApply = legacySharedJson;
-            if (!bootSeededFresh && (localEditedOffline || pendingLocalPushByDoc['main'])) {
-            const merged = mergeSharedLocalChanges(legacySharedJson, localSharedJson, storedShared);
-            if (merged) sharedToApply = merged;
-            }
-            const idx = getMonthsIndex();
-            collectMonthKeys(legacy).forEach(k => { if (idx.indexOf(k) === -1) idx.push(k); });
-            setMonthsIndex(idx);
-            if (bootSeededFresh) discardSeededPendingPushes();
-            storeCloudJsonFor('main', legacySharedJson);
-            applySharedPayload(sharedToApply, { notify: false });
-            const jobs = collectMonthKeys(legacy).map(key => migrateLegacyMonthDoc(key, legacy));
-            return Promise.all(jobs);
-        }).then(() => {
-
-            cloudReady = true;
-            setCloudStatus('online');
-            startSharedListener();
-
-            forcePushByDoc['main'] = true;
-            markDocDirty('main', JSON.stringify(buildSharedPayload()));
-            scheduleCloudPush(['main']);
-            return loadMonthDoc(state.selectedYear, state.selectedMonth);
-        }).then(() => {
-            startMonthListener(state.selectedYear, state.selectedMonth);
-            flushPendingPushes();
-            afterHandshakeReady();
+        const legacySharedJson = JSON.stringify(sharedPayloadFromObject(legacy));
+        if (bootSeededFresh) discardSeededPendingPushes();
+        storeCloudJsonFor('main', legacySharedJson);
+        applySharedPayload(legacySharedJson, { notify: false });
+        cloudReady = true;
+        setCloudStatus('online');
+        startSharedListener();
+        return loadMonthDoc(state.selectedYear, state.selectedMonth).then(() => {
+        startMonthListener(state.selectedYear, state.selectedMonth);
+        afterHandshakeReady();
         });
+    }
+    return backupLegacyMainDoc(raw, cloudJson).then(() => {
+        const legacySharedJson = JSON.stringify(sharedPayloadFromObject(legacy));
+        const localSharedJson = JSON.stringify(buildSharedPayload());
+        const storedShared = readStoredCloudJsonFor('main');
+        const localEditedOffline = !bootSeededFresh && storedShared !== null &&
+        stripUpdateTime(localSharedJson) !== stripUpdateTime(storedShared);
+        let sharedToApply = legacySharedJson;
+        if (!bootSeededFresh && (localEditedOffline || pendingLocalPushByDoc['main'])) {
+        const merged = mergeSharedLocalChanges(legacySharedJson, localSharedJson, storedShared);
+        if (merged) sharedToApply = merged;
+        }
+        const idx = getMonthsIndex();
+        collectMonthKeys(legacy).forEach(k => { if (idx.indexOf(k) === -1) idx.push(k); });
+        setMonthsIndex(idx);
+        if (bootSeededFresh) discardSeededPendingPushes();
+        storeCloudJsonFor('main', legacySharedJson);
+        applySharedPayload(sharedToApply, { notify: false });
+        const jobs = collectMonthKeys(legacy).map(key => migrateLegacyMonthDoc(key, legacy));
+        return Promise.all(jobs);
+    }).then(() => {
+
+        cloudReady = true;
+        setCloudStatus('online');
+        startSharedListener();
+
+        forcePushByDoc['main'] = true;
+        markDocDirty('main', JSON.stringify(buildSharedPayload()));
+        scheduleCloudPush(['main']);
+        return loadMonthDoc(state.selectedYear, state.selectedMonth);
+    }).then(() => {
+        startMonthListener(state.selectedYear, state.selectedMonth);
+        flushPendingPushes();
+        afterHandshakeReady();
+    });
     }
 
     const CLEANUP_YEAR = 2026;
@@ -7238,103 +7238,103 @@ return out;
     let dataCleanupRunning = false;
 
     function cleanupIdTimestamp(id) {
-        const m = String(id || '').match(/_(\d+)_/);
-        return m ? Number(m[1]) : 0;
+    const m = String(id || '').match(/_(\d+)_/);
+    return m ? Number(m[1]) : 0;
     }
 
     function computeDataCleanup(decSlice, allSlices) {
-        const plan = {
-            dupMealEntryIds: [],
-            mealRefunds: [],
-            feeRefunds: [],
-            dupDepositTxIds: [],
-            gasBillRemoveIds: [],
-            gasBillKeepId: null,
-            gasRefundDate: null,
-            gasRefunds: [],
-            unknownOver: [],
-            undercharged: [],
-            balanceFix: [],
-        };
-        const meals = Array.isArray(decSlice.meals) ? decSlice.meals : [];
-        const txs = Array.isArray(decSlice.transactions) ? decSlice.transactions : [];
-        const knownUser = (uid) => state.users.some(u => u && u.id === uid);
+    const plan = {
+        dupMealEntryIds: [],
+        mealRefunds: [],
+        feeRefunds: [],
+        dupDepositTxIds: [],
+        gasBillRemoveIds: [],
+        gasBillKeepId: null,
+        gasRefundDate: null,
+        gasRefunds: [],
+        unknownOver: [],
+        undercharged: [],
+        balanceFix: [],
+    };
+    const meals = Array.isArray(decSlice.meals) ? decSlice.meals : [];
+    const txs = Array.isArray(decSlice.transactions) ? decSlice.transactions : [];
+    const knownUser = (uid) => state.users.some(u => u && u.id === uid);
 
-        const groups = {};
-        meals.forEach(m => {
-            if (!m || !m.date || !m.slot) return;
-            const k = m.date + '|' + m.slot;
-            (groups[k] = groups[k] || []).push(m);
-        });
-        const kept = {};
-        Object.keys(groups).forEach(k => {
-            const arr = groups[k];
-            let best = arr[0];
-            arr.forEach(e => { if (cleanupIdTimestamp(e.id) > cleanupIdTimestamp(best.id)) best = e; });
-            kept[k] = best;
-            arr.forEach(e => { if (e !== best) plan.dupMealEntryIds.push(e.id); });
-        });
+    const groups = {};
+    meals.forEach(m => {
+        if (!m || !m.date || !m.slot) return;
+        const k = m.date + '|' + m.slot;
+        (groups[k] = groups[k] || []).push(m);
+    });
+    const kept = {};
+    Object.keys(groups).forEach(k => {
+        const arr = groups[k];
+        let best = arr[0];
+        arr.forEach(e => { if (cleanupIdTimestamp(e.id) > cleanupIdTimestamp(best.id)) best = e; });
+        kept[k] = best;
+        arr.forEach(e => { if (e !== best) plan.dupMealEntryIds.push(e.id); });
+    });
 
-        const correctMeal = {};
-        const correctFee = {};
+    const correctMeal = {};
+    const correctFee = {};
+    Object.keys(kept).forEach(k => {
+        const e = kept[k];
+        const rate = Number(e.rate) || 0;
+        const recs = e.records || {};
+        const grecs = e.guestRecords || {};
+        const uids = {};
+        Object.keys(recs).forEach(uid => { uids[uid] = true; });
+        Object.keys(grecs).forEach(uid => { uids[uid] = true; });
+        Object.keys(uids).forEach(uid => {
+        const on = recs[uid] ? 1 : 0;
+        const g = sanitizeGuestCount(grecs[uid]);
+        if (on + g > 0) {
+            const key = uid + '|' + e.date;
+            correctMeal[key] = (correctMeal[key] || 0) + (on + g) * rate;
+        }
+        });
+    });
+    const feeGuests = {};
+    ['lunch', 'dinner'].forEach(slot => {
         Object.keys(kept).forEach(k => {
-            const e = kept[k];
-            const rate = Number(e.rate) || 0;
-            const recs = e.records || {};
-            const grecs = e.guestRecords || {};
-            const uids = {};
-            Object.keys(recs).forEach(uid => { uids[uid] = true; });
-            Object.keys(grecs).forEach(uid => { uids[uid] = true; });
-            Object.keys(uids).forEach(uid => {
-            const on = recs[uid] ? 1 : 0;
+        const e = kept[k];
+        if (e.slot !== slot) return;
+        const grecs = e.guestRecords || {};
+        Object.keys(grecs).forEach(uid => {
             const g = sanitizeGuestCount(grecs[uid]);
-            if (on + g > 0) {
-                const key = uid + '|' + e.date;
-                correctMeal[key] = (correctMeal[key] || 0) + (on + g) * rate;
-            }
-            });
+            const key = uid + '|' + e.date;
+            if (g > (feeGuests[key] || 0)) feeGuests[key] = g;
         });
-        const feeGuests = {};
-        ['lunch', 'dinner'].forEach(slot => {
-            Object.keys(kept).forEach(k => {
-            const e = kept[k];
-            if (e.slot !== slot) return;
-            const grecs = e.guestRecords || {};
-            Object.keys(grecs).forEach(uid => {
-                const g = sanitizeGuestCount(grecs[uid]);
-                const key = uid + '|' + e.date;
-                if (g > (feeGuests[key] || 0)) feeGuests[key] = g;
-            });
-            });
         });
-        Object.keys(feeGuests).forEach(key => { correctFee[key] = feeGuests[key] * GUEST_MEAL_EXTRA_FEE; });
+    });
+    Object.keys(feeGuests).forEach(key => { correctFee[key] = feeGuests[key] * GUEST_MEAL_EXTRA_FEE; });
 
-        const actualMeal = {};
-        const actualFee = {};
-        txs.forEach(tx => {
-            if (!tx || !tx.userId || !tx.date) return;
-            if (typeof tx.year === 'number' && typeof tx.month === 'number' && (tx.year !== CLEANUP_YEAR || tx.month !== CLEANUP_MONTH)) return;
-            const key = tx.userId + '|' + tx.date;
-            const amt = Number(tx.amount) || 0;
-            if (tx.type === 'meal') {
-            actualMeal[key] = (actualMeal[key] || 0) + amt;
-            } else if (tx.type === 'guest_fee') {
-            actualFee[key] = (actualFee[key] || 0) + amt;
-            } else if (tx.type === 'refund') {
+    const actualMeal = {};
+    const actualFee = {};
+    txs.forEach(tx => {
+        if (!tx || !tx.userId || !tx.date) return;
+        if (typeof tx.year === 'number' && typeof tx.month === 'number' && (tx.year !== CLEANUP_YEAR || tx.month !== CLEANUP_MONTH)) return;
+        const key = tx.userId + '|' + tx.date;
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'meal') {
+        actualMeal[key] = (actualMeal[key] || 0) + amt;
+        } else if (tx.type === 'guest_fee') {
+        actualFee[key] = (actualFee[key] || 0) + amt;
+        } else if (tx.type === 'refund') {
 
-            if (isGuestFeeRefundTx(tx)) actualFee[key] = (actualFee[key] || 0) + amt;
-            else if (isMealRefundTx(tx)) actualMeal[key] = (actualMeal[key] || 0) + amt;
-            }
-        });
+        if (isGuestFeeRefundTx(tx)) actualFee[key] = (actualFee[key] || 0) + amt;
+        else if (isMealRefundTx(tx)) actualMeal[key] = (actualMeal[key] || 0) + amt;
+        }
+    });
 
-        const userIds = {};
-        const collectKeys = (obj) => Object.keys(obj).forEach(k => { userIds[k.split('|')[0]] = true; });
-        collectKeys(correctMeal); collectKeys(actualMeal); collectKeys(correctFee); collectKeys(actualFee);
-        Object.keys(userIds).forEach(uid => {
-            const dates = {};
-            [correctMeal, actualMeal, correctFee, actualFee].forEach(obj => {
-            Object.keys(obj).forEach(k => {
-                const parts = k.split('|');
+    const userIds = {};
+    const collectKeys = (obj) => Object.keys(obj).forEach(k => { userIds[k.split('|')[0]] = true; });
+    collectKeys(correctMeal); collectKeys(actualMeal); collectKeys(correctFee); collectKeys(actualFee);
+    Object.keys(userIds).forEach(uid => {
+        const dates = {};
+        [correctMeal, actualMeal, correctFee, actualFee].forEach(obj => {
+        Object.keys(obj).forEach(k => {
+            const parts = k.split('|');
                 if (parts[0] === uid) dates[parts[1]] = true;
             });
             });
@@ -18322,7 +18322,7 @@ if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selected
 if (window.__dxL) return;
 window.__dxL = 1; window.__dxT = (window.__dxT || 0) + 1;
 window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); }, clearAll: () => { callLogs = []; }, state: () => state, mark: markDeletedIds };
-const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=808' + (window.__dxT > 1 ? '&r=' + window.__dxT : '');
+const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=809' + (window.__dxT > 1 ? '&r=' + window.__dxT : '');
 let dn = 0; const fl = () => { if (dn) return; dn = 1; window.__dxL = 0; sc.remove(); if (window.__dxT < 6) setTimeout(() => { loadDelExtra(); render(); }, 1500 * window.__dxT); else { showToast('ডিলিট পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); render(); } };
 const to = setTimeout(fl, 10000);
 sc.onload = () => { if (dn) return; dn = 1; clearTimeout(to); window.__dxL = 0; window.__dxT = 0; loadDelExtra(); render(); };
@@ -18617,19 +18617,34 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
     }
 
     const FIXED_MEAL_SLOTS = [['lunch', 'দুপুর'], ['dinner', 'রাত'], ['morning', 'সকাল']];
+    /*fix809 এক মাসে একাধিক ফিক্সড মিল: list-এ সব তারিখ, date/slots-এ
+      সবচেয়ে কাছের আসন্নটা (পুরনো ফোন/অটো SMS-কলের জন্য)।*/
     function normalizeFixedMeal(m) {
         if (!m || typeof m !== 'object') return null;
-        const date = String(m.date || '');
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-        const raw = Array.isArray(m.slots) ? m.slots : [];
-        const slots = FIXED_MEAL_SLOTS.map(x => x[0]).filter(k => raw.indexOf(k) !== -1);
-        if (!slots.length) return null;
-        return { date: date, slots: slots, updatedAt: Number(m.updatedAt) || 0 };
+        const one = x => {
+            if (!x || typeof x !== 'object') return null;
+            const date = String(x.date || '');
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+            const raw = Array.isArray(x.slots) ? x.slots : [];
+            const slots = FIXED_MEAL_SLOTS.map(y => y[0]).filter(k => raw.indexOf(k) !== -1);
+            return slots.length ? { date: date, slots: slots } : null;
+        };
+        const list = [], seen = {};
+        (Array.isArray(m.list) && m.list.length ? m.list : [m]).forEach(x => {
+            const e = one(x);
+            if (e && !seen[e.date]) { seen[e.date] = 1; list.push(e); }
+        });
+        list.sort((a, b) => a.date < b.date ? -1 : 1);
+        if (!list.length) return null;
+        const primary = list.find(x => x.date >= getTodayStr()) || list[list.length - 1];
+        return { date: primary.date, slots: primary.slots.slice(), list: list, updatedAt: Number(m.updatedAt) || 0 };
     }
     function fixedMealDraftNow() {
         if (!state.fixedMealDraft) {
             const saved = normalizeFixedMeal(state.fixedMeal);
-            state.fixedMealDraft = saved ? { date: saved.date, slots: saved.slots.slice() } : { date: getTodayStr(), slots: [] };
+            state.fixedMealDraft = saved && saved.date >= getTodayStr()
+                ? { date: saved.date, slots: saved.slots.slice() }
+                : { date: getTodayStr(), slots: [] };
         }
         return state.fixedMealDraft;
     }
@@ -18648,14 +18663,42 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
         if (date < getTodayStr()) { showToast('অতীতের তারিখে ফিক্সড মিল সেট করা যাবে না।', 'error'); return; }
         const slots = FIXED_MEAL_SLOTS.map(x => x[0]).filter(k => d.slots.indexOf(k) !== -1);
         if (!slots.length) { showToast('কোন বেলা হবে সিলেক্ট করুন।', 'error'); return; }
-        state.fixedMeal = { date: date, slots: slots, updatedAt: Date.now() };
+        const cur = normalizeFixedMeal(state.fixedMeal);
+        const list = (cur ? cur.list : []).filter(x => x.date !== date);
+        list.push({ date: date, slots: slots });
+        list.sort((a, b) => a.date < b.date ? -1 : 1);
+        const primary = list.find(x => x.date >= getTodayStr()) || list[list.length - 1];
+        state.fixedMeal = { date: primary.date, slots: primary.slots.slice(), list: list, updatedAt: Date.now() };
         state.fixedMealDraft = { date: date, slots: slots.slice() };
         saveData();
         showToast('ফিক্সড মিল ডেট সেট হয়েছে।', 'success');
         render();
     }
+    function removeFixedMeal(date) {
+        if (!canSetMeeting(getCurrentUser())) { showToast('দুঃখিত, ফিক্সড মিল ডেট মোছার অনুমতি আপনার নেই।', 'error'); return; }
+        const cur = normalizeFixedMeal(state.fixedMeal);
+        if (!cur) return;
+        const list = cur.list.filter(x => x.date !== date);
+        if (!list.length) {
+            state.fixedMeal = null;
+            state.fixedMealDraft = { date: getTodayStr(), slots: [] };
+        } else {
+            const primary = list.find(x => x.date >= getTodayStr()) || list[list.length - 1];
+            state.fixedMeal = { date: primary.date, slots: primary.slots.slice(), list: list, updatedAt: Date.now() };
+            state.fixedMealDraft = primary.date >= getTodayStr()
+                ? { date: primary.date, slots: primary.slots.slice() }
+                : { date: getTodayStr(), slots: [] };
+        }
+        saveData();
+        showToast('ফিক্সড মিলের তারিখ মুছে ফেলা হয়েছে।', 'success');
+        render();
+    }
     function renderFixedMealBox() {
         const d = fixedMealDraftNow();
+        const savedFm = normalizeFixedMeal(state.fixedMeal);
+        const savedList = savedFm ? savedFm.list : [];
+        const slotLabel = k => (FIXED_MEAL_SLOTS.find(x => x[0] === k) || [])[1] || k;
+        const savedHtml = savedList.length ? `<div class="rounded-2xl border p-3 space-y-2" style="background:#FFF7ED;border-color:#FED7AA"><div class="text-[11px] font-extrabold text-center" style="color:#EA580C">সেট করা ফিক্সড মিল (${savedList.length}টি)</div>${savedList.map(x => `<div class="flex items-center gap-2 bg-white rounded-xl px-3 py-2" style="border:1px solid #FED7AA"><div class="flex-1 min-w-0 text-xs font-extrabold text-slate-800">${escapeHtml(formatDateBN(x.date))} (${escapeHtml(getWeekdayBN(x.date))}) • ${escapeHtml(x.slots.map(slotLabel).join(', '))}${x.date < getTodayStr() ? ' <span class="text-slate-400">• পার হয়ে গেছে</span>' : ''}</div><button data-fn-click="removeFixedMeal" data-args-click="s:${x.date}" class="px-3 py-1.5 rounded-lg bg-white border border-red-200 text-red-600 text-[11px] font-extrabold flex-none">মুছুন</button></div>`).join('')}</div>` : '';
         const slotBtn = (k, label) => {
             const on = d.slots.indexOf(k) !== -1;
             return `<button data-fn-click="toggleFixedMealSlot" data-args-click="s:${k}" class="h-11 rounded-2xl text-sm font-extrabold transition" style="${on ? 'background:#EA580C;color:#FFFFFF;border:1px solid #EA580C' : 'background:#FFFFFF;color:#1E293B;border:1px solid #CBD5E1'}">${on ? '✓ ' : ''}${label}</button>`;
@@ -18680,7 +18723,8 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
                                 <div class="text-[11px] font-bold text-slate-400 text-center mt-2">যেকোনো একটা বা তিনটাই সিলেক্ট করা যাবে</div>
                             </div>
                             <button data-fn-click="saveFixedMeal" class="rounded-full text-white text-sm font-extrabold shadow-sm transition" style="background:#EA580C;display:block;width:calc(100% - 24px);height:42px;margin:16px auto 0">ফিক্সড মিল ডেট সেট করুন</button>
-                            <p class="text-xs text-slate-500 leading-relaxed text-center">মাসে যেকোনো দিন ফিক্সড মিল হতে পারে—তারিখ আর বেলা সিলেক্ট করে সেট করলেই হবে। <b class="text-slate-700">এটা মিলের হিসাবের সাথে যুক্ত নয়, শুধু SMS/কল পাঠানোর জন্য।</b></p>
+                            ${savedHtml}
+                            <p class="text-xs text-slate-500 leading-relaxed text-center">এক মাসে একাধিক দিনও ফিক্সড মিল সেট করা যাবে—নতুন তারিখ সেট করলে আগের তারিখ মুছবে না। মূল হিসাব থেকে SMS/কল পাঠালে আসন্ন তারিখগুলো থেকে সিলেক্ট করা যাবে, পার হয়ে যাওয়া তারিখ আসবে না। <b class="text-slate-700">এটা মিলের হিসাবের সাথে যুক্ত নয়, শুধু SMS/কল পাঠানোর জন্য।</b></p>
                         </div>
                     </div>`;
     }
@@ -26176,7 +26220,7 @@ ${dot}
         const saved = normalizeMeeting(state.meeting);
         state.meetingDraft = saved ? { date: saved.date, time: saved.time, place: saved.place } : { date: getTodayStr(), time: '20:00', place: '' };
         const fmSaved = normalizeFixedMeal(state.fixedMeal);
-        state.fixedMealDraft = fmSaved ? { date: fmSaved.date, slots: fmSaved.slots.slice() } : { date: getTodayStr(), slots: [] };
+        state.fixedMealDraft = fmSaved && fmSaved.date >= getTodayStr() ? { date: fmSaved.date, slots: fmSaved.slots.slice() } : { date: getTodayStr(), slots: [] };
         sideMenuOpen = false; setActiveTab('meeting');
     }
     function menuGoAdminMealAccess(tab) { if (tab === 'password' || tab === 'access' || tab === 'schedule') { accessPasswordTab = tab; try { localStorage.setItem('accessPasswordTab', tab); } catch (e) {} } sideMenuOpen = false; setActiveTab('mealaccess'); }
@@ -26202,7 +26246,7 @@ ${dot}
         sideMenuOpen = false; render(); setTimeout(saveSavedTab, 700);
         window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
         if (window.MANUALSMS) { window.MANUALSMS.open(opts); return; }
-        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=793';
+        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=809';
         sc.onload = () => window.MANUALSMS && window.MANUALSMS.open(opts);
         sc.onerror = () => { const c = document.getElementById('manualRestoreCover'); if (c) c.remove(); showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -26238,7 +26282,7 @@ ${dot}
             if (!pend || !pend.id || !pend.at || Date.now() - pend.at > 10 * 60 * 1000) return;
             if (window.MANUALSMS) { window.MANUALSMS.resumeResult(); return; }
             window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
-            const sc2 = document.createElement('script'); sc2.src = 'manual/manual-sms-call.js?v=793';
+            const sc2 = document.createElement('script'); sc2.src = 'manual/manual-sms-call.js?v=809';
             document.head.appendChild(sc2);
         } catch (e) {}
     }, 600);
@@ -27087,6 +27131,7 @@ setMeetingDraftField: setMeetingDraftField,
 setFixedMealDate: setFixedMealDate,
 toggleFixedMealSlot: toggleFixedMealSlot,
 saveFixedMeal: saveFixedMeal,
+removeFixedMeal: removeFixedMeal,
 dismissEntryPopup: dismissEntryPopup,
 hideUrgentBox: hideUrgentBox,
 menuGoAdminBalanceAddMinus: menuGoAdminBalanceAddMinus,
