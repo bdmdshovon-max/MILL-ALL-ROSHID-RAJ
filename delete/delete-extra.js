@@ -1,4 +1,6 @@
-/* fix809: ফিক্সড মিল একাধিক তারিখের তালিকা — গোনা ও মাসের
+/* fix831: আলাপের আলাদা অনলাইন সংকেত (chat/chatpresence) আলাপ চ্যাটের
+ * গোনা/ডিলিটে ধরা হবে — "সব" থেকে বাদ পড়বে না।
+ * fix809: ফিক্সড মিল একাধিক তারিখের তালিকা — গোনা ও মাসের
  * ডিলিটে ওই মাসের সব ফিক্সড তারিখই ধরা/মোছা হবে।
  * fix806: "একটি হিসাব ডিলিট"-এ মোটের বাকি ৬টা অপশনও অ্যাড —
  * মোট মাস, মোট রেকর্ড, জমা-খরচ, মোট জমা, কাটা/খরচ, মাইনাস।
@@ -134,11 +136,11 @@ function chatDocCount(id, raw, y, m, months) {
     (d.msgs || []).forEach(function (x) { if (x && x.ts) months[tsMk(x.ts)] = 1; if (x && inMk(x.ts, y, m)) n++; });
     Object.keys(d.threads || {}).forEach(function (k) { var t = d.threads[k] && d.threads[k].ts; if (t) months[tsMk(t)] = 1; if (inMk(t, y, m)) n++; });
     (d.items || []).forEach(function (x) { if (x && x.ts) months[tsMk(x.ts)] = 1; if (x && inMk(x.ts, y, m)) n++; });
-    if (id === 'grouptyping') Object.keys(d).forEach(function (k) { var t = typeof d[k] === 'number' ? d[k] : (d[k] && d[k].ts); if (t) months[tsMk(t)] = 1; if (inMk(t, y, m)) n++; });
+    if (id === 'grouptyping' || id === 'chatpresence') Object.keys(d).forEach(function (k) { var t = Math.abs(typeof d[k] === 'number' ? d[k] : (d[k] && d[k].ts) || 0); if (t) months[tsMk(t)] = 1; if (inMk(t, y, m)) n++; });
     return n;
 }
 function chatKeys() { return shallow(B.rtdb + '/chat.json').then(function (d) { return Object.keys(d || {}); }); }
-function isChatDoc(id) { return id === 'groupchat' || id === 'dmnotify' || id === 'grouptyping' || id.indexOf('dm-') === 0 || id.indexOf('inbox-') === 0; }
+function isChatDoc(id) { return id === 'groupchat' || id === 'dmnotify' || id === 'grouptyping' || id === 'chatpresence' || id.indexOf('dm-') === 0 || id.indexOf('inbox-') === 0; }
 var chatCacheAt = 0, chatCacheP = null;
 function chatDocs() {
     if (chatCacheP && Date.now() - chatCacheAt < 10000) return chatCacheP;
@@ -566,7 +568,7 @@ function filterChatDoc(id, d, y, m, removedIds) {
     }
     if (d.threads) Object.keys(d.threads).forEach(function (k) { if (inMk(d.threads[k] && d.threads[k].ts, y, m)) delete d.threads[k]; });
     if (Array.isArray(d.items)) d.items = d.items.filter(function (x) { return !(x && inMk(x.ts, y, m)); });
-    if (id === 'grouptyping') Object.keys(d).forEach(function (k) { var t = typeof d[k] === 'number' ? d[k] : (d[k] && d[k].ts); if (inMk(t, y, m)) delete d[k]; });
+    if (id === 'grouptyping' || id === 'chatpresence') Object.keys(d).forEach(function (k) { var t = Math.abs(typeof d[k] === 'number' ? d[k] : (d[k] && d[k].ts) || 0); if (inMk(t, y, m)) delete d[k]; });
     return d;
 }
 function legacyDocs() {
