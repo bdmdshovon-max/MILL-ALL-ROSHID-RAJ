@@ -5517,187 +5517,187 @@ return { ...stats, monthCount: coveredMonths.size, totalBalance };
 
     const MONTH_STATS_KEY = STORAGE_KEY + '_monthstats';
     function monthKey(year, month) { return year + '-' + pad2(month + 1); }
-    function parseMonthKey(key) { const p = String(key || '').split('-'); return [Number(p[0]) || 0, (Number(p[1]) || 1) - 1]; }
-    function monthLocalKey(key) { return STORAGE_KEY + '_month_' + key; }
+function parseMonthKey(key) { const p = String(key || '').split('-'); return [Number(p[0]) || 0, (Number(p[1]) || 1) - 1]; }
+function monthLocalKey(key) { return STORAGE_KEY + '_month_' + key; }
 
-    function getMonthsIndex() {
-        if (!Array.isArray(state.monthsIndex)) state.monthsIndex = [];
-        return state.monthsIndex;
-    }
-    function setMonthsIndex(arr) { state.monthsIndex = Array.isArray(arr) ? arr.slice() : []; }
+function getMonthsIndex() {
+if (!Array.isArray(state.monthsIndex)) state.monthsIndex = [];
+return state.monthsIndex;
+}
+function setMonthsIndex(arr) { state.monthsIndex = Array.isArray(arr) ? arr.slice() : []; }
 
-    function collectMonthKeys(payload) {
-        const keys = new Set();
-        if (!payload) return [];
-        MONTH_FIELDS.forEach(k => (payload[k] || []).forEach(it => {
-            if (it && typeof it.year === 'number' && typeof it.month === 'number') keys.add(monthKey(it.year, it.month));
-        }));
-        return Array.from(keys).sort();
-    }
+function collectMonthKeys(payload) {
+const keys = new Set();
+if (!payload) return [];
+MONTH_FIELDS.forEach(k => (payload[k] || []).forEach(it => {
+if (it && typeof it.year === 'number' && typeof it.month === 'number') keys.add(monthKey(it.year, it.month));
+}));
+return Array.from(keys).sort();
+}
 
-    function docVersionOf(json) { try { const p = json ? JSON.parse(json) : null; return (p && Number(p._v)) || 0; } catch (e) { return 0; } }
-    function stampDocVersion(json, v) { try { const p = JSON.parse(json); p._v = v; p.updatedAt = Date.now(); return JSON.stringify(p); } catch (e) { return json; } }
-    function stripUpdateTime(json) {
-        if (!json) return json;
-        if (json.indexOf('"_v"') !== -1) { try { const p = JSON.parse(json); delete p.updateTime; delete p._v; delete p.updatedAt; return JSON.stringify(p); } catch (e) { return json; } }
+function docVersionOf(json) { try { const p = json ? JSON.parse(json) : null; return (p && Number(p._v)) || 0; } catch (e) { return 0; } }
+function stampDocVersion(json, v) { try { const p = JSON.parse(json); p._v = v; p.updatedAt = Date.now(); return JSON.stringify(p); } catch (e) { return json; } }
+function stripUpdateTime(json) {
+if (!json) return json;
+if (json.indexOf('"_v"') !== -1) { try { const p = JSON.parse(json); delete p.updateTime; delete p._v; delete p.updatedAt; return JSON.stringify(p); } catch (e) { return json; } }
 
-        const head = /^\{"updateTime":\d+,/.exec(json);
-        if (head) return '{' + json.slice(head[0].length);
-        const tail = /,\"updateTime\":\d+\}$/.exec(json);
-        if (tail) return json.slice(0, json.length - tail[0].length) + '}';
-        try {
-            const p = JSON.parse(json);
-            if (p && typeof p === 'object') delete p.updateTime;
-            return JSON.stringify(p);
-        } catch (e) { return json; }
-    }
+const head = /^\{"updateTime":\d+,/.exec(json);
+if (head) return '{' + json.slice(head[0].length);
+const tail = /,\"updateTime\":\d+\}$/.exec(json);
+if (tail) return json.slice(0, json.length - tail[0].length) + '}';
+try {
+const p = JSON.parse(json);
+if (p && typeof p === 'object') delete p.updateTime;
+return JSON.stringify(p);
+} catch (e) { return json; }
+}
 
-    function sharedPayloadFromObject(src) {
-        const p = { updateTime: (src && src.updateTime) || 0 };
-        SHARED_FIELDS.forEach(k => { p[k] = src ? src[k] : undefined; });
-        if (src && Array.isArray(src.months)) p.months = src.months.slice();
-        else if (src && Array.isArray(src.monthsIndex)) p.months = src.monthsIndex.slice();
-        else p.months = collectMonthKeys(src);
-        p.schemaVersion = 2;
-        return p;
-    }
+function sharedPayloadFromObject(src) {
+const p = { updateTime: (src && src.updateTime) || 0 };
+SHARED_FIELDS.forEach(k => { p[k] = src ? src[k] : undefined; });
+if (src && Array.isArray(src.months)) p.months = src.months.slice();
+else if (src && Array.isArray(src.monthsIndex)) p.months = src.monthsIndex.slice();
+else p.months = collectMonthKeys(src);
+p.schemaVersion = 2;
+return p;
+}
 
-    function knownMealSheetPasswordHash() {
-        return knownSharedHashField('mealSheetPasswordHash');
-    }
+function knownMealSheetPasswordHash() {
+return knownSharedHashField('mealSheetPasswordHash');
+}
 
-    function knownSharedHashField(field) {
-        if (state[field]) return state[field];
-        const _fromJson = (json) => {
-            if (!json) return '';
-            try {
-            const parsed = JSON.parse(json);
-            return (parsed && typeof parsed[field] === 'string') ? parsed[field] : '';
-            } catch (e) { return ''; }
-        };
-        return _fromJson(lastCloudJsonByDoc['main'])
-            || _fromJson(deferredCloudJsonByDoc['main'])
-            || _fromJson(readStoredCloudJsonFor('main'))
-            || '';
-    }
-    function knownAdminPasswordHash() {
-        return knownSharedHashField('adminPasswordHash');
-    }
-    function knownAdminRecoveryCodeHash() {
-        return knownSharedHashField('adminRecoveryCodeHash');
-    }
+function knownSharedHashField(field) {
+if (state[field]) return state[field];
+const _fromJson = (json) => {
+if (!json) return '';
+try {
+const parsed = JSON.parse(json);
+return (parsed && typeof parsed[field] === 'string') ? parsed[field] : '';
+} catch (e) { return ''; }
+};
+return _fromJson(lastCloudJsonByDoc['main'])
+|| _fromJson(deferredCloudJsonByDoc['main'])
+|| _fromJson(readStoredCloudJsonFor('main'))
+|| '';
+}
+function knownAdminPasswordHash() {
+return knownSharedHashField('adminPasswordHash');
+}
+function knownAdminRecoveryCodeHash() {
+return knownSharedHashField('adminRecoveryCodeHash');
+}
 
-    function knownLinkCodes() {
-        const _empty = { member: '', admin: '', sheet: '' };
-        const _hasAny = (c) => !!(c && (c.member || c.admin || c.sheet));
-        if (_hasAny(state.linkCodes)) return normalizeLinkCodes(state.linkCodes);
-        const _fromJson = (json) => {
-            if (!json) return null;
-            try {
-            const parsed = JSON.parse(json);
-            const c = normalizeLinkCodes(parsed && parsed.linkCodes);
-            return _hasAny(c) ? c : null;
-            } catch (e) { return null; }
-        };
-        return _fromJson(lastCloudJsonByDoc['main'])
-            || _fromJson(deferredCloudJsonByDoc['main'])
-            || _fromJson(readStoredCloudJsonFor('main'))
-            || _empty;
-    }
-    function buildSharedPayload() {
-        const p = sharedPayloadFromObject(state);
-        try{const _purged=new Set((p.deletedMembers||[]).filter(e=>e&&e.id&&e.purgedAt).map(e=>e.id));if(_purged.size&&Array.isArray(p.users))p.users=p.users.filter(u=>!(u&&_purged.has(u.id)));}catch(e){}
+function knownLinkCodes() {
+const _empty = { member: '', admin: '', sheet: '' };
+const _hasAny = (c) => !!(c && (c.member || c.admin || c.sheet));
+if (_hasAny(state.linkCodes)) return normalizeLinkCodes(state.linkCodes);
+const _fromJson = (json) => {
+if (!json) return null;
+try {
+const parsed = JSON.parse(json);
+const c = normalizeLinkCodes(parsed && parsed.linkCodes);
+return _hasAny(c) ? c : null;
+} catch (e) { return null; }
+};
+return _fromJson(lastCloudJsonByDoc['main'])
+|| _fromJson(deferredCloudJsonByDoc['main'])
+|| _fromJson(readStoredCloudJsonFor('main'))
+|| _empty;
+}
+function buildSharedPayload() {
+const p = sharedPayloadFromObject(state);
+try{const _purged=new Set((p.deletedMembers||[]).filter(e=>e&&e.id&&e.purgedAt).map(e=>e.id));if(_purged.size&&Array.isArray(p.users))p.users=p.users.filter(u=>!(u&&_purged.has(u.id)));}catch(e){}
 
-        const _knownHash = knownMealSheetPasswordHash();
-        if (_knownHash) p.mealSheetPasswordHash = _knownHash;
-        const _knownAdminHash = knownAdminPasswordHash();
-        if (_knownAdminHash) p.adminPasswordHash = _knownAdminHash;
-        const _knownAdminRecoveryHash = knownAdminRecoveryCodeHash();
-        if (_knownAdminRecoveryHash) p.adminRecoveryCodeHash = _knownAdminRecoveryHash;
-        const _knownCodes = knownLinkCodes();
-        if (_knownCodes.member || _knownCodes.admin || _knownCodes.sheet) p.linkCodes = _knownCodes;
-        p.updateTime = Date.now();
-        return p;
-    }
+const _knownHash = knownMealSheetPasswordHash();
+if (_knownHash) p.mealSheetPasswordHash = _knownHash;
+const _knownAdminHash = knownAdminPasswordHash();
+if (_knownAdminHash) p.adminPasswordHash = _knownAdminHash;
+const _knownAdminRecoveryHash = knownAdminRecoveryCodeHash();
+if (_knownAdminRecoveryHash) p.adminRecoveryCodeHash = _knownAdminRecoveryHash;
+const _knownCodes = knownLinkCodes();
+if (_knownCodes.member || _knownCodes.admin || _knownCodes.sheet) p.linkCodes = _knownCodes;
+p.updateTime = Date.now();
+return p;
+}
 
-    function monthPayloadFromObject(src, year, month) {
+function monthPayloadFromObject(src, year, month) {
 const p = { updateTime: (src && src.updateTime) || 0 };
 MONTH_FIELDS.forEach(k => {
-    let arr = (src && Array.isArray(src[k])) ? src[k].filter(it => it && it.year === year && it.month === month) : [];
-    if (k === 'meals') arr = arr.map(m => ({ ...m, records: m.records || {}, guestRecords: m.guestRecords || {} }));
-    p[k] = cleanupV3StripTombstoned(arr);
+let arr = (src && Array.isArray(src[k])) ? src[k].filter(it => it && it.year === year && it.month === month) : [];
+if (k === 'meals') arr = arr.map(m => ({ ...m, records: m.records || {}, guestRecords: m.guestRecords || {} }));
+p[k] = cleanupV3StripTombstoned(arr);
 });
 if (src && Array.isArray(src.cleanupV3DeletedIds) && src.cleanupV3DeletedIds.length > 0) {
-    p.cleanupV3DeletedIds = src.cleanupV3DeletedIds.slice();
-    cleanupV3AdoptTombstone(p.cleanupV3DeletedIds);
+p.cleanupV3DeletedIds = src.cleanupV3DeletedIds.slice();
+cleanupV3AdoptTombstone(p.cleanupV3DeletedIds);
 }
 
 if (src && src.hiddenLedgerTxIdsByUser && typeof src.hiddenLedgerTxIdsByUser === 'object' && Object.keys(src.hiddenLedgerTxIdsByUser).length > 0) {
-    p.hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(src.hiddenLedgerTxIdsByUser);
+p.hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(src.hiddenLedgerTxIdsByUser);
 }
 if (src && src.ledgerHiddenAll === true) p.ledgerHiddenAll = true;
 return p;
 }
 
-    function deletedIdSet(){const set=new Set();for(let i=0;i<arguments.length;i++){const a=arguments[i];if(Array.isArray(a))a.forEach(id=>{if(id)set.add(String(id));});}return set;}
-    function stripDeletedFromMonth(o,set){if(!o||!set||!set.size)return o;MONTH_FIELDS.forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].filter(it=>!(it&&it.id&&set.has(String(it.id))));});['fines','otherBills'].forEach(k=>{(o[k]||[]).forEach(r=>{if(r&&Array.isArray(r.memberIds))r.memberIds=r.memberIds.filter(uid=>!set.has(r.id+'|'+uid));});});set.forEach(id=>{if(String(id).indexOf('member:')!==0)return;const uid=String(id).slice(7);(o.meals||[]).forEach(m=>{if(m.records)delete m.records[uid];if(m.guestRecords)delete m.guestRecords[uid];});['transactions','bazarSchedule','dailyBazarLogs','foodQualityVotes','mealCollections','memberMealChoices','correctionNotices','smsLogs'].forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].filter(it=>!(it&&it.userId===uid));});['otherBills','fines'].forEach(k=>{(o[k]||[]).forEach(r=>{if(r&&Array.isArray(r.memberIds))r.memberIds=r.memberIds.filter(x=>x!==uid);if(r&&r.memberAmounts)delete r.memberAmounts[uid];});});});return o;}
-    function purgedMemberIdSet(){const set=new Set();(state.deletedMembers||[]).forEach(e=>{if(e&&e.id&&e.purgedAt)set.add(e.id);});return set;}
-    function markDeletedIds(ids,year,month){try{const key=monthKey(year===undefined?state.selectedYear:year,month===undefined?state.selectedMonth:month);if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={};const cur=new Set(state.deletedIdsByMonth[key]||[]);(ids||[]).forEach(id=>{if(id)cur.add(String(id));});state.deletedIdsByMonth[key]=Array.from(cur);}catch(e){}}
-    function buildMonthPayload(year, month) {
+function deletedIdSet(){const set=new Set();for(let i=0;i<arguments.length;i++){const a=arguments[i];if(Array.isArray(a))a.forEach(id=>{if(id)set.add(String(id));});}return set;}
+function stripDeletedFromMonth(o,set){if(!o||!set||!set.size)return o;MONTH_FIELDS.forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].filter(it=>!(it&&it.id&&set.has(String(it.id))));});['fines','otherBills'].forEach(k=>{(o[k]||[]).forEach(r=>{if(r&&Array.isArray(r.memberIds))r.memberIds=r.memberIds.filter(uid=>!set.has(r.id+'|'+uid));});});set.forEach(id=>{if(String(id).indexOf('member:')!==0)return;const uid=String(id).slice(7);(o.meals||[]).forEach(m=>{if(m.records)delete m.records[uid];if(m.guestRecords)delete m.guestRecords[uid];});['transactions','bazarSchedule','dailyBazarLogs','foodQualityVotes','mealCollections','memberMealChoices','correctionNotices','smsLogs'].forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].filter(it=>!(it&&it.userId===uid));});['otherBills','fines'].forEach(k=>{(o[k]||[]).forEach(r=>{if(r&&Array.isArray(r.memberIds))r.memberIds=r.memberIds.filter(x=>x!==uid);if(r&&r.memberAmounts)delete r.memberAmounts[uid];});});});return o;}
+function purgedMemberIdSet(){const set=new Set();(state.deletedMembers||[]).forEach(e=>{if(e&&e.id&&e.purgedAt)set.add(e.id);});return set;}
+function markDeletedIds(ids,year,month){try{const key=monthKey(year===undefined?state.selectedYear:year,month===undefined?state.selectedMonth:month);if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={};const cur=new Set(state.deletedIdsByMonth[key]||[]);(ids||[]).forEach(id=>{if(id)cur.add(String(id));});state.deletedIdsByMonth[key]=Array.from(cur);}catch(e){}}
+function buildMonthPayload(year, month) {
 const key = monthKey(year, month);
 const isSelected = (year === state.selectedYear && month === state.selectedMonth);
 let base = null;
 if (isSelected) base = state;
 else if (monthCache[key]) base = monthCache[key];
 else if (lastCloudJsonByDoc[key]) {
-    try { base = JSON.parse(lastCloudJsonByDoc[key]); } catch (e) { base = null; }
+try { base = JSON.parse(lastCloudJsonByDoc[key]); } catch (e) { base = null; }
 }
 if (!base) {
 
-    const strays = {};
-    let any = false;
-    MONTH_FIELDS.forEach(k => {
-    strays[k] = (state[k] || []).filter(it => it && it.year === year && it.month === month);
-    if (strays[k].length > 0) any = true;
-    });
-    if (!any) return null;
-    base = strays;
+const strays = {};
+let any = false;
+MONTH_FIELDS.forEach(k => {
+strays[k] = (state[k] || []).filter(it => it && it.year === year && it.month === month);
+if (strays[k].length > 0) any = true;
+});
+if (!any) return null;
+base = strays;
 }
 const out = { updateTime: Date.now() };
 MONTH_FIELDS.forEach(k => {
-    let arr = Array.isArray(base[k]) ? base[k].slice() : [];
-    if (!isSelected) {
-    (state[k] || []).forEach(it => {
-        if (it && it.year === year && it.month === month) {
+let arr = Array.isArray(base[k]) ? base[k].slice() : [];
+if (!isSelected) {
+(state[k] || []).forEach(it => {
+if (it && it.year === year && it.month === month) {
 const ix = arr.findIndex(x => x && x.id === it.id);
 if (ix >= 0) arr[ix] = it; else arr.push(it);
-        }
-    });
-    } else {
-    arr = arr.filter(it => it && it.year === year && it.month === month);
-    }
-    if (k === 'meals') arr = arr.map(m => ({ ...m, records: m.records || {}, guestRecords: m.guestRecords || {} }));
+}
+});
+} else {
+arr = arr.filter(it => it && it.year === year && it.month === month);
+}
+if (k === 'meals') arr = arr.map(m => ({ ...m, records: m.records || {}, guestRecords: m.guestRecords || {} }));
 
-    arr = cleanupV3StripTombstoned(arr);
-    out[k] = arr;
+arr = cleanupV3StripTombstoned(arr);
+out[k] = arr;
 });
 
 const _v3ids = cleanupV3TombstoneIds();
 if (_v3ids.length > 0) out.cleanupV3DeletedIds = _v3ids.slice();
 else if (base && Array.isArray(base.cleanupV3DeletedIds) && base.cleanupV3DeletedIds.length > 0) {
-    out.cleanupV3DeletedIds = base.cleanupV3DeletedIds.slice();
-    cleanupV3AdoptTombstone(out.cleanupV3DeletedIds);
+out.cleanupV3DeletedIds = base.cleanupV3DeletedIds.slice();
+cleanupV3AdoptTombstone(out.cleanupV3DeletedIds);
 }
 dedupeMonthArrays(out);
 
 const _hidKey = monthKey(year, month);
 let _hidMap = {};
 if (isSelected) {
-    _hidMap = copyHiddenLedgerMap(state.hiddenLedgerTxIdsByUserByMonth && state.hiddenLedgerTxIdsByUserByMonth[_hidKey]);
+_hidMap = copyHiddenLedgerMap(state.hiddenLedgerTxIdsByUserByMonth && state.hiddenLedgerTxIdsByUserByMonth[_hidKey]);
 } else if (monthCache[_hidKey] && monthCache[_hidKey].hiddenLedgerTxIdsByUser && typeof monthCache[_hidKey].hiddenLedgerTxIdsByUser === 'object') {
-    _hidMap = copyHiddenLedgerMap(monthCache[_hidKey].hiddenLedgerTxIdsByUser);
+_hidMap = copyHiddenLedgerMap(monthCache[_hidKey].hiddenLedgerTxIdsByUser);
 } else if (base && base.hiddenLedgerTxIdsByUser && typeof base.hiddenLedgerTxIdsByUser === 'object') {
-    _hidMap = copyHiddenLedgerMap(base.hiddenLedgerTxIdsByUser);
+_hidMap = copyHiddenLedgerMap(base.hiddenLedgerTxIdsByUser);
 }
 unionHiddenLedgerMapInto(_hidMap, state.hiddenLedgerTxIdsByUserByMonth && state.hiddenLedgerTxIdsByUserByMonth[_hidKey]);
 Object.keys(_hidMap).forEach(uid => { if (!Array.isArray(_hidMap[uid]) || _hidMap[uid].length === 0) delete _hidMap[uid]; });
@@ -5719,145 +5719,145 @@ if(_delSet.size){out.deletedIds=Array.from(_delSet);if(!state.deletedIdsByMonth|
 return out;
 }
 
-    function monthPayloadHasContent(payload) {
-        if (!payload) return false;
-        return MONTH_FIELDS.some(k => Array.isArray(payload[k]) && payload[k].length > 0);
-    }
+function monthPayloadHasContent(payload) {
+if (!payload) return false;
+return MONTH_FIELDS.some(k => Array.isArray(payload[k]) && payload[k].length > 0);
+}
 
-    function monthPayloadArraysOnly(payload) {
-        const out = {};
-        MONTH_FIELDS.forEach(k => { out[k] = Array.isArray(payload[k]) ? payload[k] : []; });
-        return out;
-    }
+function monthPayloadArraysOnly(payload) {
+const out = {};
+MONTH_FIELDS.forEach(k => { out[k] = Array.isArray(payload[k]) ? payload[k] : []; });
+return out;
+}
 
-    function removeStateRecordsForMonth(year, month) {
-        MONTH_FIELDS.forEach(k => {
-            state[k] = (state[k] || []).filter(it => !(it && it.year === year && it.month === month));
-        });
-    }
+function removeStateRecordsForMonth(year, month) {
+MONTH_FIELDS.forEach(k => {
+state[k] = (state[k] || []).filter(it => !(it && it.year === year && it.month === month));
+});
+}
 
-    let pendingCloudJsonByDoc = {};
-    function markDocDirty(docId, json) {
-        if (isSheetEntry()) return;
-        pendingCloudJsonByDoc[docId] = json;
-        localDirtyByDoc[docId] = true;
-    }
+let pendingCloudJsonByDoc = {};
+function markDocDirty(docId, json) {
+if (isSheetEntry()) return;
+pendingCloudJsonByDoc[docId] = json;
+localDirtyByDoc[docId] = true;
+}
 
-    function discardSeededPendingPushes() {
-        pendingCloudJsonByDoc = {};
-        localDirtyByDoc = {};
-        pendingLocalPushByDoc = {};
-    }
+function discardSeededPendingPushes() {
+pendingCloudJsonByDoc = {};
+localDirtyByDoc = {};
+pendingLocalPushByDoc = {};
+}
 
-    let _splMetaCache = '';
-    function writeSplMeta() {
-        try {
-            const meta = JSON.stringify({ n: state.messName || '', u: state.messSubtitle || '', a: (state.users || []).filter(u => u && u.role === 'admin').map(u => u.id) });
-            const logo = typeof state.messLogo === 'string' ? state.messLogo : '';
-            const sig = meta + '|' + logo.length + '|' + logo.slice(0, 64);
-            if (sig === _splMetaCache) return;
-            _splMetaCache = sig;
-            localStorage.setItem('mess_spl_meta_v1', meta);
-            if (logo) localStorage.setItem('mess_spl_logo_v1', logo);
-            else localStorage.removeItem('mess_spl_logo_v1');
-        } catch (e) {   }
-    }
-    function saveData(options) {
-        try{if(typeof cloudReady!=='undefined'&&cloudReady){const _idx=getMonthsIndex();const _sel=monthKey(state.selectedYear,state.selectedMonth);if(_idx.every(k=>k===_sel||monthCache[k])){(state.users||[]).forEach(u=>{if(u&&u.id)u.balance=getDerivedBalance(u.id,null,null);});}}}catch(e){}
-        bumpPerfDataVersion();
-        writeSplMeta();
-        options = options || {};
-        const wanted = new Set();
-        wanted.add(monthKey(state.selectedYear, state.selectedMonth));
-        MONTH_FIELDS.forEach(k => (state[k] || []).forEach(it => {
-            if (it && typeof it.year === 'number' && typeof it.month === 'number' &&
-            (it.year !== state.selectedYear || it.month !== state.selectedMonth)) {
-            wanted.add(monthKey(it.year, it.month));
-            }
-        }));
-        (options.months || []).forEach(item => {
-            if (typeof item === 'string') wanted.add(item);
-            else if (Array.isArray(item) && item.length >= 2) wanted.add(monthKey(item[0], item[1]));
-        });
-        Object.keys(monthCache).forEach(k => wanted.add(k));
-        const emptyMonths = new Set(options.emptyMonths || []);
-        const _explicitMonths = new Set();
-        (options.months || []).forEach(item => {
-            if (typeof item === 'string') _explicitMonths.add(item);
-            else if (Array.isArray(item) && item.length >= 2) _explicitMonths.add(monthKey(item[0], item[1]));
-        });
-        wanted.forEach(key => {
-            const [y, m] = parseMonthKey(key);
+let _splMetaCache = '';
+function writeSplMeta() {
+try {
+const meta = JSON.stringify({ n: state.messName || '', u: state.messSubtitle || '', a: (state.users || []).filter(u => u && u.role === 'admin').map(u => u.id) });
+const logo = typeof state.messLogo === 'string' ? state.messLogo : '';
+const sig = meta + '|' + logo.length + '|' + logo.slice(0, 64);
+if (sig === _splMetaCache) return;
+_splMetaCache = sig;
+localStorage.setItem('mess_spl_meta_v1', meta);
+if (logo) localStorage.setItem('mess_spl_logo_v1', logo);
+else localStorage.removeItem('mess_spl_logo_v1');
+} catch (e) {   }
+}
+function saveData(options) {
+try{if(typeof cloudReady!=='undefined'&&cloudReady){const _idx=getMonthsIndex();const _sel=monthKey(state.selectedYear,state.selectedMonth);if(_idx.every(k=>k===_sel||monthCache[k])){(state.users||[]).forEach(u=>{if(u&&u.id)u.balance=getDerivedBalance(u.id,null,null);});}}}catch(e){}
+bumpPerfDataVersion();
+writeSplMeta();
+options = options || {};
+const wanted = new Set();
+wanted.add(monthKey(state.selectedYear, state.selectedMonth));
+MONTH_FIELDS.forEach(k => (state[k] || []).forEach(it => {
+if (it && typeof it.year === 'number' && typeof it.month === 'number' &&
+(it.year !== state.selectedYear || it.month !== state.selectedMonth)) {
+wanted.add(monthKey(it.year, it.month));
+}
+}));
+(options.months || []).forEach(item => {
+if (typeof item === 'string') wanted.add(item);
+else if (Array.isArray(item) && item.length >= 2) wanted.add(monthKey(item[0], item[1]));
+});
+Object.keys(monthCache).forEach(k => wanted.add(k));
+const emptyMonths = new Set(options.emptyMonths || []);
+const _explicitMonths = new Set();
+(options.months || []).forEach(item => {
+if (typeof item === 'string') _explicitMonths.add(item);
+else if (Array.isArray(item) && item.length >= 2) _explicitMonths.add(monthKey(item[0], item[1]));
+});
+wanted.forEach(key => {
+const [y, m] = parseMonthKey(key);
 
-            if (key !== monthKey(state.selectedYear, state.selectedMonth) && !emptyMonths.has(key) &&
-            !_explicitMonths.has(key) && monthCache[key] && perfSavedMonthRef[key] &&
-            perfSavedMonthRef[key].ref === monthCache[key] &&
-            perfSavedMonthRef[key].fp === perfMonthCacheFingerprint(key) &&
-            !MONTH_FIELDS.some(k => (state[k] || []).some(it => it && it.year === y && it.month === m))) {
-            return;
-            }
-            let payload = null;
-            if (emptyMonths.has(key)) {
-            payload = { updateTime: Date.now() };
-            MONTH_FIELDS.forEach(k => { payload[k] = []; });
-            payload.hiddenLedgerTxIdsByUser = {};
-            } else {
-            payload = buildMonthPayload(y, m);
-            }
-            if (!payload) return;
-            let json = null;
-            try { json = JSON.stringify(payload); } catch (e) {   }
-            if (json === null) return;
-            const _stripped = stripUpdateTime(json);
-            const _unchanged = perfLastWrittenStripped[key] === _stripped;
-            if (!_unchanged) {
-            try {
-                localStorage.setItem(monthLocalKey(key), json);
-                perfLastWrittenStripped[key] = _stripped;
-            } catch (e) {   }
-            }
+if (key !== monthKey(state.selectedYear, state.selectedMonth) && !emptyMonths.has(key) &&
+!_explicitMonths.has(key) && monthCache[key] && perfSavedMonthRef[key] &&
+perfSavedMonthRef[key].ref === monthCache[key] &&
+perfSavedMonthRef[key].fp === perfMonthCacheFingerprint(key) &&
+!MONTH_FIELDS.some(k => (state[k] || []).some(it => it && it.year === y && it.month === m))) {
+return;
+}
+let payload = null;
+if (emptyMonths.has(key)) {
+payload = { updateTime: Date.now() };
+MONTH_FIELDS.forEach(k => { payload[k] = []; });
+payload.hiddenLedgerTxIdsByUser = {};
+} else {
+payload = buildMonthPayload(y, m);
+}
+if (!payload) return;
+let json = null;
+try { json = JSON.stringify(payload); } catch (e) {   }
+if (json === null) return;
+const _stripped = stripUpdateTime(json);
+const _unchanged = perfLastWrittenStripped[key] === _stripped;
+if (!_unchanged) {
+try {
+localStorage.setItem(monthLocalKey(key), json);
+perfLastWrittenStripped[key] = _stripped;
+} catch (e) {   }
+}
 
-            const idx = getMonthsIndex();
-            if (monthPayloadHasContent(payload)) {
-            if (idx.indexOf(key) === -1) idx.push(key);
-            } else {
-            const ix = idx.indexOf(key);
-            if (ix === -1) idx.push(key);
-            }
-            if (!_unchanged) {
-            if (monthCache[key]) { monthCache[key] = monthPayloadArraysOnly(payload); if (payload.hiddenLedgerTxIdsByUser && typeof payload.hiddenLedgerTxIdsByUser === 'object') monthCache[key].hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(payload.hiddenLedgerTxIdsByUser); if (payload.ledgerHiddenAll === true) monthCache[key].ledgerHiddenAll = true; else delete monthCache[key].ledgerHiddenAll; }
-            updateMonthStatsCache(y, m, monthPayloadArraysOnly(payload));
-            }
-            if (monthCache[key]) perfSavedMonthRef[key] = { ref: monthCache[key], fp: perfMonthCacheFingerprint(key) };
-            else delete perfSavedMonthRef[key];
-            if (!isSheetEntry() && !(bootSeededFresh && !cloudReady) && _stripped !== stripUpdateTime(lastCloudJsonByDoc[key])) {
-            pendingCloudJsonByDoc[key] = json;
-            localDirtyByDoc[key] = true;
-            }
+const idx = getMonthsIndex();
+if (monthPayloadHasContent(payload)) {
+if (idx.indexOf(key) === -1) idx.push(key);
+} else {
+const ix = idx.indexOf(key);
+if (ix === -1) idx.push(key);
+}
+if (!_unchanged) {
+if (monthCache[key]) { monthCache[key] = monthPayloadArraysOnly(payload); if (payload.hiddenLedgerTxIdsByUser && typeof payload.hiddenLedgerTxIdsByUser === 'object') monthCache[key].hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(payload.hiddenLedgerTxIdsByUser); if (payload.ledgerHiddenAll === true) monthCache[key].ledgerHiddenAll = true; else delete monthCache[key].ledgerHiddenAll; }
+updateMonthStatsCache(y, m, monthPayloadArraysOnly(payload));
+}
+if (monthCache[key]) perfSavedMonthRef[key] = { ref: monthCache[key], fp: perfMonthCacheFingerprint(key) };
+else delete perfSavedMonthRef[key];
+if (!isSheetEntry() && !(bootSeededFresh && !cloudReady) && _stripped !== stripUpdateTime(lastCloudJsonByDoc[key])) {
+pendingCloudJsonByDoc[key] = json;
+localDirtyByDoc[key] = true;
+}
 
-            if (key !== monthKey(state.selectedYear, state.selectedMonth)) {
-            removeStateRecordsForMonth(y, m);
-            }
-        });
-        if (options.shared !== false) {
-            let sharedJson = null;
-            try { sharedJson = JSON.stringify(buildSharedPayload()); } catch (e) {   }
-            const _sharedStripped = sharedJson !== null ? stripUpdateTime(sharedJson) : null;
-            if (sharedJson !== null && perfLastWrittenStripped['main'] !== _sharedStripped) {
-            try {
-                localStorage.setItem(STORAGE_KEY, sharedJson);
-                perfLastWrittenStripped['main'] = _sharedStripped;
-            } catch (e) {   }
-            }
-            if (!isSheetEntry() && !(bootSeededFresh && !cloudReady) && sharedJson !== null && _sharedStripped !== stripUpdateTime(lastCloudJsonByDoc['main'])) {
-            pendingCloudJsonByDoc['main'] = sharedJson;
-            localDirtyByDoc['main'] = true;
-            }
-        }
+if (key !== monthKey(state.selectedYear, state.selectedMonth)) {
+removeStateRecordsForMonth(y, m);
+}
+});
+if (options.shared !== false) {
+let sharedJson = null;
+try { sharedJson = JSON.stringify(buildSharedPayload()); } catch (e) {   }
+const _sharedStripped = sharedJson !== null ? stripUpdateTime(sharedJson) : null;
+if (sharedJson !== null && perfLastWrittenStripped['main'] !== _sharedStripped) {
+try {
+localStorage.setItem(STORAGE_KEY, sharedJson);
+perfLastWrittenStripped['main'] = _sharedStripped;
+} catch (e) {   }
+}
+if (!isSheetEntry() && !(bootSeededFresh && !cloudReady) && sharedJson !== null && _sharedStripped !== stripUpdateTime(lastCloudJsonByDoc['main'])) {
+pendingCloudJsonByDoc['main'] = sharedJson;
+localDirtyByDoc['main'] = true;
+}
+}
 
-        scheduleCloudPush();
-    }
-    const FIREBASE_CONFIG = {
+scheduleCloudPush();
+}
+const FIREBASE_CONFIG = {
         apiKey: "AIzaSyCuy89h7eVljEcO-WJXYBZX7beDEE8IKk0",
         authDomain: "al-rashid-chhatrabas.firebaseapp.com",
         projectId: "al-rashid-chhatrabas",
@@ -21875,8 +21875,9 @@ function ledgerListSectionHtml(rows, hasAnyTx, emptyText) {
             if (typeof document !== 'undefined' && document.hidden) return false;
             const now = Date.now();
             if (!force && presenceHeartbeatUserId === user.id && now - presenceLastSentAt < 55000) return false;
-            const patch = {};
-            patch[user.id] = now;
+            let src='web',ver='',code=0;try{const b=window.MessAppBridge;if(b){src=getAppUpdateVariant()==='admin'?'admin':'member';ver=b.getAppVersion?String(b.getAppVersion()||''):'';code=b.getAppVersionCode?Number(b.getAppVersionCode())||0:0;}}catch(e){}
+            const patch={};patch[user.id+'/ts']=now;patch[user.id+'/src']=src;patch[user.id+'/ver']=ver||null;patch[user.id+'/code']=code||null;
+            if(src!=='web'){patch[user.id+'/appSrc']=src;patch[user.id+'/appVer']=ver||null;patch[user.id+'/appCode']=code||null;patch[user.id+'/appAt']=now;}
             presenceHeartbeatUserId = user.id;
             presenceLastSentAt = now;
             const p = fetch(RTDB+'/presence.json',{method:'PATCH',body:JSON.stringify(patch)});
@@ -21972,7 +21973,7 @@ function ledgerListSectionHtml(rows, hasAnyTx, emptyText) {
         } catch (e) { /* ignore */ }
     }
     function presenceStatus(lastSeen, now) {
-        const ts = Number(lastSeen) || 0;
+        const ts = Number(lastSeen && typeof lastSeen === 'object' ? (lastSeen.ts || lastSeen.lastSeen) : lastSeen) || 0;
         if (ts <= 0) return { online: false, line1: 'কখনো', line2: 'অনলাইন হয়নি' };
         const diff = Math.max(0, (now || Date.now()) - ts);
         if (diff <= PRESENCE_ONLINE_MS) return { online: true, line1: 'বর্তমানে', line2: 'অনলাইনে আছে' };
@@ -22177,7 +22178,7 @@ ${ICONS.sms}
 ${body}
 </div>`;
 }
-function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← হোমে ফিরুন</button>`;if(!isMainAdmin(getCurrentUser()))return `<div class="space-y-5 animate-fade-up">${backBtn}<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div></div>`;const members=sortMembersBySerial(getApprovedMembers());const now=Date.now();const map=presenceMap||{};let body;if(members.length===0){body=`<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">এখনো কোনো মেম্বার নেই।</div>`;}else{let onlineCount=0;const rows=members.map(u=>{const st=presenceStatus(map[u.id],now);if(st.online)onlineCount++;const pill=`<span style="display:inline-flex;align-items:center;gap:4px;background:${st.online?'#059669':'#94A3B8'};color:#fff;font-size:8px;font-weight:800;line-height:1;height:14px;box-sizing:border-box;padding:3px 7px;border-radius:999px;white-space:nowrap">${st.online?'<span class="onDot"></span>':'<span style="width:5px;height:5px;border-radius:50%;background:#E2E8F0;display:inline-block;flex-shrink:0"></span>'}${st.online?'অনলাইন':'অফলাইন'}</span>`;return `<div ${memberSearchAttr(u,'online')} style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #F1F5F9">${renderPresenceAvatar(u,st.online)}<div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:800;color:#0F172A;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(String(u.name||'').trim()||'মেম্বার')}</div><div style="font-size:10px;color:#64748B;line-height:1.3">রুমঃ ${escapeHtml(String(u.room||'').replace(/^রুম[ঃ:]?\s*/,''))}</div></div><div style="text-align:right;flex-shrink:0">${pill}<div style="font-size:8.5px;color:#94A3B8;line-height:1.3;margin-top:2px;white-space:nowrap">${st.line1} ${st.line2}</div></div></div>`;}).join('');body=`${memberSearchBar('online')}<div style="margin-top:10px;background:#fff;border:1px solid #E5E7EB;border-radius:18px;box-shadow:0 1px 3px rgba(15,23,42,.06);overflow:hidden"><div style="background:#E5E7EB;padding:9px 12px 8px;text-align:center"><div style="font-size:14px;font-weight:800;color:#0F172A;line-height:1.3">অনলাইন</div><div style="font-size:10px;color:#475569;line-height:1.4;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px"><span style="width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0"></span><span>মোট ${digitsToBn(String(onlineCount))} জন</span></div></div>${rows}</div>`;}return `<div class="space-y-4 animate-fade-up">${backBtn}<div class="member-tab-title">${ICONS.users}<span>মেম্বার অনলাইন অবস্থা</span></div>${presenceLoadError?`<div class="bg-white rounded-3xl border shadow-sm p-4 text-center text-xs font-bold" style="border-color:#FECACA;color:#DC2626">অনলাইন তথ্য আনা যায়নি — ইন্টারনেট সংযোগ দেখুন।</div>`:presenceMap===null?`<div class="text-center text-xs presLoad">অনলাইন তথ্য লোড হচ্ছে<i>.</i><i>.</i><i>.</i></div>`:''}${body}</div>`;}
+function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← হোমে ফিরুন</button>`;if(!isMainAdmin(getCurrentUser()))return `<div class="space-y-5 animate-fade-up">${backBtn}<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div></div>`;const members=sortMembersBySerial(getApprovedMembers());const now=Date.now();const map=presenceMap||{};let body;if(members.length===0){body=`<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">এখনো কোনো মেম্বার নেই।</div>`;}else{let onlineCount=0,appCount=0,webCount=0,noneCount=0;const badge=(txt,bg,fg)=>`<span style="display:inline-flex;align-items:center;height:10px;box-sizing:border-box;padding:1px 5px;border-radius:999px;background:${bg};color:${fg};font-size:8px;font-weight:800;line-height:1;white-space:nowrap;flex-shrink:0">${txt}</span>`;const appBadge=(kind,ver,last)=>{const latest=kind==='admin'?APP_LATEST_VERSION_ADMIN:APP_LATEST_VERSION_MEMBER;const old=!!ver&&compareAppVersions(ver,latest)<0;return badge((last?'':'📱 ')+(last?'শেষ ':'')+(kind==='admin'?'অ্যাডমিন অ্যাপ':'অ্যাপ')+(ver?' v'+escapeHtml(String(ver).slice(0,12)):''),old?'#FFEDD5':kind==='admin'?'#FEF3C7':'#D1FAE5',old?'#C2410C':kind==='admin'?'#92400E':'#047857');};const rows=members.map(u=>{const st=presenceStatus(map[u.id],now);if(st.online)onlineCount++;const pr=map[u.id]&&typeof map[u.id]==='object'?map[u.id]:{};const src=pr.src==='member'||pr.src==='admin'||pr.src==='web'?pr.src:'';let appInfo='';if(src==='web'){webCount++;appInfo=badge('🌐 ওয়েবসাইট','#DBEAFE','#1D4ED8');if(pr.appSrc==='member'||pr.appSrc==='admin')appInfo+=appBadge(pr.appSrc,pr.appVer,true);}else if(src){appCount++;appInfo=appBadge(src,pr.ver,false);}else{noneCount++;appInfo=badge('তথ্য নেই','#F1F5F9','#94A3B8');}const pill=`<span style="display:inline-flex;align-items:center;gap:4px;background:${st.online?'#059669':'#94A3B8'};color:#fff;font-size:8px;font-weight:800;line-height:1;height:14px;box-sizing:border-box;padding:3px 7px;border-radius:999px;white-space:nowrap">${st.online?'<span class="onDot"></span>':'<span style="width:5px;height:5px;border-radius:50%;background:#E2E8F0;display:inline-block;flex-shrink:0"></span>'}${st.online?'অনলাইন':'অফলাইন'}</span>`;return `<div ${memberSearchAttr(u,'online')} style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #F1F5F9">${renderPresenceAvatar(u,st.online)}<div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:800;color:#0F172A;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(String(u.name||'').trim()||'মেম্বার')}</div><div style="font-size:10px;color:#64748B;line-height:1.3;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden"><span>রুমঃ ${escapeHtml(String(u.room||'').replace(/^রুম[ঃ:]?\s*/,''))}</span>${appInfo}</div></div><div style="text-align:right;flex-shrink:0">${pill}<div style="font-size:8.5px;color:#94A3B8;line-height:1.3;margin-top:2px;white-space:nowrap">${st.line1} ${st.line2}</div></div></div>`;}).join('');body=`${memberSearchBar('online')}<div style="margin-top:10px;background:#fff;border:1px solid #E5E7EB;border-radius:18px;box-shadow:0 1px 3px rgba(15,23,42,.06);overflow:hidden"><div style="background:#E5E7EB;padding:9px 12px 8px;text-align:center"><div style="font-size:14px;font-weight:800;color:#0F172A;line-height:1.3">অনলাইন</div><div style="font-size:10px;color:#475569;line-height:1.4;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px"><span style="width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0"></span><span>মোট ${digitsToBn(String(onlineCount))} জন</span></div><div style="font-size:9px;color:#64748B;line-height:1.4;white-space:nowrap">📱 অ্যাপে ${digitsToBn(String(appCount))} জন • 🌐 ওয়েবসাইটে ${digitsToBn(String(webCount))} জন • তথ্য নেই ${digitsToBn(String(noneCount))} জন</div></div>${rows}</div>`;}return `<div class="space-y-4 animate-fade-up">${backBtn}<div class="member-tab-title">${ICONS.users}<span>মেম্বার অনলাইন অবস্থা</span></div>${presenceLoadError?`<div class="bg-white rounded-3xl border shadow-sm p-4 text-center text-xs font-bold" style="border-color:#FECACA;color:#DC2626">অনলাইন তথ্য আনা যায়নি — ইন্টারনেট সংযোগ দেখুন।</div>`:presenceMap===null?`<div class="text-center text-xs presLoad">অনলাইন তথ্য লোড হচ্ছে<i>.</i><i>.</i><i>.</i></div>`:''}${body}</div>`;}
     function renderAdminLayout(user) {
         const mainAdmin = isMainAdmin(user);
         const subAdmin = !mainAdmin && isSubAdminActive(user);
