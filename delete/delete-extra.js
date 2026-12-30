@@ -1,4 +1,11 @@
-/* fix803: চিপের কালার বক্স সবচেয়ে বড় লেখার মাপে (73px) সবগুলোতে
+/* fix805: "একটি হিসাব ডিলিট"-এ সব অপশন — আগের ১৩টার সঙ্গে আরও
+ * ১৫টা (মিল সংগ্রহ, মান ভোট, ON/OFF পছন্দ, অতিরিক্ত মিল, সংশোধনী,
+ * রিকোয়েস্ট, আলাপ চ্যাট, পাঠানো মেসেজ, নোটিফিকেশন, অনলাইন,
+ * পেন্ডিং অর্ডার, মিটিং ডেট, ফিক্সড ডেট, ঘোষণা, জরুরি) আলাদা
+ * অপশন হিসেবে, চিপের নামের সঙ্গে হুবহু একই নামে। সবই শুধু
+ * সিলেক্ট করা মাসের; ঘোষণা/জরুরির তারিখ নেই বলে বর্তমানটাই
+ * মুছবে। কারো ব্যালেন্সে কোনো হাত পড়ে না।
+ * fix803: চিপের কালার বক্স সবচেয়ে বড় লেখার মাপে (73px) সবগুলোতে
  * একই মাপ, সাদা অংশও সব চিপে সমান।
  * fix802: দুই বক্সেই একই চিপ, একই নাম, লাইনে ৩টা করে; সব মাসের
  * বাড়তি ৩টা (মোট মাস, ঘোষণা, জরুরি) এক মাসের বক্সেও অ্যাড —
@@ -267,13 +274,94 @@ function delMenu(y, m) {
         if (window.FOODMENU && window.FOODMENU.dropMonth) window.FOODMENU.dropMonth(p);
     });
 }
+function delFoodReq(y, m) {
+    return delDoc('foodmenu', function (d) {
+        var n = 0;
+        d.requests = (d.requests || []).filter(function (r) { var drop = r && inMk(r.at, y, m); if (drop) n++; return !drop; });
+        return n;
+    }, false).then(function () {
+        setC('foodreq', y, m, 0); at[mk(y, m)] = 0;
+        try {
+            var c = JSON.parse(localStorage.getItem('foodMenuStore') || 'null');
+            if (c && Array.isArray(c.requests)) {
+                c.requests = c.requests.filter(function (r) { return !(r && inMk(r.at, y, m)); });
+                localStorage.setItem('foodMenuStore', JSON.stringify(c));
+            }
+        } catch (e) {}
+        if (window.FOODMENU && window.FOODMENU.dropRequests) window.FOODMENU.dropRequests(y, m);
+    });
+}
 function del(kind, y, m) {
     var p;
     if (kind === 'sms' || kind === 'call') p = delHist(kind, y, m);
     else if (kind === 'bazarlist') p = delBazar(y, m);
     else if (kind === 'foodmenu') p = delMenu(y, m);
+    else if (kind === 'foodreq') p = delFoodReq(y, m);
+    else if (kind === 'chat') p = flagDel(y, m).then(function () { return chatDelMonth(y, m); })
+        .then(function () { clearLocal(y, m); setC('chat', y, m, 0); at[mk(y, m)] = 0; chatCacheP = null; chatCacheAt = 0; });
+    else if (kind === 'presence') p = presenceDel(y, m)
+        .then(function () { setC('presence', y, m, 0); at[mk(y, m)] = 0; });
+    else if (kind === 'queue') p = flagDel(y, m).then(function () { return queueDel(y, m); })
+        .then(function () { setC('queue', y, m, 0); at[mk(y, m)] = 0; });
     else return Promise.reject(new Error('kind'));
-    return p.catch(function (e) { at[mk(y, m)] = 0; throw e; });
+    return p.then(function () { try { counts(y, m); } catch (e) {} })
+        .catch(function (e) { at[mk(y, m)] = 0; throw e; });
+}
+/* fix805: "একটি হিসাব ডিলিট"-এর বাকি সব অপশন। নাম চিপের নামের
+ * সঙ্গে হুবহু একই। main-array ও shared অপশন preCat-এ সেভের
+ * আগেই state থেকে সরানো হয় (index-এর পথেই ক্লাউডে যাবে),
+ * বাইরের (chat/presence/queue/foodreq) del()-এ মোছে। */
+var MAINCAT = { mealcollect: 'mealCollections', vote: 'foodQualityVotes', choice: 'memberMealChoices', extra: 'extraMeals', correction: 'correctionNotices' };
+function catMeta(nb) {
+    return [
+        { key: 'mealcollect', label: 'মিল সংগ্রহ', icon: 'utensils', color: '#059669', balanceNote: nb },
+        { key: 'vote', label: 'মান ভোট', icon: 'percent', color: '#2563EB', balanceNote: nb },
+        { key: 'choice', label: 'ON/OFF পছন্দ', icon: 'check', color: '#059669', balanceNote: nb },
+        { key: 'extra', label: 'অতিরিক্ত মিল', icon: 'plus', color: '#D97706', balanceNote: nb },
+        { key: 'correction', label: 'সংশোধনী', icon: 'edit', color: '#7C3AED', balanceNote: nb },
+        { key: 'foodreq', label: 'রিকোয়েস্ট', icon: 'utensils', color: '#EA580C', balanceNote: nb + ' খাবারের নাম ও মেনু থেকে যাবে।' },
+        { key: 'chat', label: 'আলাপ চ্যাট', icon: 'sms', color: '#0891B2', balanceNote: nb + ' ওই মাসের আলাপ ও ইনবক্সের মেসেজ মুছবে।' },
+        { key: 'owner', label: 'পাঠানো মেসেজ', icon: 'sms', color: '#2563EB', balanceNote: nb },
+        { key: 'dismissed', label: 'নোটিফিকেশন', icon: 'bell', color: '#D97706', balanceNote: nb },
+        { key: 'presence', label: 'অনলাইন', icon: 'eye', color: '#059669', balanceNote: nb },
+        { key: 'queue', label: 'পেন্ডিং অর্ডার', icon: 'clock', color: '#EA580C', balanceNote: nb + ' পেন্ডিং SMS/কল আর যাবে না।' },
+        { key: 'meeting', label: 'মিটিং ডেট', icon: 'meetingPeople', color: '#2563EB', balanceNote: nb },
+        { key: 'fixed', label: 'ফিক্সড ডেট', icon: 'calendar', color: '#7C3AED', balanceNote: nb },
+        { key: 'announcement', label: 'ঘোষণা', icon: 'bell', color: '#059669', balanceNote: nb + ' ঘোষণার তারিখ থাকে না — বর্তমান ঘোষণাটাই মুছে যাবে।' },
+        { key: 'urgent', label: 'জরুরি', icon: 'fine', color: '#DC2626', balanceNote: nb + ' জরুরি ঘোষণার তারিখ থাকে না — বর্তমান জরুরি ঘোষণাটাই মুছে যাবে।' }
+    ];
+}
+function catCounts(slice, y, m) {
+    var inM = function (x) { return x && x.year === y && x.month === m; };
+    var dxc = function (k) { return (window.__DXC || {})[k + mk(y, m)] || 0; };
+    var out = {};
+    Object.keys(MAINCAT).forEach(function (k) { out[k] = ((slice && slice[MAINCAT[k]]) || []).filter(inM).length; });
+    ['foodreq', 'chat', 'owner', 'dismissed', 'presence', 'queue', 'meeting', 'fixed', 'announcement', 'urgent']
+        .forEach(function (k) { out[k] = dxc(k); });
+    return out;
+}
+function preCat(kind, y, m) {
+    var st = sharedState(); if (!st) return false;
+    if (MAINCAT[kind]) {
+        var f = MAINCAT[kind], ids = [];
+        st[f] = (st[f] || []).filter(function (x) {
+            var drop = x && x.year === y && x.month === m;
+            if (drop && x.id) ids.push(x.id);
+            return !drop;
+        });
+        if (B.mark && ids.length) B.mark(ids, y, m);
+        return true;
+    }
+    var key = mk(y, m);
+    if (kind === 'owner') st.ownerMessages = (st.ownerMessages || []).filter(function (x) { return !(x && inMk(x.sentAt, y, m)); });
+    else if (kind === 'dismissed') st.dismissedNotifications = (st.dismissedNotifications || []).filter(function (x) { return String(x || '').indexOf(key) === -1; });
+    else if (kind === 'meeting') { if (st.meeting && String(st.meeting.date || '').indexOf(key) === 0) { st.meeting = null; st.meetingDraft = null; } }
+    else if (kind === 'fixed') { if (st.fixedMeal && String(st.fixedMeal.date || '').indexOf(key) === 0) { st.fixedMeal = null; st.fixedMealDraft = null; } }
+    else if (kind === 'announcement') { st.announcement = ''; st.announcementDraft = ''; }
+    else if (kind === 'urgent') { st.urgentAnnouncement = ''; st.urgentAnnouncementDraft = ''; }
+    else return false;
+    setC(kind, y, m, 0); at[mk(y, m)] = 0;
+    return true;
 }
 var atAll = 0, busyAll = 0;
 function shallow(url) {
@@ -611,5 +699,5 @@ function factoryExtra() {
             at = {}; atAll = 0;
         });
 }
-window.DELEXTRA = { counts: counts, del: del, check: check, months: months, delMonth: delMonth, delAll: delAll, countsAll: countsAll, sharedDel: sharedDel, chips: chips, factoryExtra: factoryExtra, _test: { bazarCount: bazarCount, menuDates: menuDates, monthsOfDates: monthsOfDates, tsMk: tsMk, inMk: inMk, filterChatDoc: filterChatDoc, sharedCount: sharedCount, sharedParts: sharedParts, reqCount: reqCount } };
+window.DELEXTRA = { counts: counts, del: del, check: check, months: months, delMonth: delMonth, delAll: delAll, countsAll: countsAll, sharedDel: sharedDel, chips: chips, factoryExtra: factoryExtra, catMeta: catMeta, catCounts: catCounts, preCat: preCat, _test: { bazarCount: bazarCount, menuDates: menuDates, monthsOfDates: monthsOfDates, tsMk: tsMk, inMk: inMk, filterChatDoc: filterChatDoc, sharedCount: sharedCount, sharedParts: sharedParts, reqCount: reqCount, catMeta: catMeta, catCounts: catCounts, preCat: preCat } };
 })();
