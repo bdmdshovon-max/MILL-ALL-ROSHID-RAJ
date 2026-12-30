@@ -1,4 +1,4 @@
-/* খাবার মেনু (fix628: পেন্ডিং কার্ডে মেম্বারের প্রোফাইল ছবি (ছবি না থাকলে নামের প্রথম অক্ষর); fix627: পেন্ডিং কার্ড ও নতুন খাবারের পপআপে রুম ডাবল লেখা ঠিক (রুম রুমঃ 110 → রুম 110); fix626: নমুনা ৪৮-৫১ — পেন্ডিং মেনু খালি বক্স (কোনো রিকোয়েস্ট আসেনি), ছোট খুলুন/বন্ধ করুন বাটনে বন্ধ অবস্থায় আসবে, দুই বক্সের মাঝে স্পেস বাড়িয়ে পেন্ডিং একটু নিচে, শুধু হেডিংয়ে হলুদ রঙ ব্যাকগ্রাউন্ড সাদা; fix625: নমুনা ৪৪-৪৭ — পেন্ডিং ব্যাজে শুধু ✓ কনফার্ম/✕ বাতিল (ক্যানসেল নয়), মেম্বারের আপনার মেনু কনফার্ম হয়েছে/বাতিল হয়ে গেছে + আজকে আর মেনু পাঠানো যাবে না, কনফার্ম হয়ে গেলে মেম্বার আর পাঠাতে পারবে না, মেম্বার হাতে লিখতে পারবে (হাতে লেখা ব্যাজ, তালিকায় তখনই নয়), পেন্ডিং সিলেক্টে নতুন খাবার থাকলে পপআপ — কনফার্মে মেনু+তালিকায় অ্যাড, বাতিলে দুটোতেই নয়, হিস্ট্রি অপরিবর্তিত; fix624: মেম্বার মেনু পেন্ডিং সিস্টেম নমুনা ৩৫-৩৯ (মেম্বার মেনু করে পাঠাবে, সাব-এডমিন পেন্ডিং বক্স থেকে সেট করে কনফার্ম, বাকিরা ক্যানসেল) + মেনু সেট না হলে হালকা কনফার্ম বাটন + চিকন হলুদ লেখা; fix623: কনফার্ম বাটন (সেভে মিলশীট নয়, কনফার্মে আপডেট) + আগের দিন রাত ৮টার নিয়ম + হিস্ট্রি নমুনা ৩৪; fix622: নমুনা ২৬ — মেনু করার জায়গায় ফিরুন হেডলাইনের ভিতরে বামে ছোট; fix621) — lazy-loaded module; bridge: window.__FM
+/* খাবার মেনু (fix795: খাবার অ্যাড/এডিট/ডিলিট স্থায়ী — ডিফল্ট একবার আসল তালিকা, ডিলিটে tombstone, লোড/সেভ সিরিয়াল, সেভ ব্যর্থ হলে রোলব্যাক; fix628: পেন্ডিং কার্ডে মেম্বারের প্রোফাইল ছবি (ছবি না থাকলে নামের প্রথম অক্ষর); fix627: পেন্ডিং কার্ড ও নতুন খাবারের পপআপে রুম ডাবল লেখা ঠিক (রুম রুমঃ 110 → রুম 110); fix626: নমুনা ৪৮-৫১ — পেন্ডিং মেনু খালি বক্স (কোনো রিকোয়েস্ট আসেনি), ছোট খুলুন/বন্ধ করুন বাটনে বন্ধ অবস্থায় আসবে, দুই বক্সের মাঝে স্পেস বাড়িয়ে পেন্ডিং একটু নিচে, শুধু হেডিংয়ে হলুদ রঙ ব্যাকগ্রাউন্ড সাদা; fix625: নমুনা ৪৪-৪৭ — পেন্ডিং ব্যাজে শুধু ✓ কনফার্ম/✕ বাতিল (ক্যানসেল নয়), মেম্বারের আপনার মেনু কনফার্ম হয়েছে/বাতিল হয়ে গেছে + আজকে আর মেনু পাঠানো যাবে না, কনফার্ম হয়ে গেলে মেম্বার আর পাঠাতে পারবে না, মেম্বার হাতে লিখতে পারবে (হাতে লেখা ব্যাজ, তালিকায় তখনই নয়), পেন্ডিং সিলেক্টে নতুন খাবার থাকলে পপআপ — কনফার্মে মেনু+তালিকায় অ্যাড, বাতিলে দুটোতেই নয়, হিস্ট্রি অপরিবর্তিত; fix624: মেম্বার মেনু পেন্ডিং সিস্টেম নমুনা ৩৫-৩৯ (মেম্বার মেনু করে পাঠাবে, সাব-এডমিন পেন্ডিং বক্স থেকে সেট করে কনফার্ম, বাকিরা ক্যানসেল) + মেনু সেট না হলে হালকা কনফার্ম বাটন + চিকন হলুদ লেখা; fix623: কনফার্ম বাটন (সেভে মিলশীট নয়, কনফার্মে আপডেট) + আগের দিন রাত ৮টার নিয়ম + হিস্ট্রি নমুনা ৩৪; fix622: নমুনা ২৬ — মেনু করার জায়গায় ফিরুন হেডলাইনের ভিতরে বামে ছোট; fix621) — lazy-loaded module; bridge: window.__FM
    সাব-এডমিন: খাবার মেনু সিলেক্ট + খাবার মেনুর হিস্ট্রি (শুধু নিজের মাস)
    মেইন এডমিন: খাবার অ্যাড / এডিট + খাবার মেনুর হিস্ট্রি (মেম্বারের রিকোয়েস্ট কনফার্ম/ডিলিট)
    মেম্বার: খাবার মেনুর হিস্ট্রি + মেনু করুন (মেনু পাঠালে পেন্ডিং, সাব-এডমিন কনফার্ম করলেই মিলশীটে; কে কে পাঠিয়েছে মেম্বার দেখবে না) + খাবার রিকোয়েস্ট
@@ -14,7 +14,8 @@ var SLOT_ICON = {
 var SLOTS = [['lunch', 'দুপুর', '#FEF3C7'], ['dinner', 'রাত', '#DBEAFE'], ['morning', 'সকাল', '#FFEDD5']];
 var MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 var SEED = ['মুরগি ভুনা', 'মুরগি আলু ঝোল', 'মুরগি আলু দেশি ঝোল', 'গরুর মাংস ভুনা', 'খাসির মাংস ভুনা', 'রুই মাছ ভুনা', 'ডিম ভুনা', 'ডাল', 'ভাত', 'সবজি', 'খিচুড়ি', 'রুটি', 'আলু ভর্তা'];
-var store = null, loaded = false, loading = false;
+var store = null, loaded = false, loading = false, loadFailed = false, lastLoadTry = 0, loadPromise = null, loadQueued = null, pendingMigration = false;
+var opQueue = Promise.resolve(); /* fix795: লোড/সেভ একটার পর একটা — দেরিতে আসা পুরনো কপি ডিলিট/এডিট ঢাকতে পারবে না */
 var tab = null, date = null, fmYear = null, fmMonth = null, editSlot = null, draftSel = [], viewOnly = false;
 var editItemIdx = -1, delItemIdx = -1, delReqIdx = -1, lastRole = null, newFoodPopup = null, pendOpen = false; /* নমুনা ৪৯: পেন্ডিং মেনু বন্ধ অবস্থায় আসবে, ছোট বাটনে খুলবে */ /* নমুনা ৪৭: নতুন খাবারের পপআপ */
 
@@ -41,63 +42,179 @@ function isConfirmedEntry(m) { return hasMenu(m) && m.confirmed !== false; } /* 
 function me() { return B.user ? B.user() : null; }
 function myEntry(st, d) { var u = me(); if (!u) return null; return ((st || store).memberMenus[d] || []).filter(function (e) { return e.uid === u.id; })[0] || null; }
 function dayConfirmed(d) { return isConfirmedEntry((store || {}).menus ? store.menus[d] : null); }
-function newItemsIn(menu) { var out = []; SLOTS.forEach(function (x) { ((menu || {})[x[0]] || []).forEach(function (n) { if (store.items.indexOf(n) === -1 && out.indexOf(n) === -1) out.push(n); }); }); return out; }
+function newItemsIn(menu) { var out = []; SLOTS.forEach(function (x) { ((menu || {})[x[0]] || []).forEach(function (n) { n = norm(n); if (n && store.items.indexOf(n) === -1 && (store.deletedItems || []).indexOf(n) === -1 && out.indexOf(n) === -1) out.push(n); }); }); return out; }
 function menuTextHtml(list) { return (list || []).filter(Boolean).map(function (x) { return store.items.indexOf(x) === -1 ? '<span style="color:#2563EB;font-weight:800">(' + esc(x) + ')</span>' : '(' + esc(x) + ')'; }).join(' + '); }
 function timeBn(at) { var dt = new Date(at || Date.now()); var h = dt.getHours(); var per = h < 4 ? 'রাত' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকাল' : h < 20 ? 'সন্ধ্যা' : 'রাত'; var h12 = h % 12 || 12; return per + ' ' + bn(h12) + ':' + bn(String(dt.getMinutes()).padStart(2, '0')); }
 
-function cacheRead() { try { return JSON.parse(localStorage.getItem('foodMenuStore') || 'null'); } catch (e) { return null; } }
-function cacheWrite() { try { localStorage.setItem('foodMenuStore', JSON.stringify(store)); } catch (e) {} }
-function blankStore() { return { items: SEED.slice(), requests: [], menus: {}, confirmedMenus: {}, memberMenus: {} }; }
+function cleanNames(list) {
+    var out = [], seen = {};
+    (Array.isArray(list) ? list : []).forEach(function (x) { var n = norm(x); if (n && !seen[n]) { seen[n] = 1; out.push(n); } });
+    return out;
+}
+function blankStore() { return { items: SEED.slice(), deletedItems: [], itemsInitialized: true, requests: [], menus: {}, confirmedMenus: {}, memberMenus: {} }; }
 function fixStore(st) {
     if (!st || typeof st !== 'object') return blankStore();
-    if (!Array.isArray(st.items) || !st.items.length) st.items = SEED.slice();
+    /* fix795: ডিফল্ট তালিকা শুধু পুরনো/খালি ডাটায় একবার আসল তালিকা হবে।
+       একবার সেভ হলে itemsInitialized থাকবে; সব ডিলিট করলেও খালি তালিকাই থাকবে,
+       ডিফল্ট আর ফিরবে না। পুরনো তালিকায় ডিফল্টের যে খাবার নেই, সেটা ডিলিট
+       করা ধরে tombstone-এ যাবে, যাতে পুরনো মেনু থেকে আবার যোগ না হয়। */
+    var legacy = st.itemsInitialized !== true && !Array.isArray(st.deletedItems);
+    var hadItems = Array.isArray(st.items) && st.items.length > 0;
+    if (!Array.isArray(st.items) || (legacy && !st.items.length)) st.items = SEED.slice();
+    st.deletedItems = cleanNames(st.deletedItems);
+    if (legacy && hadItems) {
+        var present = cleanNames(st.items);
+        SEED.forEach(function (n) { if (present.indexOf(n) === -1 && st.deletedItems.indexOf(n) === -1) st.deletedItems.push(n); });
+    }
+    st.items = cleanNames(st.items).filter(function (n) { return st.deletedItems.indexOf(n) === -1; });
+    st.itemsInitialized = true;
     if (!Array.isArray(st.requests)) st.requests = [];
-    st.requests = st.requests.filter(function (r) { return r && norm(r.name); });
+    var seenReq = {};
+    st.requests = st.requests.filter(function (r) {
+        if (!r || !norm(r.name)) return false;
+        var n = norm(r.name);
+        if (seenReq[n] || st.items.indexOf(n) !== -1) return false;
+        seenReq[n] = 1; r.name = n; return true;
+    });
     if (!st.menus || typeof st.menus !== 'object') st.menus = {};
     if (!st.confirmedMenus || typeof st.confirmedMenus !== 'object') st.confirmedMenus = {};
     if (!st.memberMenus || typeof st.memberMenus !== 'object') st.memberMenus = {};
+    Object.keys(st.memberMenus).forEach(function (d) { if (!Array.isArray(st.memberMenus[d])) st.memberMenus[d] = []; });
     return st;
 }
-function ensureStore(cb) {
-    if (loaded) { if (cb) cb(); return; }
+function serializeStore(st) {
+    var out = fixStore(JSON.parse(JSON.stringify(st || {})));
+    if (!out.items.length) {
+        /* সব ডিলিট হলে পুরনো ভার্সনের ফোন যাতে ডিফল্ট তালিকা আবার না বসায়,
+           ডিলিট করা একটা নাম tombstoneসহ রাখা হয়; নতুন ভার্সনে তা দেখা যাবে না। */
+        var sentinel = out.deletedItems[0] || SEED[0];
+        if (out.deletedItems.indexOf(sentinel) === -1) out.deletedItems.push(sentinel);
+        out.items = [sentinel];
+    }
+    return out;
+}
+function cloneStore(st) { return fixStore(JSON.parse(JSON.stringify(serializeStore(st)))); }
+function cacheRead() { try { return JSON.parse(localStorage.getItem('foodMenuStore') || 'null'); } catch (e) { return null; } }
+function cacheWrite() { try { if (store) localStorage.setItem('foodMenuStore', JSON.stringify(serializeStore(store))); } catch (e) {} }
+store = fixStore(cacheRead()); /* পেজ রেন্ডারের আগেই অ্যাকশন এলেও store খালি থাকবে না */
+function enqueue(fn) {
+    var p = opQueue.then(fn, fn);
+    opQueue = p.then(function () {}, function () {});
+    return p;
+}
+function cloudDbReady() { try { return B.cloudDb ? B.cloudDb() : null; } catch (e) { return null; } }
+function waitCloud() {
+    return new Promise(function (resolve, reject) {
+        var start = Date.now();
+        (function check() {
+            var db = cloudDbReady();
+            if (db && B.cloudRef) { resolve(db); return; }
+            if (Date.now() - start >= 10000) { reject(new Error('cloud')); return; }
+            setTimeout(check, 250);
+        })();
+    });
+}
+function parseSnap(snap) {
+    var raw = snap && snap.exists ? snap.data() : null;
+    return raw && typeof raw.data === 'string' ? JSON.parse(raw.data) : null;
+}
+function loadInternal(force) {
+    if (loaded && !force) return Promise.resolve(store);
+    if (loading && loadPromise) return loadPromise;
+    loading = true; lastLoadTry = Date.now();
+    var p = waitCloud().then(function () { return B.cloudRef('foodmenu').get(); }).then(function (snap) {
+        var parsed = parseSnap(snap);
+        pendingMigration = !parsed || parsed.itemsInitialized !== true || !Array.isArray(parsed.deletedItems);
+        store = fixStore(parsed || cacheRead());
+        loaded = true; loadFailed = false; cacheWrite(); render();
+        return store;
+    }).catch(function (e) { loadFailed = true; render(); throw e; });
+    loadPromise = p;
+    var clear = function () { if (loadPromise === p) loadPromise = null; loading = false; };
+    p.then(clear, clear);
+    return p;
+}
+function maybeMigrate() {
+    if (!pendingMigration || !isMain()) return;
+    pendingMigration = false;
+    saveChange(function () { return true; });
+}
+function ensureStore(cb, force) {
     if (!store) store = fixStore(cacheRead());
-    if (loading) return;
-    loading = true;
-    var done = function () { loading = false; loaded = true; cacheWrite(); render(); if (cb) cb(); };
-    if (!B.cloudRef) { setTimeout(function () { if (B.cloudRef) { loading = false; ensureStore(cb); } else done(); }, 2500); return; }
-    try {
-        B.cloudRef('foodmenu').get().then(function (snap) {
-            var raw = snap && snap.exists ? snap.data() : null;
-            var parsed = raw && typeof raw.data === 'string' ? JSON.parse(raw.data) : null;
-            if (parsed) store = fixStore(parsed);
-            done();
-        }).catch(done);
-    } catch (e) { done(); }
+    if (loaded && !force) { if (cb) cb(); return Promise.resolve(store); }
+    if (loadQueued) {
+        var q = loadQueued.then(function (s) { if (cb) cb(); return s; }, function (e) { if (cb) cb(); throw e; });
+        q.catch(function () {});
+        return q;
+    }
+    if (!force && loadFailed && Date.now() - lastLoadTry < 5000) {
+        if (cb) cb();
+        return Promise.resolve(store);
+    }
+    var p = enqueue(function () { return loadInternal(force); });
+    loadQueued = p;
+    var clear = function () { if (loadQueued === p) loadQueued = null; };
+    p.then(function () { clear(); maybeMigrate(); }, clear);
+    if (cb) p.then(function () { cb(); }, function () { cb(); });
+    return p;
 }
-/* পরিবর্তন transaction-এ: সার্ভারের সর্বশেষ কপির উপর প্রয়োগ, যাতে কারো সেভ হারিয়ে/ডাবল না হয় */
-function saveChange(mutator, okMsg) {
-    mutator(store); cacheWrite(); render();
-    var fail = function () { toast('ইন্টারনেটে সেভ করা গেল না — এই ফোনে সেভ আছে, আবার সেভ করুন।', 'error'); };
-    if (!B.cloudRef || !B.cloudDb) { fail(); return; }
-    try {
-        B.cloudDb().runTransaction(function (tx) {
-            var ref = B.cloudRef('foodmenu');
-            return tx.get(ref).then(function (snap) {
-                var raw = snap && snap.exists ? snap.data() : null;
-                var cur = fixStore(raw && typeof raw.data === 'string' ? JSON.parse(raw.data) : null);
-                mutator(cur);
-                tx.set(ref, { data: JSON.stringify(cur) });
-                return cur;
+/* পরিবর্তন transaction-এ: সার্ভারের সর্বশেষ কপির উপর প্রয়োগ, যাতে কারো সেভ হারিয়ে/ডাবল না হয়।
+   fix795: ক্লাউডে সেভ না হলে লোকাল বদল ফিরিয়ে নেওয়া হয় এবং সফল লেখা দেখানো হয় না। */
+function saveChange(mutator, okMsg, failMsg) {
+    var run = function () {
+        return loadInternal(false).then(function () {
+            var before = cloneStore(store), localResult;
+            try { localResult = mutator(store); store = fixStore(store); }
+            catch (e) { store = before; cacheWrite(); render(); throw e; }
+            if (localResult === false) {
+                store = before; cacheWrite(); render();
+                toast(failMsg || 'সেভ করা যায়নি। আবার চেষ্টা করুন।', 'error');
+                maybeMigrate();
+                return false;
+            }
+            cacheWrite(); render();
+            return waitCloud().then(function (db) {
+                return db.runTransaction(function (tx) {
+                    var ref = B.cloudRef('foodmenu');
+                    return tx.get(ref).then(function (snap) {
+                        var cur = fixStore(parseSnap(snap));
+                        var result = mutator(cur);
+                        cur = fixStore(cur);
+                        if (result === false) { var err = new Error('validation'); err.fmValidation = true; throw err; }
+                        tx.set(ref, { data: JSON.stringify(serializeStore(cur)) });
+                        return cur;
+                    });
+                });
+            }).then(function (cur) {
+                store = cur; loaded = true; loadFailed = false; pendingMigration = false;
+                cacheWrite(); render();
+                if (okMsg) toast(okMsg, 'success');
+                return true;
+            }).catch(function (e) {
+                return loadInternal(true).catch(function () { store = before; cacheWrite(); render(); }).then(function () {
+                    toast(e && e.fmValidation ? (failMsg || 'সেভ করা যায়নি। আবার চেষ্টা করুন।') : 'ইন্টারনেটে সেভ করা গেল না — আবার চেষ্টা করুন।', 'error');
+                    maybeMigrate();
+                    return false;
+                });
             });
-        }).then(function (cur) { store = cur; cacheWrite(); if (okMsg) toast(okMsg, 'success'); render(); }).catch(fail);
-    } catch (e) { fail(); }
+        }).catch(function () {
+            toast('ইন্টারনেটে সেভ করা গেল না — আবার চেষ্টা করুন।', 'error');
+            return false;
+        });
+    };
+    return enqueue(run);
 }
-function addItemTo(st, name) {
+function addItemTo(st, name, explicit) {
     name = norm(name); if (!name) return false;
+    st.deletedItems = cleanNames(st.deletedItems);
+    if (st.deletedItems.indexOf(name) !== -1) {
+        if (!explicit) return false; /* ডিলিট করা খাবার পুরনো মেনু থেকে নিজে নিজে ফিরবে না */
+        st.deletedItems = st.deletedItems.filter(function (x) { return x !== name; });
+    }
     var exists = st.items.some(function (x) { return norm(x) === name; });
     if (!exists) st.items.push(name);
     st.requests = (st.requests || []).filter(function (r) { return norm(r.name) !== name; });
-    return !exists;
+    return true;
 }
 function requestItem() {
     if (role() !== 'member') return;
@@ -107,22 +224,33 @@ function requestItem() {
     if (store.items.some(function (x) { return norm(x) === name; })) { toast('এই খাবার আগেই তালিকায় আছে।', 'error'); return; }
     if ((store.requests || []).some(function (r) { return norm(r.name) === name; })) { toast('এই খাবারের রিকোয়েস্ট আগেই পেন্ডিং আছে।', 'error'); return; }
     saveChange(function (st) {
-        if (st.items.some(function (x) { return norm(x) === name; })) return;
-        if (!st.requests.some(function (r) { return norm(r.name) === name; })) st.requests.push({ name: name, at: Date.now() });
-    }, 'রিকোয়েস্ট পাঠানো হয়েছে।');
+        if (st.items.some(function (x) { return norm(x) === name; })) return false;
+        if (st.requests.some(function (r) { return norm(r.name) === name; })) return false;
+        st.requests.push({ name: name, at: Date.now() });
+        return true;
+    }, 'রিকোয়েস্ট পাঠানো হয়েছে।', 'এই খাবার আগেই তালিকায় বা রিকোয়েস্টে আছে।').then(function (ok) {
+        if (!ok) { var e2 = document.getElementById('fm-request-item'); if (e2) e2.value = name; }
+    });
 }
 function confirmRequest(idx) {
     if (!isMain()) return;
     var req = (store.requests || [])[idx]; if (!req) return;
     var name = norm(req.name); delReqIdx = -1;
-    saveChange(function (st) { addItemTo(st, name); }, 'খাবার কনফার্ম হয়ে তালিকায় যোগ হয়েছে।');
+    saveChange(function (st) {
+        if (!st.requests.some(function (r) { return norm(r.name) === name; }) && !st.items.some(function (x) { return norm(x) === name; })) return false;
+        return addItemTo(st, name, true);
+    }, 'খাবার কনফার্ম হয়ে তালিকায় যোগ হয়েছে।', 'রিকোয়েস্টটা আর নেই। আবার চেক করুন।');
 }
 function delRequest(idx) { delReqIdx = idx; editItemIdx = -1; delItemIdx = -1; render(); }
 function confirmDelRequest(idx) {
     if (!isMain()) return;
     var req = (store.requests || [])[idx]; if (!req) return;
     var name = norm(req.name); delReqIdx = -1;
-    saveChange(function (st) { st.requests = st.requests.filter(function (r) { return norm(r.name) !== name; }); }, 'রিকোয়েস্ট ডিলিট হয়েছে।');
+    saveChange(function (st) {
+        if (!st.requests.some(function (r) { return norm(r.name) === name; })) return false;
+        st.requests = st.requests.filter(function (r) { return norm(r.name) !== name; });
+        return true;
+    }, 'রিকোয়েস্ট ডিলিট হয়েছে।', 'রিকোয়েস্টটা আর নেই। আবার চেক করুন।');
 }
 
 function initState() {
@@ -153,7 +281,7 @@ function syncRoleState() {
 function open() { /* হোম বাটন থেকে ঢুকলে আজকের তারিখ অটোমেটিক */
     date = null; editSlot = null; viewOnly = false; newFoodPopup = null; pendOpen = false; editItemIdx = -1; delItemIdx = -1; delReqIdx = -1; initState();
     if (B.ensureMonth) B.ensureMonth(date);
-    ensureStore();
+    ensureStore(null, true); /* fix795: প্রতিবার ঢুকলে ক্লাউডের সর্বশেষ তালিকা আসবে */
 }
 function setTab(t) { tab = t; editSlot = null; viewOnly = false; newFoodPopup = null; render(); }
 function setMonth(y, m) {
@@ -305,31 +433,42 @@ function pickMemberMenu(uid) {
     var picked = (store.memberMenus[d] || []).filter(function (x) { return x.uid === uid; })[0];
     saveChange(function (st) {
         var e = (st.memberMenus[d] || []).filter(function (x) { return x.uid === uid; })[0];
-        if (!e || e.status !== 'pending') return;
+        if (!e || e.status !== 'pending') return false;
         if (!st.menus[d]) st.menus[d] = {};
         SLOTS.forEach(function (s) { st.menus[d][s[0]] = ((e.menu || {})[s[0]] || []).slice(); });
         st.menus[d].confirmed = false;
         st.menus[d].fromUid = uid; /* কনফার্ম হলে এই মেম্বারেরটাই কনফার্ম দেখাবে */
-    }, 'মেনুটা উপরে সেট হয়েছে।');
-    /* নমুনা ৪৭: হাতে লেখা নতুন খাবার থাকলে পপআপ; না থাকলে পপআপ আসবে না */
-    var fresh = picked ? newItemsIn(picked.menu) : [];
-    newFoodPopup = fresh.length ? { uid: uid, name: picked.name || '', room: picked.room || '', items: fresh, date: d } : null;
-    render();
+        return true;
+    }, 'মেনুটা উপরে সেট হয়েছে।', 'পেন্ডিং মেনুটা আর নেই। আবার চেক করুন।').then(function (ok) {
+        if (!ok) return;
+        /* নমুনা ৪৭: হাতে লেখা নতুন খাবার থাকলে পপআপ; ডিলিট করা খাবারে পপআপ আসবে না */
+        var fresh = picked ? newItemsIn(picked.menu) : [];
+        newFoodPopup = fresh.length ? { uid: uid, name: picked.name || '', room: picked.room || '', items: fresh, date: d } : null;
+        render();
+    });
 }
 function confirmNewFood() {
     /* নমুনা ৪৭: কনফার্ম করলে মেনুতেও থাকবে, খাবারের তালিকাতেও অ্যাড হয়ে যাবে */
     if (role() !== 'sub' || !newFoodPopup) return;
-    var items = newFoodPopup.items.slice(); newFoodPopup = null;
-    saveChange(function (st) { items.forEach(function (n) { addItemTo(st, n); }); }, 'নতুন খাবার তালিকায় অ্যাড হয়েছে।');
+    var popup = newFoodPopup, items = popup.items.slice(); newFoodPopup = null;
+    saveChange(function (st) {
+        var added = items.map(function (n) { return addItemTo(st, n); });
+        return added.some(Boolean);
+    }, 'নতুন খাবার তালিকায় অ্যাড হয়েছে।', 'মেইন অ্যাডমিন এই খাবার ডিলিট করেছেন, তাই তালিকায় যোগ হয়নি।').then(function (ok) {
+        if (!ok && role() === 'sub') { newFoodPopup = popup; render(); }
+    });
 }
 function cancelNewFood() {
     /* নমুনা ৪৭: বাতিল করলে মেনুতেও অ্যাড হবে না, তালিকাতেও না — শুধু নতুন খাবারটাই বাদ, বাকি মেনু উপরে সেট থাকবে */
     if (role() !== 'sub' || !newFoodPopup) return;
-    var items = newFoodPopup.items.slice(), d = newFoodPopup.date; newFoodPopup = null;
+    var popup = newFoodPopup, items = popup.items.slice(), d = popup.date; newFoodPopup = null;
     saveChange(function (st) {
-        if (!st.menus[d]) return;
-        SLOTS.forEach(function (s) { st.menus[d][s[0]] = (st.menus[d][s[0]] || []).filter(function (n) { return items.indexOf(n) === -1; }); });
-    }, 'নতুন খাবার বাতিল হয়েছে।');
+        if (!st.menus[d]) return false;
+        SLOTS.forEach(function (s) { st.menus[d][s[0]] = (st.menus[d][s[0]] || []).filter(function (n) { return items.indexOf(norm(n)) === -1; }); });
+        return true;
+    }, 'নতুন খাবার বাতিল হয়েছে।', 'মেনুটা আর নেই। আবার চেক করুন।').then(function (ok) {
+        if (!ok && role() === 'sub') { newFoodPopup = popup; render(); }
+    });
 }
 function newFoodPopupHtml() {
     if (!newFoodPopup || role() !== 'sub') return '';
@@ -352,7 +491,12 @@ function addItemMain() {
     var name = norm(el ? el.value : '');
     if (!name) { toast('খাবারের নাম লিখুন।', 'error'); return; }
     if (store.items.some(function (x) { return norm(x) === name; })) { toast('এই খাবার আগেই তালিকায় আছে।', 'error'); return; }
-    saveChange(function (st) { addItemTo(st, name); }, 'খাবার অ্যাড হয়েছে।');
+    saveChange(function (st) {
+        if (st.items.some(function (x) { return norm(x) === name; })) return false;
+        return addItemTo(st, name, true); /* মেইন অ্যাডমিন নিজে অ্যাড করলে ডিলিট করা নামও ফিরতে পারবে */
+    }, 'খাবার অ্যাড হয়েছে।', 'এই খাবার আগেই তালিকায় আছে।').then(function (ok) {
+        if (!ok) { var e2 = document.getElementById('fm-new-item'); if (e2) e2.value = name; }
+    });
 }
 function editItemMain(idx) { editItemIdx = idx; delItemIdx = -1; render(); var el = document.getElementById('fm-edit-item'); if (el) { el.focus(); el.select(); } }
 function saveEditItemMain(idx) {
@@ -361,20 +505,44 @@ function saveEditItemMain(idx) {
     var name = norm(el ? el.value : '');
     if (!name) { toast('খাবারের নাম লিখুন।', 'error'); return; }
     var old = store.items[idx];
+    if (!old) { toast('খাবারটা আর তালিকায় নেই। আবার চেক করুন।', 'error'); editItemIdx = -1; render(); return; }
+    if (norm(old) === name) { editItemIdx = -1; render(); return; }
+    if (store.items.some(function (x, i) { return i !== idx && norm(x) === name; })) { toast('এই খাবার আগেই তালিকায় আছে।', 'error'); return; }
     editItemIdx = -1;
     saveChange(function (st) {
-        var i = st.items.indexOf(old); if (i !== -1) st.items[i] = name;
-        st.requests = st.requests.filter(function (r) { return norm(r.name) !== name; });
-        [st.menus, st.confirmedMenus].forEach(function (all) { Object.keys(all).forEach(function (d) { SLOTS.forEach(function (s) { var a = all[d][s[0]]; if (Array.isArray(a)) all[d][s[0]] = a.map(function (x) { return x === old ? name : x; }); }); }); });
-        Object.keys(st.memberMenus || {}).forEach(function (d) { (st.memberMenus[d] || []).forEach(function (e) { SLOTS.forEach(function (s) { var a = e.menu && e.menu[s[0]]; if (Array.isArray(a)) e.menu[s[0]] = a.map(function (x) { return x === old ? name : x; }); }); }); });
-    }, 'খাবার এডিট হয়েছে।');
+        var i = -1;
+        st.items.forEach(function (x, j) { if (norm(x) === norm(old)) i = j; });
+        if (i === -1) return false;
+        if (st.items.some(function (x, j) { return j !== i && norm(x) === name; })) return false;
+        st.items[i] = name;
+        st.deletedItems = cleanNames(st.deletedItems).filter(function (x) { return x !== name; });
+        if (st.deletedItems.indexOf(norm(old)) === -1) st.deletedItems.push(norm(old)); /* পুরনো নাম মেনু থেকে ফিরবে না */
+        st.requests = st.requests.filter(function (r) { return norm(r.name) !== name && norm(r.name) !== norm(old); });
+        [st.menus, st.confirmedMenus].forEach(function (all) { Object.keys(all).forEach(function (d) { SLOTS.forEach(function (s) { var a = all[d][s[0]]; if (Array.isArray(a)) all[d][s[0]] = a.map(function (x) { return norm(x) === norm(old) ? name : x; }); }); }); });
+        Object.keys(st.memberMenus || {}).forEach(function (d) { (st.memberMenus[d] || []).forEach(function (e) { SLOTS.forEach(function (s) { var a = e.menu && e.menu[s[0]]; if (Array.isArray(a)) e.menu[s[0]] = a.map(function (x) { return norm(x) === norm(old) ? name : x; }); }); }); });
+        return true;
+    }, 'খাবার এডিট হয়েছে।', 'খাবারটা বদলে গেছে বা এই নাম আগেই আছে। আবার চেক করুন।').then(function (ok) {
+        if (ok) { draftSel = draftSel.map(function (x) { return norm(x) === norm(old) ? name : x; }); return; }
+        var i2 = store.items.indexOf(old);
+        if (i2 !== -1) { editItemIdx = i2; render(); var e2 = document.getElementById('fm-edit-item'); if (e2) e2.value = name; }
+    });
 }
 function delItemMain(idx) { delItemIdx = idx; editItemIdx = -1; render(); }
 function confirmDelItemMain(idx) {
     if (!isMain()) return;
     var old = store.items[idx];
+    if (!old) { toast('খাবারটা আর তালিকায় নেই। আবার চেক করুন।', 'error'); delItemIdx = -1; render(); return; }
     delItemIdx = -1;
-    saveChange(function (st) { st.items = st.items.filter(function (x) { return x !== old; }); }, 'খাবার ডিলিট হয়েছে।');
+    saveChange(function (st) {
+        if (!st.items.some(function (x) { return norm(x) === norm(old); })) return false;
+        st.items = st.items.filter(function (x) { return norm(x) !== norm(old); });
+        st.deletedItems = cleanNames(st.deletedItems);
+        if (st.deletedItems.indexOf(norm(old)) === -1) st.deletedItems.push(norm(old));
+        st.requests = st.requests.filter(function (r) { return norm(r.name) !== norm(old); });
+        return true;
+    }, 'খাবার ডিলিট হয়েছে।', 'খাবারটা আর তালিকায় নেই। আবার চেক করুন।').then(function (ok) {
+        if (ok) draftSel = draftSel.filter(function (x) { return norm(x) !== norm(old); });
+    });
 }
 function openHistoryDay(d) {
     if (role() === 'member') return;
@@ -750,6 +918,6 @@ window.FOODMENU = {
     openHistoryDay: openHistoryDay,
     /* fix791: ডিলিট পেজ থেকে মাসের খাবার মেনু মুছলে মেমরির কপিও সরবে */
     dropMonth: function (p) { if (!store) return; ['menus', 'confirmedMenus', 'memberMenus'].forEach(function (k) { Object.keys(store[k] || {}).forEach(function (d) { if (d.indexOf(p) === 0) delete store[k][d]; }); }); cacheWrite(); },
-    _test: { get store() { return store; }, setStore: function (s) { store = fixStore(s); loaded = true; }, menuText: menuText, timeLocked: timeLocked, unlockText: unlockText, setDateTab: function (d, t) { date = d; tab = t; editSlot = null; viewOnly = false; var pp = d.split('-').map(Number); fmYear = pp[0]; fmMonth = pp[1] - 1; } }
+    _test: { get store() { return store; }, get loaded() { return loaded; }, setStore: function (s) { store = fixStore(s); loaded = true; }, ensureStore: ensureStore, saveChange: saveChange, fixStore: fixStore, serializeStore: serializeStore, addItemTo: addItemTo, menuText: menuText, timeLocked: timeLocked, unlockText: unlockText, setDateTab: function (d, t) { date = d; tab = t; editSlot = null; viewOnly = false; var pp = d.split('-').map(Number); fmYear = pp[0]; fmMonth = pp[1] - 1; } }
 };
 })();
