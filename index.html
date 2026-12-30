@@ -5483,7 +5483,7 @@ width: 2rem;
         window.__SCHED = { get state() { return state; }, bn: digitsToBn, toast: showToast, render: render, save: function(){ saveData({shared:true}); } };
         if (window.SCHEDULE || window.__scheduleLoading) return;
         window.__scheduleLoading = true;
-        const sc = document.createElement('script'); sc.src = 'schedule/schedule.js?v=767';
+        const sc = document.createElement('script'); sc.src = 'schedule/schedule.js?v=790';
         sc.onload = () => { window.__scheduleLoading = false; render(); };
         sc.onerror = () => { window.__scheduleLoading = false; showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
