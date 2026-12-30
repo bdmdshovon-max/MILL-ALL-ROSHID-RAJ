@@ -748,6 +748,8 @@ window.FOODMENU = {
     delItemMain: delItemMain, confirmDelItemMain: confirmDelItemMain,
     cancelEdit: function () { editItemIdx = -1; delItemIdx = -1; delReqIdx = -1; render(); },
     openHistoryDay: openHistoryDay,
+    /* fix791: ডিলিট পেজ থেকে মাসের খাবার মেনু মুছলে মেমরির কপিও সরবে */
+    dropMonth: function (p) { if (!store) return; ['menus', 'confirmedMenus', 'memberMenus'].forEach(function (k) { Object.keys(store[k] || {}).forEach(function (d) { if (d.indexOf(p) === 0) delete store[k][d]; }); }); cacheWrite(); },
     _test: { get store() { return store; }, setStore: function (s) { store = fixStore(s); loaded = true; }, menuText: menuText, timeLocked: timeLocked, unlockText: unlockText, setDateTab: function (d, t) { date = d; tab = t; editSlot = null; viewOnly = false; var pp = d.split('-').map(Number); fmYear = pp[0]; fmMonth = pp[1] - 1; } }
 };
 })();
