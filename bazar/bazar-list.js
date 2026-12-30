@@ -838,6 +838,8 @@ window.BAZARLIST={
      el.style.display=(!q||(el.getAttribute('data-bl-name')||'').indexOf(q)>-1)?'':'none'});
    document.querySelectorAll('[data-bl-sec]').forEach(function(el){el.style.display=q?'none':''})},
  save:save,
+ /* fix791: ডিলিট পেজ থেকে মাসের বাজার তালিকা মুছলে মেমরির কপিও সরবে */
+ dropMonth:function(p){if(store&&store.lists)Object.keys(store.lists).forEach(function(d){if(d.indexOf(p)===0)delete store.lists[d]});if(draft&&draft.date.indexOf(p)===0)draft=newDraft(draft.date);cacheWrite()},
  goPdf:function(){pdfReturn='edit';if(B.state)B.state.bazarPdfReturn=null;if(B.goTab)B.goTab('bazarlistpdf')},
  back:function(){if(pdfReturn!=='edit'&&B.state&&B.state.bazarPdfReturn==='hub'){B.state.bazarPdfReturn=null;view='list';B.state.bazarListOpen=false;pdfReturn='list';if(B.goTab)B.goTab('pdfhub');return}if(pdfReturn!=='edit'){view='list';if(B.state)B.state.bazarListOpen=false}pdfReturn='list';if(B.goTab)B.goTab('bazarlist')},
  closePrint:function(){
