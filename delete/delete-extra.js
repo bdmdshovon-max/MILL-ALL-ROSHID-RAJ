@@ -1,4 +1,7 @@
-/* fix801/sample92: ডিলিট বক্সের চিপ একই মাপে, মাসে লাইনে ৩টা,
+/* fix802: দুই বক্সেই একই চিপ, একই নাম, লাইনে ৩টা করে; সব মাসের
+ * বাড়তি ৩টা (মোট মাস, ঘোষণা, জরুরি) এক মাসের বক্সেও অ্যাড —
+ * মাসের ডিলিটেও ঘোষণা ও জরুরি ঘোষণা মুছবে।
+ * fix801/sample92: ডিলিট বক্সের চিপ একই মাপে, মাসে লাইনে ৩টা,
  * সব মাসে লাইনে ৪টা, SMS ব্যালেন্স বক্সের ডিজাইনে।
  * fix800: ফ্যাক্টরি রিসেটে সবকিছু (SMS/কল হিস্ট্রি, আলাপ/ইনবক্স,
  * বাজার তালিকা+দাম, খাবার মেনু+নাম+রিকোয়েস্ট, presence, পেন্ডিং
@@ -45,10 +48,8 @@ function sharedParts(y, m) {
     p.dismissed = (st.dismissedNotifications || []).filter(function (x) { return y == null || String(x || '').indexOf(key) !== -1; }).length;
     if (st.meeting && (y == null || String(st.meeting.date || '').indexOf(key) === 0)) p.meeting = 1;
     if (st.fixedMeal && (y == null || String(st.fixedMeal.date || '').indexOf(key) === 0)) p.fixed = 1;
-    if (y == null) {
-        if (String(st.announcement || '').trim()) p.announcement = 1;
-        if (String(st.urgentAnnouncement || '').trim()) p.urgent = 1;
-    }
+    if (String(st.announcement || '').trim()) p.announcement = 1;
+    if (String(st.urgentAnnouncement || '').trim()) p.urgent = 1;
     return p;
 }
 function sharedCount(y, m) {
@@ -69,7 +70,7 @@ function sharedDel(y, m) {
     st.dismissedNotifications = (st.dismissedNotifications || []).filter(function (x) { return !(y == null || String(x || '').indexOf(key) !== -1); });
     if (st.meeting && (y == null || String(st.meeting.date || '').indexOf(key) === 0)) { st.meeting = null; st.meetingDraft = null; }
     if (st.fixedMeal && (y == null || String(st.fixedMeal.date || '').indexOf(key) === 0)) { st.fixedMeal = null; st.fixedMealDraft = null; }
-    if (y == null) { st.announcement = ''; st.announcementDraft = ''; st.urgentAnnouncement = ''; st.urgentAnnouncementDraft = ''; }
+    st.announcement = ''; st.announcementDraft = ''; st.urgentAnnouncement = ''; st.urgentAnnouncementDraft = '';
 }
 function reqCount(d, y, m) { return ((d && d.requests) || []).filter(function (r) { return r && inMk(r.at, y, m); }).length; }
 function presenceCount(y, m) {
@@ -542,36 +543,33 @@ function delAll() {
 
 function chips(stats, key) {
     var all = key == null;
-    /* fix801/sample92: মাসের বক্সে এক লাইনে ৩টা, সব মাসের বক্সে এক লাইনে ৪টা;
-       SMS ব্যালেন্স বক্সের মতো বামে হালকা রঙে নাম, ডানে সাদায় সংখ্যা। */
+    /* fix802: দুই বক্সেই হুবহু একই চিপ ও একই নাম, এক লাইনে ৩টা করে;
+       SMS ব্যালেন্স বক্সের মতো বামে হালকা রঙে নাম, ডানে সাদায় সংখ্যা।
+       শুধু রঙ আলাদা: মাসেরটা কমলা, সব মাসেরটা লাল। */
     var c = all ? ['#FEE2E2', '#FECACA', '#DC2626'] : ['#FFEDD5', '#FED7AA', '#EA580C'];
     function pc(name) { return (window.__DXC || {})[name + (all ? 'All' : key)] || 0; }
-    function L(a, b) { return all ? b : a; }
-    var items = [];
-    if (all) items.push(['মোট মাস', stats.monthCount]);
-    items.push(
+    var items = [
+        ['মোট মাস', all ? stats.monthCount : 1],
         ['মোট রেকর্ড', stats.totalEntries],
-        ['মিল', stats.mealCount], [L('বাজারের ডেট', 'বাজার ডেট'), stats.bazarScheduleCount],
-        [L('দৈনিক বাজার', 'দৈনিক'), stats.dailyBazarCount], ['জমা-খরচ', stats.txCount],
-        ['মোট জমা', '৳' + stats.totalDeposits], [L('কাটা/খরচ', 'কাটা'), '৳' + stats.totalCharges]
-    );
-    if (stats.deductTotal > 0) items.push(['মাইনাস', '৳' + stats.deductTotal]);
-    items.push(
-        [L('অন্যান্য বিল', 'অন্য বিল'), stats.otherBillCount], ['জরিমানা', stats.fineCount],
-        [L('গ্যাস ক্রয়', 'গ্যাস'), stats.gasCount], [L('অন্যান্য খরচ', 'অন্য খরচ'), stats.otherExpenseCount],
-        [L('মিল সংগ্রহ', 'সংগ্রহ'), stats.mealCollectionCount || 0], ['মান ভোট', stats.voteCount || 0],
-        [L('ON/OFF পছন্দ', 'ON/OFF'), stats.choiceCount || 0], [L('অতিরিক্ত মিল', 'অতিরিক্ত'), stats.extraMealCount || 0],
+        ['মিল', stats.mealCount], ['বাজারের ডেট', stats.bazarScheduleCount],
+        ['দৈনিক বাজার', stats.dailyBazarCount], ['জমা-খরচ', stats.txCount],
+        ['মোট জমা', '৳' + stats.totalDeposits], ['কাটা/খরচ', '৳' + stats.totalCharges],
+        ['মাইনাস', '৳' + (stats.deductTotal || 0)],
+        ['অন্যান্য বিল', stats.otherBillCount], ['জরিমানা', stats.fineCount],
+        ['গ্যাস ক্রয়', stats.gasCount], ['অন্যান্য খরচ', stats.otherExpenseCount],
+        ['মিল সংগ্রহ', stats.mealCollectionCount || 0], ['মান ভোট', stats.voteCount || 0],
+        ['ON/OFF পছন্দ', stats.choiceCount || 0], ['অতিরিক্ত মিল', stats.extraMealCount || 0],
         ['সংশোধনী', stats.correctionCount || 0],
-        [L('SMS হিস্ট্রি', 'SMS'), stats.smsCount || 0], [L('কল হিস্ট্রি', 'কল'), stats.callCount || 0],
-        [L('বাজার তালিকা', 'তালিকা'), stats.bazarListCount || 0], [L('খাবার মেনু', 'মেনু'), stats.foodMenuCount || 0],
-        ['রিকোয়েস্ট', pc('foodreq')], [L('আলাপ চ্যাট', 'আলাপ'), pc('chat')],
-        [L('পাঠানো মেসেজ', 'মেসেজ'), pc('owner')], [L('নোটিফিকেশন', 'নোটিফি.'), pc('dismissed')],
-        ['অনলাইন', pc('presence')], [L('পেন্ডিং অর্ডার', 'পেন্ডিং'), pc('queue')],
-        [L('মিটিং ডেট', 'মিটিং'), pc('meeting')], [L('ফিক্সড ডেট', 'ফিক্সড'), pc('fixed')]
-    );
-    if (all) items.push(['ঘোষণা', pc('announcement')], ['জরুরি', pc('urgent')]);
-    var h = all ? 22 : 24, nf = all ? '8.5px' : '9.5px', vf = all ? '9px' : '10px';
-    return '<div style="display:grid;grid-template-columns:repeat(' + (all ? 4 : 3) + ',1fr);gap:6px;width:100%">' + items.map(function (it) {
+        ['SMS হিস্ট্রি', stats.smsCount || 0], ['কল হিস্ট্রি', stats.callCount || 0],
+        ['বাজার তালিকা', stats.bazarListCount || 0], ['খাবার মেনু', stats.foodMenuCount || 0],
+        ['রিকোয়েস্ট', pc('foodreq')], ['আলাপ চ্যাট', pc('chat')],
+        ['পাঠানো মেসেজ', pc('owner')], ['নোটিফিকেশন', pc('dismissed')],
+        ['অনলাইন', pc('presence')], ['পেন্ডিং অর্ডার', pc('queue')],
+        ['মিটিং ডেট', pc('meeting')], ['ফিক্সড ডেট', pc('fixed')],
+        ['ঘোষণা', pc('announcement')], ['জরুরি', pc('urgent')]
+    ];
+    var h = 24, nf = '9.5px', vf = '10px';
+    return '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%">' + items.map(function (it) {
         return '<span style="display:flex;align-items:stretch;height:' + h + 'px;border:1px solid ' + c[1] + ';border-radius:999px;overflow:hidden;background:#FFFFFF;white-space:nowrap">'
             + '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;padding:0 2px 0 8px;background:' + c[0] + ';color:#334155;font-size:' + nf + ';font-weight:700">' + it[0] + '</span>'
             + '<span style="display:flex;align-items:center;justify-content:center;padding:0 7px;color:' + c[2] + ';font-size:' + vf + ';font-weight:800">' + (it[1] == null ? 0 : it[1]) + '</span></span>';
