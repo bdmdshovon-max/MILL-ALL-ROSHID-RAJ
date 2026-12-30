@@ -1,4 +1,4 @@
-/* আলাপ + ইনবক্স (fix811: মেসেজ ডিলিট/সব SMS ডিলিটে ডিলিট শব্দ; fix793: লক কার্ডে অ্যাশ ছোট টাইমার, ৩ সেকেন্ডে হোমে back; fix697) — lazy-loaded module; bridge: window.__GC
+/* আলাপ + ইনবক্স (fix831: আলাপের অনলাইন শুধু আলাপে থাকলে — আলাদা chatpresence সংকেত; মেইন অ্যাডমিনের অনলাইন পেজে অ্যাপের presence আগের মতোই; ডিজাইন বদলায়নি। fix811: মেসেজ ডিলিট/সব SMS ডিলিটে ডিলিট শব্দ; fix793: লক কার্ডে অ্যাশ ছোট টাইমার, ৩ সেকেন্ডে হোমে back; fix697) — lazy-loaded module; bridge: window.__GC
    ডাটা: আলাদা ক্লাউডে RTDB chat/<docId> {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    পুরনো Firestore ডক থেকে মেসেজ মার্জ হয় (legacyMerged চিহ্ন), আর সেতু/দ্বিমুখী
    লেখায় পুরনো ফোনও মিলে থাকে — পুরনো মেসেজ হারাবে না। শেষ ২০০ মেসেজ থাকে। */
@@ -217,6 +217,10 @@ var EDIT_WINDOW = 10 * 60 * 1000; /* fix605/606: মেম্বার এডি
 var unseenIds = null;     // এই ভিজিটে নতুন মেসেজের id সেট (দাগ/ডট)
 var needCapture = true;
 var onlineCount = null, presenceTimer = null, presenceMap = {}, presenceKey = '';
+/* fix831: আলাপের নিজের উপস্থিতি — chat/chatpresence {uid: সময়};
+   আলাপে থাকলে ধনাত্মক সময়, বের হলে ঋণাত্মক (সঙ্গে সঙ্গে অফলাইন,
+   কিন্তু "কতক্ষণ আগে" হিসাবটা ঠিক থাকে)। অ্যাপের presence আলাদা। */
+var chatOpen = false, chatPresenceTimer = null, chatPresenceUid = '', chatPresenceBound = false, chatPresenceChain = null, chatPresenceLastAt = 0, chatOpenedAt = 0;
 /* fix664: অনলাইন তালিকা — পাশ থেকে পপআপ, সিরিয়াল অনুযায়ী সবাই এক তালিকায় */
 var showOnlineList = false, onlineListTimer = null, onlineListSig = null;
 /* fix609: স্ক্রল স্মুথ — পুরো তালিকা আবার আঁকা হয় না; শুধু বদলানো অংশ বদলায়।
@@ -235,6 +239,58 @@ var typingMap = {}, typingListening = false, typingSig = null, typingTimer = nul
 var lastTypingSentAt = 0, typingIdleTimer = null, iAmTyping = false;
 function notifyChatOpen(open) {
   try { if (window.MessAppBridge && window.MessAppBridge.setChatOpen) window.MessAppBridge.setChatOpen(!!open); } catch (e) {}
+  setChatPresence(!!open); /* fix831 */
+}
+function chatPresenceActive() {
+  return chatOpen && !!me() && !(B.accessOn && !B.accessOn()) &&
+    !(typeof document !== 'undefined' && document.hidden) &&
+    /* আলাপ পেজ/পপ-আপ সত্যিই স্ক্রিনে আছে কিনা (ঢোকার মুহূর্তে root বসতে সামান্য সময় লাগে) */
+    (typeof document === 'undefined' || !!document.getElementById('gc-root') || Date.now() - chatOpenedAt < 2000);
+}
+function sendChatPresence(on, keepalive) {
+  var m = me();
+  var uid = on ? (m && m.id) : (chatPresenceUid || (m && m.id));
+  if (!uid) return;
+  var val = on ? Date.now() : -Date.now();
+  chatPresenceLastAt = on ? val : 0;
+  if (on) chatPresenceUid = uid; else chatPresenceUid = '';
+  presenceMap[uid] = val;
+  var patch = {}; patch[uid] = val;
+  var send = function () {
+    try {
+      var pr = fetch(RTDB_CHAT + 'chatpresence.json', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch), keepalive: !!keepalive });
+      if (pr && pr.catch) pr.catch(function () {});
+      return pr;
+    } catch (e) { return null; }
+  };
+  if (keepalive) { send(); return; }
+  /* পরপর পাঠালে ক্রম ঠিক থাকবে — বের হওয়ার সংকেত আগেরটার আগে পৌঁছাবে না */
+  chatPresenceChain = (chatPresenceChain || Promise.resolve()).then(send, send);
+}
+function tickChatPresence() {
+  if (chatPresenceActive()) { if (Date.now() - chatPresenceLastAt >= 25000) sendChatPresence(true); }
+  else if (chatPresenceUid) sendChatPresence(false);
+}
+function setChatPresence(open) {
+  chatOpen = !!open;
+  try {
+    if (!chatPresenceBound && typeof document !== 'undefined' && document.addEventListener) {
+      chatPresenceBound = true;
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { if (chatPresenceUid) sendChatPresence(false); }
+        else tickChatPresence();
+      });
+      window.addEventListener('pagehide', function () { if (chatPresenceUid) sendChatPresence(false, true); });
+    }
+  } catch (e) {}
+  if (chatOpen) {
+    chatOpenedAt = Date.now();
+    tickChatPresence();
+    if (!chatPresenceTimer) chatPresenceTimer = setInterval(tickChatPresence, 30000);
+  } else {
+    if (chatPresenceTimer) { clearInterval(chatPresenceTimer); chatPresenceTimer = null; }
+    if (chatPresenceUid) sendChatPresence(false);
+  }
 }
 /* fix688: আলাপ বাবল — হেডলাইনের আলাপ আইকনে ক্লিক করলে আলাপ ছোট গোল
    বাবল হয়ে পাশে থাকবে, অ্যাপের অন্য সব ব্যবহার করা যাবে। বাবলে চাপ
@@ -879,14 +935,14 @@ function fetchPresence(force) {
   if (!force && nowMs - lastPresenceAt < 30000) return; /* fix645: ৩০ সেকেন্ডের আগে আবার নয় */
   lastPresenceAt = nowMs;
   try {
-    fetch('https://al-rashid-chhatrabas-default-rtdb.asia-southeast1.firebasedatabase.app/presence.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function (d) {
+    fetch(RTDB_CHAT + 'chatpresence.json') /* fix831: আলাপের অনলাইন শুধু আলাপে থাকলে */.then(function(r){if(!r.ok)throw 0;return r.json()}).then(function (d) {
       presenceMap = d || {};
       var now = Date.now();
       onlineCount = onlineListData().filter(function (e) { return e.online; }).length; /* fix664: বাটন আর তালিকার সংখ্যা একই */
       paintHeader();
       if (view !== 'group' && document.getElementById('gc-root')) { paintDirty = true; schedulePaint(); }
       if (showOnlineList) paintOnlineList();
-      var key = Object.keys(presenceMap).filter(function (id) { return now - Number(presenceMap[id]) < 150000; }).sort().join(',');
+      var key = Object.keys(presenceMap).filter(function (id) { var t = Number(presenceMap[id]); return t > 0 && now - t < 150000; }).sort().join(',');
       if (key !== presenceKey) { presenceKey = key; paintDirty = true; if (document.getElementById('gc-root')) schedulePaint(); }
     }).catch(function () {});
   } catch (e) {}
@@ -2215,7 +2271,7 @@ function nameColor(uid) { var h = 0; for (var i = 0; i < uid.length; i++) h = (h
 function isOnline(uid) {
   var m = me();
   if (m && uid === m.id) return true;
-  return !!(presenceMap[uid] && Date.now() - Number(presenceMap[uid]) < 150000);
+  var t = Number(presenceMap[uid]); return t > 0 && Date.now() - t < 150000; /* fix831: ঋণাত্মক = আলাপ থেকে বের হয়ে গেছে */
 }
 function avatarHtml(msg, size) {
   var u = userById(msg.uid);
@@ -2426,7 +2482,7 @@ function onlineListData() {
     return sa - sb;
   });
   return list.map(function (u) {
-    var ts = Number(presenceMap[u.id]) || 0;
+    var ts = Math.abs(Number(presenceMap[u.id]) || 0);
     return { u: u, online: isOnline(u.id), ts: ts };
   });
 }
@@ -2605,7 +2661,7 @@ function inboxListData() {
     return sa - sb;
   });
   return list.map(function (u) {
-    return { u: u, th: th[u.id] || null, online: isOnline(u.id), ts: Number(presenceMap[u.id]) || 0 };
+    return { u: u, th: th[u.id] || null, online: isOnline(u.id), ts: Math.abs(Number(presenceMap[u.id]) || 0) };
   });
 }
 function inboxTimeText(ts) {
@@ -3068,6 +3124,6 @@ window.GROUPCHAT = {
   goHome: function () { exitChat(); }, minimizeChat: minimizeChat, reopenChat: reopenChat, dismissBubble: dismissBubble, openFromBubble: openFromBubble,
   cardAction: function (a, ev) { if (ev) { ev.stopPropagation(); } if (selectMode) return; buzz(30); pendingAction = a; exitChat(); },
   setDraft: function (v) { draft = v; noteTyping(v); updateMention(v); },
-  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: false, phase: rec.phase, started: !!rec.started, released: !!rec.released, once: rec.once, paused: !!rec.pauseAt, hasBlob: !!(rec.blob && rec.blob.size) } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, closeEmojiPanel: closeEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, releaseRec: releaseRec, stopRecToPreview: stopRecToPreview, sendRec: sendRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; }, mentionListHtml: mentionListHtml, mentionListData: mentionListData, mentionLineHtml: mentionLineHtml, mentionsForSend: mentionsForSend, updateMention: updateMention, pickMention: pickMention, paintMention: paintMention, mentionState: function () { return { q: mentionQuery, start: mentionStart, picks: mentionPicks.slice(), draft: draft }; }, pollInnerHtml: pollInnerHtml, pollFormHtml: pollFormHtml, plusSvg: plusSvg, myVote: myVote, pollState: function () { return { show: showPollForm, q: pollQ, opts: pollOpts.slice() }; }, setPoll: function (show, q, opts) { showPollForm = !!show; if (q !== undefined) pollQ = q; if (opts) pollOpts = opts.slice(); }, setMention: function (q, picks) { mentionQuery = q; mentionStart = 0; if (picks) mentionPicks = picks; }, viewState: function () { return { view: view, peer: dmPeer && dmPeer.id, unread: inboxUnreadTotal() }; }, tabsHtml: tabsHtml, inboxSearchHtml: inboxSearchHtml, inboxListHtml: inboxListHtml, inboxListData: inboxListData, setInboxQuery: setInboxQuery, inboxQuery: function () { return inboxQuery; }, groupUnreadTotal: groupUnreadTotal, inboxUnreadTotal: inboxUnreadTotal, setGroupData: function (d) { groupData = d; if (view === 'group') data = d; }, setInboxIndex: function (o) { inboxIndex = o; }, switchView: switchView, dmDocId: dmDocId, photoInnerHtml: photoInnerHtml, photoViewerHtml: photoViewerHtml, photoSvg: photoSvg, compressPhoto: compressPhoto, sendPhotoData: sendPhotoData, photoState: function () { return { view: photoViewId, cached: Object.keys(photoCache) }; }, popCardHtml: popCardHtml, popActionFor: popActionFor, pendingAction: function () { return pendingAction; }, threadSnippet: threadSnippet, setPhotoCache: function (k, v) { if (v) photoCache[k] = v; else delete photoCache[k]; }, setPhotoView: function (id) { photoViewId = id; }, setView: function (v) { view = v; }, bubbleState: function () { return { minimized: minimized, session: bubbleSession, native: nativeBubble, popup: popupMode, shown: !!(bubbleEl && bubbleEl.style.display !== 'none'), badge: bubbleBadgeEl ? bubbleBadgeEl.textContent : null, badgeShown: !!(bubbleBadgeEl && bubbleBadgeEl.style.display !== 'none'), xShown: !!(bubbleXEl && bubbleXEl.style.display !== 'none') }; }, bubbleUnread: bubbleUnread, updateBubbleBadge: updateBubbleBadge, markSeen: markSeen, minimizeChat: minimizeChat, reopenChat: reopenChat, dismissBubble: dismissBubble, setGroupSeen: function (o) { if (groupData) groupData.seen = o; } }
+  _test: { visibleMsgs: visibleMsgs, unseenList: unseenList, parseDoc: parseDoc, canDeleteForAll: canDeleteForAll, canEdit: canEdit, delPopupHtml: delPopupHtml, selectBarHtml: selectBarHtml, barState: function () { return { del: showDelPopup, sel: selectMode, n: Object.keys(selected).length }; }, confirmPopupHtml: confirmPopupHtml, clearPopupHtml: clearPopupHtml, headerHtml: headerHtml, canClearAll: canClearAll, setClear: function () { showClearPopup = true; }, setAdminMenu: function () { showAdminMenu = true; }, editPopupHtml: editPopupHtml, setConfirm: function (o) { selected = o; selectMode = true; showConfirmPopup = true; }, msgHtml: msgHtml, setSelected: function (o) { selected = o; selectMode = true; showDelPopup = true; }, setEdit: function (id, t) { editId = id; editDraft = t; }, setData: function (d) { data = d; loading = false; }, getData: function () { return data; }, paint: paint, schedulePaint: schedulePaint, setPresence: function (p) { presenceMap = p; }, isOnline: isOnline, setChatPresence: setChatPresence, chatPresenceState: function () { return { open: chatOpen, uid: chatPresenceUid, timer: !!chatPresenceTimer }; }, setWantBottom: function (v) { wantBottom = v; }, paintCount: function () { return paintCount; }, isDirty: function () { return paintDirty; }, markDirty: function () { paintDirty = true; }, cardExpired: cardExpired, cardExpiry: cardExpiry, countdownText: countdownText, tickCountdown: tickCountdown, ptrStart: ptrStart, ptrMove: ptrMove, ptrEnd: ptrEnd, refreshChat: refreshChat, ptrCount: function () { return ptrRefreshCount; }, reactBarHtml: reactBarHtml, reactCounts: reactCounts, myReact: myReact, emojis: REACT_EMOJIS, barId: function () { return reactBarId; }, setPressMoved: function (v) { pressMoved = v; }, setLongPressed: function (v) { longPressed = v; }, setTyping: function (o) { typingMap = o; }, typingHtml: typingHtml, typingUsers: typingUsers, paintTyping: paintTyping, noteTyping: noteTyping, typingState: function () { return { iAmTyping: iAmTyping, lastTypingSentAt: lastTypingSentAt }; }, voiceInnerHtml: voiceInnerHtml, inputBarHtml: inputBarHtml, lockOverlayHtml: lockOverlayHtml, waveBars: waveBars, durText: durText, recState: function () { return rec ? { locked: false, phase: rec.phase, started: !!rec.started, released: !!rec.released, once: rec.once, paused: !!rec.pauseAt, hasBlob: !!(rec.blob && rec.blob.size) } : null; }, setRec: function (r) { rec = r; }, playState: function () { return { id: playState.id }; }, onlineListHtml: onlineListHtml, onlineListData: onlineListData, lastSeenText: lastSeenText, setOnlineList: setOnlineList, onlineListState: function () { return showOnlineList; }, sendVoice: sendVoice, sendEmoji: sendEmoji, toggleEmojiPanel: toggleEmojiPanel, closeEmojiPanel: closeEmojiPanel, sendEmojis: SEND_EMOJIS, emojiPanelHtml: emojiPanelHtml, emojiIconSvg: emojiIconSvg, panelState: function () { return showEmojiPanel; }, setPanel: function (v) { showEmojiPanel = !!v; }, togglePlay: togglePlay, cancelRec: cancelRec, finishRec: finishRec, startRec: startRec, releaseRec: releaseRec, stopRecToPreview: stopRecToPreview, sendRec: sendRec, setReply: setReply, cancelReply: cancelReply, goReply: goReply, quoteHtml: quoteHtml, replyBarHtml: replyBarHtml, makeReply: makeReply, replyState: function () { return replyTo; }, mentionListHtml: mentionListHtml, mentionListData: mentionListData, mentionLineHtml: mentionLineHtml, mentionsForSend: mentionsForSend, updateMention: updateMention, pickMention: pickMention, paintMention: paintMention, mentionState: function () { return { q: mentionQuery, start: mentionStart, picks: mentionPicks.slice(), draft: draft }; }, pollInnerHtml: pollInnerHtml, pollFormHtml: pollFormHtml, plusSvg: plusSvg, myVote: myVote, pollState: function () { return { show: showPollForm, q: pollQ, opts: pollOpts.slice() }; }, setPoll: function (show, q, opts) { showPollForm = !!show; if (q !== undefined) pollQ = q; if (opts) pollOpts = opts.slice(); }, setMention: function (q, picks) { mentionQuery = q; mentionStart = 0; if (picks) mentionPicks = picks; }, viewState: function () { return { view: view, peer: dmPeer && dmPeer.id, unread: inboxUnreadTotal() }; }, tabsHtml: tabsHtml, inboxSearchHtml: inboxSearchHtml, inboxListHtml: inboxListHtml, inboxListData: inboxListData, setInboxQuery: setInboxQuery, inboxQuery: function () { return inboxQuery; }, groupUnreadTotal: groupUnreadTotal, inboxUnreadTotal: inboxUnreadTotal, setGroupData: function (d) { groupData = d; if (view === 'group') data = d; }, setInboxIndex: function (o) { inboxIndex = o; }, switchView: switchView, dmDocId: dmDocId, photoInnerHtml: photoInnerHtml, photoViewerHtml: photoViewerHtml, photoSvg: photoSvg, compressPhoto: compressPhoto, sendPhotoData: sendPhotoData, photoState: function () { return { view: photoViewId, cached: Object.keys(photoCache) }; }, popCardHtml: popCardHtml, popActionFor: popActionFor, pendingAction: function () { return pendingAction; }, threadSnippet: threadSnippet, setPhotoCache: function (k, v) { if (v) photoCache[k] = v; else delete photoCache[k]; }, setPhotoView: function (id) { photoViewId = id; }, setView: function (v) { view = v; }, bubbleState: function () { return { minimized: minimized, session: bubbleSession, native: nativeBubble, popup: popupMode, shown: !!(bubbleEl && bubbleEl.style.display !== 'none'), badge: bubbleBadgeEl ? bubbleBadgeEl.textContent : null, badgeShown: !!(bubbleBadgeEl && bubbleBadgeEl.style.display !== 'none'), xShown: !!(bubbleXEl && bubbleXEl.style.display !== 'none') }; }, bubbleUnread: bubbleUnread, updateBubbleBadge: updateBubbleBadge, markSeen: markSeen, minimizeChat: minimizeChat, reopenChat: reopenChat, dismissBubble: dismissBubble, setGroupSeen: function (o) { if (groupData) groupData.seen = o; } }
 };
 })();
