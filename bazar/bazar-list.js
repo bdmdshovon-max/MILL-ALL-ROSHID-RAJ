@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix819: নমুনা ১০৩ — তালিকার পরে সর্বমোট+পরের ধাপ, ২য় পেজে বাজেট/আনুমানিক/প্রদান/খরচ/অবশিষ্ট/মিল সংখ্যা/ছোট খাবার মেনু/কনফার্ম; হিসাব সেভ আগের মতোই। fix635: হিসাব শিট প্রিভিউও একই জুমে; fix634: PDF প্রিভিউ ফুল-পেজ ফিট, হালকা বর্ডার+ফাঁকে দুই পেজ আলাদা, শুধু পেজে পিঞ্চ/ডাবল-ট্যাপ জুম — অ্যাপ+লিংক, মিলশিট+বাজার; প্রিন্ট/PDF অপরিবর্তিত। fix630: PDF হাব থেকে এলে ← ফিরুন, প্রিন্ট/সেভ আলাদা বাটন; fix629: নমুনা ৯ — মাছ/মাংস থেকে ২টা ও অন্যান্য থেকে ১টা কম (মোট ১১০), সর্বমোট মূল্য টেবিলের নিচে লাগানো, মোট বাজেট/প্রদান/খরচ/অবশিষ্ট পাশাপাশি দুইটা দুইটা বড় বক্স, মিল সংখ্যার পাশে দৈনিক খাবার মেনু (শুধু কনফার্ম করা মেনু); fix612 — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix820: ২য় পেজে লেবেল ও ছোট লেখার ফাঁক কম; বাড়তি হলে লেখা+বক্স লাল, অবশিষ্ট হলে সবুজ, খরচ না লিখলে অ্যাশ। fix819: নমুনা ১০৩ — তালিকার পরে সর্বমোট+পরের ধাপ, ২য় পেজে বাজেট/আনুমানিক/প্রদান/খরচ/অবশিষ্ট/মিল সংখ্যা/ছোট খাবার মেনু/কনফার্ম; হিসাব সেভ আগের মতোই। fix635: হিসাব শিট প্রিভিউও একই জুমে; fix634: PDF প্রিভিউ ফুল-পেজ ফিট, হালকা বর্ডার+ফাঁকে দুই পেজ আলাদা, শুধু পেজে পিঞ্চ/ডাবল-ট্যাপ জুম — অ্যাপ+লিংক, মিলশিট+বাজার; প্রিন্ট/PDF অপরিবর্তিত। fix630: PDF হাব থেকে এলে ← ফিরুন, প্রিন্ট/সেভ আলাদা বাটন; fix629: নমুনা ৯ — মাছ/মাংস থেকে ২টা ও অন্যান্য থেকে ১টা কম (মোট ১১০), সর্বমোট মূল্য টেবিলের নিচে লাগানো, মোট বাজেট/প্রদান/খরচ/অবশিষ্ট পাশাপাশি দুইটা দুইটা বড় বক্স, মিল সংখ্যার পাশে দৈনিক খাবার মেনু (শুধু কনফার্ম করা মেনু); fix612 — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -382,27 +382,29 @@ function renderPage(){
  var base=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
  var remLabel=hasSpent&&spent>base?'বাড়তি':'অবশিষ্ট';
  var remVal=hasSpent?Math.abs(base-spent):null;
+ var remCol=!hasSpent?'#0F172A':(spent>base?'#DC2626':'#059669');
+ var remBox=!hasSpent?'background:#F1F5F9;border:1px solid #E2E8F0;color:#64748B':(spent>base?'background:#FEE2E2;border:1px solid #FECACA;color:#DC2626':'background:#D1FAE5;border:1px solid #A7F3D0;color:#065F46');
  if(B.state&&B.state.bazarScrollTotals){B.state.bazarScrollTotals=false;setStep(2,date)}
  if(getStep(date)===2){
   ensureMenu();
   var mn=menuPlain(date);
-  var rowLab=function(t,sub){return '<span style="min-width:0"><span style="font-size:15px;font-weight:800;color:#0F172A">'+t+'</span><br><small style="font-size:11px;color:#64748B;font-weight:600">'+sub+'</small></span>'};
+  var rowLab=function(t,sub,col){return '<span style="min-width:0;display:block;line-height:1.15"><span style="font-size:15px;font-weight:800;line-height:1.15;color:'+(col||'#0F172A')+'">'+t+'</span><small style="display:block;margin-top:1px;font-size:11px;line-height:1.15;color:#64748B;font-weight:600">'+sub+'</small></span>'};
   var h2='<div class="space-y-3" style="max-width:560px;margin:0 auto">';
   h2+='<div id="bl-step2" style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:14px;margin-top:14px">';
   h2+='<button type="button" onclick="BAZARLIST.backStep()" style="height:34px;padding:0 16px;border:none;border-radius:999px;background:#0F172A;color:#fff;font-size:13px;font-weight:800;cursor:pointer">← আগের ধাপ</button>';
   h2+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px">'+rowLab('মোট বাজেট','অটোমেটিক • গেস্ট বাদে')
     +(mc.mealOff?'<span style="width:130px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid #FECACA;background:#FEF2F2;border-radius:10px;color:#DC2626;font-weight:800">মিল OFF</span>'
     :'<input class="bl-in" style="width:130px;height:38px;flex:none" inputmode="decimal" value="'+esc(budget)+'" oninput="BAZARLIST.field(\'budget\',this.value)">')+'</div>';
-  h2+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px"><span style="min-width:0"><span style="font-size:15px;font-weight:800;color:#0F172A">সর্বমোট মূল্য</span> <small style="font-size:11.5px;color:#64748B;font-weight:600">(আনুমানিক)</small></span>'
+  h2+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px"><span style="min-width:0;display:block;line-height:1.15"><span style="font-size:15px;font-weight:800;line-height:1.15;color:#0F172A">সর্বমোট মূল্য</span> <small style="font-size:11.5px;color:#64748B;font-weight:600">(আনুমানিক)</small></span>'
     +'<span id="bl-grand-est" style="width:130px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:10px;color:#64748B;font-size:14px;font-weight:800">'+fmt(gt)+' টাকা</span></div>';
   h2+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px">'+rowLab('মোট প্রদান','লিখতে পারবেন')
     +'<input class="bl-in" style="width:130px;height:38px;flex:none" inputmode="decimal" value="'+esc(d.paid)+'" oninput="BAZARLIST.field(\'paid\',this.value)"></div>';
   h2+='<div style="border:1.5px dashed #F59E0B;background:#FFFBEB;border-radius:14px;padding:12px;margin-top:14px">'
     +'<div style="text-align:center;font-weight:800;color:#C2410C;margin-bottom:8px">বাজার করে আসার পর লিখুন</div>'
-    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="min-width:0"><span style="font-size:14px;font-weight:800;color:#0F172A">সর্বমোট বাজার</span> <small style="font-size:11.5px;color:#64748B;font-weight:600">(মোট খরচ)</small><br><small style="font-size:11px;color:#64748B;font-weight:600">লিখতে পারবেন</small></span>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="min-width:0;display:block;line-height:1.15"><span style="font-size:14px;font-weight:800;line-height:1.15;color:#0F172A">সর্বমোট বাজার</span> <small style="font-size:11.5px;color:#64748B;font-weight:600">(মোট খরচ)</small><small style="display:block;margin-top:1px;font-size:11px;line-height:1.15;color:#64748B;font-weight:600">লিখতে পারবেন</small></span>'
     +'<input class="bl-in" style="width:130px;height:38px;flex:none" inputmode="decimal" value="'+esc(d.spent)+'" oninput="BAZARLIST.field(\'spent\',this.value)"></div>'
-    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px">'+rowLab('<span id="bl-rem-label">'+remLabel+'</span>','অটোমেটিক')
-    +'<span class="bl-tot" id="bl-rem" style="width:130px;height:38px;flex:none">'+(remVal==null?'':fmt(remVal))+'</span></div></div>';
+    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px">'+rowLab('<span id="bl-rem-label">'+remLabel+'</span>','অটোমেটিক',remCol)
+    +'<span class="bl-tot" id="bl-rem" style="width:130px;height:38px;flex:none;box-sizing:border-box;'+remBox+'">'+(remVal==null?'':fmt(remVal))+'</span></div></div>';
   h2+='<div style="text-align:center;font-size:11.5px;color:#64748B;margin-top:8px">কনফার্ম করলে অবশিষ্ট বাজার হিস্ট্রিতে যাবে</div>';
   h2+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px">'
     +[['দুপুর','lunch'],['রাত','dinner'],['সকাল','morning']].map(function(s){
@@ -623,8 +625,9 @@ function updateTotalsDom(){
  var budget=num(draft.budget),spent=num(draft.spent),has=draft.spent!==''&&draft.spent!=null;
  var base=(draft.paid!==''&&draft.paid!=null)?num(draft.paid):budget;
  var r=document.getElementById('bl-rem'),l=document.getElementById('bl-rem-label');
- if(r)r.textContent=has?fmt(Math.abs(base-spent)):'';
- if(l)l.textContent=has&&spent>base?'বাড়তি':'অবশিষ্ট';
+ var over=has&&spent>base;
+ if(r){r.textContent=has?fmt(Math.abs(base-spent)):'';r.style.background=!has?'#F1F5F9':over?'#FEE2E2':'#D1FAE5';r.style.border='1px solid '+(!has?'#E2E8F0':over?'#FECACA':'#A7F3D0');r.style.color=!has?'#64748B':over?'#DC2626':'#065F46'}
+ if(l){l.textContent=over?'বাড়তি':'অবশিষ্ট';l.style.color=!has?'#0F172A':over?'#DC2626':'#059669'}
 }
 // fix612: সরাসরি A4 PDF (canvas) — প্রিন্ট ডায়ালগের স্কেলে লিংকে নিচে কাটা / অ্যাপে অর্ধেক পেজ এড়াতে।
 function blPdfBytes(jpegs){
