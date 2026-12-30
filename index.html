@@ -18267,7 +18267,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const el = document.getElementById('idcard-print-overlay');
         if (el) el.remove();
     }
-    /*fix798*/
+    /*fix799*/
     function loadDelExtra() {
 if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selectedMonth); return; }
 if (window.__dxL) return;
@@ -18312,12 +18312,13 @@ return `
                         ← হোমে ফিরুন
                     </button>
                     ${viewerIsMain ? `
-            <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FED7AA">
-                <div class="flex items-center gap-2.5">
-                    <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF">${ICONS.calendarX}</span>
-                    <h3 class="font-extrabold text-base" style="color:#0F172A">একটি হিসাব ডিলিট <span class="text-sm font-bold" style="color:#64748B">(${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</span></h3>
+            <div class="rounded-2xl shadow-sm overflow-hidden" style="background:#FFFFFF;border:1.5px solid #FED7AA">
+                <div class="flex items-center gap-2.5 shrink-0" style="background:#E8EBEF;height:38px;padding:0 14px">
+                    <span class="flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF;width:16px;height:16px;border-radius:4px">${ICONS.calendarX.replace('class="w-5 h-5"','style="width:11px;height:11px"')}</span>
+                    <h3 class="font-extrabold whitespace-nowrap" style="color:#0F172A;font-size:14px">একটি হিসাব ডিলিট</h3>
+                    <span class="font-bold whitespace-nowrap" style="color:#64748B;font-size:11px;margin-left:auto">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
                 </div>
-                <div>
+                <div style="padding:14px">
                     ${getMonthDeleteCategoryMeta().map(cat => {
         const count = catCounts[cat.key] || 0;
         const ci = catIcon[cat.key] || [ICONS.wallet, '#475569'];
@@ -18333,8 +18334,8 @@ return `
                         ` : `<span class="text-[11px] font-bold shrink-0 px-2" style="color:#94A3B8">নেই</span>`}
                             </div>`;
         }).join('')}
+                <p class="text-[11px] font-semibold leading-snug" style="color:#C2410C;margin-top:12px">সতর্কতা: ডিলিট হয়ে গেলে ওই হিসাব আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
                 </div>
-                <p class="text-[11px] font-semibold leading-snug" style="color:#C2410C">সতর্কতা: ডিলিট হয়ে গেলে ওই হিসাব আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
             </div>
 <div class="rounded-2xl shadow-sm overflow-hidden flex flex-col" style="background:#FFFFFF;border:1.5px solid #FED7AA;min-height:205px">
 <div class="flex items-center gap-2.5 shrink-0" style="background:#E8EBEF;height:38px;padding:0 14px">
