@@ -1,4 +1,4 @@
-/* বাজার তালিকা (fix820: ২য় পেজে লেবেল ও ছোট লেখার ফাঁক কম; বাড়তি হলে লেখা+বক্স লাল, অবশিষ্ট হলে সবুজ, খরচ না লিখলে অ্যাশ। fix819: নমুনা ১০৩ — তালিকার পরে সর্বমোট+পরের ধাপ, ২য় পেজে বাজেট/আনুমানিক/প্রদান/খরচ/অবশিষ্ট/মিল সংখ্যা/ছোট খাবার মেনু/কনফার্ম; হিসাব সেভ আগের মতোই। fix635: হিসাব শিট প্রিভিউও একই জুমে; fix634: PDF প্রিভিউ ফুল-পেজ ফিট, হালকা বর্ডার+ফাঁকে দুই পেজ আলাদা, শুধু পেজে পিঞ্চ/ডাবল-ট্যাপ জুম — অ্যাপ+লিংক, মিলশিট+বাজার; প্রিন্ট/PDF অপরিবর্তিত। fix630: PDF হাব থেকে এলে ← ফিরুন, প্রিন্ট/সেভ আলাদা বাটন; fix629: নমুনা ৯ — মাছ/মাংস থেকে ২টা ও অন্যান্য থেকে ১টা কম (মোট ১১০), সর্বমোট মূল্য টেবিলের নিচে লাগানো, মোট বাজেট/প্রদান/খরচ/অবশিষ্ট পাশাপাশি দুইটা দুইটা বড় বক্স, মিল সংখ্যার পাশে দৈনিক খাবার মেনু (শুধু কনফার্ম করা মেনু); fix612 — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix821: মোট প্রদান ক্যালকুলেশনে নেই — অবশিষ্ট/বাড়তি শুধু মোট বাজেট − মোট খরচ; প্রদান শুধু PDF-এ দেখানোর জন্য সেভ থাকে। fix820: ২য় পেজে লেবেল ও ছোট লেখার ফাঁক কম; বাড়তি হলে লেখা+বক্স লাল, অবশিষ্ট হলে সবুজ, খরচ না লিখলে অ্যাশ। fix819: নমুনা ১০৩ — তালিকার পরে সর্বমোট+পরের ধাপ, ২য় পেজে বাজেট/আনুমানিক/প্রদান/খরচ/অবশিষ্ট/মিল সংখ্যা/ছোট খাবার মেনু/কনফার্ম; হিসাব সেভ আগের মতোই। fix635: হিসাব শিট প্রিভিউও একই জুমে; fix634: PDF প্রিভিউ ফুল-পেজ ফিট, হালকা বর্ডার+ফাঁকে দুই পেজ আলাদা, শুধু পেজে পিঞ্চ/ডাবল-ট্যাপ জুম — অ্যাপ+লিংক, মিলশিট+বাজার; প্রিন্ট/PDF অপরিবর্তিত। fix630: PDF হাব থেকে এলে ← ফিরুন, প্রিন্ট/সেভ আলাদা বাটন; fix629: নমুনা ৯ — মাছ/মাংস থেকে ২টা ও অন্যান্য থেকে ১টা কম (মোট ১১০), সর্বমোট মূল্য টেবিলের নিচে লাগানো, মোট বাজেট/প্রদান/খরচ/অবশিষ্ট পাশাপাশি দুইটা দুইটা বড় বক্স, মিল সংখ্যার পাশে দৈনিক খাবার মেনু (শুধু কনফার্ম করা মেনু); fix612 — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
@@ -379,7 +379,7 @@ function renderPage(){
  var d=getDraft(date),mc=mealCounts(date),gt=grandTotal(d);
  var budget=effBudget(d,date);if(d.budgetAuto)d.budget=budget;
  var spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
- var base=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
+ var base=budget;
  var remLabel=hasSpent&&spent>base?'বাড়তি':'অবশিষ্ট';
  var remVal=hasSpent?Math.abs(base-spent):null;
  var remCol=!hasSpent?'#0F172A':(spent>base?'#DC2626':'#059669');
@@ -483,7 +483,7 @@ function renderMemberView(date){
  injectCss();ensureStore();
  var d=newDraft(date),gt=grandTotal(d);
  var budget=effBudget(d,date),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
- var base=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
+ var base=budget;
  var remLabel=hasSpent&&spent>base?'সর্বমোট বাড়তি':'সর্বমোট অবশিষ্ট';
  var remVal=hasSpent?Math.abs(base-spent):null;
  var who=d.who||'',bw=B.who?B.who(date):'';
@@ -543,8 +543,8 @@ function renderSheet(date){
  var mc=mealCounts(date),gt=grandTotal(d);
  var budget=effBudget(d,date),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
  var paid=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
- var remLabel=hasSpent&&spent>paid?'মোট বাড়তি':'মোট অবশিষ্ট';
- var remVal=hasSpent?Math.abs(paid-spent):null;
+ var remLabel=hasSpent&&spent>budget?'মোট বাড়তি':'মোট অবশিষ্ট';
+ var remVal=hasSpent?Math.abs(budget-spent):null;
  var mess=(B.state&&B.state.messName)||'আল-রশিদ ছাত্রাবাস';
  var whoPdf=d.who||'',bwPdf=B.who?B.who(date):'';
  if(bwPdf&&(!whoPdf||bwPdf.indexOf(whoPdf+' (')===0))whoPdf=bwPdf;
@@ -623,7 +623,7 @@ function updateTotalsDom(){
  var g=document.getElementById('bl-grand');if(g)g.textContent=fmt(grandTotal(draft))+' টাকা';
  var ge=document.getElementById('bl-grand-est');if(ge)ge.textContent=fmt(grandTotal(draft))+' টাকা';
  var budget=num(draft.budget),spent=num(draft.spent),has=draft.spent!==''&&draft.spent!=null;
- var base=(draft.paid!==''&&draft.paid!=null)?num(draft.paid):budget;
+ var base=budget;
  var r=document.getElementById('bl-rem'),l=document.getElementById('bl-rem-label');
  var over=has&&spent>base;
  if(r){r.textContent=has?fmt(Math.abs(base-spent)):'';r.style.background=!has?'#F1F5F9':over?'#FEE2E2':'#D1FAE5';r.style.border='1px solid '+(!has?'#E2E8F0':over?'#FECACA':'#A7F3D0');r.style.color=!has?'#64748B':over?'#DC2626':'#065F46'}
@@ -655,8 +655,8 @@ function blDrawPage(date,pageNo,bcImg){
  var mc=mealCounts(date),gt=grandTotal(d);
  var budget=effBudget(d,date),spent=num(d.spent),hasSpent=d.spent!==''&&d.spent!=null;
  var paid=(d.paid!==''&&d.paid!=null)?num(d.paid):budget;
- var remLabel=hasSpent&&spent>paid?'মোট বাড়তি':'মোট অবশিষ্ট';
- var remVal=hasSpent?Math.abs(paid-spent):null;
+ var remLabel=hasSpent&&spent>budget?'মোট বাড়তি':'মোট অবশিষ্ট';
+ var remVal=hasSpent?Math.abs(budget-spent):null;
  var mess=(B.state&&B.state.messName)||'আল-রশিদ ছাত্রাবাস';
  var who=d.who||'',bw=B.who?B.who(date):'';
  if(bw&&(!who||bw.indexOf(who+' (')===0))who=bw;
