@@ -25120,76 +25120,64 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
             h+=`<div class="cv cvm rounded-2xl border border-slate-200/80 bg-white overflow-hidden"><div class="flex flex-wrap items-center justify-between gap-2" style="background:#F1F5F9;padding:5px 14px 5px 11px;line-height:1.35"><div class="font-bold text-slate-900 flex items-center" style="font-size:12.5px;gap:6px"><span class="rounded-full text-white flex items-center justify-center shrink-0" style="width:13px;height:13px;background:#059669"><svg style="width:8px;height:8px" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span>${formatDateBN(ds)}${fmb(ds)}</span></div><span class="font-bold" style="font-size:10.5px;color:#9CA3AF;white-space:nowrap">${getWeekdayBN(ds)}</span></div><div style="padding:12px 14px 14px">${d?`<div class="flex items-center justify-between gap-2"><div class="text-[11px] text-slate-500">${d.count} জন ভোট দিয়েছেন${myVotes[ds]!==undefined?` • আপনার ভোট: ${myVotes[ds]}%`:''}</div><div class="font-extrabold" style="font-size:16px;color:${c}">${d.avg}%</div></div><div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden" style="margin-top:8px"><div class="h-full rounded-full" style="background:${c};width:${d.avg}%"></div></div>`:`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="color:#94A3B8;font-size:12px">${ds>today?'এখনো ডেট আসেনি':'এই দিনে কোনো ভোট পড়েনি'}</span><span style="background:#F1F5F9;color:#94A3B8;border-radius:9999px;padding:5px 14px;font-size:12px;font-weight:700;white-space:nowrap;flex:none">${ds>today?'ডেট আসেনি':'ভোট পড়েনি'}</span></div>`}</div></div>`;}
         return `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3"><h3 class="font-extrabold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — প্রতিদিনের খাবারের মান</h3><div class="space-y-3">${h}</div></div>`;}
     function renderMemberFoodQuality(user) {
-        const voteHour = new Date().getHours(), today = getTodayStr(voteHour < 10 ? -1 : 0), voteOpen = voteHour !== 10;
-        const myToday = (state.foodQualityVotes || []).find(v => v.userId === user.id && v.date === today);
-        const draftScore = Math.min(100, Math.max(1, Number(state.foodQualityDraft && state.foodQualityDraft.score) || 80));
-        const startScore = myToday ? myToday.score : draftScore;
-        const days = getFoodQualityDayStats(state.selectedYear, state.selectedMonth);
-        const monthAvg = getFoodQualityMonthAvg(state.selectedYear, state.selectedMonth);
-        const myVotes = {};
-        (state.foodQualityVotes || []).forEach(v => {
-            if (v.userId === user.id && v.year === state.selectedYear && v.month === state.selectedMonth) myVotes[v.date] = v.score;
-        });
-        return `
-                <div class="space-y-4 animate-fade-up">
-                    ${monthAvg ? `
-                    <div class="home-food-quality-avg-box rounded-3xl border shadow-sm p-4 space-y-2.5">
-                        ${renderFoodQualityAvgBoxInner()}
-                    </div>` : ''}
-                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-extrabold text-slate-900 text-base">${voteHour < 10 ? 'গতকালের' : 'আজকের'} খাবারের মান</h3>
-                        <p class="text-xs text-slate-500">${formatDateBN(today)}-এর খাবার কেমন হয়েছে? ১–১০০% দিন।${myToday ? ' আপনি ভোট দিয়েছেন — আবার দিলে আগের ভোট বদলে যাবে।' : ''}<br>ভোটের সময়: সকাল ১১টা থেকে পরের দিন সকাল ১০টা।${voteOpen ? '' : ' এখন ভোট দেওয়া যাবে না।'}</p>
-                        <div class="flex items-center gap-3">
-                            <input id="food-quality-score-input" type="range" min="1" max="100" step="1" value="${startScore}" ${voteOpen ? '' : 'disabled '}data-fn-input="setFoodQualityScore" data-args-input="tv" class="flex-1" style="accent-color:${foodQualityBandColor(startScore)}${voteOpen ? '' : ';opacity:.5'}" />
-                            <span id="food-quality-score-label" class="text-2xl font-extrabold w-20 text-right" style="color:${foodQualityBandColor(startScore)}">${startScore}%</span>
-                        </div>
-                        <button data-fn-click="submitFoodQualityVote" ${voteOpen ? '' : 'disabled '}class="w-full px-4 py-2.5 rounded-xl bg-${voteOpen ? 'emerald' : 'slate'}-600 hover:bg-${voteOpen ? 'emerald' : 'slate'}-700 text-white text-sm font-bold transition">${myToday ? 'ভোট বদলান' : 'ভোট দিন'}</button>
-                        ${myToday ? `<p class="text-xs font-bold" style="color:${foodQualityBandColor(myToday.score)}">আপনার ভোট: ${myToday.score}%</p>` : ''}
-                    </div>
-                    ${renderFoodQualityResultsList(days, myVotes)}
-                </div>`;
-    }
-    function setFoodQualityScore(value) {
-        let score = Math.round(Number(value) || 0);
-        if (score < 1) score = 1;
-        if (score > 100) score = 100;
-        state.foodQualityDraft = { score };
-        const label = document.getElementById('food-quality-score-label');
-        if (label) {
-            label.textContent = score + '%';
-            if (label.style) label.style.color = foodQualityBandColor(score);
-        }
-        const input = document.getElementById('food-quality-score-input');
-        if (input && input.style) input.style.accentColor = foodQualityBandColor(score);
-    }
-    function submitFoodQualityVote() {
-        const user = getCurrentUser();
-        if (!user) return;
-        const input = document.getElementById('food-quality-score-input');
-        let score = (input && input.value !== undefined && input.value !== '')
-            ? Number(input.value)
-            : Number(state.foodQualityDraft && state.foodQualityDraft.score);
-        if (!score || score < 1) score = 1;
-        if (score > 100) score = 100;
-        score = Math.round(score);
-        const voteHour = new Date().getHours();
-        if (voteHour === 10) { showToast('এখন ভোট দেওয়া যাবে না। সকাল ১১টায় শুরু হবে।', 'error'); return; }
-        const today = getTodayStr(voteHour < 10 ? -1 : 0);
-        const y = Number(today.slice(0, 4));
-        const m = Number(today.slice(5, 7)) - 1;
-        const votes = state.foodQualityVotes || (state.foodQualityVotes = []);
-        const existing = votes.find(v => v.userId === user.id && v.date === today);
-        if (existing) {
-            existing.score = score;
-            existing.year = y;
-            existing.month = m;
-        } else {
-            votes.push({ id: 'fq_' + user.id + '_' + today, userId: user.id, year: y, month: m, date: today, score });
-        }
-        saveData();
-        showToast(existing ? 'আপনার ভোট বদলে গেছে।' : 'আপনার ভোট দেওয়া হয়েছে।', 'success');
-        render();
-    }
+const voteHour=new Date().getHours(),today=getTodayStr(voteHour<10?-1:0),voteOpen=voteHour!==10;
+const myToday=(state.foodQualityVotes||[]).find(v=>v.userId===user.id&&v.date===today);
+const fqLock=myToday&&!(voteOpen&&state.foodQualityDraft&&state.foodQualityDraft.editing===today);
+const draftScore=Math.min(100,Math.max(1,Number(state.foodQualityDraft&&state.foodQualityDraft.score)||80));
+const startScore=myToday&&!fqLock&&state.foodQualityDraft?Math.min(100,Math.max(1,Number(state.foodQualityDraft.score)||myToday.score)):myToday?myToday.score:draftScore;
+const days=getFoodQualityDayStats(state.selectedYear,state.selectedMonth);
+const monthAvg=getFoodQualityMonthAvg(state.selectedYear,state.selectedMonth);
+const myVotes={};
+(state.foodQualityVotes||[]).forEach(v=>{if(v.userId===user.id&&v.year===state.selectedYear&&v.month===state.selectedMonth)myVotes[v.date]=v.score;});
+const fqOn=voteOpen&&!fqLock,fqC=foodQualityBandColor(startScore);
+return `
+<div class="space-y-4 animate-fade-up">
+${monthAvg?`<div class="home-food-quality-avg-box rounded-3xl border shadow-sm p-4 space-y-2.5">${renderFoodQualityAvgBoxInner()}</div>`:''}
+<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+<h3 class="font-extrabold text-slate-900 text-base">${voteHour<10?'গতকালের':'আজকের'} খাবারের মান</h3>
+<p class="text-xs text-slate-500">${formatDateBN(today)}-এর খাবার কেমন হয়েছে? ১–১০০% দিন।${myToday?' আপনি ভোট দিয়েছেন — আবার দিলে আগের ভোট বদলে যাবে।':''}<br>ভোটের সময়: সকাল ১১টা থেকে পরের দিন সকাল ১০টা।${voteOpen?'':' এখন ভোট দেওয়া যাবে না।'}</p>
+<div class="flex items-center gap-3">
+<input id="food-quality-score-input" type="range" min="1" max="100" step="1" value="${startScore}" ${fqOn?'':'disabled '}data-fn-input="setFoodQualityScore" data-args-input="tv" class="flex-1" style="accent-color:${fqC}${fqOn?'':';opacity:.5'}" />
+<span id="food-quality-score-label" class="text-2xl font-extrabold w-20 text-right" style="color:${fqC}${fqOn?'':';opacity:.5'}">${startScore}%</span>
+</div>
+${fqLock?`<div class="flex items-center justify-between gap-2"><p class="text-sm font-bold" style="color:${foodQualityBandColor(myToday.score)}">আপনি ভোট দিয়েছেন: ${myToday.score}%</p><button data-fn-click="submitFoodQualityVote" ${voteOpen?'':'disabled '}class="h-8 px-3.5 rounded-xl text-sm font-bold" style="background:#E5E7EB;color:#64748B">ভোট বদলান</button></div>`:`<button data-fn-click="submitFoodQualityVote" ${voteOpen?'':'disabled '}class="w-full px-4 py-2.5 rounded-xl bg-${voteOpen?'emerald':'slate'}-600 hover:bg-${voteOpen?'emerald':'slate'}-700 text-white text-sm font-bold transition">${myToday?'ভোট বদলান':'ভোট দিন'}</button>${myToday?`<p class="text-xs font-bold" style="color:${foodQualityBandColor(myToday.score)}">আপনার ভোট: ${myToday.score}%</p>`:''}`}
+</div>
+${renderFoodQualityResultsList(days,myVotes)}
+</div>`;
+}
+function setFoodQualityScore(value) {
+let score=Math.round(Number(value)||0);
+if(score<1)score=1;
+if(score>100)score=100;
+(state.foodQualityDraft=state.foodQualityDraft||{}).score=score;
+const label=document.getElementById('food-quality-score-label');
+if(label){label.textContent=score+'%';if(label.style)label.style.color=foodQualityBandColor(score);}
+const input=document.getElementById('food-quality-score-input');
+if(input&&input.style)input.style.accentColor=foodQualityBandColor(score);
+}
+function submitFoodQualityVote() {
+const user=getCurrentUser();
+if(!user)return;
+const input=document.getElementById('food-quality-score-input');
+let score=(input&&input.value!==undefined&&input.value!=='')?Number(input.value):Number(state.foodQualityDraft&&state.foodQualityDraft.score);
+if(!score||score<1)score=1;
+if(score>100)score=100;
+score=Math.round(score);
+const voteHour=new Date().getHours();
+if(voteHour===10){showToast('এখন ভোট দেওয়া যাবে না। সকাল ১১টায় শুরু হবে।','error');return;}
+const today=getTodayStr(voteHour<10?-1:0);
+const y=Number(today.slice(0,4));
+const m=Number(today.slice(5,7))-1;
+const votes=state.foodQualityVotes||(state.foodQualityVotes=[]);
+const existing=votes.find(v=>v.userId===user.id&&v.date===today);
+if(existing&&(!state.foodQualityDraft||state.foodQualityDraft.editing!==today)){state.foodQualityDraft={score:existing.score,editing:today};render();return;}
+if(existing){existing.score=score;existing.year=y;existing.month=m;}
+else{votes.push({id:'fq_'+user.id+'_'+today,userId:user.id,year:y,month:m,date:today,score});}
+saveData();
+state.foodQualityDraft={score};
+showToast(existing?'আপনার ভোট বদলে গেছে।':'আপনার ভোট দেওয়া হয়েছে।','success');
+render();
+}
 
     const NEWSPAPERS = [
         { id: 'prothomalo', name: 'প্রথম আলো', color: '#DC2626', logo: 'data:image/webp;base64,UklGRiIDAABXRUJQVlA4TBYDAAAvO0AHAIUk2rZNOzoPSdm2bdu2bdu2bdu2jdi2bVv3vvd2IU4vLSi2rS1b9vN+v0t0zS6JbGNgCiziPwIai0T+SRbdncE5bCNJkZx/lkfPjMvT/wkAhTPVRE3hMyrAbpbt5hn4DSrPqElBAODr7i+hNgL6zX/QUkvx6eAL8lyDw+GoqHA4KiocDRWF/3lQsB9n/25LKY/Dm9vs7WH29nB4c0+sjJBGt51kBR4UclMjCw2QqyzfnWb/jSfnQb9Tv/el7/s6+GfadnpyWKSkWgd5qgE0HrOUNfzEj4tcIRRbLhKPNb/5yScM+cELXkZ85k2n9f9e+j1ufR+2fi9rz8t9u7PTy0Y3Qz/iG6/4jh5v0eMHr3mDAe95yXf0+MAr3qPPB74TS2YKHjSE6MRiNlMTiTWUQWYMq/gO0Z2DVKY0W3jE/oyQU+/wNfB77v2w9n1bu9/sKu4kMR9CBDGDK9SgKLsg2nKBM5SkPzeZSld2cZkpEBuoSxMyA0aMYwzduMoUJHpxj4648AjiC00ZgR4VKcd2fAG1KLdIA7/WvrfbwJel28WxeH3MZFu4SWsi2YIEoypDAWPYC2MFRBNGo2CNiDG7IDLryxJAE4h6rKM51UnkPWMhDgCq0gngy3iI+kSnqEXVWRnwvwz4nYd8Tx3Oj9XYF4qwnePMYR9EMJUYzS+IdKZDHOI8pSlCUYi3bEIkM2I6YCM/8AT0owEPIAhiGvpUYyA/aAJBlOIgZcIgYbtOl4/vV49ud1epWJDDdIJYQA0mIRNKJcbxGZlIVrMAQJRiOxcQ+MRmBDKbCrGeLfSkHhXRoQ1HGcQxjjKMEhATWQyxlUssozTEAMBrLgNSAWALRF2IIgRSlqHYQTTHgHR8OEIQwB7iI5sgMkthP4NYhh6xGNOUtmQAAAA+VGUMHmwmCQBiqMh4IlLIGSEzM8V+FlAG4jzpTKQSETRjJOAhNSFacAYAFEwpyhd2UJTMskwmEqDC4HBAGKEAoMLhgGAiYPxmHCKEyDjsASCdCFSiiUMDpPKcm6TAUABpeJFCNF7koDAi', url: 'https://epaper.prothomalo.com/' },
