@@ -1,4 +1,5 @@
-/* fix789: সাব-অ্যাডমিন এক্সেস বন্ধ থাকলে হোমের বাটনে তালা
+/* fix793: লক কার্ডে অ্যাশ ছোট টাইমার, ৩ সেকেন্ডে হোমে back (৭৬ নমুনা)।
+ * fix789: সাব-অ্যাডমিন এক্সেস বন্ধ থাকলে হোমের বাটনে তালা
  * থাকবে না; হিসাব/ম্যানুয়াল পেজ খুলবে, ভিতরে ঝাপসা নকল
  * বক্স ও লাল কার্ড আসবে (৭৩ নম্বর নমুনা)। আসল মেম্বারের
  * নাম/টাকা/হিসাব দেখা যাবে না, পাঠানোও যাবে না।
@@ -709,6 +710,21 @@
       : ' খরচ: প্রতি SMS ৳0.35';
     return bn(n) + ' জন মেম্বারকে ' + kindLabel() + ' যাবে ' + whenTxt + '।' + extra + cost;
   }
+  var lockTimer = null, lockLeft = 0; /* fix793 */
+  function stopLockTimer() { if (lockTimer) { clearInterval(lockTimer); lockTimer = null; } }
+  function startLockTimer() {
+    if (lockTimer) return;
+    lockLeft = 3;
+    var el0 = root ? root.querySelector('#manualLockTimer') : null;
+    if (el0) el0.textContent = bn(3) + ' সেকেন্ড পর হোমে ফিরবে';
+    lockTimer = setInterval(function () {
+      var el = root ? root.querySelector('#manualLockTimer') : null;
+      if (!el || !root || root.style.display === 'none' || !(S.senderRole === 'sub' && state().subAdminSmsCallAccess !== true)) { stopLockTimer(); return; }
+      lockLeft--;
+      if (lockLeft <= 0) { stopLockTimer(); close(); return; }
+      el.textContent = bn(lockLeft) + ' সেকেন্ড পর হোমে ফিরবে';
+    }, 1000);
+  }
   function renderLocked() {
     var C = color();
     var sourceFake = S.source === 'manual'
@@ -743,6 +759,7 @@
       + '<div style="width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:#FEF2F2;border:1.5px solid #FECACA;display:flex;align-items:center;justify-content:center">' + lockSvg + '</div>'
       + '<div style="font-size:19px;font-weight:800;color:#DC2626;line-height:1.45">আপনি SMS ও কল<br>পাঠাতে পারবেন না</div>'
       + '<div style="font-size:11.5px;color:#475569;line-height:1.65;margin-top:12px">মেইন অ্যাডমিন চালু করলে<br>আবার SMS ও কল পাঠাতে পারবেন।</div>'
+      + '<div id="manualLockTimer" style="font-size:11px;color:#94A3B8;margin-top:16px">৩ সেকেন্ড পর হোমে ফিরবে</div>'
       + '</div></div>';
     root.innerHTML =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 0;box-sizing:border-box">'
@@ -766,10 +783,12 @@
     if (back) back.onclick = close;
     root.scrollTop = 0;
     saveState();
+    startLockTimer();
   }
   function render(keepScroll) {
     if (!root) return;
     if (S.senderRole === 'sub' && state().subAdminSmsCallAccess !== true) { renderLocked(); return; }
+    stopLockTimer(); /* fix793 */
     normalizeSchedule();
     ensureMeetingDraft();
     ensureFixedDraft();
@@ -2047,6 +2066,7 @@
     saveState();
   }
   function close() {
+    stopLockTimer();
     clearState();
     S.lockSource = false; S.senderId = ''; S.senderRole = '';
     S.confirmOpen = false;
