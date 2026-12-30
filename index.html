@@ -18313,13 +18313,13 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const el = document.getElementById('idcard-print-overlay');
         if (el) el.remove();
     }
-    /*fix801*/
+    /*fix802*/
     function loadDelExtra() {
 if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selectedMonth); return; }
 if (window.__dxL) return;
 window.__dxL = 1;
 window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); }, clearAll: () => { callLogs = []; }, state: () => state };
-const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=801';
+const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=802';
 sc.onload = () => { window.__dxL = 0; loadDelExtra(); render(); };
 sc.onerror = () => { window.__dxL = 0; };
 document.head.appendChild(sc);
