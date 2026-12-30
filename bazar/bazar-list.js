@@ -283,21 +283,23 @@ if(window.MutationObserver){
 scanPdfPreviews();
 
 function mealCounts(date){return B.mealTotals?B.mealTotals(date):{total:{lunch:0,dinner:0,morning:0},extra:{lunch:0,dinner:0,morning:0},grand:{lunch:0,dinner:0,morning:0}}}
-var menuStore=null,menuLoaded=false,menuLoading=false,menuCbs=[];
+var menuStore=null,menuLoaded=false,menuLoading=false,menuCbs=[],menuAt=0;
 function ensureMenu(cb){
- if(menuLoaded){cb&&cb();return}
+ /* fix795: বাজার PDF শুধু মেনু পড়বে, খাবারের ক্যাশে লিখবে না — দেরিতে আসা
+    পুরনো কপি যাতে ডিলিট/এডিট করা খাবারের তালিকা ঢেকে না দেয়। */
+ if(menuLoaded&&Date.now()-menuAt<15000){cb&&cb();return}
  if(cb)menuCbs.push(cb);
  if(!menuStore){try{menuStore=JSON.parse(localStorage.getItem('foodMenuStore')||'null')}catch(e){menuStore=null}}
  if(menuLoading)return;menuLoading=true;
- var done=function(){menuLoading=false;menuLoaded=true;var c=menuCbs;menuCbs=[];c.forEach(function(f){f()});
+ var done=function(ok){menuLoading=false;if(ok){menuLoaded=true;menuAt=Date.now()}var c=menuCbs;menuCbs=[];c.forEach(function(f){f()});
   if(document.getElementById('bl-sheet')&&B.render)B.render()};
- if(!B.cloudRef){setTimeout(done,300);return}
+ if(!B.cloudRef||(B.cloudDb&&!B.cloudDb())){setTimeout(function(){done(false)},300);return}
  try{B.cloudRef('foodmenu').get().then(function(snap){
    var raw=snap&&snap.exists?snap.data():null;
    var parsed=raw&&typeof raw.data==='string'?JSON.parse(raw.data):null;
-   if(parsed){menuStore=parsed;try{localStorage.setItem('foodMenuStore',JSON.stringify(parsed))}catch(e){}}
-   done();
- }).catch(done)}catch(e){done()}
+   if(parsed)menuStore=parsed;
+   done(true);
+ }).catch(function(){done(false)})}catch(e){done(false)}
 }
 function menuFor(date){
  var st=menuStore||{};
