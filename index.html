@@ -25977,18 +25977,18 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
         return `<div>${tabsBox}${prayerTab === 'quran' ? renderQuran() : locLine + (prayerTab === 'ramadan' ? ramadanBox + timetableBox : prayerBox)}</div>`;
     }
     function renderMemberLayout(user) {
-        const navItems = [
-            { id: 'mealcollect', label: 'মিল ON/OFF – মিল সংগ্রহ', icon: ICONS.utensils, color: '#DC2626' },
-            { id: 'foodquality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
-            { id: 'foodmenu', label: 'খাবার মেনু', icon: ICONS.utensils, color: '#059669' },
-            { id: 'meals', label: 'মিল হিস্ট্রি', icon: ICONS.clock, color: '#DB2777' },
-            { id: 'bazar', label: 'বাজারের ডেট', icon: ICONS.calendar, color: '#059669' },
-            { id: 'bazar_log', label: 'বাজার হিসাব', icon: ICONS.bazar, color: '#2563EB' },
-            { id: 'monthlyincome', label: 'সর্বমোট আয়-ব্যয়', icon: ICONS.wallet, color: '#7C3AED' },
-            { id: 'gas', label: 'গ্যাস ক্রয় হিসাব', icon: ICONS.flame, color: '#D97706' },
-            { id: 'other', label: 'অন্যান্য খরচ', icon: ICONS.expense, color: '#0891B2' },
-            { id: 'fine', label: 'আমার অন্যান্য বিল', icon: ICONS.cash, color: '#059669' },
-            { id: 'memberinfo', label: 'মেম্বার মোবাইল নাম্বার', icon: ICONS.users, color: '#7C3AED' },
+const navItems = [
+{ id: 'mealcollect', label: 'মিল ON/OFF – মিল সংগ্রহ', icon: ICONS.utensils, color: '#DC2626' },
+{ id: 'foodquality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
+{ id: 'foodmenu', label: 'খাবার মেনু', icon: ICONS.utensils, color: '#059669' },
+{ id: 'meals', label: 'মিল হিস্ট্রি', icon: ICONS.clock, color: '#DB2777' },
+{ id: 'bazar', label: 'বাজারের ডেট', icon: ICONS.calendar, color: '#059669' },
+{ id: 'bazar_log', label: 'বাজার হিসাব', icon: ICONS.bazar, color: '#2563EB' },
+{ id: 'monthlyincome', label: 'সর্বমোট আয়-ব্যয়', icon: ICONS.wallet, color: '#7C3AED' },
+{ id: 'gas', label: 'গ্যাস ক্রয় হিসাব', icon: ICONS.flame, color: '#D97706' },
+{ id: 'other', label: 'অন্যান্য খরচ', icon: ICONS.expense, color: '#0891B2' },
+{ id: 'fine', label: 'আমার অন্যান্য বিল', icon: ICONS.cash, color: '#059669' },
+    { id: 'memberinfo', label: 'মেম্বার মোবাইল নাম্বার', icon: ICONS.users, color: '#7C3AED' },
             { id: 'emergencycontacts', label: 'জরুরি যোগাযোগ', icon: ICONS.phone },
             { id: 'ledger', label: 'আমার হিসাব', icon: ICONS.wallet },
             { id: 'newspaper', label: 'দৈনিক খবর', icon: ICONS.newspaper, color: '#2563EB' },
@@ -26118,13 +26118,13 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                             <span>আমার আইডি কার্ড</span>
                         </div>` : `<div class="member-tab-title">
                             ${activeNavItem.icon}
-                            <span>${activeNavItem.label}</span>
+                            <span>${activeNavItem.label}${activeMemberTab==='ledger'?' <span style="font-size:11px;color:#94A3B8;font-weight:700">(জমা-খরচ)</span>':''}</span>
                             <span class="member-tab-title-month">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
                         </div>`}
                         ${content}
                     </section>`}
                 </main>
-                <div class="md:hidden" style="position:fixed;left:0;right:0;bottom:0;height:8px;background:#F2F8F4;z-index:29"></div><nav class="md:hidden fixed z-30 px-2 py-1.5" style="background-color:#ffffff;left:8px;right:8px;bottom:8px;border:1.5px solid #A7F3D0;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,0.08)"><div class="grid gap-1" style="grid-template-columns:repeat(5,minmax(0,1fr))"><button data-fn-click="setActiveTab" data-args-click="s:home" class="bottom-nav-btn relative py-1.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${(state.activeTab === 'home' || isMemberHome) ? 'is-active bg-emerald-600 text-white shadow-md shadow-emerald-600/40' : 'text-slate-500'}">${ICONS.home}<span>হোম</span></button><button data-fn-click="setMemberMealTab" data-args-click="s:onoff" class="bottom-nav-btn relative py-1.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${(state.activeTab === 'mealcollect' && state.memberMealTab !== 'collect') ? 'is-active bg-emerald-600 text-white shadow-md shadow-emerald-600/40' : 'text-slate-500'}">${ICONS.utensils}<span>মিল ON/OFF</span></button><button data-fn-click="setMemberMealTab" data-args-click="s:collect" class="bottom-nav-btn relative py-1.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${(state.activeTab === 'mealcollect' && state.memberMealTab === 'collect') ? 'is-active bg-emerald-600 text-white shadow-md shadow-emerald-600/40' : 'text-slate-500'}">${ICONS.basket}<span>মিল সংগ্রহ</span></button><button data-fn-click="setActiveTab" data-args-click="s:meals" class="bottom-nav-btn relative py-1.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${(state.activeTab === 'meals') ? 'is-active bg-emerald-600 text-white shadow-md shadow-emerald-600/40' : 'text-slate-500'}">${ICONS.clock}<span>মিল হিস্ট্রি</span></button><button data-fn-click="setActiveTab" data-args-click="s:ledger" class="bottom-nav-btn relative py-1.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${(state.activeTab === 'ledger') ? 'is-active bg-emerald-600 text-white shadow-md shadow-emerald-600/40' : 'text-slate-500'}">${ICONS.wallet}<span>হিসাব</span></button></div></nav>
+                <div class="md:hidden" style="position:fixed;left:0;right:0;bottom:0;height:8px;background:#F2F8F4;z-index:29"></div><nav class="md:hidden fixed z-30 px-2 py-1.5" style="background-color:#ffffff;left:8px;right:8px;bottom:8px;border:1.5px solid #A7F3D0;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,0.08)"><div class="grid gap-1" style="grid-template-columns:repeat(5,minmax(0,1fr))"><button data-fn-click="setActiveTab" data-args-click="s:home" class="bottom-nav-btn relative py-1.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${(state.activeTab === 'home' || isMemberHome) ? 'is-active bg-emerald-600 text-white shadow-md shadow-emerald-600/40' : 'text-slate-500'}">${ICONS.home}<span>হোম</span></button><button data-fn-click="setMemberMealTab" data-args-click="s:onoff" class="bottom-nav-btn relative py-1.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${(state.activeTab === 'mealcollect' && state.memberMealTab !== 'collect') ? 'is-active bg-emerald-600 text-white shadow-md shadow-emerald-600/40' : 'text-slate-500'}">${ICONS.utensils}<span>মিল ON/OFF</span></button><button data-fn-click="setMemberMealTab" data-args-click="s:collect" class="bottom-nav-btn relative py-1.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${(state.activeTab === 'mealcollect' && state.memberMealTab === 'collect') ? 'is-active bg-emerald-600 text-white shadow-md shadow-emerald-600/40' : 'text-slate-500'}">${ICONS.basket}<span>মিল সংগ্রহ</span></button><button data-fn-click="setActiveTab" data-args-click="s:meals" class="bottom-nav-btn relative py-1.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${(state.activeTab === 'meals') ? 'is-active bg-emerald-600 text-white shadow-md shadow-emerald-600/40' : 'text-slate-500'}">${ICONS.clock}<span>মিল হিস্ট্রি</span></button><button data-fn-click="setActiveTab" data-args-click="s:ledger" class="bottom-nav-btn relative py-1.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${(state.activeTab === 'ledger') ? 'is-active bg-emerald-600 text-white shadow-md shadow-emerald-600/40' : 'text-slate-500'}">${ICONS.wallet}<span>আমার হিসাব</span></button></div></nav>
                 ${renderPoweredByFooter('pb-20 md:pb-4')}
                 ${sideMenuOpen ? renderSideMenu(user) : ''}
             `;
