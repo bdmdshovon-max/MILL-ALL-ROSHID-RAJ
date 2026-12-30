@@ -1563,7 +1563,7 @@
       if (draftErr) { toast(draftErr, 'error'); return; }
       if (manualMode() && !writtenIds().length) { toast('আগে কারো বক্সে টাকা লিখুন।', 'error'); return; }
       if (!manualMode() && !selectedIds().length) { toast('আগে মেম্বার সিলেক্ট করুন।', 'error'); return; }
-      S.confirmOpen = true; render();
+      S.confirmOpen = true; try { PS(); } catch (e) {} render();
     };
     var confirmCancel = root.querySelector('#manualConfirmCancel');
     if (confirmCancel) confirmCancel.onclick = function () {
@@ -1796,7 +1796,7 @@
     }
     // fix774: বাজার ডেটে সরাসরি পাঠান বাটন চাপলেও আগে একই
     // কনফার্ম পপআপ উঠবে; পপআপের পাঠান বাটনেই আসল পাঠানো।
-    if (!S.confirmOpen) { S.confirmOpen = true; render(); return; }
+    if (!S.confirmOpen) { S.confirmOpen = true; try { PS(); } catch (e) {} render(); return; }
     if (manualMode()) {
       var amounts = {};
       ids.forEach(function (id) { amounts[id] = writtenOf(id); });
@@ -1884,6 +1884,7 @@
     return 'পাঠাতে সমস্যা হয়েছে, তাই যায়নি।';
   }
   function showResultPopup(res) {
+    try { PS(); } catch (e) {}
     var C = res.channel === 'call' ? '#2563EB' : '#059669';
     var what = res.channel === 'call' ? 'কল' : 'SMS';
     var waiting = res.status === 'waiting';
