@@ -5432,7 +5432,8 @@ stats.smsCount = Math.max((state.smsLogs || []).length, dxc.smsAll || 0);
 stats.callCount = dxc.callAll || 0;
 stats.bazarListCount = dxc.bazarlistAll || 0;
 stats.foodMenuCount = dxc.foodmenuAll || 0;
-stats.extraCount = stats.smsCount + stats.callCount + stats.bazarListCount + stats.foodMenuCount;
+stats.otherCount = dxc.otherAll || 0;
+stats.extraCount = stats.smsCount + stats.callCount + stats.bazarListCount + stats.foodMenuCount + stats.otherCount;
 stats.totalEntries += stats.extraCount;
 (dxc.extraMonths || []).forEach(k => coveredMonths.add(k));
 const totalBalance = state.users
@@ -11605,7 +11606,7 @@ if (stats.totalEntries === 0 && stats.totalBalance === 0) {
 }
 openConfirmModal(
     'সব মাসের সব হিস্ট্রি ডিলিট করবেন?',
-    `${stats.monthCount}টি মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (ON/OFF ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি, গ্যাস ক্রয় হিসাব ${stats.gasCount}টি, মিল সংগ্রহ/ভোট/পছন্দসহ আরও ${stats.extraMain || 0}টি, SMS হিস্ট্রি ${stats.smsCount || 0}টি, কল হিস্ট্রি ${stats.callCount || 0}টি, বাজার তালিকা ${stats.bazarListCount || 0}টি ও খাবার মেনু ${stats.foodMenuCount || 0}টি। সবার ব্যালেন্স ৳0 হয়ে যাবে। মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+    `${stats.monthCount}টি মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (ON/OFF ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি, গ্যাস ক্রয় হিসাব ${stats.gasCount}টি, মিল সংগ্রহ/ভোট/পছন্দসহ আরও ${stats.extraMain || 0}টি, SMS হিস্ট্রি ${stats.smsCount || 0}টি, কল হিস্ট্রি ${stats.callCount || 0}টি, বাজার তালিকা ${stats.bazarListCount || 0}টি, খাবার মেনু ${stats.foodMenuCount || 0}টি ও আলাপসহ আরও ${stats.otherCount || 0}টি। সবার ব্যালেন্স ৳0 হয়ে যাবে। মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
     'আমি বুঝেছি, পরের ধাপে যান',
     'bg-rose-600 hover:bg-rose-700',
     () => { askDeleteAllHistoryFinal(); }
@@ -11637,7 +11638,8 @@ const snap = {
     smsLogs: (state.smsLogs || []).slice(),
     deletedIds: JSON.parse(JSON.stringify(state.deletedIdsByMonth || {})),
     purgedTotals: JSON.parse(JSON.stringify(state.purgedTotalsByMonth || {})),
-    purgedMeals: JSON.parse(JSON.stringify(state.purgedMealCountsByMonth || {}))
+    purgedMeals: JSON.parse(JSON.stringify(state.purgedMealCountsByMonth || {})),
+    sharedHist: JSON.parse(JSON.stringify({a:state.announcement||'',u:state.urgentAnnouncement||'',m:state.meeting||null,f:state.fixedMeal||null,o:state.ownerMessages||[]}))
 };
 MONTH_FIELDS.forEach(k => { snap.arrays[k] = (state[k] || []).slice(); });
 Object.keys(monthCache).forEach(k => {
@@ -11672,6 +11674,7 @@ state.smsLogs = (snap.smsLogs || []).slice();
 state.deletedIdsByMonth = JSON.parse(JSON.stringify(snap.deletedIds || {}));
 state.purgedTotalsByMonth = JSON.parse(JSON.stringify(snap.purgedTotals || {}));
 state.purgedMealCountsByMonth = JSON.parse(JSON.stringify(snap.purgedMeals || {}));
+if (snap.sharedHist) { state.announcement=snap.sharedHist.a; state.announcementDraft=snap.sharedHist.a; state.urgentAnnouncement=snap.sharedHist.u; state.urgentAnnouncementDraft=snap.sharedHist.u; state.meeting=snap.sharedHist.m; state.fixedMeal=snap.sharedHist.f; state.ownerMessages=snap.sharedHist.o; }
 monthStatsCache = {};
 persistMonthStatsCache();
 }
@@ -11770,6 +11773,7 @@ state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCos
 state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
 state.billDraft = { editId: null, date: getTodayStr(), amount: '', memberToggles: {} };
 state.fineDraft = { date: getTodayStr(), kind: 'fine', amount: '', memberToggles: {} };
+window.DELEXTRA.sharedDel(null);
 syncMealDraftWithExisting();                saveData({ months: deletedMonths, emptyMonths: deletedMonths, shared: true });
     if (MONTH_FIELDS.some(k => (state[k] || []).length !== 0)) throw new Error('arrays not empty after delete-all');
     if (!state.users.every(u => (Number(u.balance) || 0) === 0)) throw new Error('balances not zero after delete-all');
@@ -11790,7 +11794,7 @@ syncMealDraftWithExisting();                saveData({ months: deletedMonths, em
     render();
 } catch (e) {
     console.warn('ডিলিট যাচাই ব্যর্থ:', e);
-    if (mainDone) { showToast('হিসাব ডিলিট হয়েছে, কিন্তু SMS/কল হিস্ট্রি, বাজার তালিকা বা খাবার মেনু ডিলিট সম্পূর্ণ হয়নি। আবার সব মাসের হিস্ট্রি ডিলিট চাপুন।', 'error'); render(); return; }
+    if (mainDone) { showToast('হিসাব ডিলিট হয়েছে, কিন্তু বাকি হিস্ট্রি ডিলিট সম্পূর্ণ হয়নি। আবার সব মাসের হিস্ট্রি ডিলিট চাপুন।', 'error'); render(); return; }
     restoreDeleteHistoryState(snap);
     saveData({ months: snap.monthsIndex, shared: true });
     deletedMonths.forEach(k => { localDirtyByDoc[k] = false; pendingCloudJsonByDoc[k] = null; if (cloudPushRetryTimerByDoc[k]) { clearTimeout(cloudPushRetryTimerByDoc[k]); cloudPushRetryTimerByDoc[k] = null; } });
@@ -11826,11 +11830,12 @@ const callCount = dxc('call'), bazarListCount = dxc('bazarlist'), foodMenuCount 
 const extraMain = slice.foodQualityVotes.filter(inMonth).length + slice.memberMealChoices.filter(inMonth).length
     + slice.extraMeals.filter(inMonth).length + slice.correctionNotices.filter(inMonth).length
     + (slice.mealCollections || []).filter(inMonth).length;
-const extraCount = smsCount + callCount + bazarListCount + foodMenuCount;
+const otherCount = dxc('other');
+const extraCount = smsCount + callCount + bazarListCount + foodMenuCount + otherCount;
 const totalEntries = meals.length + bazarSchedule.length + dailyBazarLogs.length
     + otherExpenses.length + otherBills.length + fines.length + gasPurchases.length + txs.length + extraMain + extraCount;
 return {
-    smsCount, callCount, bazarListCount, foodMenuCount, extraCount, extraMain,
+    smsCount, callCount, bazarListCount, foodMenuCount, otherCount, extraCount, extraMain,
     mealCount: meals.length,
     bazarScheduleCount: bazarSchedule.length,
     dailyBazarCount: new Set(dailyBazarLogs.map(b => b.date)).size,
@@ -11859,7 +11864,7 @@ if (stats.totalEntries === 0) {
 }
 openConfirmModal(
     `${MONTHS_BN[month]} ${year}-এর হিস্ট্রি ডিলিট করবেন?`,
-    `${MONTHS_BN[month]} ${year} মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (ON/OFF ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি, গ্যাস ক্রয় হিসাব ${stats.gasCount}টি, মিল সংগ্রহ/ভোট/পছন্দসহ আরও ${stats.extraMain}টি, SMS হিস্ট্রি ${stats.smsCount}টি, কল হিস্ট্রি ${stats.callCount}টি, বাজার তালিকা ${stats.bazarListCount}টি ও খাবার মেনু ${stats.foodMenuCount}টি। ওই মাসের জমা-খরচ অনুযায়ী সবার ব্যালেন্স শুধু ওই মাসের অংশটুকুই ঠিক করা হবে — অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে।${settleNote} মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+    `${MONTHS_BN[month]} ${year} মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (ON/OFF ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি, গ্যাস ক্রয় হিসাব ${stats.gasCount}টি, মিল সংগ্রহ/ভোট/পছন্দসহ আরও ${stats.extraMain}টি, SMS হিস্ট্রি ${stats.smsCount}টি, কল হিস্ট্রি ${stats.callCount}টি, বাজার তালিকা ${stats.bazarListCount}টি, খাবার মেনু ${stats.foodMenuCount}টি ও আলাপসহ আরও ${stats.otherCount}টি। ওই মাসের জমা-খরচ অনুযায়ী সবার ব্যালেন্স শুধু ওই মাসের অংশটুকুই ঠিক করা হবে — অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে।${settleNote} মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
     'আমি বুঝেছি, পরের ধাপে যান',
     'bg-rose-600 hover:bg-rose-700',
     () => { askDeleteMonthHistoryFinal(year, month); }
@@ -11944,6 +11949,7 @@ if (year === todayParts[0] && month === todayParts[1] - 1) {
     state.billDraft = { editId: null, date: getTodayStr(), amount: '', memberToggles: {} };
     state.fineDraft = { date: getTodayStr(), kind: 'fine', amount: '', memberToggles: {} };
 }
+window.DELEXTRA.sharedDel(year, month);
 syncMealDraftWithExisting();                saveData({ months: [docId], shared: true });
     let payload = buildMonthPayload(year, month);
     if (!payload) {
@@ -11969,7 +11975,7 @@ syncMealDraftWithExisting();                saveData({ months: [docId], shared: 
     render();
 } catch (e) {
     console.warn('ডিলিট যাচাই ব্যর্থ:', e);
-    if (mainDone) { showToast('হিসাব ডিলিট হয়েছে, কিন্তু SMS/কল হিস্ট্রি, বাজার তালিকা বা খাবার মেনু ডিলিট সম্পূর্ণ হয়নি। আবার এই মাসের হিস্ট্রি ডিলিট চাপুন।', 'error'); render(); return; }
+    if (mainDone) { showToast('হিসাব ডিলিট হয়েছে, কিন্তু বাকি হিস্ট্রি ডিলিট সম্পূর্ণ হয়নি। আবার এই মাসের হিস্ট্রি ডিলিট চাপুন।', 'error'); render(); return; }
     restoreDeleteHistoryState(snap);
     saveData({ months: [docId], shared: true });
     localDirtyByDoc[docId] = false; localDirtyByDoc['main'] = false;
@@ -18261,13 +18267,13 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const el = document.getElementById('idcard-print-overlay');
         if (el) el.remove();
     }
-    /*fix794*/
+    /*fix797*/
     function loadDelExtra() {
 if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selectedMonth); return; }
 if (window.__dxL) return;
 window.__dxL = 1;
-window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); }, clearAll: () => { callLogs = []; } };
-const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=794';
+window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); }, clearAll: () => { callLogs = []; }, state: () => state };
+const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=797';
 sc.onload = () => { window.__dxL = 0; loadDelExtra(); };
 sc.onerror = () => { window.__dxL = 0; };
 document.head.appendChild(sc);
@@ -18330,49 +18336,57 @@ return `
                 </div>
                 <p class="text-[11px] font-semibold leading-snug" style="color:#C2410C">সতর্কতা: ডিলিট হয়ে গেলে ওই হিসাব আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
             </div>
-            <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FED7AA">
-                <div class="flex items-center gap-2.5">
-                    <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF">${ICONS.calendarX}</span>
-                    <h3 class="font-extrabold text-base" style="color:#0F172A">মাসের হিস্ট্রি ডিলিট <span class="text-sm font-bold" style="color:#64748B">(${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</span></h3>
-                </div>
-                ${monthStats.totalEntries > 0 ? `
-                        <div class="flex flex-wrap gap-1 text-[10px] font-bold">
-                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট ${monthStats.totalEntries}টি রেকর্ড</span>
-                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মিল ${monthStats.mealCount}টি</span>
-                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">জমা-খরচ ${monthStats.txCount}টি</span>
-                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট জমা ৳${monthStats.totalDeposits}</span>
-                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট কাটা/খরচ ৳${monthStats.totalCharges}</span>${monthStats.deductTotal > 0 ? `<span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মাইনাস ৳${monthStats.deductTotal}</span>` : ''}
-                        </div>
-                        <button data-fn-click="askDeleteMonthHistory" data-args-click="n:${state.selectedYear}|n:${state.selectedMonth}" class="mx-auto w-56 px-4 py-2 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#EA580C;color:#FFFFFF">
-                            <span class="delete-head-icon flex items-center">${ICONS.calendarX}</span> মাসের হিস্ট্রি ডিলিট
-                        </button>
-                        <p class="text-[11px] font-semibold leading-snug" style="color:#C2410C">সতর্কতা: ডিলিট হয়ে গেলে ওই মাসের হিস্ট্রি আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
-                        ` : `
-                        <p class="text-[11px] font-semibold leading-snug" style="color:#64748B">এই মাসে কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে শুধু এই মাসের হিস্ট্রি ডিলিট করা যাবে।</p>
-                        `}
-            </div>
-            <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FEE2E2">
-                <div class="flex items-center gap-2.5">
-                    <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#DC2626;color:#FFFFFF">${ICONS.trash}</span>
-                    <h3 class="font-extrabold text-base" style="color:#0F172A">সব মাসের হিস্ট্রি ডিলিট</h3>
-                </div>
-                ${historyStats.totalEntries > 0 ? `
-                        <div class="flex flex-wrap gap-1 text-[10px] font-bold">
-                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">${historyStats.monthCount} মাসের হিস্ট্রি</span>
-                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট ${historyStats.totalEntries}টি রেকর্ড</span>
-                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মিল ${historyStats.mealCount}টি</span>
-                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">জমা-খরচ ${historyStats.txCount}টি</span>
-                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট জমা ৳${historyStats.totalDeposits}</span>
-                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট কাটা/খরচ ৳${historyStats.totalCharges}</span>${historyStats.deductTotal > 0 ? `<span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মাইনাস ৳${historyStats.deductTotal}</span>` : ''}
-                        </div>
-                        <button data-fn-click="askDeleteAllHistory" class="mx-auto w-56 px-4 py-2 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#DC2626;color:#FFFFFF">
-                            <span class="delete-head-icon flex items-center">${ICONS.trash}</span> সব মাসের হিস্ট্রি ডিলিট
-                        </button>
-                        <p class="text-[11px] font-semibold leading-snug" style="color:#DC2626">সতর্কতা: ডিলিট হয়ে গেলে হিস্ট্রি আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
-                        ` : `
-                        <p class="text-[11px] font-semibold leading-snug" style="color:#64748B">এখন কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে সব মাসের হিস্ট্রি একবারে ডিলিট করা যাবে।</p>
-                        `}
-            </div>
+<div class="rounded-2xl shadow-sm overflow-hidden flex flex-col" style="background:#FFFFFF;border:1.5px solid #FED7AA;min-height:205px">
+<div class="flex items-center gap-2.5 shrink-0" style="background:#E8EBEF;height:38px;padding:0 14px">
+<span class="rounded-lg flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF;width:26px;height:26px">${ICONS.calendarX.replace('class="w-5 h-5"','style="width:19px;height:19px"')}</span>
+<h3 class="font-extrabold whitespace-nowrap" style="color:#0F172A;font-size:14px">মাসের হিস্ট্রি ডিলিট</h3>
+<span class="font-bold whitespace-nowrap" style="color:#64748B;font-size:11px;margin-left:auto">(${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</span>
+</div>
+${monthStats.totalEntries > 0 ? `
+<div class="flex flex-col flex-1" style="padding:14px">
+<div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+<span class="px-2 py-1 rounded-lg" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট ${monthStats.totalEntries}টি রেকর্ড</span>
+<span class="px-2 py-1 rounded-lg" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মিল ${monthStats.mealCount}টি</span>
+<span class="px-2 py-1 rounded-lg" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">জমা-খরচ ${monthStats.txCount}টি</span>
+<span class="px-2 py-1 rounded-lg" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট জমা ৳${monthStats.totalDeposits}</span>
+<span class="px-2 py-1 rounded-lg" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট কাটা/খরচ ৳${monthStats.totalCharges}</span>${monthStats.deductTotal > 0 ? `<span class="px-2 py-1 rounded-lg" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মাইনাস ৳${monthStats.deductTotal}</span>` : ''}
+</div>
+<button data-fn-click="askDeleteMonthHistory" data-args-click="n:${state.selectedYear}|n:${state.selectedMonth}" class="mx-auto px-4 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#EA580C;color:#FFFFFF;width:252px;height:42px;margin-top:auto">
+<span class="delete-head-icon flex items-center">${ICONS.calendarX}</span> মাসের হিস্ট্রি ডিলিট
+</button>
+</div>
+` : `
+<div class="flex flex-col flex-1" style="padding:14px">
+<p class="text-[11px] font-semibold leading-snug" style="color:#64748B">এই মাসে কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে শুধু এই মাসের হিস্ট্রি ডিলিট করা যাবে।</p>
+</div>
+`}
+</div>
+<div class="rounded-2xl shadow-sm overflow-hidden flex flex-col" style="background:#FFFFFF;border:1.5px solid #FEE2E2;min-height:205px">
+<div class="flex items-center gap-2.5 shrink-0" style="background:#E8EBEF;height:38px;padding:0 14px">
+<span class="rounded-lg flex items-center justify-center shrink-0" style="background:#DC2626;color:#FFFFFF;width:26px;height:26px">${ICONS.trash.replace('class="w-4 h-4"','style="width:19px;height:19px"')}</span>
+<h3 class="font-extrabold whitespace-nowrap" style="color:#0F172A;font-size:14px">সব মাসের হিস্ট্রি ডিলিট</h3>
+<span class="font-bold whitespace-nowrap" style="color:#64748B;font-size:11px;margin-left:auto">সর্বমোট ${historyStats.monthCount} মাস</span>
+</div>
+${historyStats.totalEntries > 0 ? `
+<div class="flex flex-col flex-1" style="padding:14px">
+<div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">${historyStats.monthCount} মাসের হিস্ট্রি</span>
+<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট ${historyStats.totalEntries}টি রেকর্ড</span>
+<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মিল ${historyStats.mealCount}টি</span>
+<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">জমা-খরচ ${historyStats.txCount}টি</span>
+<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট জমা ৳${historyStats.totalDeposits}</span>
+<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট কাটা/খরচ ৳${historyStats.totalCharges}</span>${historyStats.deductTotal > 0 ? `<span class="px-2 py-1 rounded-lg" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মাইনাস ৳${historyStats.deductTotal}</span>` : ''}
+</div>
+<button data-fn-click="askDeleteAllHistory" class="mx-auto px-4 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#DC2626;color:#FFFFFF;width:252px;height:42px;margin-top:auto">
+<span class="delete-head-icon flex items-center">${ICONS.trash}</span> সব মাসের হিস্ট্রি ডিলিট
+</button>
+</div>
+` : `
+<div class="flex flex-col flex-1" style="padding:14px">
+<p class="text-[11px] font-semibold leading-snug" style="color:#64748B">এখন কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে সব মাসের হিস্ট্রি একবারে ডিলিট করা যাবে।</p>
+</div>
+`}
+</div>
             <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FCA5A5">
                 <div class="flex items-center gap-2.5">
                     <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#7F1D1D;color:#FFFFFF">${ICONS.reset}</span>
