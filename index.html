@@ -12380,7 +12380,7 @@ function saveSavedTab() {
             if (isSheetEntry()) return;
             if (!state.currentUserId) return;
             if (!isSavedTabAllowed(state.activeTab, getCurrentUser())) return;
-            localStorage.setItem(SAVED_TAB_KEY, JSON.stringify({ panel: getSavedTabPanel(), tab: state.activeTab, sub: state.adminOtherSubTab, kind: state.fineDraft ? state.fineDraft.kind : '', hist: (typeof histPageOpen!=='undefined'?histPageOpen:null), hd: state.activeTab==='historydetail'&&state.historyEditDraft?{date:state.historyEditDraft.date,slot:state.historyEditDraft.slot}:null, ym:[state.selectedYear,state.selectedMonth], bam:(typeof balanceAddMinusMode!=='undefined'?balanceAddMinusMode:'add'), co:state.adminCollectOpen?1:0, cs:state.adminCollectSlot, cd:state.adminCollectDate, blo:state.bazarListOpen?1:0, bld:state.bazarListDate, mpd:state.mealPdfDate, idc:(typeof idCardDetailUserId!=='undefined'?idCardDetailUserId:null), hsub:(typeof adminHomeSubShortcutsOpen!=='undefined'&&adminHomeSubShortcutsOpen)?1:0, man:(function(){var e=document.getElementById('manualSmsCallPage');return e&&e.style.display!=='none'?1:0;})() }));
+            localStorage.setItem(SAVED_TAB_KEY, JSON.stringify({ panel: getSavedTabPanel(), tab: state.activeTab, sub: state.adminOtherSubTab, kind: state.fineDraft ? state.fineDraft.kind : '', hist: (typeof histPageOpen!=='undefined'?histPageOpen:null), hd: state.activeTab==='historydetail'&&state.historyEditDraft?{date:state.historyEditDraft.date,slot:state.historyEditDraft.slot}:null, ym:[state.selectedYear,state.selectedMonth], bam:(typeof balanceAddMinusMode!=='undefined'?balanceAddMinusMode:'add'), co:state.adminCollectOpen?1:0, cs:state.adminCollectSlot, cd:state.adminCollectDate, blo:state.bazarListOpen?1:0, bld:state.bazarListDate, mpd:state.mealPdfDate, idc:(typeof idCardDetailUserId!=='undefined'?idCardDetailUserId:null), hsub:(typeof adminHomeSubShortcutsOpen!=='undefined'&&adminHomeSubShortcutsOpen)?1:0, man:(function(){var e=document.getElementById('manualSmsCallPage');return e&&e.style.display!=='none'?1:0;})(), dht:state.deleteHistoryTab }));
         } catch (e) {}
     }
     window.addEventListener('pagehide', function () { try { saveSavedTab(); } catch (e) {} });
@@ -12394,7 +12394,7 @@ function restoreSavedTab(user) {
         try { saved = JSON.parse(localStorage.getItem(SAVED_TAB_KEY) || 'null'); } catch (e) { return; }
         if (!saved || typeof saved.tab !== 'string' || saved.panel !== getSavedTabPanel()) return;
         if (!isSavedTabAllowed(saved.tab, user)) return;
-        state.activeTab = saved.tab; if (['expense','gas','bill','fine'].indexOf(saved.sub) !== -1) state.adminOtherSubTab = saved.sub; if (saved.kind === 'other' || saved.kind === 'fine') state.fineDraft.kind = saved.kind; if ((saved.hist==='bill'||saved.hist==='fine') && saved.tab==='bills') { try{ histPageOpen=saved.hist; }catch(e){} } if(saved.tab==='historydetail'&&saved.hd&&saved.hd.date){try{openMealHistoryDetail(saved.hd.date,saved.hd.slot||'lunch',false);}catch(e){state.activeTab='mealhistory';}} try{ if(saved.bam==='minus')balanceAddMinusMode='minus'; if(saved.co){state.adminCollectOpen=true;if(saved.cs)state.adminCollectSlot=saved.cs;if(saved.cd)state.adminCollectDate=saved.cd;} if(saved.bld)state.bazarListDate=saved.bld; if(saved.blo)state.bazarListOpen=true; if(saved.mpd)state.mealPdfDate=saved.mpd; if(saved.idc)idCardDetailUserId=saved.idc; if(saved.hsub)adminHomeSubShortcutsOpen=true; if(Array.isArray(saved.ym)&&saved.ym.length===2&&(saved.ym[0]!==state.selectedYear||saved.ym[1]!==state.selectedMonth)){var _sv=isSubAdminActive(user)&&state.panelMode==='admin';if(!_sv||isMonthAllocatedForUser(user,saved.ym[0],saved.ym[1])){if(saved.ym[0]!==state.selectedYear)selectYear(saved.ym[0]);if(saved.ym[1]!==state.selectedMonth)selectMonth(saved.ym[1]);}} if(saved.man&&(isMainAdmin(user)||(isSubAdminActive(user)||isMasterAdmin(user)))){var _mc=document.createElement('div');_mc.id='manualRestoreCover';_mc.style.cssText='position:fixed;inset:0;z-index:8999;background:#F2F8F4';document.body.appendChild(_mc);var _ms=null;try{_ms=JSON.parse(localStorage.getItem('manualSmsCallStateV1')||'null');}catch(e){}if(isMainAdmin(user)){if(_ms&&_ms.lockSource===true&&_ms.senderRole!=='sub'){menuGoMainAdminSmsCall(_ms.source==='manual'?'manual':'main');}else{menuGoManualSmsCall();}}else{menuGoSubAdminSmsCall(_ms&&_ms.source==='manual'?'manual':'main');}} }catch(e){}
+        state.activeTab = saved.tab; if (['expense','gas','bill','fine'].indexOf(saved.sub) !== -1) state.adminOtherSubTab = saved.sub; if (saved.kind === 'other' || saved.kind === 'fine') state.fineDraft.kind = saved.kind; if ((saved.hist==='bill'||saved.hist==='fine') && saved.tab==='bills') { try{ histPageOpen=saved.hist; }catch(e){} } if(saved.tab==='historydetail'&&saved.hd&&saved.hd.date){try{openMealHistoryDetail(saved.hd.date,saved.hd.slot||'lunch',false);}catch(e){state.activeTab='mealhistory';}} try{ if(['single','month','all','factory'].includes(saved.dht))state.deleteHistoryTab=saved.dht; if(saved.bam==='minus')balanceAddMinusMode='minus'; if(saved.co){state.adminCollectOpen=true;if(saved.cs)state.adminCollectSlot=saved.cs;if(saved.cd)state.adminCollectDate=saved.cd;} if(saved.bld)state.bazarListDate=saved.bld; if(saved.blo)state.bazarListOpen=true; if(saved.mpd)state.mealPdfDate=saved.mpd; if(saved.idc)idCardDetailUserId=saved.idc; if(saved.hsub)adminHomeSubShortcutsOpen=true; if(Array.isArray(saved.ym)&&saved.ym.length===2&&(saved.ym[0]!==state.selectedYear||saved.ym[1]!==state.selectedMonth)){var _sv=isSubAdminActive(user)&&state.panelMode==='admin';if(!_sv||isMonthAllocatedForUser(user,saved.ym[0],saved.ym[1])){if(saved.ym[0]!==state.selectedYear)selectYear(saved.ym[0]);if(saved.ym[1]!==state.selectedMonth)selectMonth(saved.ym[1]);}} if(saved.man&&(isMainAdmin(user)||(isSubAdminActive(user)||isMasterAdmin(user)))){var _mc=document.createElement('div');_mc.id='manualRestoreCover';_mc.style.cssText='position:fixed;inset:0;z-index:8999;background:#F2F8F4';document.body.appendChild(_mc);var _ms=null;try{_ms=JSON.parse(localStorage.getItem('manualSmsCallStateV1')||'null');}catch(e){}if(isMainAdmin(user)){if(_ms&&_ms.lockSource===true&&_ms.senderRole!=='sub'){menuGoMainAdminSmsCall(_ms.source==='manual'?'manual':'main');}else{menuGoManualSmsCall();}}else{menuGoSubAdminSmsCall(_ms&&_ms.source==='manual'?'manual':'main');}} }catch(e){}
     }
 
 function playSwitchSplash(variant) {
@@ -18316,81 +18316,85 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const el = document.getElementById('idcard-print-overlay');
         if (el) el.remove();
     }
-    /*fix807*/
-    function loadDelExtra() {
+/*fix808*/
+function loadDelExtra() {
 if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selectedMonth); return; }
 if (window.__dxL) return;
 window.__dxL = 1; window.__dxT = (window.__dxT || 0) + 1;
 window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); }, clearAll: () => { callLogs = []; }, state: () => state, mark: markDeletedIds };
-const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=807' + (window.__dxT > 1 ? '&r=' + window.__dxT : '');
+const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=808' + (window.__dxT > 1 ? '&r=' + window.__dxT : '');
 let dn = 0; const fl = () => { if (dn) return; dn = 1; window.__dxL = 0; sc.remove(); if (window.__dxT < 6) setTimeout(() => { loadDelExtra(); render(); }, 1500 * window.__dxT); else { showToast('ডিলিট পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); render(); } };
 const to = setTimeout(fl, 10000);
 sc.onload = () => { if (dn) return; dn = 1; clearTimeout(to); window.__dxL = 0; window.__dxT = 0; loadDelExtra(); render(); };
 sc.onerror = () => { clearTimeout(to); fl(); };
 document.head.appendChild(sc);
 }
-    function renderAdminDeleteHistory() {
+function setDeleteHistoryTab(t){state.deleteHistoryTab=t;render();}
+function renderAdminDeleteHistory() {
 const viewer = getCurrentUser();
 const viewerIsMain = isMainAdmin(viewer);
 if (!viewerIsMain) {
-    return `
-                <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
-                        ← হোমে ফিরুন
-                    </button>
-                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
-                </div>`;
+return `
+<div class="space-y-5 animate-fade-up">
+<button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
+← হোমে ফিরুন
+</button>
+<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
+</div>`;
 }
 loadDelExtra();
+const dtab=['month','all','factory'].includes(state.deleteHistoryTab)?state.deleteHistoryTab:'single';
+const dtabs=[['single','একটি হিসাব','#2563EB'],['month','মাসের হিস্ট্রি','#EA580C'],['all','সব মাসের হিস্ট্রি','#DC2626'],['factory','ফ্যাক্টরি রিসেট','#7F1D1D']].map(x=>`<button type="button" data-fn-click="setDeleteHistoryTab" data-args-click="s:${x[0]}" style="flex:1;height:34px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;background:${dtab===x[0]?x[2]:'transparent'};color:${dtab===x[0]?'#FFFFFF':'#64748B'}">${x[1]}</button>`).join('');
 const dxLoad = '<div class="text-[11px] font-bold text-center w-full" style="color:#94A3B8;padding:8px 0">লোড হচ্ছে…</div>';
 const dxWait = k => !window.DELEXTRA && ['sms','call','bazarlist','foodmenu'].includes(k);
 const historyStats = getAllHistoryStats();
 const monthStats = getMonthHistoryStats(state.selectedYear, state.selectedMonth);
 const catCounts = getMonthCategoryCounts(state.selectedYear, state.selectedMonth);
 const catIcon = {
-    meal: [ICONS.utensils, '#DC2626'],
-    bazar: [ICONS.calendar, '#059669'],
-    dailybazar: [ICONS.bazar, '#2563EB'],
-    deposit: [ICONS.wallet, '#7C3AED'],
-    bill: [ICONS.wallet, '#2563EB'],
-    fine: [ICONS.fine, '#7C3AED'],
-    gas: [ICONS.flame, '#D97706'],
-    expense: [ICONS.expense, '#0891B2'],
-    history: [ICONS.history, '#475569'], sms: [ICONS.bell, '#0891B2'],
-    call: [ICONS.phone, '#2563EB'], bazarlist: [ICONS.bazar, '#D97706'], foodmenu: [ICONS.utensils, '#059669'],
+meal: [ICONS.utensils, '#DC2626'],
+bazar: [ICONS.calendar, '#059669'],
+dailybazar: [ICONS.bazar, '#2563EB'],
+deposit: [ICONS.wallet, '#7C3AED'],
+bill: [ICONS.wallet, '#2563EB'],
+fine: [ICONS.fine, '#7C3AED'],
+gas: [ICONS.flame, '#D97706'],
+expense: [ICONS.expense, '#0891B2'],
+history: [ICONS.history, '#475569'], sms: [ICONS.bell, '#0891B2'],
+call: [ICONS.phone, '#2563EB'], bazarlist: [ICONS.bazar, '#D97706'], foodmenu: [ICONS.utensils, '#059669'],
 };
 return `
-                <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
-                        ← হোমে ফিরুন
-                    </button>
-                    ${viewerIsMain ? `
-            <div class="rounded-2xl shadow-sm overflow-hidden" style="background:#FFFFFF;border:1.5px solid #FED7AA">
-                <div class="flex items-center gap-2.5 shrink-0" style="background:#E8EBEF;height:38px;padding:0 14px">
-                    <span class="flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF;width:16px;height:16px;border-radius:4px">${ICONS.calendarX.replace('class="w-5 h-5"','style="width:11px;height:11px"')}</span>
-                    <h3 class="font-extrabold whitespace-nowrap" style="color:#0F172A;font-size:14px">একটি হিসাব ডিলিট</h3>
-                    <span class="font-bold whitespace-nowrap" style="color:#64748B;font-size:11px;margin-left:auto">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
-                </div>
-                <div style="padding:14px">
-                    ${getMonthDeleteCategoryMeta().map(cat => {
-        const count = catCounts[cat.key] || 0;
-        const ci = catIcon[cat.key] || [ICONS[cat.icon] || ICONS.wallet, cat.color || '#475569'];
-        return `
-                            <div class="flex items-center gap-2.5 py-2" style="border-bottom:1px solid #F1F5F9">
-                                <span class="delete-cat-icon w-6 h-6 rounded-full flex items-center justify-center shrink-0" style="background:${ci[1]};color:#FFFFFF">${ci[0]}</span>
-                                <div class="min-w-0 flex-1">
-                                    <div class="font-bold text-sm" style="color:#0F172A">${cat.label}</div>
-                                    <div class="text-[11px]" style="color:#94A3B8">${count > 0 ? (cat.amount ? '৳' + (catCounts[cat.key + 'Amt'] || 0) : `${count}টি রেকর্ড`) : (dxWait(cat.key) ? 'লোড হচ্ছে…' : 'এই মাসে কিছু নেই')}</div>
-                                </div>
-                                ${count > 0 ? `
-                        <button type="button" data-fn-click="askDeleteMonthCategory" data-args-click="s:${cat.key}|n:${state.selectedYear}|n:${state.selectedMonth}" class="px-4 py-1.5 rounded-full text-xs font-extrabold shrink-0 shadow transition" style="background:#DC2626;color:#FFFFFF">ডিলিট</button>
-                        ` : `<span class="text-[11px] font-bold shrink-0 px-2" style="color:#94A3B8">${dxWait(cat.key) ? 'লোড হচ্ছে…' : 'নেই'}</span>`}
-                            </div>`;
-        }).join('')}
-                ${window.DELEXTRA ? '' : '<div class="text-[11px] font-bold text-center" style="color:#94A3B8;padding:8px 0">বাকি অপশন লোড হচ্ছে…</div>'}
-                <p class="text-[11px] font-semibold leading-snug" style="color:#C2410C;margin-top:12px">সতর্কতা: ডিলিট হয়ে গেলে ওই হিসাব আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
-                </div>
-            </div>
+<div class="space-y-5 animate-fade-up">
+<button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
+← হোমে ফিরুন
+</button>
+<div class="flex" style="background:#FFFFFF;border:1.5px solid #E2E8F0;border-radius:999px;padding:5px;gap:6px">${dtabs}</div>
+${viewerIsMain ? `${dtab==='single'?`
+<div class="rounded-2xl shadow-sm overflow-hidden" style="background:#FFFFFF;border:1.5px solid #BFDBFE">
+<div class="flex items-center gap-2.5 shrink-0" style="background:#E8EBEF;height:38px;padding:0 14px">
+<span class="flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF;width:16px;height:16px;border-radius:4px">${ICONS.calendarX.replace('class="w-5 h-5"','style="width:11px;height:11px"')}</span>
+<h3 class="font-extrabold whitespace-nowrap" style="color:#0F172A;font-size:14px">একটি হিসাব ডিলিট</h3>
+<span class="font-bold whitespace-nowrap" style="color:#64748B;font-size:11px;margin-left:auto">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
+</div>
+<div style="padding:14px">
+${getMonthDeleteCategoryMeta().map(cat => {
+const count = catCounts[cat.key] || 0;
+const ci = catIcon[cat.key] || [ICONS[cat.icon] || ICONS.wallet, cat.color || '#475569'];
+return `
+<div class="flex items-center gap-2.5 py-2" style="border-bottom:1px solid #F1F5F9">
+<span class="delete-cat-icon w-6 h-6 rounded-full flex items-center justify-center shrink-0" style="background:${ci[1]};color:#FFFFFF">${ci[0]}</span>
+<div class="min-w-0 flex-1">
+<div class="font-bold text-sm" style="color:#0F172A">${cat.label}</div>
+<div class="text-[11px]" style="color:#94A3B8">${count > 0 ? (cat.amount ? '৳' + (catCounts[cat.key + 'Amt'] || 0) : `${count}টি রেকর্ড`) : (dxWait(cat.key) ? 'লোড হচ্ছে…' : 'এই মাসে কিছু নেই')}</div>
+</div>
+${count > 0 ? `
+<button type="button" data-fn-click="askDeleteMonthCategory" data-args-click="s:${cat.key}|n:${state.selectedYear}|n:${state.selectedMonth}" class="px-4 py-1.5 rounded-full text-xs font-extrabold shrink-0 shadow transition" style="background:#DC2626;color:#FFFFFF">ডিলিট</button>
+` : `<span class="text-[11px] font-bold shrink-0 px-2" style="color:#94A3B8">${dxWait(cat.key) ? 'লোড হচ্ছে…' : 'নেই'}</span>`}
+</div>`;
+}).join('')}
+${window.DELEXTRA ? '' : '<div class="text-[11px] font-bold text-center" style="color:#94A3B8;padding:8px 0">বাকি অপশন লোড হচ্ছে…</div>'}
+<p class="text-[11px] font-semibold leading-snug" style="color:#C2410C;margin-top:12px">সতর্কতা: ডিলিট হয়ে গেলে ওই হিসাব আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
+</div>
+</div>`:''}${dtab==='month'?`
 <div class="rounded-2xl shadow-sm overflow-hidden flex flex-col" style="background:#FFFFFF;border:1.5px solid #FED7AA;min-height:205px">
 <div class="flex items-center gap-2.5 shrink-0" style="background:#E8EBEF;height:38px;padding:0 14px">
 <span class="flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF;width:16px;height:16px;border-radius:4px">${ICONS.calendarX.replace('class="w-5 h-5"','style="width:11px;height:11px"')}</span>
@@ -18409,7 +18413,7 @@ ${monthStats.totalEntries > 0 ? `
 <p class="text-[11px] font-semibold leading-snug" style="color:#64748B">এই মাসে কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে শুধু এই মাসের হিস্ট্রি ডিলিট করা যাবে।</p>
 </div>
 `}
-</div>
+</div>`:''}${dtab==='all'?`
 <div class="rounded-2xl shadow-sm overflow-hidden flex flex-col" style="background:#FFFFFF;border:1.5px solid #FEE2E2;min-height:205px">
 <div class="flex items-center gap-2.5 shrink-0" style="background:#E8EBEF;height:38px;padding:0 14px">
 <span class="flex items-center justify-center shrink-0" style="background:#DC2626;color:#FFFFFF;width:16px;height:16px;border-radius:4px">${ICONS.trash.replace('class="w-4 h-4"','style="width:11px;height:11px"')}</span>
@@ -18428,7 +18432,7 @@ ${historyStats.totalEntries > 0 ? `
 <p class="text-[11px] font-semibold leading-snug" style="color:#64748B">এখন কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে সব মাসের হিস্ট্রি একবারে ডিলিট করা যাবে।</p>
 </div>
 `}
-</div>
+</div>`:''}${dtab==='factory'?`
 <div class="rounded-2xl shadow-sm overflow-hidden flex flex-col" style="background:#FFFFFF;border:1.5px solid #FCA5A5;min-height:205px">
 <div class="flex items-center gap-2.5 shrink-0" style="background:#E8EBEF;height:38px;padding:0 14px">
 <span class="flex items-center justify-center shrink-0" style="background:#7F1D1D;color:#FFFFFF;width:16px;height:16px;border-radius:4px">${ICONS.reset.replace('class="w-5 h-5"','style="width:11px;height:11px"')}</span>
@@ -18441,10 +18445,10 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
 <span class="delete-head-icon flex items-center">${ICONS.reset}</span> ফ্যাক্টরি রিসেট
 </button>
 </div>
-</div>` : ''}
-                        </div>
-                </div>
-            `;
+</div>`:''}` : ''}
+</div>
+</div>
+`;
 }
 
     function renderAnnouncementMarquee() {
@@ -27074,7 +27078,7 @@ downloadAllIdCardsPdf: downloadAllIdCardsPdf,
 downloadAllIdCardsImage: downloadAllIdCardsImage,
 closeIdCardPrint: closeIdCardPrint,
 doPrintIdCards: doPrintIdCards,
-menuGoAdminDeleteHistory: menuGoAdminDeleteHistory,
+menuGoAdminDeleteHistory: menuGoAdminDeleteHistory, setDeleteHistoryTab: setDeleteHistoryTab,
 menuGoAdminAnnouncement: menuGoAdminAnnouncement,
 menuGoAdminMeeting: menuGoAdminMeeting,
 saveMeeting: saveMeeting,
