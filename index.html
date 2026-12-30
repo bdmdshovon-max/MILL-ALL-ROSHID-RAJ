@@ -1586,10 +1586,10 @@ box-shadow: 0 14px 30px -12px rgba(5, 150, 105, 0.55), 0 0 26px -8px rgba(16, 18
 #app .gas-card-box--total { background-color: #FFF7ED !important; background-image: none !important; border:1px solid #EA580C !important; }
 #app .member-card .member-list-actions > span.ml-serial-badge-green { background: none !important; border: none !important; padding: 0 !important; box-shadow: none !important; text-shadow: none !important; }
 #app { min-height: 100vh !important; min-height: 100dvh !important; display: flex !important; flex-direction: column !important; }
-.side-menu-panel { animation: side-menu-in .25s ease-out; }
-@keyframes side-menu-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
-.side-menu-backdrop { animation: side-menu-fade .2s ease-out; }
-@keyframes side-menu-fade { from { opacity: 0; } to { opacity: 1; } }
+.side-menu-panel{animation:side-menu-in .25s ease-out;overscroll-behavior:contain}aside.side-menu-panel>*{flex-shrink:0}
+@keyframes side-menu-in{from{transform:translateX(100%);}to{transform:translateX(0);}}
+.side-menu-backdrop{animation:side-menu-fade .2s ease-out;}
+@keyframes side-menu-fade{from{opacity:0;}to{opacity:1;}}
 #app .drawer-subadmin-badge span { font-size: 10px !important; white-space: nowrap !important; }
 .announcement-marquee { overflow: hidden; }
 .announcement-track { display: inline-flex; white-space: nowrap; will-change: transform; animation: announcement-scroll 20s linear infinite; }
