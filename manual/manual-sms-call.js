@@ -1953,7 +1953,7 @@
     if (activeResults[id]) return;
     activeResults[id] = 1;
     var started = savePendingResult(id, channel, kind, total, at);
-    var limit = channel === 'call' ? 240000 : 90000;
+    var limit = channel === 'call' ? 900000 : 90000; // fix827: bulk calls go staggered, result can take minutes
     var finish = function (res) {
       delete activeResults[id];
       clearPendingResult(id);
@@ -1988,7 +1988,7 @@
     var cur = null;
     try { cur = JSON.parse(localStorage.getItem(RESULT_KEY) || 'null'); } catch (e) {}
     if (!cur || !cur.id) return;
-    if (!cur.at || Date.now() - cur.at > 10 * 60 * 1000) { clearPendingResult(cur.id); return; }
+    if (!cur.at || Date.now() - cur.at > 20 * 60 * 1000) { clearPendingResult(cur.id); return; }
     pollResult(cur.id, cur.channel === 'call' ? 'call' : 'sms',
       String(cur.kind || ''), Number(cur.total) || 0, cur.at);
   }
