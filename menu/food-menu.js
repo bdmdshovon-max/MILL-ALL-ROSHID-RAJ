@@ -241,7 +241,7 @@ function confirmRequest(idx) {
         return addItemTo(st, name, true);
     }, 'খাবার কনফার্ম হয়ে তালিকায় যোগ হয়েছে।', 'রিকোয়েস্টটা আর নেই। আবার চেক করুন।');
 }
-function delRequest(idx) { delReqIdx = idx; editItemIdx = -1; delItemIdx = -1; try { PS(); } catch (e) {} render(); }
+function delRequest(idx) { delReqIdx = idx; editItemIdx = -1; delItemIdx = -1; render(); }
 function confirmDelRequest(idx) {
     if (!isMain()) return;
     var req = (store.requests || [])[idx]; if (!req) return;
@@ -528,7 +528,7 @@ function saveEditItemMain(idx) {
         if (i2 !== -1) { editItemIdx = i2; render(); var e2 = document.getElementById('fm-edit-item'); if (e2) e2.value = name; }
     });
 }
-function delItemMain(idx) { delItemIdx = idx; editItemIdx = -1; try { PS(); } catch (e) {} render(); }
+function delItemMain(idx) { delItemIdx = idx; editItemIdx = -1; render(); }
 function confirmDelItemMain(idx) {
     if (!isMain()) return;
     var old = store.items[idx];
