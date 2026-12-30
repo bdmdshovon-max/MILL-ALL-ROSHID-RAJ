@@ -5493,7 +5493,7 @@ return { ...stats, monthCount: coveredMonths.size, totalBalance };
         window.__SCHED = { get state() { return state; }, bn: digitsToBn, toast: showToast, render: render, save: function(){ saveData({shared:true}); } };
         if (window.SCHEDULE || window.__scheduleLoading) return;
         window.__scheduleLoading = true;
-        const sc = document.createElement('script'); sc.src = 'schedule/schedule.js?v=812';
+        const sc = document.createElement('script'); sc.src = 'schedule/schedule.js?v=813';
         sc.onload = () => { window.__scheduleLoading = false; render(); };
         sc.onerror = () => { window.__scheduleLoading = false; showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -10472,7 +10472,6 @@ const PS=()=>{try{ntfInitAudio();ntfChime()}catch(e){}};
 function showToast(message, type = 'success') {
 const root = document.getElementById('toast-root');
 if (!root) return;
-PS();
 const colors = {
 success: 'bg-emerald-600 text-white border-emerald-500',
 error: 'bg-rose-600 text-white border-rose-500',
@@ -10510,9 +10509,9 @@ el.textContent = digitsToBn(String(left));
 }
 function openModal(innerHtml) {
 stopPopupAutoClose();
-PS();
 const root = document.getElementById('modal-root');
 if (!root) return;
+if (root.classList.contains('hidden') || !root.innerHTML.trim() || root.innerHTML.includes('side-menu-panel')) PS();
 
 if (document.body && document.body.dataset) {
 if (!('prevOverflow' in document.body.dataset)) {
@@ -13904,7 +13903,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=812';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=813';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
         sc.onerror = () => { window.__gcLoading = 0; showToast('আলাপ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -14005,7 +14004,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         allowedMonths:function(){const u=getCurrentUser();return(u&&state.panelMode==='admin'&&!isMainAdmin(u)&&isSubAdminActive(u)&&!isMasterAdmin(u))?getSubAdminMonths(u):null;},
         user:function(){const u=getCurrentUser();return u?{id:u.id,name:u.name,room:u.room}:null;},mealOff:fmMealOff,slotOff:fmSlotOff};
         if(window.__fmLoading){if(cb)(window.__fmCbs=window.__fmCbs||[]).push(cb);return;}
-        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=812';
+        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=813';
         sc.onload=()=>{window.__fmLoading=0;render();if(cb)cb();(window.__fmCbs||[]).forEach(f=>f());window.__fmCbs=[];};
         sc.onerror=()=>{window.__fmLoading=0;showToast('খাবার মেনু লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};
         document.head.appendChild(sc);}
