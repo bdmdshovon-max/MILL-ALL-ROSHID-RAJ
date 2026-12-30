@@ -13904,7 +13904,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=813';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=831';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
         sc.onerror = () => { window.__gcLoading = 0; showToast('আলাপ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -18326,7 +18326,7 @@ if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selected
 if (window.__dxL) return;
 window.__dxL = 1; window.__dxT = (window.__dxT || 0) + 1;
 window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); }, clearAll: () => { callLogs = []; }, state: () => state, mark: markDeletedIds };
-const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=809' + (window.__dxT > 1 ? '&r=' + window.__dxT : '');
+const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=831' + (window.__dxT > 1 ? '&r=' + window.__dxT : '');
 let dn = 0; const fl = () => { if (dn) return; dn = 1; window.__dxL = 0; sc.remove(); if (window.__dxT < 6) setTimeout(() => { loadDelExtra(); render(); }, 1500 * window.__dxT); else { showToast('ডিলিট পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); render(); } };
 const to = setTimeout(fl, 10000);
 sc.onload = () => { if (dn) return; dn = 1; clearTimeout(to); window.__dxL = 0; window.__dxT = 0; loadDelExtra(); render(); };
