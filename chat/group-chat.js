@@ -223,7 +223,7 @@ var showOnlineList = false, onlineListTimer = null, onlineListSig = null;
    wantBottom: শুধু চ্যাট খোলার সময় আর নিজের পাঠানো মেসেজ এলে নিচে নামবে। */
 var wantBottom = true;
 var scrolling = false, scrollIdleTimer = null, pendingPaint = false, progScroll = false;
-var shellMode = '', rendered = {}, headerSig = null, popupSig = null, popupKindSig = '', avatarVer = {}, pendingAction = null; /* fix676 */
+var shellMode = '', rendered = {}, headerSig = null, popupSig = null, popupKindSig = '', popupSoundSig = '', avatarVer = {}, pendingAction = null; /* fix676 */
 var pushed = false;
 /* fix645: স্ক্রল আটকানো ঠিক — ডেটা না বদলালে paint নয়, presence ৩০ সেকেন্ডে একবার,
    মেম্বার map ও seen তালিকা প্রতি paint-এ একবারই বানানো হয়। */
@@ -2509,7 +2509,6 @@ function setOnlineList(open) {
   if (open && B.accessOn && !B.accessOn()) return; /* অ্যাক্সেস OFF: আগের মতোই, তালিকা নয় */
   var wasOnlineList = showOnlineList;
   showOnlineList = !!open;
-  if (showOnlineList && !wasOnlineList) { try { PS(); } catch (e) {} }
   if (showOnlineList) {
     fetchPresence(true);
     if (!onlineListTimer) onlineListTimer = setInterval(function () {
@@ -2897,7 +2896,9 @@ function paint() {
   }
   var pHtml = delPopupHtml() + selectBarHtml() + confirmPopupHtml() + clearPopupHtml() + editPopupHtml() + reactBarHtml() + pollFormHtml() + photoViewerHtml();
   var pKind = (showDelPopup ? 'd' : '') + (selectMode && !showDelPopup && !showConfirmPopup ? 's' : '') + (showConfirmPopup ? 'c' : '') + (showClearPopup ? 'x' : '') + (editId ? 'e' : '') + (reactBarId ? 'r' : '') + (showPollForm ? 'p' : '') + (photoViewId ? 'v' : '');
-  if (pKind && pKind !== popupKindSig) { try { PS(); } catch (e) {} }
+  var sKind = (showDelPopup ? 'd' : '') + (showConfirmPopup ? 'c' : '') + (showClearPopup ? 'x' : '') + (editId ? 'e' : '') + (showPollForm ? 'p' : '') + (photoViewId ? 'v' : '');
+  if (sKind && sKind !== popupSoundSig) { try { PS(); } catch (e) {} }
+  popupSoundSig = sKind;
   popupKindSig = pKind;
   var editFocused = (editId && document.activeElement && document.activeElement.id === 'gc-edit-input') || (showPollForm && document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-gc-poll-input'));
   if (pHtml !== popupSig && (!editFocused || pollForcePaint)) { pollForcePaint = false; popupSig = pHtml; document.getElementById('gc-popups').innerHTML = pHtml; }
@@ -3059,7 +3060,7 @@ window.GROUPCHAT = {
   cancelEdit: function () { editId = null; paint(); }, setEditDraft: function (v) { editDraft = v; },
   askDelete: function () { if (Object.keys(selected).length) { showConfirmPopup = true; paint(); } },
   enterSelect: function () { showDelPopup = false; selectMode = true; paint(); },
-  toggleAdminMenu: function () { if (canClearAll(me())) { showAdminMenu = !showAdminMenu; if (showAdminMenu) { try { PS(); } catch (e) {} } paint(); } },
+  toggleAdminMenu: function () { if (canClearAll(me())) { showAdminMenu = !showAdminMenu; paint(); } },
   askClearAll: function () { if (canClearAll(me())) { showAdminMenu = false; showClearPopup = true; paint(); } },
   closeClear: function () { showClearPopup = false; paint(); }, doClearAll: doClearAll,
   closeDel: function () { longPressed = false; showDelPopup = false; showConfirmPopup = false; if (!selectMode) selected = {}; paint(); },
