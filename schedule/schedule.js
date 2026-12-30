@@ -213,7 +213,6 @@
   function closeSheet() { if (sheet) { sheet.remove(); sheet = null; } }
   function openSheet(inner) {
     closeSheet();
-    try { PS(); } catch (e) {}
     sheet = document.createElement('div');
     sheet.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center';
     sheet.innerHTML = '<div style="background:#fff;width:100%;max-width:412px;border-radius:24px 24px 0 0;padding:10px 18px 20px;box-sizing:border-box">'
