@@ -1,10 +1,10 @@
-/* বাজার তালিকা (fix824: নমুনা ১১৩ — সেভ করা দর অ্যাশ (দর লেখার মতোই), বদলালে গাঢ়; সার্চে নং/সিরিয়াল দিয়েও খোঁজা যাবে। fix823: নমুনা ১১২ — মেইন অ্যাডমিনের বাজার এডিট পেজ (নাম/একক KG-GM/দর এডিট, সেভ করা আছে বক্স+এডিট বাটন, এডিটে সেভ+সিলেক্ট ডিলিট); সাব-অ্যাডমিনের তালিকায় দর অ্যাশ, বদলালে গাঢ় ও সেভে মেইন পেজেও বদলায়; একক মেইনের সেভ করা অনুযায়ী আসে, দিনের বদল মেইনেরটা বদলায় না। fix821: মোট প্রদান ক্যালকুলেশনে নেই — অবশিষ্ট/বাড়তি শুধু মোট বাজেট − মোট খরচ; প্রদান শুধু PDF-এ দেখানোর জন্য সেভ থাকে। fix820: ২য় পেজে লেবেল ও ছোট লেখার ফাঁক কম; বাড়তি হলে লেখা+বক্স লাল, অবশিষ্ট হলে সবুজ, খরচ না লিখলে অ্যাশ। fix819: নমুনা ১০৩ — তালিকার পরে সর্বমোট+পরের ধাপ, ২য় পেজে বাজেট/আনুমানিক/প্রদান/খরচ/অবশিষ্ট/মিল সংখ্যা/ছোট খাবার মেনু/কনফার্ম; হিসাব সেভ আগের মতোই। fix635: হিসাব শিট প্রিভিউও একই জুমে; fix634: PDF প্রিভিউ ফুল-পেজ ফিট, হালকা বর্ডার+ফাঁকে দুই পেজ আলাদা, শুধু পেজে পিঞ্চ/ডাবল-ট্যাপ জুম — অ্যাপ+লিংক, মিলশিট+বাজার; প্রিন্ট/PDF অপরিবর্তিত। fix630: PDF হাব থেকে এলে ← ফিরুন, প্রিন্ট/সেভ আলাদা বাটন; fix629: নমুনা ৯ — মাছ/মাংস থেকে ২টা ও অন্যান্য থেকে ১টা কম (মোট ১১০), সর্বমোট মূল্য টেবিলের নিচে লাগানো, মোট বাজেট/প্রদান/খরচ/অবশিষ্ট পাশাপাশি দুইটা দুইটা বড় বক্স, মিল সংখ্যার পাশে দৈনিক খাবার মেনু (শুধু কনফার্ম করা মেনু); fix612 — lazy-loaded module; bridge: window.__BL */
+/* বাজার তালিকা (fix825: সেভ/আগে থেকে বসানো দর সবসময় অ্যাশ (দর লেখার মতোই), নিজে বদলালে গাঢ়, সেভ করলে আবার অ্যাশ; তালিকায় ঢোকার সময় ক্লাউড থেকে নতুন দর আনা হয়। fix824: নমুনা ১১৩ — সেভ করা দর অ্যাশ (দর লেখার মতোই), বদলালে গাঢ়; সার্চে নং/সিরিয়াল দিয়েও খোঁজা যাবে। fix823: নমুনা ১১২ — মেইন অ্যাডমিনের বাজার এডিট পেজ (নাম/একক KG-GM/দর এডিট, সেভ করা আছে বক্স+এডিট বাটন, এডিটে সেভ+সিলেক্ট ডিলিট); সাব-অ্যাডমিনের তালিকায় দর অ্যাশ, বদলালে গাঢ় ও সেভে মেইন পেজেও বদলায়; একক মেইনের সেভ করা অনুযায়ী আসে, দিনের বদল মেইনেরটা বদলায় না। fix821: মোট প্রদান ক্যালকুলেশনে নেই — অবশিষ্ট/বাড়তি শুধু মোট বাজেট − মোট খরচ; প্রদান শুধু PDF-এ দেখানোর জন্য সেভ থাকে। fix820: ২য় পেজে লেবেল ও ছোট লেখার ফাঁক কম; বাড়তি হলে লেখা+বক্স লাল, অবশিষ্ট হলে সবুজ, খরচ না লিখলে অ্যাশ। fix819: নমুনা ১০৩ — তালিকার পরে সর্বমোট+পরের ধাপ, ২য় পেজে বাজেট/আনুমানিক/প্রদান/খরচ/অবশিষ্ট/মিল সংখ্যা/ছোট খাবার মেনু/কনফার্ম; হিসাব সেভ আগের মতোই। fix635: হিসাব শিট প্রিভিউও একই জুমে; fix634: PDF প্রিভিউ ফুল-পেজ ফিট, হালকা বর্ডার+ফাঁকে দুই পেজ আলাদা, শুধু পেজে পিঞ্চ/ডাবল-ট্যাপ জুম — অ্যাপ+লিংক, মিলশিট+বাজার; প্রিন্ট/PDF অপরিবর্তিত। fix630: PDF হাব থেকে এলে ← ফিরুন, প্রিন্ট/সেভ আলাদা বাটন; fix629: নমুনা ৯ — মাছ/মাংস থেকে ২টা ও অন্যান্য থেকে ১টা কম (মোট ১১০), সর্বমোট মূল্য টেবিলের নিচে লাগানো, মোট বাজেট/প্রদান/খরচ/অবশিষ্ট পাশাপাশি দুইটা দুইটা বড় বক্স, মিল সংখ্যার পাশে দৈনিক খাবার মেনু (শুধু কনফার্ম করা মেনু); fix612 — lazy-loaded module; bridge: window.__BL */
 (function(){
 'use strict';
 var B=window.__BL||{};
 var ITEMS=["চাল (দুপুর)", "চাল (রাত)", "চাল (সকাল)", "চাল (তামরি)", "চাল (আতব)", "তেল", "সরিষা তেল", "জিরা", "গরম মসলা", "হলুদ গুঁড়া", "মরিচ গুঁড়া", "লবণ", "শুকনা মরিচ", "ডাল (মসুর)", "ডাল (মুগ)", "(মসুর + মুগ) ডাল", "বুটের ডাল", "ছোলা", "মাংসের মসলা", "পাঁচ ফোড়ন", "ধুনিয়া গুঁড়া", "জিরা গুঁড়া", "তেজপাতা", "হুইল / সাবান", "রোস্ট মসলা", "বিরিয়ানির মসলা", "কুমড়ো বড়ি", "", "", "", "", "", "", "", "আলু", "দেশি আলু", "ছোট আলু", "পেঁয়াজ", "আদা", "রসুন", "কাঁচা মরিচ", "বেগুন", "পটল", "ঢেঁড়স", "করলা", "কাঁকরোল", "মিষ্টি কুমড়া", "চাল কুমড়া", "লাউ", "ওল", "পেঁপে", "শাক (লাল)", "শাক (সবুজ)", "শাক (কলমি)", "শাক (পুঁই)", "শাক (পালং)", "মূলা (শাক)", "বরবটি", "সিম", "ডুমুর", "কাঁচা কলা", "কচু", "কচু (শাক)", "কচু (লতি)", "মূলা", "সাজনা", "সজনে ডাঁটা", "ডাঁটা", "কপি (ফুল)", "কপি (বাঁধা)", "ব্রকলি", "ধুন্দুল", "ঝিঙা", "চিচিঙ্গা", "ধনিয়া পাতা", "কলার (মোচা)", "কলার (থোর)", "কাঁচা কাঁঠাল", "মটরশুঁটি", "পেঁয়াজের পাতা", "পুঁই শাকের ফুল", "শসা / ফিরা", "গাজর", "টমেটো", "লেবু", "", "", "", "", "", "", "", "", "মাংস - (মুরগি)", "মাংস - (হাঁস)", "মাংস - (খাসি)", "মাংস - (গরু)", "মাছ - (বড়)", "মাছ - (ছোট)", "ডিম - (সাদা)", "ডিম - (লাল)", "", "", "", "কুলি", "", "", "", "", ""];
 var SEC={1:'মুদি বাজার',35:'কাঁচা বাজার',94:'মাছ / মাংস / ডিম বাজার',105:'অন্যান্য'};
-var store=null,loading=false,loaded=false,draft=null,searchQ='',view='list',pdfReturn='list',scrollTotals=false,step=1,stepDate='';
+var store=null,loading=false,loaded=false,storeAt=0,draft=null,searchQ='',view='list',pdfReturn='list',scrollTotals=false,step=1,stepDate='';
 var catEdit=false,catDraft=null,catSel={},catDelArm=false; /* fix823 বাজার এডিট */
 function setStep(n,date){step=n===2?2:1;stepDate=date||stepDate||'';try{sessionStorage.setItem('bazarListStep',JSON.stringify({s:step,d:stepDate}))}catch(e){}}
 function getStep(date){if(stepDate===date)return step;try{var v=JSON.parse(sessionStorage.getItem('bazarListStep')||'null');if(v&&v.d===date){step=v.s===2?2:1;stepDate=date;return step}}catch(e){}step=1;stepDate=date;return step}
@@ -47,16 +47,19 @@ function migrateStore(st){
  var prices={};Object.keys(st.prices||{}).forEach(function(k){prices[mapOld(k)]=st.prices[k]});
  st.prices=prices;st.v2=1;return migrateStore(st);
 }
-function ensureStore(cb){
- if(loaded){cb&&cb();return}
+function ensureStore(cb,force){
+ if(loaded&&!force){cb&&cb();return}
+ if(force===true&&loaded&&Date.now()-storeAt<3000){cb&&cb();return}
  if(!store)store=catFix(migrateStore(cacheRead())||{lists:{},prices:{},v2:1,v3:1});
  if(loading)return; loading=true;
- var done=function(){loading=false;loaded=true;if(draft&&!draft.dirty)draft=null;cacheWrite();if(B.render)B.render();cb&&cb()};
- if(!B.cloudRef){setTimeout(function(){if(B.cloudRef){loading=false;ensureStore(cb)}else done()},2500);return}
+ var done=function(){loading=false;loaded=true;storeAt=Date.now();if(draft&&!draft.dirty)draft=null;if(catDraft&&!catEdit)catDraft=null;cacheWrite();if(B.render)B.render();cb&&cb()};
+ if(!B.cloudRef){setTimeout(function(){if(B.cloudRef){loading=false;ensureStore(cb,force)}else done()},2500);return}
  try{B.cloudRef('bazarlist').get().then(function(snap){
    var raw=snap&&snap.exists?snap.data():null;
    var parsed=raw&&typeof raw.data==='string'?JSON.parse(raw.data):null;
-   if(parsed&&parsed.lists){store=catFix(migrateStore(parsed))}
+   if(parsed&&parsed.lists){var prev=store,prevAt=storeAt;store=catFix(migrateStore(parsed));
+     if(prev&&prev.lists&&prevAt)Object.keys(prev.lists).forEach(function(d){var lr=prev.lists[d],cr=store.lists[d];
+       if(lr&&num(lr.updatedAt)>prevAt&&(!cr||num(lr.updatedAt)>num(cr.updatedAt)))store.lists[d]=lr});}
    done();
  }).catch(done)}catch(e){done()}
 }
@@ -64,6 +67,7 @@ function catFix(st){if(!st.names)st.names={};if(!st.units)st.units={};if(!st.cat
 function catName(i){if(store&&store.catDel&&store.catDel[i])return '';return (store&&store.names&&store.names[i])||ITEMS[i-1]||''}
 function catUnit(i){return store&&store.units&&store.units[i]==='GM'?'GM':'KG'}
 function rowName(i,r){return r.name||catName(i)||(((r.qty!==''&&r.qty!=null)||(r.ps!==''&&r.ps!=null)||r.hl||r.ov)?ITEMS[i-1]||'':'')}
+function rateAsh(r,i){return !!r&&r.rate!==''&&r.rate!=null&&((r.rate0!==''&&r.rate0!=null&&num(r.rate0)===num(r.rate))||(store&&store.prices&&store.prices[i]!=null&&num(store.prices[i])===num(r.rate)))}
 function rowTotal(r){
  if(!r)return 0;
  if(r.total!==''&&r.total!=null&&r.ov)return num(r.total);
@@ -78,8 +82,8 @@ function newDraft(date){
  var rows={};
  for(var i=1;i<=110;i++){
    var s=saved&&saved.rows?saved.rows[i]:null;
-   rows[i]=s?{name:s.name||'',qty:s.qty==null?'':s.qty,unit:((s.qty!==''&&s.qty!=null)||(s.ps!==''&&s.ps!=null)||s.hl||s.ov||s.name)?s.unit||catUnit(i):catUnit(i),ps:s.ps==null?'':s.ps,rate:s.rate==null?'':s.rate,total:s.total==null?'':s.total,ov:!!s.ov,hl:!!s.hl}
-     :{name:'',qty:'',unit:catUnit(i),ps:'',rate:(store&&store.prices&&store.prices[i]!=null?store.prices[i]:''),total:'',ov:false,hl:false};
+   rows[i]=s?{name:s.name||'',qty:s.qty==null?'':s.qty,unit:((s.qty!==''&&s.qty!=null)||(s.ps!==''&&s.ps!=null)||s.hl||s.ov||s.name)?s.unit||catUnit(i):catUnit(i),ps:s.ps==null?'':s.ps,rate:s.rate==null?'':s.rate,rate0:s.rate==null?'':s.rate,total:s.total==null?'':s.total,ov:!!s.ov,hl:!!s.hl}
+     :{name:'',qty:'',unit:catUnit(i),ps:'',rate:(store&&store.prices&&store.prices[i]!=null?store.prices[i]:''),rate0:(store&&store.prices&&store.prices[i]!=null?store.prices[i]:''),total:'',ov:false,hl:false};
  }
  var sw=saved&&saved.who?saved.who:'',bw=B.who?B.who(date):'';if(sw&&bw&&bw.indexOf(sw+' (')===0)sw=bw;
  var ci=B.cardInfo?B.cardInfo(date):null;
@@ -105,7 +109,7 @@ function save(){
  persistLocal();
  var rec=serialize(),date=draft.date;
  var prices={};Object.keys(draft.rows).forEach(function(k){if(draft.rows[k].rate!=='')prices[k]=draft.rows[k].rate});
- var ok=function(){draft.dirty=false;if(B.onSave)B.onSave(rec);if(B.toast)B.toast('বাজার তালিকা সেভ হয়েছে।','success');if(B.render)B.render()};
+ var ok=function(){Object.keys(draft.rows).forEach(function(k){draft.rows[k].rate0=draft.rows[k].rate});draft.dirty=false;if(B.onSave)B.onSave(rec);if(B.toast)B.toast('বাজার তালিকা সেভ হয়েছে।','success');if(B.render)B.render()};
  var fail=function(){if(B.toast)B.toast('ইন্টারনেটে সেভ করা গেল না — এই ফোনে সেভ আছে, আবার সেভ করুন।','error')};
  if(!B.cloudRef||!B.cloudDb){fail();return}
  try{
@@ -117,7 +121,7 @@ function save(){
      if(!parsed.lists)parsed.lists={}; catFix(parsed);
      parsed.lists[date]=rec;
      Object.keys(prices).forEach(function(k){parsed.prices[k]=prices[k]});
-     store=parsed;cacheWrite();
+     store=parsed;loaded=true;storeAt=Date.now();cacheWrite();
      tx.set(ref,{data:JSON.stringify(parsed),updatedAt:Date.now()});
    });
   }).then(ok).catch(fail);
@@ -125,7 +129,7 @@ function save(){
 }
 
 var CSS='.bl-in{height:32px;border:1px solid #CBD5E1;border-radius:10px;padding:0 4px;font-size:13px;font-weight:700;text-align:center;width:100%;box-sizing:border-box;background:#fff;color:#0F172A;outline:none}'
-+'.bl-in:focus{border-color:#059669}input[id^="bl-rate-"]::placeholder{color:#94A3B8;opacity:1}.bl-row{display:grid;grid-template-columns:30px 1fr 74px 52px 52px 56px;gap:5px;align-items:center;padding:5px 6px;border-bottom:1px solid #E2E8F0}'
++'.bl-in:focus{border-color:#059669}input[id^="bl-rate-"]::placeholder{color:#94A3B8;opacity:1}.bl-rate-ash{color:#94A3B8!important;font-weight:600!important}.bl-row{display:grid;grid-template-columns:30px 1fr 74px 52px 52px 56px;gap:5px;align-items:center;padding:5px 6px;border-bottom:1px solid #E2E8F0}'
 +'.bl-row.hl{background:#D1D5DB}.bl-no{background:#E2E8F0;border-radius:8px;text-align:center;font-size:12px;font-weight:800;color:#475569;padding:5px 0}'
 +'.bl-name{font-size:13.5px;font-weight:700;color:#0F172A;cursor:pointer;line-height:1.25}.bl-tot{background:#E6F2ED;border-radius:10px;height:32px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#065F46}'
 +'.bl-unit{font-size:9px;font-weight:800;color:#fff;border:none;border-radius:6px;padding:2px 4px;cursor:pointer}'
@@ -336,7 +340,7 @@ function savedInfo(date){
  return {has:has,done:done,who:who||'',total:Math.round(total)};
 }
 function renderDateList(){
- injectCss();ensureStore();
+ injectCss();if(view!=='datelist'){view='datelist';ensureStore(null,true)}else ensureStore();
  var now=today().split('-').map(Number);
  var y=(B.state&&B.state.selectedYear)||now[0];
  var m=(B.state&&B.state.selectedMonth!=null)?B.state.selectedMonth:now[1]-1;
@@ -451,7 +455,7 @@ function renderPage(){
   h+='<span style="display:flex;align-items:center;gap:2px"><input class="bl-in" inputmode="decimal" placeholder="—" value="'+esc(r.qty)+'" oninput="BAZARLIST.row('+i+',\'qty\',this.value)">'
     +'<button type="button" class="bl-unit" id="bl-unit-'+i+'" style="background:'+(r.unit==='GM'?'#EA580C':'#065F46')+'" onclick="BAZARLIST.unit('+i+')">'+r.unit+'▾</button></span>'
     +'<input class="bl-in" inputmode="decimal" placeholder="পিস" value="'+esc(r.ps)+'" oninput="BAZARLIST.row('+i+',\'ps\',this.value)">'
-    +'<input class="bl-in" id="bl-rate-'+i+'" inputmode="decimal" placeholder="দর" value="'+esc(r.rate)+'" style="color:'+(r.rate!==''&&store&&store.prices&&store.prices[i]!=null&&num(store.prices[i])===num(r.rate)?'#94A3B8;font-weight:600':'#0F172A')+'" oninput="BAZARLIST.row('+i+',\'rate\',this.value)">'
+    +'<input class="bl-in'+(rateAsh(r,i)?' bl-rate-ash':'')+'" id="bl-rate-'+i+'" inputmode="decimal" placeholder="দর" value="'+esc(r.rate)+'" style="color:'+(rateAsh(r,i)?'#94A3B8;font-weight:600':'#0F172A;font-weight:700')+'" oninput="BAZARLIST.row('+i+',\'rate\',this.value)">'
     +'<input class="bl-in" id="bl-tot-'+i+'" inputmode="decimal" placeholder="—" style="background:#E6F2ED;color:#065F46" value="'+(rowTotal(r)?fmt(rowTotal(r)):'')+'" onchange="BAZARLIST.rowTotalEdit('+i+',this.value)">';
   h+='</div>';
  }
@@ -856,7 +860,7 @@ function catDraftInit(){
  catSel={};catDelArm=false;
 }
 function renderEditPage(){
- injectCss();ensureStore();
+ injectCss();ensureStore(null,true);
  if(!catDraft)catDraftInit();
  var h='<div style="display:flex;flex-direction:column;gap:12px">';
  h+='<input value="" placeholder="জিনিসের নাম দিয়ে খুঁজুন" oninput="BAZARLIST.catSearch(this.value)" style="width:100%;height:40px;border:1px solid #CBD5E1;border-radius:99px;padding:0 16px;font-size:13px;box-sizing:border-box;background:#fff;outline:none">';
@@ -919,7 +923,7 @@ function catSave(){
      var parsed=raw&&typeof raw.data==='string'?catFix(migrateStore(JSON.parse(raw.data))):{lists:{},prices:{},v2:1,v3:1};
      if(!parsed.lists)parsed.lists={};catFix(parsed);
      parsed.names=names;parsed.units=units;parsed.prices=prices;parsed.catDel=catDel;
-     store=parsed;cacheWrite();
+     store=parsed;loaded=true;storeAt=Date.now();cacheWrite();
      tx.set(ref,{data:JSON.stringify(parsed),updatedAt:Date.now()});
    });
   }).then(ok).catch(fail);
@@ -944,7 +948,7 @@ window.BAZARLIST={
      el.style.display=(!q||(el.getAttribute('data-cat-name')||'').indexOf(q)>-1||(/^\d+$/.test(qn)&&+el.getAttribute('data-cat-row')===parseInt(qn,10)))?'':'none'});
    document.querySelectorAll('[data-cat-sec]').forEach(function(el){el.style.display=q?'none':''})},
  memberBack:function(){if(B.memberBack)B.memberBack()},
- openDate:function(v,totals){if(!v)return;if(B.canDate&&!B.canDate(v)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');return}if(draft&&draft.dirty)persistLocal();draft=null;searchQ='';view='edit';scrollTotals=false;setStep(totals?2:1,v);if(B.state){B.state.bazarListDate=v;B.state.mealPdfDate=v;B.state.bazarListOpen=true;B.state.bazarScrollTotals=false}if(B.ensureMonth)B.ensureMonth(v);if(B.render)B.render();window.scrollTo(0,0)},
+ openDate:function(v,totals){if(!v)return;if(B.canDate&&!B.canDate(v)){if(B.toast)B.toast('এই মাসে আপনার অ্যাক্সেস নেই','error');return}if(draft&&draft.dirty)persistLocal();ensureStore(null,2);draft=null;searchQ='';view='edit';scrollTotals=false;setStep(totals?2:1,v);if(B.state){B.state.bazarListDate=v;B.state.mealPdfDate=v;B.state.bazarListOpen=true;B.state.bazarScrollTotals=false}if(B.ensureMonth)B.ensureMonth(v);if(B.render)B.render();window.scrollTo(0,0)},
  nextStep:function(){if(draft)setStep(2,draft.date);if(B.render)B.render();window.scrollTo(0,0)},
  backStep:function(){if(draft)setStep(1,draft.date);if(B.render)B.render();window.scrollTo(0,0)},
  backList:function(){if(draft&&draft.dirty)persistLocal();setStep(1,draft?draft.date:stepDate);view='list';if(B.editorBack&&B.editorBack())return;if(B.state)B.state.bazarListOpen=false;if(B.render)B.render()},
@@ -954,7 +958,7 @@ window.BAZARLIST={
    view='edit';if(B.state){B.state.bazarListDate=v;B.state.mealPdfDate=v;B.state.bazarListOpen=true}if(B.ensureMonth)B.ensureMonth(v);if(B.render)B.render()},
  field:function(k,v){draft[k]=v;if(k==='budget')draft.budgetAuto=false;draft.dirty=true;updateTotalsDom()},
  row:function(i,k,v){var r=draft.rows[i];r[k]=v;draft.dirty=true;
-   if(k==='rate'){var re=document.getElementById('bl-rate-'+i);if(re){var ash=v!==''&&store&&store.prices&&store.prices[i]!=null&&num(store.prices[i])===num(v);re.style.color=ash?'#94A3B8':'#0F172A';re.style.fontWeight=ash?'600':'700'}}
+   if(k==='rate'){var re=document.getElementById('bl-rate-'+i);if(re){var ash=rateAsh(r,i);re.classList.toggle('bl-rate-ash',ash);re.style.color=ash?'#94A3B8':'#0F172A';re.style.fontWeight=ash?'600':'700'}}
    if(k==='qty'||k==='ps'||k==='rate'){r.ov=false;r.total='';
      var t=document.getElementById('bl-tot-'+i);if(t)t.value=rowTotal(r)?fmt(rowTotal(r)):'';}
    updateTotalsDom()},
