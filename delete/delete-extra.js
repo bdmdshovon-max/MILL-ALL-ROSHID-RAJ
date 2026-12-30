@@ -1,4 +1,6 @@
-/* fix806: "একটি হিসাব ডিলিট"-এ মোটের বাকি ৬টা অপশনও অ্যাড —
+/* fix809: ফিক্সড মিল একাধিক তারিখের তালিকা — গোনা ও মাসের
+ * ডিলিটে ওই মাসের সব ফিক্সড তারিখই ধরা/মোছা হবে।
+ * fix806: "একটি হিসাব ডিলিট"-এ মোটের বাকি ৬টা অপশনও অ্যাড —
  * মোট মাস, মোট রেকর্ড, জমা-খরচ, মোট জমা, কাটা/খরচ, মাইনাস।
  * মোট মাস/মোট রেকর্ডে ওই মাসের সব হিস্ট্রি মুছবে (মাসের হিস্ট্রি
  * ডিলিটের মতোই); জমা-খরচে সব লেনদেন, মোট জমায় শুধু জমার
@@ -55,6 +57,29 @@ function putJson(url, v) { return fetch(url, { method: 'PUT', headers: { 'Conten
 function parseData(raw) { try { return raw && typeof raw.data === 'string' ? JSON.parse(raw.data) : (raw && typeof raw === 'object' ? raw : null); } catch (e) { return null; } }
 function chatUrl(id) { return B.rtdb + '/chat/' + encodeURIComponent(id) + '.json'; }
 function sharedState() { return B.state ? B.state() : null; }
+function fixedListOf(st) {
+    var f = st && st.fixedMeal;
+    if (!f) return [];
+    var raw = Array.isArray(f.list) && f.list.length ? f.list : [f], seen = {}, out = [];
+    raw.forEach(function (x) {
+        if (x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) && Array.isArray(x.slots) && x.slots.length && !seen[x.date]) {
+            seen[x.date] = 1; out.push({ date: x.date, slots: x.slots.slice() });
+        }
+    });
+    return out.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+}
+function fixedDel(st, y, m) {
+    var list = fixedListOf(st);
+    if (!list.length) return;
+    if (y == null) { st.fixedMeal = null; st.fixedMealDraft = null; return; }
+    var key = mk(y, m);
+    list = list.filter(function (x) { return x.date.indexOf(key) !== 0; });
+    if (!list.length) { st.fixedMeal = null; st.fixedMealDraft = null; return; }
+    var today = new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10);
+    var primary = list.filter(function (x) { return x.date >= today; })[0] || list[list.length - 1];
+    st.fixedMeal = { date: primary.date, slots: primary.slots.slice(), list: list, updatedAt: Date.now() };
+    st.fixedMealDraft = null;
+}
 function sharedParts(y, m) {
     var st = sharedState(), key = y == null ? '' : mk(y, m);
     var p = { owner: 0, dismissed: 0, meeting: 0, fixed: 0, announcement: 0, urgent: 0 };
@@ -62,7 +87,7 @@ function sharedParts(y, m) {
     p.owner = (st.ownerMessages || []).filter(function (x) { return x && inMk(x.sentAt, y, m); }).length;
     p.dismissed = (st.dismissedNotifications || []).filter(function (x) { return y == null || String(x || '').indexOf(key) !== -1; }).length;
     if (st.meeting && (y == null || String(st.meeting.date || '').indexOf(key) === 0)) p.meeting = 1;
-    if (st.fixedMeal && (y == null || String(st.fixedMeal.date || '').indexOf(key) === 0)) p.fixed = 1;
+    p.fixed = fixedListOf(st).filter(function (x) { return y == null || x.date.indexOf(key) === 0; }).length;
     if (String(st.announcement || '').trim()) p.announcement = 1;
     if (String(st.urgentAnnouncement || '').trim()) p.urgent = 1;
     return p;
@@ -75,7 +100,7 @@ function sharedMonths() {
     var st = sharedState(), set = {}; if (!st) return [];
     (st.ownerMessages || []).forEach(function (x) { if (x && x.sentAt) set[tsMk(x.sentAt)] = 1; });
     if (st.meeting && st.meeting.date) set[String(st.meeting.date).slice(0, 7)] = 1;
-    if (st.fixedMeal && st.fixedMeal.date) set[String(st.fixedMeal.date).slice(0, 7)] = 1;
+    fixedListOf(st).forEach(function (x) { set[x.date.slice(0, 7)] = 1; });
     return Object.keys(set);
 }
 function sharedDel(y, m) {
@@ -84,7 +109,7 @@ function sharedDel(y, m) {
     st.ownerMessages = (st.ownerMessages || []).filter(function (x) { return !(x && inMk(x.sentAt, y, m)); });
     st.dismissedNotifications = (st.dismissedNotifications || []).filter(function (x) { return !(y == null || String(x || '').indexOf(key) !== -1); });
     if (st.meeting && (y == null || String(st.meeting.date || '').indexOf(key) === 0)) { st.meeting = null; st.meetingDraft = null; }
-    if (st.fixedMeal && (y == null || String(st.fixedMeal.date || '').indexOf(key) === 0)) { st.fixedMeal = null; st.fixedMealDraft = null; }
+    fixedDel(st, y, m);
     st.announcement = ''; st.announcementDraft = ''; st.urgentAnnouncement = ''; st.urgentAnnouncementDraft = '';
 }
 function reqCount(d, y, m) { return ((d && d.requests) || []).filter(function (r) { return r && inMk(r.at, y, m); }).length; }
@@ -437,7 +462,7 @@ function preCat(kind, y, m) {
     if (kind === 'owner') st.ownerMessages = (st.ownerMessages || []).filter(function (x) { return !(x && inMk(x.sentAt, y, m)); });
     else if (kind === 'dismissed') st.dismissedNotifications = (st.dismissedNotifications || []).filter(function (x) { return String(x || '').indexOf(key) === -1; });
     else if (kind === 'meeting') { if (st.meeting && String(st.meeting.date || '').indexOf(key) === 0) { st.meeting = null; st.meetingDraft = null; } }
-    else if (kind === 'fixed') { if (st.fixedMeal && String(st.fixedMeal.date || '').indexOf(key) === 0) { st.fixedMeal = null; st.fixedMealDraft = null; } }
+    else if (kind === 'fixed') fixedDel(st, y, m);
     else if (kind === 'announcement') { st.announcement = ''; st.announcementDraft = ''; }
     else if (kind === 'urgent') { st.urgentAnnouncement = ''; st.urgentAnnouncementDraft = ''; }
     else return false;
