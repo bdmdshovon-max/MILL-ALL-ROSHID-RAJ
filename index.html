@@ -5477,8 +5477,7 @@ width: 2rem;
         try { localStorage.setItem('accessPasswordTab', accessPasswordTab); } catch (e) {}
         render();
     }
-    /* fix755: Schedule ট্যাবের পেজ আলাদা lazy মডিউলে (schedule/schedule.js),
-     * মূল ফাইলের জায়গা বাঁচাতে; সেভ state.smsSchedule-এ shared হিসেবে যায়। */
+    /*fix755*/
     function loadScheduleModule() {
         window.__SCHED = { get state() { return state; }, bn: digitsToBn, toast: showToast, render: render, save: function(){ saveData({shared:true}); } };
         if (window.SCHEDULE || window.__scheduleLoading) return;
@@ -11934,22 +11933,27 @@ width: 2rem;
     }
 
     function getMonthDeleteCategoryMeta() {
+        const nb = 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।';
         return [
             { key: 'meal', label: 'মিল', balanceNote: 'ওই মাসের মিল ও গেস্ট চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হবে।' },
-            { key: 'bazar', label: 'বাজারের ডেট', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
-            { key: 'dailybazar', label: 'দৈনিক বাজার হিসাব', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
+            { key: 'bazar', label: 'বাজারের ডেট', balanceNote: nb },
+            { key: 'dailybazar', label: 'দৈনিক বাজার হিসাব', balanceNote: nb },
             { key: 'deposit', label: 'টাকা জমা', balanceNote: 'ওই মাসের জমা সবার ব্যালেন্স থেকে বাদ যাবে (ব্যালেন্স কমবে)। ওই মাসের পরিশোধের রেকর্ডও মুছে যাবে। ওই মাসের মিল/বিলের খরচ থেকে যাবে।' },
             { key: 'bill', label: 'অন্যান্য বিল', balanceNote: 'ওই মাসের বিলের চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হবে।' },
             { key: 'fine', label: 'জরিমানা', balanceNote: 'ওই মাসের জরিমানার চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হবে।' },
-            { key: 'gas', label: 'গ্যাস ক্রয়', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
-            { key: 'expense', label: 'অন্যান্য খরচ', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
-            { key: 'sms', label: 'SMS হিস্ট্রি', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
+            { key: 'gas', label: 'গ্যাস ক্রয়', balanceNote: nb },
+            { key: 'expense', label: 'অন্যান্য খরচ', balanceNote: nb },
+            { key: 'sms', label: 'SMS হিস্ট্রি', balanceNote: nb },
+            { key: 'call', label: 'কল হিস্ট্রি', balanceNote: nb },
+            { key: 'bazarlist', label: 'বাজার তালিকা', balanceNote: nb + ' দামের তালিকা থেকে যাবে।' },
+            { key: 'foodmenu', label: 'খাবার মেনু', balanceNote: nb + ' খাবারের নামের তালিকা থেকে যাবে।' },
             { key: 'history', label: 'হিস্ট্রি', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না — লেনদেনের ডেটা থেকে যাবে, শুধু ওই মাসের জমা ও খরচের বিস্তারিত (হিস্টোরি) সবার কাছে আর দেখা যাবে না।' },
         ];
     }
     function getMonthCategoryCounts(year, month) {
         const inMonth = (it) => it && it.year === year && it.month === month;
         const slice = monthArraysOrEmpty(year, month);
+        const dxc = k => (window.__DXC || {})[k + monthKey(year, month)] || 0;
         const txs = slice.transactions.filter(inMonth);
         return {
             meal: slice.meals.filter(inMonth).length,
@@ -11965,7 +11969,8 @@ width: 2rem;
             fine: slice.fines.filter(inMonth).length,
             gas: slice.gasPurchases.filter(inMonth).length,
             expense: slice.otherExpenses.filter(inMonth).length,
-            sms: (slice.smsLogs||[]).filter(inMonth).length,
+            sms: Math.max((slice.smsLogs||[]).filter(inMonth).length, dxc('sms')),
+            call: dxc('call'), bazarlist: dxc('bazarlist'), foodmenu: dxc('foodmenu'),
             history: isLedgerHiddenAll(year, month) ? 0 : groupLedgerTxs(slice.transactions.filter(inMonth)).length,
         };
     }
@@ -12056,6 +12061,7 @@ width: 2rem;
         const docId = monthKey(year, month);
         const beforeCounts = getMonthCategoryCounts(year, month);
         const snap = snapshotDeleteHistoryState();
+        let dxDel = null;
         deleteHistoryRunning = true;
         try {
 
@@ -12130,9 +12136,14 @@ width: 2rem;
         } else if (catKey === 'expense') {
             state.otherExpenses = state.otherExpenses.filter(o => !inMonth(o));
             if (isCurrentMonth) state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
-        } else if (catKey === 'sms') {
+        } else if (['sms','call','bazarlist','foodmenu'].includes(catKey)) {
+            if (!window.DELEXTRA) throw new Error('delete-extra not loaded');
+            dxDel = catKey;
+            if (window.__DXC) window.__DXC[catKey + docId] = 0;
+            if (catKey === 'sms') {
             markDeletedIds((state.smsLogs||[]).filter(inMonth).map(l=>l.id),year,month);
             state.smsLogs = (state.smsLogs||[]).filter(l => !inMonth(l));
+            }
         } else if (catKey === 'history') {
 
             setLedgerHiddenAll(year, month, true);
@@ -12163,6 +12174,7 @@ width: 2rem;
             });
             await writeDeleteMonthDoc(year, month, payloadJson);
             await writeDeleteSharedDoc(JSON.stringify(buildSharedPayload()));
+            if (dxDel) await window.DELEXTRA.del(dxDel, year, month);
             showToast(`${MONTHS_BN[month]} ${year} মাসের ${meta.label} ডিলিট হয়েছে। ${meta.balanceNote}`, 'info');
             render();
         } catch (e) {
@@ -13852,7 +13864,7 @@ width: 2rem;
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=643c';
+        sc.src = 'bazar/bazar-list.js?v=791';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -13892,7 +13904,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         allowedMonths:function(){const u=getCurrentUser();return(u&&state.panelMode==='admin'&&!isMainAdmin(u)&&isSubAdminActive(u)&&!isMasterAdmin(u))?getSubAdminMonths(u):null;},
         user:function(){const u=getCurrentUser();return u?{id:u.id,name:u.name,room:u.room}:null;},mealOff:fmMealOff,slotOff:fmSlotOff};
         if(window.__fmLoading){if(cb)(window.__fmCbs=window.__fmCbs||[]).push(cb);return;}
-        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=628';
+        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=791';
         sc.onload=()=>{window.__fmLoading=0;render();if(cb)cb();(window.__fmCbs||[]).forEach(f=>f());window.__fmCbs=[];};
         sc.onerror=()=>{window.__fmLoading=0;showToast('খাবার মেনু লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};
         document.head.appendChild(sc);}
@@ -18207,6 +18219,17 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const el = document.getElementById('idcard-print-overlay');
         if (el) el.remove();
     }
+    /*fix791*/
+    function loadDelExtra() {
+        if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selectedMonth); return; }
+        if (window.__dxL) return;
+        window.__dxL = 1;
+        window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); } };
+        const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=791';
+        sc.onload = () => { window.__dxL = 0; loadDelExtra(); };
+        sc.onerror = () => { window.__dxL = 0; };
+        document.head.appendChild(sc);
+    }
     function renderAdminDeleteHistory() {
         const viewer = getCurrentUser();
         const viewerIsMain = isMainAdmin(viewer);
@@ -18219,6 +18242,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
                 </div>`;
         }
+        loadDelExtra();
         const historyStats = getAllHistoryStats();
         const monthStats = getMonthHistoryStats(state.selectedYear, state.selectedMonth);
         const catCounts = getMonthCategoryCounts(state.selectedYear, state.selectedMonth);
@@ -18232,6 +18256,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             gas: [ICONS.flame, '#D97706'],
             expense: [ICONS.expense, '#0891B2'],
             history: [ICONS.history, '#475569'], sms: [ICONS.bell, '#0891B2'],
+            call: [ICONS.phone, '#2563EB'], bazarlist: [ICONS.bazar, '#D97706'], foodmenu: [ICONS.utensils, '#059669'],
         };
         return `
                 <div class="space-y-5 animate-fade-up">
@@ -26066,14 +26091,13 @@ ${dot}
         if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
         openManualSmsCallPage(null);
     }
-    /* fix785: মেইন অ্যাডমিনের একই সুইচ বাটন — কোনো এক্সেস নেই,
-       সাব-অ্যাডমিন এক্সেস বন্ধ থাকলেও সবসময় কাজ করবে। */
+    /*fix785*/
     function menuGoMainAdminSmsCall(source) {
         if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
         subAdminSmsCallChoice = source === 'manual' ? 'manual' : 'main';
         openManualSmsCallPage({ source: subAdminSmsCallChoice, lockSource: true });
     }
-    /* fix789: এক্সেস বন্ধ থাকলেও পেজ খুলবে, ভিতরে লক কার্ড (৭৩ নমুনা)। */
+    /*fix789*/
     function menuGoSubAdminSmsCall(source) {
         const viewer = getCurrentUser();
         if (!viewer || isMainAdmin(viewer) || !(isSubAdminActive(viewer) || isMasterAdmin(viewer))) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র সাব-অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
@@ -26087,9 +26111,7 @@ ${dot}
         showToast('সাব-অ্যাডমিন SMS ও কল এক্সেস ' + (state.subAdminSmsCallAccess ? 'চালু করা হয়েছে।' : 'বন্ধ করা হয়েছে।'), 'success');
         render();
     }
-    // fix762: a manual send result popup must survive reload /
-    // self-update — if one is pending, load the module just to
-    // resume watching for it (page itself does not open).
+    //fix762
     setTimeout(function () {
         try {
             var pend = JSON.parse(localStorage.getItem('manualResultPendingV1') || 'null');
