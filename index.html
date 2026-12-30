@@ -9061,7 +9061,7 @@ return out;
                 && Number(preShared.dataCleanupV3b.doneAt || 0) > Number((state.dataCleanupV3b && state.dataCleanupV3b.doneAt) || 0)
                 && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
                 cleanupV3NoteGen('main', preRaw.cleanupGen);
-    return { status: 'already-newer', readback: readbacks };
+return { status: 'already-newer', readback: readbacks };
                 }
             }
             } catch (e) {   }
@@ -9134,7 +9134,7 @@ return out;
         } finally {
             dataCleanupV3bRunning = false;
         }
-    }
+}
     function maybeRunDataCleanupV3b() {
         if (dataCleanupV3bAttempted || dataCleanupV3bRunning) return;
         if (isSheetEntry()) return;
@@ -9162,19 +9162,19 @@ return out;
             if (!results.every(r => r === 'cloud')) return;
             /*disabled*/
         });
-    }
+}
 
-    const CLEANUP_V3C_SUBIR_USER_ID = 'u_1796719350639_peq0p';
-    const CLEANUP_V3C_DATE = '2026-12-10';
-    const CLEANUP_V3C_DELETE_TXS = [
+const CLEANUP_V3C_SUBIR_USER_ID = 'u_1796719350639_peq0p';
+const CLEANUP_V3C_DATE = '2026-12-10';
+const CLEANUP_V3C_DELETE_TXS = [
         { id: 'tx_1796866788528_9c8j3', slotName: 'সকাল', amount: -10 },
         { id: 'tx_1796866788528_os0gi', slotName: 'রাত', amount: -50 },
         { id: 'tx_1796866788527_zuxg3', slotName: 'দুপুর', amount: -50 }
     ];
-    let dataCleanupV3cAttempted = false;
-    let dataCleanupV3cRunning = false;
-    let dataCleanupV3cRetryCount = 0;
-    let dataCleanupV3cRetryScheduled = false;
+let dataCleanupV3cAttempted = false;
+let dataCleanupV3cRunning = false;
+let dataCleanupV3cRetryCount = 0;
+let dataCleanupV3cRetryScheduled = false;
 
     function computeDataCleanupV3cPlan(decSlice, allSlices) {
         const plan = { deleteIds: [], deleteTxs: [], keepCharges: [], keepRefunds: [], diffs: [] };
@@ -9223,7 +9223,7 @@ return out;
             plan.diffs.push('সুবিরের সংরক্ষিত ব্যালেন্স লেনদেনের যোগফলের সঙ্গে মিলছে না — কিছু মোছা হয়নি।');
         }
         return plan;
-    }
+}
 
     function applyDataCleanupV3cDeletions(plan, allSlices) {
         const dropTx = {};
@@ -9243,7 +9243,7 @@ return out;
             if (!cached) return;
             spliceOut(cached.transactions, dropTx);
         });
-    }
+}
     function buildDataCleanupV3cFailedHtml(info) {
         info = info || {};
         const rb = info.readback || {};
@@ -9271,7 +9271,7 @@ return out;
                     ${diffsHtml}
                     ${rb && typeof rb === 'object' && !Array.isArray(rb) && Object.keys(rb).length > 0 ? `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-600">read-back: ${escapeHtml(JSON.stringify(rb))}</div>` : ''}
                 </div>`;
-    }
+}
     function buildDataCleanupV3cSummaryHtml(summary) {
         const balRows = (summary.balanceAdjustments || []).map(r => `
                 <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>${escapeHtml(r.name)}-এর ব্যালেন্স</span><span class="shrink-0">৳${r.oldBalance} → ৳${r.newBalance} (+৳${r.total})</span></div>`).join('');
@@ -9295,7 +9295,7 @@ return out;
                         ${rbRows}
                     </div>
                 </div>`;
-    }
+}
 
     async function runDataCleanupV3c(opts) {
         opts = opts || {};
@@ -9384,7 +9384,7 @@ return out;
                 && Number(preShared.dataCleanupV3c.doneAt || 0) > Number((state.dataCleanupV3c && state.dataCleanupV3c.doneAt) || 0)
                 && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
                 cleanupV3NoteGen('main', preRaw.cleanupGen);
-    return { status: 'already-newer', readback: readbacks };
+return { status: 'already-newer', readback: readbacks };
                 }
             }
             } catch (e) {   }
@@ -9452,7 +9452,7 @@ return out;
         } finally {
             dataCleanupV3cRunning = false;
         }
-    }
+}
     function maybeRunDataCleanupV3c() {
         if (dataCleanupV3cAttempted || dataCleanupV3cRunning) return;
         if (isSheetEntry()) return;
@@ -9480,19 +9480,19 @@ return out;
             if (!results.every(r => r === 'cloud')) return;
             /* v3c disabled */
         });
-    }
+}
 
-    const CLEANUP_V3D_ORPHAN_USER_IDS = ['u_1796452510840_yv21l', 'u_1796886163043_gkmgj'];
-    const CLEANUP_V3D_DELETE_TXS = [
+const CLEANUP_V3D_ORPHAN_USER_IDS = ['u_1796452510840_yv21l', 'u_1796886163043_gkmgj'];
+const CLEANUP_V3D_DELETE_TXS = [
         { id: 'tx_1796668367188_kxxyx', userId: 'u_1796452510840_yv21l', date: '2026-12-08', type: 'meal', amount: -50, descStartsWith: 'দুপুর মিল' },
         { id: 'tx_1796671934054_91408', userId: 'u_1796452510840_yv21l', date: '2026-12-08', type: 'deposit', amount: 500, descStartsWith: 'অ্যাডমিন ব্যালেন্স অ্যাড' }
     ];
-    const CLEANUP_V3D_DELETE_LOG = { id: 'dbl_1796670626858_b2s39', userId: 'u_1796452510840_yv21l', date: '2026-12-01', budget: 2000, spent: 1900 };
-    const CLEANUP_V3D_DELETE_VOTE = { id: 'fq_u_1796886163043_gkmgj_2026-12-10', userId: 'u_1796886163043_gkmgj', date: '2026-12-10', score: 100 };
-    let dataCleanupV3dAttempted = false;
-    let dataCleanupV3dRunning = false;
-    let dataCleanupV3dRetryCount = 0;
-    let dataCleanupV3dRetryScheduled = false;
+const CLEANUP_V3D_DELETE_LOG = { id: 'dbl_1796670626858_b2s39', userId: 'u_1796452510840_yv21l', date: '2026-12-01', budget: 2000, spent: 1900 };
+const CLEANUP_V3D_DELETE_VOTE = { id: 'fq_u_1796886163043_gkmgj_2026-12-10', userId: 'u_1796886163043_gkmgj', date: '2026-12-10', score: 100 };
+let dataCleanupV3dAttempted = false;
+let dataCleanupV3dRunning = false;
+let dataCleanupV3dRetryCount = 0;
+let dataCleanupV3dRetryScheduled = false;
 
     function computeDataCleanupV3dPlan(decSlice) {
         const plan = { deleteTxIds: [], deleteLogIds: [], deleteVoteIds: [], deleteIds: [], diffs: [], foundLog: null, foundVote: null };
@@ -9539,7 +9539,7 @@ return out;
         }
         plan.deleteIds = plan.deleteTxIds.concat(plan.deleteLogIds, plan.deleteVoteIds);
         return plan;
-    }
+}
 
     function cleanupV3dMemberTxSums(allSlices) {
         const sums = {};
@@ -9552,7 +9552,7 @@ return out;
             });
         });
         return sums;
-    }
+}
 
     function applyDataCleanupV3dDeletions(plan, allSlices) {
         const dropTx = {};
@@ -9580,7 +9580,7 @@ return out;
             spliceOut(cached.dailyBazarLogs, dropLog);
             spliceOut(cached.foodQualityVotes, dropVote);
         });
-    }
+}
     function buildDataCleanupV3dFailedHtml(info) {
         info = info || {};
         const rb = info.readback || {};
@@ -9606,7 +9606,7 @@ return out;
                     ${diffsHtml}
                     ${rb && typeof rb === 'object' && !Array.isArray(rb) && Object.keys(rb).length > 0 ? `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-600">read-back: ${escapeHtml(JSON.stringify(rb))}</div>` : ''}
                 </div>`;
-    }
+}
     function buildDataCleanupV3dSummaryHtml(summary) {
         const rbRows = Object.keys(summary.readback || {}).map(k => {
             const rb = summary.readback[k] || {};
@@ -9629,7 +9629,7 @@ return out;
                         ${rbRows}
                     </div>
                 </div>`;
-    }
+}
 
     async function runDataCleanupV3d(opts) {
         opts = opts || {};
@@ -9709,7 +9709,7 @@ return out;
                 && Number(preShared.dataCleanupV3d.doneAt || 0) > Number((state.dataCleanupV3d && state.dataCleanupV3d.doneAt) || 0)
                 && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
                 cleanupV3NoteGen('main', preRaw.cleanupGen);
-    return { status: 'already-newer', readback: readbacks };
+return { status: 'already-newer', readback: readbacks };
                 }
             }
             } catch (e) {   }
@@ -9774,7 +9774,7 @@ return out;
         } finally {
             dataCleanupV3dRunning = false;
         }
-    }
+}
     function maybeRunDataCleanupV3d() {
         if (dataCleanupV3dAttempted || dataCleanupV3dRunning) return;
         if (isSheetEntry()) return;
@@ -9802,7 +9802,7 @@ return out;
             if (!results.every(r => r === 'cloud')) return;
             /*disabled*/
         });
-    }
+}
     function afterHandshakeReady() {
         try { localStorage.removeItem(STORAGE_KEY + '_legacy_v1'); } catch (e) {   }
         if (isAdminEntry() && !state.currentUserId) { tryAdminLinkAutoEnter(); render(); }
@@ -9814,7 +9814,7 @@ return out;
         maybeRunDataCleanupV3d();
 
         triggerDerivedBalanceLoad();
-    }
+}
     function attemptCloudHandshake(attempt) {
         const ref = sharedDocRef();
         ref.get().then(snap => {
@@ -9842,9 +9842,9 @@ return out;
             const delay = Math.min(10000 * (attempt + 1), 30000);
             setTimeout(() => attemptCloudHandshake(attempt + 1), delay);
         });
-    }
+}
 
-    let cloudSdkLoading = false;
+let cloudSdkLoading = false;
     function loadFirebaseSdk(done) {
         if (cloudSdkLoading) return;
         cloudSdkLoading = true;
@@ -9865,7 +9865,7 @@ return out;
             s1.onerror = fail;
             document.head.appendChild(s1);
         } catch (e) { fail(); }
-    }
+}
     function initCloudSync() {
         if (cloudInitStarted) return;
         cloudInitStarted = true;
@@ -9888,9 +9888,9 @@ return out;
             return;
         }
         attemptCloudHandshake(0);
-    }
+}
 
-    window.addEventListener('online', () => {
+window.addEventListener('online', () => {
         if (!cloudReady) {
             cloudInitStarted = false;
             initCloudSync();
@@ -9904,9 +9904,9 @@ return out;
             maybeRunDataCleanupV3c();
             maybeRunDataCleanupV3d();
         }
-    });
+});
 
-    document.addEventListener('visibilitychange', () => {
+document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible') return;
         refreshTodayConsts();
         if (!cloudReady) {
@@ -9920,7 +9920,7 @@ return out;
             maybeRunDataCleanupV3c();
             maybeRunDataCleanupV3d();
         }
-    });
+});
     function createDefaultDailyBazarLogs(y, m) {
         const mStr = pad2(m + 1);
         return [
@@ -9937,7 +9937,7 @@ return out;
             userId: 'u_3', budget: 1000, spent: 1000, note: 'চাল, ডাল ও সকালের নাস্তার বাজার'
             }
         ];
-    }
+}
 
     function createDefaultGasPurchases(y, m) {
         const mStr = pad2(m + 1);
@@ -9951,10 +9951,10 @@ return out;
             note: 'এলপিজি গ্যাস সিলিন্ডার ক্রয়'
             }
         ];
-    }
+}
     function syncDocumentTitle() {
         document.title = `${state.messName} — ${state.messSubtitle}`;
-    }
+}
 
     function assignSharedToState(parsed) {
         bumpPerfDataVersion();
@@ -10005,9 +10005,9 @@ return out;
 
         if (Array.isArray(parsed.months)) state.monthsIndex = parsed.months.slice();
         syncDocumentTitle();
-    }
+}
 
-    let assignMonthExtrasMerged = false;
+let assignMonthExtrasMerged = false;
 
     function assignMonthToState(year, month, parsed) {
         bumpPerfDataVersion();
@@ -10090,7 +10090,7 @@ return out;
         if (_ledHidden) state.ledgerHiddenAllByMonth[key] = true;
         else delete state.ledgerHiddenAllByMonth[key];
         return migrated;
-    }
+}
 
     function migrateLegacyCloudJsonKeys() {
         let raw = null;
@@ -10111,7 +10111,7 @@ return out;
             }
         } catch (e) {   }
         try { localStorage.removeItem(LAST_CLOUD_KEY); } catch (e) {   }
-    }
+}
     function loadSelectedMonthFromLocal() {
         const key = monthKey(state.selectedYear, state.selectedMonth);
         try {
@@ -10121,7 +10121,7 @@ return out;
             if (parsed && typeof parsed === 'object') assignMonthToState(state.selectedYear, state.selectedMonth, parsed);
             }
         } catch (e) {   }
-    }
+}
     function loadOrSeedData() {
         loadMonthStatsCache();
         try {
@@ -10134,16 +10134,16 @@ return out;
                 assignSharedToState(parsed);
                 migrateLegacyCloudJsonKeys();
                 loadSelectedMonthFromLocal();
-    return;
+return;
                 }
 
                 assignSharedToState(sharedPayloadFromObject(parsed));
                 const sel = monthPayloadFromObject(parsed, state.selectedYear, state.selectedMonth);
                 assignMonthToState(state.selectedYear, state.selectedMonth, sel);
                 collectMonthKeys(parsed).forEach(key => {
-    const [y, m] = parseMonthKey(key);
-    if (key === monthKey(state.selectedYear, state.selectedMonth)) return;
-    try { localStorage.setItem(monthLocalKey(key), JSON.stringify(monthPayloadFromObject(parsed, y, m))); } catch (e) {   }
+const [y, m] = parseMonthKey(key);
+if (key === monthKey(state.selectedYear, state.selectedMonth)) return;
+try { localStorage.setItem(monthLocalKey(key), JSON.stringify(monthPayloadFromObject(parsed, y, m))); } catch (e) {   }
                 });
                 try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSharedPayload()));
@@ -10157,29 +10157,29 @@ return out;
         }
         bootSeededFresh = true;
         seedDemoData();
-    }
+}
 
-    let pendingResetMonths = [];
+let pendingResetMonths = [];
 function seedDemoData() {
-    const y = INITIAL_YEAR;
-    const m = INITIAL_MONTH;
-    const mStr = pad2(m + 1);
-    state.messName = 'আল-রশিদ ছাত্রাবাস';
-    state.messSubtitle = 'মালোপাড়া, রাজশাহী';
-    state.messLogo = '';
-    state.memberMealAccess = false;
-    state.mealCarryForward = false;
-    state.smsAccess = false;
-    state.subAdminSmsCallAccess = false;
-    state.mealSheetPasswordHash = '';
-    state.adminPasswordHash = '';
-    state.adminRecoveryCodeHash = '';
-    state.linkCodes = { member: '', admin: '', sheet: '' };
-    state.memberMealChoices = [];
-    state.fines = []; state.foodQualityVotes = []; state.mealCollections = [];
-    state.extraMeals = []; state.correctionNotices = []; state.smsLogs = [];
+const y = INITIAL_YEAR;
+const m = INITIAL_MONTH;
+const mStr = pad2(m + 1);
+state.messName = 'আল-রশিদ ছাত্রাবাস';
+state.messSubtitle = 'মালোপাড়া, রাজশাহী';
+state.messLogo = '';
+state.memberMealAccess = false;
+state.mealCarryForward = false;
+state.smsAccess = false;
+state.subAdminSmsCallAccess = false;
+state.mealSheetPasswordHash = '';
+state.adminPasswordHash = '';
+state.adminRecoveryCodeHash = '';
+state.linkCodes = { member: '', admin: '', sheet: '' };
+state.memberMealChoices = [];
+state.fines = []; state.foodQualityVotes = []; state.mealCollections = [];
+state.extraMeals = []; state.correctionNotices = []; state.smsLogs = [];
 
-    state.users = [
+state.users = [
         {
         id: 'u_1',
         name: 'রাহুল ইসলাম',
@@ -10251,7 +10251,7 @@ function seedDemoData() {
     ];
     const day1 = `${y}-${mStr}-01`;
     const day2 = `${y}-${mStr}-02`;
-    state.meals = [
+state.meals = [
         {
         id: generateId('meal'), year: y, month: m, date: day1, slot: 'morning', rate: 10,
         records: { u_1: true, u_2: true, u_3: false, u_4: true },
@@ -10278,29 +10278,29 @@ function seedDemoData() {
         guestRecords: { u_1: 0, u_2: 0, u_3: 0, u_4: 0 }
         }
     ];
-    state.bazarSchedule = [
+state.bazarSchedule = [
         { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-03`, userId: 'u_1', note: 'সকালের কাঁচাবাজার ও মাছ' },
         { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-07`, userId: 'u_2', note: 'চাল, ডাল ও তেল' },
         { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-11`, userId: 'u_3', note: 'মুরগি ও সবজি' },
         { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-15`, userId: 'u_4', note: 'সাপ্তাহিক বাজার' },
         { id: generateId('bz'), year: y, month: m, date: `${y}-${mStr}-19`, userId: 'u_1', note: 'মাছ, ডিম ও মসলা' }
     ];
-    state.dailyBazarLogs = createDefaultDailyBazarLogs(y, m);
-    state.otherExpenses = [
+state.dailyBazarLogs = createDefaultDailyBazarLogs(y, m);
+state.otherExpenses = [
         {
         id: generateId('oth'), year: y, month: m, date: day1,
         title: 'ছাত্রাবাসের পানির ফিল্টার ও পরিষ্কার সামগ্রী', amount: 1200
         }
     ];
-    state.otherBills = [
+state.otherBills = [
         {
         id: 'gasbill-' + year + '-' + month + '-' + Date.now(), year: y, month: m, date: day1,
         title: 'বুয়া ও Wi-Fi বিল', amount: 250,
         memberIds: ['u_1', 'u_2', 'u_3', 'u_4']
         }
     ];
-    state.gasPurchases = createDefaultGasPurchases(y, m);
-    state.transactions = [
+state.gasPurchases = createDefaultGasPurchases(y, m);
+state.transactions = [
         { id: generateId('tx'), userId: 'u_6', year: y, month: m, date: day1, type: 'deposit', amount: 1000, description: 'মাসের শুরুতে জমা' },
         { id: generateId('tx'), userId: 'u_6', year: y, month: m, date: day1, type: 'other_bill', amount: -250, description: 'অন্যান্য বিল: বুয়া ও Wi-Fi বিল' },
         { id: generateId('tx'), userId: 'u_1', year: y, month: m, date: day1, type: 'deposit', amount: 2500, description: 'মাসের শুরুতে জমা' },
@@ -10329,12 +10329,12 @@ function seedDemoData() {
         { id: generateId('tx'), userId: 'u_2', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day2)})` },
         { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day2)})` }
     ];
-    syncDocumentTitle();
+syncDocumentTitle();
 
-    saveData(pendingResetMonths.length > 0
+saveData(pendingResetMonths.length > 0
         ? { months: pendingResetMonths.concat([monthKey(y, m)]), emptyMonths: pendingResetMonths, shared: true }
         : undefined);
-    pendingResetMonths = [];
+pendingResetMonths = [];
 }
 
 function askResetDemoData() {
@@ -10367,26 +10367,26 @@ openModal(`
             `);
 }
 function verifyResetDemoPassword(ev) {
-    if (ev && ev.preventDefault) ev.preventDefault();
-    if (!isMainAdmin(getCurrentUser())) {
+if (ev && ev.preventDefault) ev.preventDefault();
+if (!isMainAdmin(getCurrentUser())) {
         showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
         return;
-    }
-    const pw = ((document.getElementById('reset-demo-password') || {}).value || '').trim();
-    if (!pw) {
+}
+const pw = ((document.getElementById('reset-demo-password') || {}).value || '').trim();
+if (!pw) {
         showToast('পাসওয়ার্ড লিখুন।', 'error');
         return;
-    }
-    if (!state.adminPasswordHash || hashAdminPassword(pw) !== state.adminPasswordHash) {
+}
+if (!state.adminPasswordHash || hashAdminPassword(pw) !== state.adminPasswordHash) {
         showToast('ভুল পাসওয়ার্ড — ডেমো ডেটা রিসেট করা হয়নি।', 'error');
         return;
-    }
-    askResetDemoDataConfirm();
+}
+askResetDemoDataConfirm();
 }
 function askResetDemoDataConfirm() {
 if (!isMainAdmin(getCurrentUser())) {
-    showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-    return;
+showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+return;
 }
 openConfirmModal(
     'ডেমো ডেটা রিসেট করবেন?',
@@ -10398,8 +10398,8 @@ openConfirmModal(
 }
 function askResetDemoDataFinal() {
 if (!isMainAdmin(getCurrentUser())) {
-    showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-    return;
+showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+return;
 }
 openConfirmModal(
     'শেষ নিশ্চিতকরণ — সত্যিই ডেমো ডেটা রিসেট করবেন?',
@@ -10410,11 +10410,11 @@ openConfirmModal(
 );
 }
 async function doResetDemoData() {
-    if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
-    if (deleteHistoryRunning) { showToast('একটি ডিলিট চলছে — শেষ হলে আবার চেষ্টা করুন।', 'error'); return; }
-    if (!window.DELEXTRA || !window.DELEXTRA.factoryExtra) { loadDelExtra(); showToast('একটু অপেক্ষা করে আবার ফ্যাক্টরি রিসেট চাপুন।', 'error'); return; }
-    deleteHistoryRunning = true;
-    try {
+if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
+if (deleteHistoryRunning) { showToast('একটি ডিলিট চলছে — শেষ হলে আবার চেষ্টা করুন।', 'error'); return; }
+if (!window.DELEXTRA || !window.DELEXTRA.factoryExtra) { loadDelExtra(); showToast('একটু অপেক্ষা করে আবার ফ্যাক্টরি রিসেট চাপুন।', 'error'); return; }
+deleteHistoryRunning = true;
+try {
         await window.DELEXTRA.check(null);
         const mm = await window.DELEXTRA.months();
         const months = new Set([...getMonthsIndex(), ...Object.keys(monthCache), ...(mm.keys || []), ...((window.__DXC || {}).extraMonths || [])]);
@@ -10461,31 +10461,31 @@ async function doResetDemoData() {
         syncMealDraftWithExisting();
         showToast('সব ডেটা রিসেট করা হয়েছে।', 'info');
         render();
-    } catch (e) {
+} catch (e) {
         console.warn('ফ্যাক্টরি রিসেট ব্যর্থ:', e);
         showToast('ফ্যাক্টরি রিসেট সম্পূর্ণ হয়নি — আবার চেষ্টা করুন।', 'error');
         render();
-    } finally { deleteHistoryRunning = false; }
+} finally { deleteHistoryRunning = false; }
 }
 
 function showToast(message, type = 'success') {
-    const root = document.getElementById('toast-root');
-    if (!root) return;
-    const colors = {
+const root = document.getElementById('toast-root');
+if (!root) return;
+const colors = {
         success: 'bg-emerald-600 text-white border-emerald-500',
         error: 'bg-rose-600 text-white border-rose-500',
         info: 'bg-slate-800 text-white border-slate-700'
-    };
-    const toast = document.createElement('div');
+};
+const toast = document.createElement('div');
     toast.className = `pointer-events-auto animate-fade-up flex items-center justify-between gap-3 px-4 py-3 rounded-2xl shadow-lg border text-sm font-medium ${colors[type] || colors.info}`;
     toast.innerHTML = `
                 <span>${escapeHtml(message)}</span>
                 <button data-fn-click="removeParentEl" data-args-click="t" class="opacity-80 hover:opacity-100 p-1 shrink-0">${ICONS.x}</button>
             `;
-    root.appendChild(toast);
-    setTimeout(() => {
+root.appendChild(toast);
+setTimeout(() => {
         if (toast && toast.parentElement) toast.remove();
-    }, 3800);
+}, 3800);
 }
 let popupAutoCloseInterval = null;
 function popupTimerHtml(s) {
@@ -10493,89 +10493,89 @@ function popupTimerHtml(s) {
     return `<div class="flex justify-center"><span class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold" style="background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412">⏱ কিছু না করলে <span data-popup-timer-count style="color:#EA580C">১০</span> সেকেন্ডে নিজে বন্ধ হবে</span></div>`;
 }
 function stopPopupAutoClose() {
-    if (popupAutoCloseInterval) { clearInterval(popupAutoCloseInterval); popupAutoCloseInterval = null; }
+if (popupAutoCloseInterval) { clearInterval(popupAutoCloseInterval); popupAutoCloseInterval = null; }
 }
 function startPopupAutoClose(onClose, s) {
-    stopPopupAutoClose();
-    let left = s || 10;
-    popupAutoCloseInterval = setInterval(function () {
+stopPopupAutoClose();
+let left = s || 10;
+popupAutoCloseInterval = setInterval(function () {
         left -= 1;
         const el = document.querySelector('[data-popup-timer-count]');
         if (!el) { stopPopupAutoClose(); return; }
         if (left <= 0) { stopPopupAutoClose(); onClose(); return; }
         el.textContent = digitsToBn(String(left));
-    }, 1000);
+}, 1000);
 }
 function openModal(innerHtml) {
-    stopPopupAutoClose();
-    const root = document.getElementById('modal-root');
-    if (!root) return;
+stopPopupAutoClose();
+const root = document.getElementById('modal-root');
+if (!root) return;
 
-    if (document.body && document.body.dataset) {
+if (document.body && document.body.dataset) {
         if (!('prevOverflow' in document.body.dataset)) {
         document.body.dataset.prevOverflow = document.body.style.overflow || '';
         }
         document.body.style.overflow = 'hidden';
-    }
+}
     root.innerHTML = `
                 <div class="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-200 animate-fade-up" style="max-height:90dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch">
                     ${innerHtml}
                 </div>
             `;
-    root.onclick = (e) => { if (e.target === root) closeModal(); };
-    root.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60';
+root.onclick = (e) => { if (e.target === root) closeModal(); };
+root.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60';
 }
 
 function openSidePanel(innerHtml) {
-    const root = document.getElementById('modal-root');
-    if (!root) return;
+const root = document.getElementById('modal-root');
+if (!root) return;
 
-    if (document.body && document.body.dataset) {
+if (document.body && document.body.dataset) {
         if (!('prevOverflow' in document.body.dataset)) {
         document.body.dataset.prevOverflow = document.body.style.overflow || '';
         }
         document.body.style.overflow = 'hidden';
-    }
+}
     root.innerHTML = `
                 <div class="ntf-panel side-menu-panel bg-white w-[78vw] max-w-md h-[82vh] mr-3 rounded-3xl shadow-2xl flex flex-col overflow-hidden" style="max-height:82dvh">
                     ${innerHtml}
                 </div>
             `;
-    root.onclick = (e) => { if (e.target === root) closeModal(); };
-    root.className = 'fixed inset-0 z-50 flex items-center justify-end bg-black/70';
+root.onclick = (e) => { if (e.target === root) closeModal(); };
+root.className = 'fixed inset-0 z-50 flex items-center justify-end bg-black/70';
 }
 function closeModal() {
-    stopPopupAutoClose();
-    const root = document.getElementById('modal-root');
-    if (!root) return;
-    root.className = 'fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60';
-    root.innerHTML = '';
+stopPopupAutoClose();
+const root = document.getElementById('modal-root');
+if (!root) return;
+root.className = 'fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60';
+root.innerHTML = '';
 
-    if (typeof window !== 'undefined') window.__pendingConfirmAction = null;
+if (typeof window !== 'undefined') window.__pendingConfirmAction = null;
 
-    if (document.body && document.body.dataset && ('prevOverflow' in document.body.dataset)) {
+if (document.body && document.body.dataset && ('prevOverflow' in document.body.dataset)) {
         document.body.style.overflow = document.body.dataset.prevOverflow || '';
         delete document.body.dataset.prevOverflow;
-    }
-    state.historyEditDraft = null;
-    state.historyMemberPopupDraft = null;
-    state.bazarPickerFor = null;
-    state.bazarPickerSelection = [];
-    state.memberDetailModal = null;
-    state.profileEditDraft = null;
-    state.subAdminGrant = null;
-    state.blockDraft = null;
-    state.licenseDraft = null;
-    state.messageDraft = null;
-    state.messBrandingDraft = null;
+}
+state.historyEditDraft = null;
+state.historyMemberPopupDraft = null;
+state.bazarPickerFor = null;
+state.bazarPickerSelection = [];
+state.memberDetailModal = null;
+state.profileEditDraft = null;
+state.subAdminGrant = null;
+state.blockDraft = null;
+state.licenseDraft = null;
+state.messageDraft = null;
+state.messBrandingDraft = null;
 }
 function appSound(kind){try{ntfInitAudio();if(!ntfCtx)return;const _play=()=>{if(kind==='delete'){const o=ntfCtx.createOscillator(),g=ntfCtx.createGain(),t=ntfCtx.currentTime;o.type='sine';o.frequency.setValueAtTime(600,t);o.frequency.exponentialRampToValueAtTime(285,t+.35);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);g.connect(ntfCtx.destination);o.start(t);o.stop(t+.36);return;}const notes=kind==='pending'?[880,880,1318.5]:[660,990];notes.forEach((f,i)=>{const o=ntfCtx.createOscillator(),g=ntfCtx.createGain(),t=ntfCtx.currentTime+i*.12;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(ntfCtx.destination);o.start(t);o.stop(t+.26);});};if(ntfCtx.state==='suspended'){ntfCtx.resume().then(_play).catch(()=>{});}else _play();if(navigator.vibrate)navigator.vibrate(kind==='delete'?60:30);}catch(e){}}
 function openConfirmModal(title, description, confirmLabel, confirmClass, onConfirmCallback) {
-    window.__pendingConfirmKind=/(ডিলিট|মুছুন|বাতিল|রিমুভ)/.test(confirmLabel||'')?'delete':'confirm';
-    window.__pendingConfirmAction = () => {
+window.__pendingConfirmKind=/(ডিলিট|মুছুন|বাতিল|রিমুভ)/.test(confirmLabel||'')?'delete':'confirm';
+window.__pendingConfirmAction = () => {
         closeModal();
         onConfirmCallback();
-    };
+};
     openModal(`
                 <div class="p-6 space-y-4">
                     <div class="flex items-start justify-between gap-3">
@@ -10595,14 +10595,14 @@ function openConfirmModal(title, description, confirmLabel, confirmClass, onConf
 function appConfirmDelete(msg,cb){openConfirmModal('ডিলিট করবেন?',msg,'ডিলিট করুন','bg-rose-600 hover:bg-rose-700',cb);}
 
 function switchAuthMode(mode) {
-    if (isAdminEntry() && mode === 'register') return;
-    state.authMode = mode;
-    render();
+if (isAdminEntry() && mode === 'register') return;
+state.authMode = mode;
+render();
 }
 
 let fcmTokenSaving = false;
 function saveFcmTokenForCurrentUser(token) {
-    try {
+try {
         const t = typeof token === 'string' ? token.trim() : '';
         if (!t || fcmTokenSaving) return false;
         const me = getCurrentUser();
@@ -10616,10 +10616,10 @@ function saveFcmTokenForCurrentUser(token) {
         fcmTokenSaving = true;
         try { saveData(); } finally { fcmTokenSaving = false; }
         return true;
-    } catch (e) { return false; }
+} catch (e) { return false; }
 }
 function pollMessAppFcmToken() {
-    try {
+try {
         const bridge = window.MessAppBridge;
         if (!bridge || typeof bridge.getFcmToken !== 'function') return;
         const result = bridge.getFcmToken();
@@ -10628,124 +10628,124 @@ function pollMessAppFcmToken() {
         } else {
         saveFcmTokenForCurrentUser(result);
         }
-    } catch (e) {   }
+} catch (e) {   }
 }
 window.onMessAppFcmToken = function (token) { saveFcmTokenForCurrentUser(token); };
 function handleLogin(event) {
-    event.preventDefault();
-    const mobile = (document.getElementById('login-mobile')?.value || '').trim();
-    const password = (document.getElementById('login-password')?.value || '').trim();
-    if (!mobile || !password) {
+event.preventDefault();
+const mobile = (document.getElementById('login-mobile')?.value || '').trim();
+const password = (document.getElementById('login-password')?.value || '').trim();
+if (!mobile || !password) {
         showToast('মোবাইল নাম্বার এবং পাসওয়ার্ড দিন।', 'error');
         return;
-    }
-    const user = state.users.find(u => isSameMobile(u.mobile, mobile) && u.password === password);
-    if (!user) {
+}
+const user = state.users.find(u => isSameMobile(u.mobile, mobile) && u.password === password);
+if (!user) {
         showToast('ভুল মোবাইল নাম্বার অথবা পাসওয়ার্ড!', 'error');
         return;
-    }
-    if (user.status === 'pending') {
+}
+if (user.status === 'pending') {
 
         saveMyRequest(user);
         showToast('আপনার রেজিস্ট্রেশন এখনো অ্যাডমিন অ্যাপ্রুভ করেননি। নিচে আপনার আবেদনটি পেন্ডিং অবস্থায় দেখা যাচ্ছে — অনুগ্রহ করে অপেক্ষা করুন।', 'info');
         render();
         return;
-    }
-    if (user.status === 'deleted') {
+}
+if (user.status === 'deleted') {
         showToast('আপনার আইডি বন্ধ করা হয়েছে। মেইন অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error');
         render();
         return;
-    }
-    if (user.status === 'rejected') {
+}
+if (user.status === 'rejected') {
         saveMyRequest(user);
         showToast('আপনার রেজিস্ট্রেশন বাতিল করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error');
         render();
         return;
-    }
-    if (isUserBlocked(user)) {
+}
+if (isUserBlocked(user)) {
         showToast('আপনার আইডি ব্লক করা হয়েছে। আনব্লক করতে মেইন অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error');
         render();
         return;
-    }
+}
 
-    if (isMemberEntry() && isMainAdmin(user)) {
+if (isMemberEntry() && isMainAdmin(user)) {
         showToast('এটি মেম্বারদের লিংক — মেইন অ্যাডমিন এই লিংক দিয়ে ঢুকতে পারবেন না। অ্যাডমিন প্যানেলের জন্য অ্যাডমিন লিংকটি ব্যবহার করুন।', 'error');
         return;
-    }
-    if (isAdminEntry() && !hasAdminAccess(user)) {
+}
+if (isAdminEntry() && !hasAdminAccess(user)) {
         showToast('এটি অ্যাডমিন প্যানেলের লিংক — সাধারণ মেম্বার এই লিংক দিয়ে ঢুকতে পারবেন না। মেম্বারদের জন্য মেম্বার লিংকটি ব্যবহার করুন।', 'error');
         return;
-    }
-    loginUser(user);
+}
+loginUser(user);
 }
 function loginUser(user, options) {
-    const opts = options || {};
-    state.currentUserId = user.id;
-    bumpPerfDataVersion();
+const opts = options || {};
+state.currentUserId = user.id;
+bumpPerfDataVersion();
 
-    const blockedNow = isAccessBlocked(user);
-    if (!blockedNow) pollMessAppFcmToken();
+const blockedNow = isAccessBlocked(user);
+if (!blockedNow) pollMessAppFcmToken();
 
-    saveSession(user);
+saveSession(user);
 
-    if (user.approvedAt && user.approvedNoticeSeen !== true) {
+if (user.approvedAt && user.approvedNoticeSeen !== true) {
         user.approvedNoticeSeen = true;
         saveData();
-    }
+}
 
-    const myReqSaved = readMyRequest();
-    if (!myReqSaved || myReqSaved.userId === user.id) clearMyRequest();
+const myReqSaved = readMyRequest();
+if (!myReqSaved || myReqSaved.userId === user.id) clearMyRequest();
 
-    if (isMainAdmin(user) && !isMemberEntry() && !blockedNow) {
+if (isMainAdmin(user) && !isMemberEntry() && !blockedNow) {
         const pendingCountNow = getPendingMembers().length;
         if (pendingCountNow > 0) {
         setTimeout(() => { appSound('pending'); showToast(`নোটিফিকেশন: ${pendingCountNow} জন নতুন মেম্বারের রেজিস্ট্রেশন আবেদন অ্যাপ্রুভের অপেক্ষায় আছে — হোম পেজে ও মেম্বার ট্যাবে অ্যাপ্রুভ/বাতিল করতে পারবেন।`, 'info'); }, 700);
         }
-    }
+}
 
-    state.panelMode = isMemberEntry() ? 'member' : 'admin';
+state.panelMode = isMemberEntry() ? 'member' : 'admin';
 
-    let freshLaunch = false;
-    if (opts.silent) {
+let freshLaunch = false;
+if (opts.silent) {
         freshLaunch = !isSheetEntry() && consumeFreshLaunch();
         if (freshLaunch) {
         if (isMasterAdmin(user) || isSubAdminActive(user)) state.panelMode = 'member';
         } else {
         restorePanelMode();
         }
-    } else {
+} else {
         markSessionAlive();
-    }
-    savePanelMode();
-    state.activeTab = 'home';
-    if (opts.silent && !freshLaunch) restoreSavedTab(user);
-    if (freshLaunch) saveSavedTab();
-    syncMealDraftWithExisting();
-    applySubAdminLandingMonth(user);
-    const approved = getApprovedMembers();
+}
+savePanelMode();
+state.activeTab = 'home';
+if (opts.silent && !freshLaunch) restoreSavedTab(user);
+if (freshLaunch) saveSavedTab();
+syncMealDraftWithExisting();
+applySubAdminLandingMonth(user);
+const approved = getApprovedMembers();
 
-    if (!state.dailyBazarDraft.userId && approved.length > 0) {
+if (!state.dailyBazarDraft.userId && approved.length > 0) {
         applyDailyBazarAutoWho();
-    }
-    if (!opts.silent && !blockedNow) {
+}
+if (!opts.silent && !blockedNow) {
         showToast(`স্বাগতম, ${user.name}!`, 'success');
-    }
-    if (!opts.skipRender) render();
-    maybeRunDataCleanup();
-    maybeRunDataCleanupV2();
-    maybeRunDataCleanupV3();
+}
+if (!opts.skipRender) render();
+maybeRunDataCleanup();
+maybeRunDataCleanupV2();
+maybeRunDataCleanupV3();
 }
 function hasMainAdminAccount() {
-    return state.users.some(u => u.role === 'admin');
+return state.users.some(u => u.role === 'admin');
 }
 function getMainAdminAccount() {
-    return state.users.find(u => u.role === 'admin') || null;
+return state.users.find(u => u.role === 'admin') || null;
 }
 
 function tryAdminLinkAutoEnter() {
-    if (!isAdminEntry() || state.currentUserId) return false;
-    let admin = getMainAdminAccount();
-    if (!admin && cloudReady) {
+if (!isAdminEntry() || state.currentUserId) return false;
+let admin = getMainAdminAccount();
+if (!admin && cloudReady) {
         admin = {
         id: generateId('admin'),
         name: 'মেইন অ্যাডমিন',
@@ -10760,16 +10760,16 @@ function tryAdminLinkAutoEnter() {
         };
         state.users.unshift(admin);
         saveData();
-    }
-    if (!admin) return false;
+}
+if (!admin) return false;
 
-    const blockedAdmin = getBlockedMainAdminRecord();
-    if (blockedAdmin) {
+const blockedAdmin = getBlockedMainAdminRecord();
+if (blockedAdmin) {
         state.currentUserId = blockedAdmin.id;
         return true;
-    }
-    loginUser(admin, { silent: true, skipRender: true });
-    return true;
+}
+loginUser(admin, { silent: true, skipRender: true });
+return true;
 }
 
 function renderAdminEntryLoading() {
@@ -10804,16 +10804,16 @@ function renderAdminEntryLoading() {
 }
 
 function handleAdminSetup(event) {
-    event.preventDefault();
-    if (isMemberEntry()) {
+event.preventDefault();
+if (isMemberEntry()) {
         showToast('মেম্বার লিংক থেকে অ্যাডমিন অ্যাকাউন্ট তৈরি করা যায় না।', 'error');
         return;
-    }
-    if (hasMainAdminAccount()) {
+}
+if (hasMainAdminAccount()) {
         showToast('ইতিমধ্যে একটি মেইন অ্যাডমিন অ্যাকাউন্ট আছে — সেই নাম্বার-পাসওয়ার্ড দিয়ে লগইন করুন।', 'error');
         return;
-    }
-    const name = (document.getElementById('setup-name')?.value || '').trim();
+}
+const name = (document.getElementById('setup-name')?.value || '').trim();
     const mobile = (document.getElementById('setup-mobile')?.value || '').trim();
     const room = (document.getElementById('setup-room')?.value || '').trim();
     const password = (document.getElementById('setup-password')?.value || '').trim();
@@ -18316,15 +18316,17 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const el = document.getElementById('idcard-print-overlay');
         if (el) el.remove();
     }
-    /*fix806*/
+    /*fix807*/
     function loadDelExtra() {
 if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selectedMonth); return; }
 if (window.__dxL) return;
-window.__dxL = 1;
+window.__dxL = 1; window.__dxT = (window.__dxT || 0) + 1;
 window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); }, clearAll: () => { callLogs = []; }, state: () => state, mark: markDeletedIds };
-const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=806';
-sc.onload = () => { window.__dxL = 0; loadDelExtra(); render(); };
-sc.onerror = () => { window.__dxL = 0; };
+const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=807' + (window.__dxT > 1 ? '&r=' + window.__dxT : '');
+let dn = 0; const fl = () => { if (dn) return; dn = 1; window.__dxL = 0; sc.remove(); if (window.__dxT < 6) setTimeout(() => { loadDelExtra(); render(); }, 1500 * window.__dxT); else { showToast('ডিলিট পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); render(); } };
+const to = setTimeout(fl, 10000);
+sc.onload = () => { if (dn) return; dn = 1; clearTimeout(to); window.__dxL = 0; window.__dxT = 0; loadDelExtra(); render(); };
+sc.onerror = () => { clearTimeout(to); fl(); };
 document.head.appendChild(sc);
 }
     function renderAdminDeleteHistory() {
@@ -18340,6 +18342,8 @@ if (!viewerIsMain) {
                 </div>`;
 }
 loadDelExtra();
+const dxLoad = '<div class="text-[11px] font-bold text-center w-full" style="color:#94A3B8;padding:8px 0">লোড হচ্ছে…</div>';
+const dxWait = k => !window.DELEXTRA && ['sms','call','bazarlist','foodmenu'].includes(k);
 const historyStats = getAllHistoryStats();
 const monthStats = getMonthHistoryStats(state.selectedYear, state.selectedMonth);
 const catCounts = getMonthCategoryCounts(state.selectedYear, state.selectedMonth);
@@ -18376,13 +18380,14 @@ return `
                                 <span class="delete-cat-icon w-6 h-6 rounded-full flex items-center justify-center shrink-0" style="background:${ci[1]};color:#FFFFFF">${ci[0]}</span>
                                 <div class="min-w-0 flex-1">
                                     <div class="font-bold text-sm" style="color:#0F172A">${cat.label}</div>
-                                    <div class="text-[11px]" style="color:#94A3B8">${count > 0 ? (cat.amount ? '৳' + (catCounts[cat.key + 'Amt'] || 0) : `${count}টি রেকর্ড`) : 'এই মাসে কিছু নেই'}</div>
+                                    <div class="text-[11px]" style="color:#94A3B8">${count > 0 ? (cat.amount ? '৳' + (catCounts[cat.key + 'Amt'] || 0) : `${count}টি রেকর্ড`) : (dxWait(cat.key) ? 'লোড হচ্ছে…' : 'এই মাসে কিছু নেই')}</div>
                                 </div>
                                 ${count > 0 ? `
                         <button type="button" data-fn-click="askDeleteMonthCategory" data-args-click="s:${cat.key}|n:${state.selectedYear}|n:${state.selectedMonth}" class="px-4 py-1.5 rounded-full text-xs font-extrabold shrink-0 shadow transition" style="background:#DC2626;color:#FFFFFF">ডিলিট</button>
-                        ` : `<span class="text-[11px] font-bold shrink-0 px-2" style="color:#94A3B8">নেই</span>`}
+                        ` : `<span class="text-[11px] font-bold shrink-0 px-2" style="color:#94A3B8">${dxWait(cat.key) ? 'লোড হচ্ছে…' : 'নেই'}</span>`}
                             </div>`;
         }).join('')}
+                ${window.DELEXTRA ? '' : '<div class="text-[11px] font-bold text-center" style="color:#94A3B8;padding:8px 0">বাকি অপশন লোড হচ্ছে…</div>'}
                 <p class="text-[11px] font-semibold leading-snug" style="color:#C2410C;margin-top:12px">সতর্কতা: ডিলিট হয়ে গেলে ওই হিসাব আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
                 </div>
             </div>
@@ -18394,7 +18399,7 @@ return `
 </div>
 ${monthStats.totalEntries > 0 ? `
 <div class="flex flex-col flex-1" style="padding:14px">
-<div class="flex flex-wrap gap-1.5 text-[11px] font-bold" style="margin-bottom:36px">${window.DELEXTRA?window.DELEXTRA.chips(monthStats,monthKey(state.selectedYear,state.selectedMonth)):''}</div>
+<div class="flex flex-wrap gap-1.5 text-[11px] font-bold" style="margin-bottom:36px">${window.DELEXTRA?window.DELEXTRA.chips(monthStats,monthKey(state.selectedYear,state.selectedMonth)):dxLoad}</div>
 <button data-fn-click="askDeleteMonthHistory" data-args-click="n:${state.selectedYear}|n:${state.selectedMonth}" class="mx-auto px-4 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#EA580C;color:#FFFFFF;width:252px;height:42px;margin-top:auto">
 <span class="delete-head-icon flex items-center">${ICONS.calendarX}</span> মাসের হিস্ট্রি ডিলিট
 </button>
@@ -18413,7 +18418,7 @@ ${monthStats.totalEntries > 0 ? `
 </div>
 ${historyStats.totalEntries > 0 ? `
 <div class="flex flex-col flex-1" style="padding:14px">
-<div class="flex flex-wrap gap-1.5 text-[11px] font-bold" style="margin-bottom:36px">${window.DELEXTRA?window.DELEXTRA.chips(historyStats,null):''}</div>
+<div class="flex flex-wrap gap-1.5 text-[11px] font-bold" style="margin-bottom:36px">${window.DELEXTRA?window.DELEXTRA.chips(historyStats,null):dxLoad}</div>
 <button data-fn-click="askDeleteAllHistory" class="mx-auto px-4 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#DC2626;color:#FFFFFF;width:252px;height:42px;margin-top:auto">
 <span class="delete-head-icon flex items-center">${ICONS.trash}</span> সব মাসের হিস্ট্রি ডিলিট
 </button>
