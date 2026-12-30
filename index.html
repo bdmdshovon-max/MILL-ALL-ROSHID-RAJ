@@ -5493,7 +5493,7 @@ return { ...stats, monthCount: coveredMonths.size, totalBalance };
         window.__SCHED = { get state() { return state; }, bn: digitsToBn, toast: showToast, render: render, save: function(){ saveData({shared:true}); } };
         if (window.SCHEDULE || window.__scheduleLoading) return;
         window.__scheduleLoading = true;
-        const sc = document.createElement('script'); sc.src = 'schedule/schedule.js?v=790';
+        const sc = document.createElement('script'); sc.src = 'schedule/schedule.js?v=812';
         sc.onload = () => { window.__scheduleLoading = false; render(); };
         sc.onerror = () => { window.__scheduleLoading = false; showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -6419,7 +6419,7 @@ return out;
         if (me && isMainAdmin(me) && !isMemberEntry()) {
         getPendingMembers().forEach(u => {
             if (!prevPendingIds[u.id]) {
-            appSound('pending'); showToast(`নতুন রেজিস্ট্রেশন আবেদন এসেছে: ${u.name} (${u.mobile}) — অ্যাপ্রুভের জন্য অপেক্ষা করছে।`, 'info');
+            showToast(`নতুন রেজিস্ট্রেশন আবেদন এসেছে: ${u.name} (${u.mobile}) — অ্যাপ্রুভের জন্য অপেক্ষা করছে।`, 'info');
             }
         });
         }
@@ -10468,29 +10468,31 @@ try {
 } finally { deleteHistoryRunning = false; }
 }
 
+const PS=()=>{try{ntfInitAudio();ntfChime()}catch(e){}};
 function showToast(message, type = 'success') {
 const root = document.getElementById('toast-root');
 if (!root) return;
+PS();
 const colors = {
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        error: 'bg-rose-600 text-white border-rose-500',
-        info: 'bg-slate-800 text-white border-slate-700'
+success: 'bg-emerald-600 text-white border-emerald-500',
+error: 'bg-rose-600 text-white border-rose-500',
+info: 'bg-slate-800 text-white border-slate-700'
 };
 const toast = document.createElement('div');
-    toast.className = `pointer-events-auto animate-fade-up flex items-center justify-between gap-3 px-4 py-3 rounded-2xl shadow-lg border text-sm font-medium ${colors[type] || colors.info}`;
-    toast.innerHTML = `
+toast.className = `pointer-events-auto animate-fade-up flex items-center justify-between gap-3 px-4 py-3 rounded-2xl shadow-lg border text-sm font-medium ${colors[type] || colors.info}`;
+toast.innerHTML = `
                 <span>${escapeHtml(message)}</span>
                 <button data-fn-click="removeParentEl" data-args-click="t" class="opacity-80 hover:opacity-100 p-1 shrink-0">${ICONS.x}</button>
             `;
 root.appendChild(toast);
 setTimeout(() => {
-        if (toast && toast.parentElement) toast.remove();
+if (toast && toast.parentElement) toast.remove();
 }, 3800);
 }
 let popupAutoCloseInterval = null;
 function popupTimerHtml(s) {
-    if (s) return '<div style="color:#94A3B8;font-size:11px"><span data-popup-timer-count>৩</span> সেকেন্ড পর হোমে যাবে</div>';
-    return `<div class="flex justify-center"><span class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold" style="background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412">⏱ কিছু না করলে <span data-popup-timer-count style="color:#EA580C">১০</span> সেকেন্ডে নিজে বন্ধ হবে</span></div>`;
+if (s) return '<div style="color:#94A3B8;font-size:11px"><span data-popup-timer-count>৩</span> সেকেন্ড পর হোমে যাবে</div>';
+return `<div class="flex justify-center"><span class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold" style="background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412">⏱ কিছু না করলে <span data-popup-timer-count style="color:#EA580C">১০</span> সেকেন্ডে নিজে বন্ধ হবে</span></div>`;
 }
 function stopPopupAutoClose() {
 if (popupAutoCloseInterval) { clearInterval(popupAutoCloseInterval); popupAutoCloseInterval = null; }
@@ -10499,25 +10501,26 @@ function startPopupAutoClose(onClose, s) {
 stopPopupAutoClose();
 let left = s || 10;
 popupAutoCloseInterval = setInterval(function () {
-        left -= 1;
-        const el = document.querySelector('[data-popup-timer-count]');
-        if (!el) { stopPopupAutoClose(); return; }
-        if (left <= 0) { stopPopupAutoClose(); onClose(); return; }
-        el.textContent = digitsToBn(String(left));
+left -= 1;
+const el = document.querySelector('[data-popup-timer-count]');
+if (!el) { stopPopupAutoClose(); return; }
+if (left <= 0) { stopPopupAutoClose(); onClose(); return; }
+el.textContent = digitsToBn(String(left));
 }, 1000);
 }
 function openModal(innerHtml) {
 stopPopupAutoClose();
+PS();
 const root = document.getElementById('modal-root');
 if (!root) return;
 
 if (document.body && document.body.dataset) {
-        if (!('prevOverflow' in document.body.dataset)) {
-        document.body.dataset.prevOverflow = document.body.style.overflow || '';
-        }
-        document.body.style.overflow = 'hidden';
+if (!('prevOverflow' in document.body.dataset)) {
+document.body.dataset.prevOverflow = document.body.style.overflow || '';
 }
-    root.innerHTML = `
+document.body.style.overflow = 'hidden';
+}
+root.innerHTML = `
                 <div class="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl border border-slate-200 animate-fade-up" style="max-height:90dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch">
                     ${innerHtml}
                 </div>
@@ -10531,12 +10534,12 @@ const root = document.getElementById('modal-root');
 if (!root) return;
 
 if (document.body && document.body.dataset) {
-        if (!('prevOverflow' in document.body.dataset)) {
-        document.body.dataset.prevOverflow = document.body.style.overflow || '';
-        }
-        document.body.style.overflow = 'hidden';
+if (!('prevOverflow' in document.body.dataset)) {
+document.body.dataset.prevOverflow = document.body.style.overflow || '';
 }
-    root.innerHTML = `
+document.body.style.overflow = 'hidden';
+}
+root.innerHTML = `
                 <div class="ntf-panel side-menu-panel bg-white w-[78vw] max-w-md h-[82vh] mr-3 rounded-3xl shadow-2xl flex flex-col overflow-hidden" style="max-height:82dvh">
                     ${innerHtml}
                 </div>
@@ -10554,8 +10557,8 @@ root.innerHTML = '';
 if (typeof window !== 'undefined') window.__pendingConfirmAction = null;
 
 if (document.body && document.body.dataset && ('prevOverflow' in document.body.dataset)) {
-        document.body.style.overflow = document.body.dataset.prevOverflow || '';
-        delete document.body.dataset.prevOverflow;
+document.body.style.overflow = document.body.dataset.prevOverflow || '';
+delete document.body.dataset.prevOverflow;
 }
 state.historyEditDraft = null;
 state.historyMemberPopupDraft = null;
@@ -10700,7 +10703,7 @@ if (!myReqSaved || myReqSaved.userId === user.id) clearMyRequest();
 if (isMainAdmin(user) && !isMemberEntry() && !blockedNow) {
         const pendingCountNow = getPendingMembers().length;
         if (pendingCountNow > 0) {
-        setTimeout(() => { appSound('pending'); showToast(`নোটিফিকেশন: ${pendingCountNow} জন নতুন মেম্বারের রেজিস্ট্রেশন আবেদন অ্যাপ্রুভের অপেক্ষায় আছে — হোম পেজে ও মেম্বার ট্যাবে অ্যাপ্রুভ/বাতিল করতে পারবেন।`, 'info'); }, 700);
+        setTimeout(() => { showToast(`নোটিফিকেশন: ${pendingCountNow} জন নতুন মেম্বারের রেজিস্ট্রেশন আবেদন অ্যাপ্রুভের অপেক্ষায় আছে — হোম পেজে ও মেম্বার ট্যাবে অ্যাপ্রুভ/বাতিল করতে পারবেন।`, 'info'); }, 700);
         }
 }
 
@@ -13901,7 +13904,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=811';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=812';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
         sc.onerror = () => { window.__gcLoading = 0; showToast('আলাপ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -13976,7 +13979,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
 function menuGoPdfHub() { sideMenuOpen = false; setActiveTab('pdfhub'); }
 function pdfHubGoMeal() { openMealPdfSheet(getTodayStr(), 'pdfhub'); }
 function pdfHubGoBazar() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarPdfReturn = 'hub'; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); loadBazarListModule(); setActiveTab('bazarlistpdf'); }
-function loadHisabModule(){loadBazarListModule();if(window.HISABSHEET||window.__hsLoading)return;window.__hsLoading=1;window.__HS={get state(){return state;},render:render,esc:escapeHtml,barcode:idCardBarcodeSvg,today:getTodayStr,toast:showToast,ensureMonth:ensureCollectMonthLoaded,canDate:d=>!subAdminDateBlocked(d,1),safeDate:d=>subAdminDateBlocked(d,1)?getDefaultDateForMonth(state.selectedYear,state.selectedMonth):d,goTab:t=>setActiveTab(t),sheetTab:t=>setSheetTab(t),decode:decodeBarcodeFromVideo,members:()=>sortMembersBySerial(getApprovedMembers()),serial:getMemberSerial,summary:getMemberMonthSummary,slice:monthArraysOrEmpty,logo:()=>renderMessLogo('w-12 h-12','rounded-2xl'),idcode:memberIdCardCode};const sc=document.createElement('script');sc.src='hisab/hisab-sheet.js?v=649';sc.onload=()=>{window.__hsLoading=0;render();};sc.onerror=()=>{window.__hsLoading=0;showToast('হিসাব শিট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};document.head.appendChild(sc);}
+function loadHisabModule(){loadBazarListModule();if(window.HISABSHEET||window.__hsLoading)return;window.__hsLoading=1;window.__HS={get state(){return state;},render:render,esc:escapeHtml,barcode:idCardBarcodeSvg,today:getTodayStr,toast:showToast,ensureMonth:ensureCollectMonthLoaded,canDate:d=>!subAdminDateBlocked(d,1),safeDate:d=>subAdminDateBlocked(d,1)?getDefaultDateForMonth(state.selectedYear,state.selectedMonth):d,goTab:t=>setActiveTab(t),sheetTab:t=>setSheetTab(t),decode:decodeBarcodeFromVideo,members:()=>sortMembersBySerial(getApprovedMembers()),serial:getMemberSerial,summary:getMemberMonthSummary,slice:monthArraysOrEmpty,logo:()=>renderMessLogo('w-12 h-12','rounded-2xl'),idcode:memberIdCardCode};const sc=document.createElement('script');sc.src='hisab/hisab-sheet.js?v=812';sc.onload=()=>{window.__hsLoading=0;render();};sc.onerror=()=>{window.__hsLoading=0;showToast('হিসাব শিট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};document.head.appendChild(sc);}
 function pdfHubGoHisab(){sideMenuOpen=false;state.hisabReturn='hub';if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getDefaultDateForMonth(state.selectedYear,state.selectedMonth);loadHisabModule();setActiveTab('hisabpdf');}
 function menuGoHisabPdf(){sideMenuOpen=false;state.hisabReturn='home';if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getTodayStr();loadHisabModule();setActiveTab('hisabpdf');}
 function pdfHubGoMember(){sideMenuOpen=false;if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getDefaultDateForMonth(state.selectedYear,state.selectedMonth);loadHisabModule();setActiveTab('memberhisabpdf');} function renderHisabTab(link,scan,member){if(!window.HISABSHEET){loadHisabModule();return '<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">হিসাব শিট লোড হচ্ছে…</div>';}return scan?window.HISABSHEET.renderScanPage(link):member?window.HISABSHEET.renderMemberPage(link):window.HISABSHEET.renderPage(link,state.hisabReturn);}
@@ -14002,7 +14005,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         allowedMonths:function(){const u=getCurrentUser();return(u&&state.panelMode==='admin'&&!isMainAdmin(u)&&isSubAdminActive(u)&&!isMasterAdmin(u))?getSubAdminMonths(u):null;},
         user:function(){const u=getCurrentUser();return u?{id:u.id,name:u.name,room:u.room}:null;},mealOff:fmMealOff,slotOff:fmSlotOff};
         if(window.__fmLoading){if(cb)(window.__fmCbs=window.__fmCbs||[]).push(cb);return;}
-        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=811';
+        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=812';
         sc.onload=()=>{window.__fmLoading=0;render();if(cb)cb();(window.__fmCbs||[]).forEach(f=>f());window.__fmCbs=[];};
         sc.onerror=()=>{window.__fmLoading=0;showToast('খাবার মেনু লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};
         document.head.appendChild(sc);}
@@ -25574,7 +25577,7 @@ ${dot}
     function scoreSides(t){return String(t||'').split(/\s+v\s+/).map(x=>{const m=x.trim().match(/^(.+?)\s+(\d+\/\d+.*)$/);return m?{n:m[1],s:m[2].replace('*','').trim(),b:x.includes('*')}:{n:x.trim(),s:'',b:false}})}
     function scoreCards(){if(!liveScore||!liveScore.matches||!liveScore.matches.length||Date.now()-Number(liveScore._at||0)>1800000)return '';return liveScore.matches.map((m,i)=>{const a=scoreSides(m.t),x=a[0]||{},y=a[1]||{};return `<div data-fn-click="openLiveScore" data-args-click="n:${i}" style="height:82px;background:#F0FDF4;border:1.5px solid #A7F3D0;border-radius:14px;padding:6px 10px 4px;margin:2px 0 8px;box-sizing:border-box;overflow:hidden;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:10px;color:#64748B;font-weight:700">ক্রিকেট লাইভ স্কোর</span><span style="font-size:9px;font-weight:800;color:#FFFFFF;background:#DC2626;border-radius:999px;padding:1px 7px"><span style="animation:presDot 1s infinite">●</span> LIVE</span></div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:2px"><span style="font-size:13px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(x.n||'')}</span><span style="font-size:14px;font-weight:800;color:#047857;white-space:nowrap">${digitsToBn(x.s||'')}</span></div><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:11px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(y.n||'')}</span><span style="font-size:11px;font-weight:700;color:#475569;white-space:nowrap">${digitsToBn(y.s||'ব্যাটিং বাকি')}</span></div><div style="font-size:9px;color:#94A3B8;text-align:center">(বক্সে ক্লিক করলে গোটা স্কোর দেখতে পাবেন)</div></div>`}).join('')}
     function closeLiveScore(){const o=document.getElementById('live-score-popup');if(o)o.remove();if(liveScoreTimer){clearInterval(liveScoreTimer);liveScoreTimer=null}}
-    function openLiveScore(i){const m=liveScore&&liveScore.matches&&liveScore.matches[i];if(!m)return;closeLiveScore();const a=scoreSides(m.t);const row=x=>`<div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0"><span style="font-size:15px;font-weight:800;color:#0F172A">${escapeHtml(x.n||'')}</span><span style="font-size:16px;font-weight:800;color:#047857">${digitsToBn(x.s||'ব্যাটিং বাকি')}</span></div>`;const o=document.createElement('div');o.id='live-score-popup';o.style.cssText='position:fixed;inset:0;z-index:99997;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';o.innerHTML=`<div style="background:#FFFFFF;border-radius:18px;width:100%;max-width:380px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)"><div style="height:34px;background:#D1FAE5;color:#047857;padding:0 12px;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box"><span style="font-size:15px;font-weight:800">খেলার লাইভ স্কোর</span><span style="font-size:9px;font-weight:800;color:#FFFFFF;background:#DC2626;border-radius:999px;padding:1px 7px">● LIVE</span></div><div style="padding:10px 14px 14px">${a.map(row).join('')}<div style="font-size:11px;color:#94A3B8;text-align:right;margin-top:4px">সর্বশেষ আপডেট${liveTvRelTime(liveScore._at)}</div><div style="text-align:center;margin:10px 0"><span style="display:inline-block;font-size:11px;color:#475569;border:1px solid #D1D5DB;border-radius:999px;padding:3px 12px">⏱ কিছু না করলে <span id="live-score-count">${digitsToBn('10')}</span> সেকেন্ডে নিজে বন্ধ হবে</span></div><button type="button" data-fn-click="closeLiveScore" style="width:100%;height:42px;border:0;border-radius:999px;background:#059669;color:#FFFFFF;font-size:15px;font-weight:800">ঠিক আছে</button></div></div>`;o.addEventListener('click',e=>{if(e.target===o)closeLiveScore()});document.body.appendChild(o);let c=10;liveScoreTimer=setInterval(()=>{c--;const el=document.getElementById('live-score-count');if(el)el.textContent=digitsToBn(String(Math.max(0,c)));if(c<=0)closeLiveScore()},1000)}
+    function openLiveScore(i){const m=liveScore&&liveScore.matches&&liveScore.matches[i];if(!m)return;closeLiveScore();PS();const a=scoreSides(m.t);const row=x=>`<div style="display:flex;justify-content:space-between;align-items:baseline;padding:5px 0"><span style="font-size:15px;font-weight:800;color:#0F172A">${escapeHtml(x.n||'')}</span><span style="font-size:16px;font-weight:800;color:#047857">${digitsToBn(x.s||'ব্যাটিং বাকি')}</span></div>`;const o=document.createElement('div');o.id='live-score-popup';o.style.cssText='position:fixed;inset:0;z-index:99997;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';o.innerHTML=`<div style="background:#FFFFFF;border-radius:18px;width:100%;max-width:380px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)"><div style="height:34px;background:#D1FAE5;color:#047857;padding:0 12px;display:flex;align-items:center;justify-content:space-between;box-sizing:border-box"><span style="font-size:15px;font-weight:800">খেলার লাইভ স্কোর</span><span style="font-size:9px;font-weight:800;color:#FFFFFF;background:#DC2626;border-radius:999px;padding:1px 7px">● LIVE</span></div><div style="padding:10px 14px 14px">${a.map(row).join('')}<div style="font-size:11px;color:#94A3B8;text-align:right;margin-top:4px">সর্বশেষ আপডেট${liveTvRelTime(liveScore._at)}</div><div style="text-align:center;margin:10px 0"><span style="display:inline-block;font-size:11px;color:#475569;border:1px solid #D1D5DB;border-radius:999px;padding:3px 12px">⏱ কিছু না করলে <span id="live-score-count">${digitsToBn('10')}</span> সেকেন্ডে নিজে বন্ধ হবে</span></div><button type="button" data-fn-click="closeLiveScore" style="width:100%;height:42px;border:0;border-radius:999px;background:#059669;color:#FFFFFF;font-size:15px;font-weight:800">ঠিক আছে</button></div></div>`;o.addEventListener('click',e=>{if(e.target===o)closeLiveScore()});document.body.appendChild(o);let c=10;liveScoreTimer=setInterval(()=>{c--;const el=document.getElementById('live-score-count');if(el)el.textContent=digitsToBn(String(Math.max(0,c)));if(c<=0)closeLiveScore()},1000)}
     function renderMemberNewspaper() {
         const dateStr = newspaperDate();
         const dayBn = digitsToBn(String(Number(dateStr.slice(8, 10))));
@@ -26249,7 +26252,7 @@ ${dot}
         sideMenuOpen = false; render(); setTimeout(saveSavedTab, 700);
         window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
         if (window.MANUALSMS) { window.MANUALSMS.open(opts); return; }
-        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=809';
+        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=812';
         sc.onload = () => window.MANUALSMS && window.MANUALSMS.open(opts);
         sc.onerror = () => { const c = document.getElementById('manualRestoreCover'); if (c) c.remove(); showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -26285,7 +26288,7 @@ ${dot}
             if (!pend || !pend.id || !pend.at || Date.now() - pend.at > 10 * 60 * 1000) return;
             if (window.MANUALSMS) { window.MANUALSMS.resumeResult(); return; }
             window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
-            const sc2 = document.createElement('script'); sc2.src = 'manual/manual-sms-call.js?v=809';
+            const sc2 = document.createElement('script'); sc2.src = 'manual/manual-sms-call.js?v=812';
             document.head.appendChild(sc2);
         } catch (e) {}
     }, 600);
