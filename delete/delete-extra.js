@@ -1,4 +1,8 @@
-/* fix797: মাস/সব মাস ডিলিটে আলাপ/ইনবক্স/কার্ড, ঘোষণা, মিটিং/ফিক্সড,
+/* fix800: ফ্যাক্টরি রিসেটে সবকিছু (SMS/কল হিস্ট্রি, আলাপ/ইনবক্স,
+ * বাজার তালিকা+দাম, খাবার মেনু+নাম+রিকোয়েস্ট, presence, পেন্ডিং
+ * অর্ডার, SMS ব্যালেন্স, legacy/media) মুছবে; দুই বক্সে ডিলিটের
+ * সব আইটেম আলাদা চিপে সংখ্যাসহ শো করবে।
+ * fix797: মাস/সব মাস ডিলিটে আলাপ/ইনবক্স/কার্ড, ঘোষণা, মিটিং/ফিক্সড,
  * owner message, খাবারের রিকোয়েস্ট, presence, পেন্ডিং SMS/কল অর্ডার ও
  * legacy কপিও মুছবে। অ্যাকাউন্ট/অ্যাক্সেস/পাসওয়ার্ড/নাম-লোগো/জরুরি
  * যোগাযোগ, খাবারের নাম ও বাজারের দামের তালিকা, tombstone এবং
@@ -31,15 +35,23 @@ function putJson(url, v) { return fetch(url, { method: 'PUT', headers: { 'Conten
 function parseData(raw) { try { return raw && typeof raw.data === 'string' ? JSON.parse(raw.data) : (raw && typeof raw === 'object' ? raw : null); } catch (e) { return null; } }
 function chatUrl(id) { return B.rtdb + '/chat/' + encodeURIComponent(id) + '.json'; }
 function sharedState() { return B.state ? B.state() : null; }
+function sharedParts(y, m) {
+    var st = sharedState(), key = y == null ? '' : mk(y, m);
+    var p = { owner: 0, dismissed: 0, meeting: 0, fixed: 0, announcement: 0, urgent: 0 };
+    if (!st) return p;
+    p.owner = (st.ownerMessages || []).filter(function (x) { return x && inMk(x.sentAt, y, m); }).length;
+    p.dismissed = (st.dismissedNotifications || []).filter(function (x) { return y == null || String(x || '').indexOf(key) !== -1; }).length;
+    if (st.meeting && (y == null || String(st.meeting.date || '').indexOf(key) === 0)) p.meeting = 1;
+    if (st.fixedMeal && (y == null || String(st.fixedMeal.date || '').indexOf(key) === 0)) p.fixed = 1;
+    if (y == null) {
+        if (String(st.announcement || '').trim()) p.announcement = 1;
+        if (String(st.urgentAnnouncement || '').trim()) p.urgent = 1;
+    }
+    return p;
+}
 function sharedCount(y, m) {
-    var st = sharedState(); if (!st) return 0;
-    var n = 0, key = y == null ? '' : mk(y, m);
-    n += (st.ownerMessages || []).filter(function (x) { return x && inMk(x.sentAt, y, m); }).length;
-    n += (st.dismissedNotifications || []).filter(function (x) { return y == null || String(x || '').indexOf(key) !== -1; }).length;
-    if (st.meeting && (y == null || String(st.meeting.date || '').indexOf(key) === 0)) n++;
-    if (st.fixedMeal && (y == null || String(st.fixedMeal.date || '').indexOf(key) === 0)) n++;
-    if (y == null) { if (String(st.announcement || '').trim()) n++; if (String(st.urgentAnnouncement || '').trim()) n++; }
-    return n;
+    var p = sharedParts(y, m);
+    return p.owner + p.dismissed + p.meeting + p.fixed + p.announcement + p.urgent;
 }
 function sharedMonths() {
     var st = sharedState(), set = {}; if (!st) return [];
@@ -109,7 +121,9 @@ function otherCount(y, m) {
             var months = {};
             rs.forEach(function (r) { (r.months || []).forEach(function (k) { months[k] = 1; }); });
             sharedMonths().forEach(function (k) { months[k] = 1; });
-            return { n: rs.reduce(function (a, r) { return a + r.n; }, 0) + sharedCount(y, m), months: Object.keys(months) };
+            var parts = sharedParts(y, m);
+            parts.chat = rs[0].n; parts.presence = rs[1].n; parts.queue = rs[2].n; parts.foodreq = rs[3].n;
+            return { n: rs.reduce(function (a, r) { return a + r.n; }, 0) + sharedCount(y, m), months: Object.keys(months), parts: parts };
         });
 }
 function setC(k, y, m, v) { var key = k + mk(y, m), old = window.__DXC[key]; window.__DXC[key] = v; return old !== v; }
@@ -156,11 +170,16 @@ function counts(y, m) {
         ['call', histCount('call', y, m)],
         ['bazarlist', docData('bazarlist').then(function (d) { return bazarCount(d, y, m); })],
         ['foodmenu', docData('foodmenu').then(function (d) { return menuDates(d, y, m).length; })],
-        ['other', otherCount(y, m).then(function (r) { return r.n; })]
+        ['other', otherCount(y, m)]
     ];
     var left = jobs.length, changed = false, failed = false;
     jobs.forEach(function (j) {
-        j[1].then(function (v) { if (setC(j[0], y, m, v)) changed = true; })
+        j[1].then(function (v) {
+            if (j[0] === 'other' && v && typeof v === 'object') {
+                if (setC('other', y, m, v.n)) changed = true;
+                Object.keys(v.parts || {}).forEach(function (k) { if (setC(k, y, m, v.parts[k])) changed = true; });
+            } else if (setC(j[0], y, m, v)) changed = true;
+        })
             .catch(function () { failed = true; })
             .then(function () {
                 if (--left) return;
@@ -294,6 +313,9 @@ function countsAll() {
     jobs.forEach(function (j) {
         j[1].then(function (v) {
             if (window.__DXC[j[0]] !== v.n) { window.__DXC[j[0]] = v.n; changed = true; }
+            if (v.parts) Object.keys(v.parts).forEach(function (k) {
+                if (window.__DXC[k + 'All'] !== v.parts[k]) { window.__DXC[k + 'All'] = v.parts[k]; changed = true; }
+            });
             (v.months || []).forEach(function (k) { monthSet[k] = 1; });
         }).catch(function () {}).then(function () {
             if (--left) return;
@@ -515,5 +537,69 @@ function delAll() {
         })
         .then(function () { return extraDelAll(); });
 }
-window.DELEXTRA = { counts: counts, del: del, check: check, months: months, delMonth: delMonth, delAll: delAll, countsAll: countsAll, sharedDel: sharedDel, _test: { bazarCount: bazarCount, menuDates: menuDates, monthsOfDates: monthsOfDates, tsMk: tsMk, inMk: inMk, filterChatDoc: filterChatDoc, sharedCount: sharedCount, reqCount: reqCount } };
+
+function chips(stats, key) {
+    var all = key == null;
+    var c = all ? ['#FEF2F2', '#FECACA', '#991B1B'] : ['#FFF7ED', '#FED7AA', '#9A3412'];
+    function pc(name) { return (window.__DXC || {})[name + (all ? 'All' : key)] || 0; }
+    var items = [];
+    if (all) items.push([stats.monthCount + ' মাসের হিস্ট্রি']);
+    items.push(
+        ['মোট ' + stats.totalEntries + 'টি রেকর্ড'],
+        ['মিল', stats.mealCount], ['বাজারের ডেট', stats.bazarScheduleCount],
+        ['দৈনিক বাজার হিসাব', stats.dailyBazarCount], ['জমা-খরচ', stats.txCount],
+        ['মোট জমা ৳' + stats.totalDeposits], ['মোট কাটা/খরচ ৳' + stats.totalCharges]
+    );
+    if (stats.deductTotal > 0) items.push(['মাইনাস ৳' + stats.deductTotal]);
+    items.push(
+        ['অন্যান্য বিল', stats.otherBillCount], ['জরিমানা', stats.fineCount],
+        ['গ্যাস ক্রয়', stats.gasCount], ['অন্যান্য খরচ', stats.otherExpenseCount],
+        ['মিল সংগ্রহ', stats.mealCollectionCount || 0], ['খাবারের মান ভোট', stats.voteCount || 0],
+        ['মিল ON/OFF পছন্দ', stats.choiceCount || 0], ['অতিরিক্ত মিল', stats.extraMealCount || 0],
+        ['সংশোধনী নোটিশ', stats.correctionCount || 0],
+        ['SMS হিস্ট্রি', stats.smsCount || 0], ['কল হিস্ট্রি', stats.callCount || 0],
+        ['বাজার তালিকা', stats.bazarListCount || 0], ['খাবার মেনু', stats.foodMenuCount || 0],
+        ['খাবারের রিকোয়েস্ট', pc('foodreq')], ['আলাপ/ইনবক্স চ্যাট', pc('chat')],
+        ['মেম্বারকে পাঠানো মেসেজ', pc('owner')], ['নোটিফিকেশন অবস্থা', pc('dismissed')],
+        ['অনলাইন/শেষ দেখা', pc('presence')], ['পেন্ডিং SMS/কল অর্ডার', pc('queue')],
+        ['মিটিং ডেট', pc('meeting')], ['ফিক্সড মিল ডেট', pc('fixed')]
+    );
+    if (all) items.push(['ঘোষণা', pc('announcement')], ['জরুরি ঘোষণা', pc('urgent')]);
+    return items.map(function (it) {
+        var t = it.length > 1 ? it[0] + ' ' + (it[1] || 0) + 'টি' : it[0];
+        return '<span class="px-2 py-1 rounded-lg" style="background:' + c[0] + ';border:1px solid ' + c[1] + ';color:' + c[2] + '">' + t + '</span>';
+    }).join('');
+}
+function factoryExtra() {
+    return flagDel(null)
+        .then(function () { return delHistAll('sms'); })
+        .then(function () { return delHistAll('call'); })
+        .then(function () { return chatKeys(); })
+        .then(function (keys) {
+            return Promise.all(keys.filter(function (k) { return k !== 'historydelete'; })
+                .map(function (k) { return delJson(chatUrl(k)); }));
+        })
+        .then(function () { return presenceDel(null); })
+        .then(function () {
+            return legacyDocs().then(function (ids) {
+                var jobs = ids.filter(function (id) {
+                    return isChatDoc(id) || id === 'main-backup-2026-12-10' || /^(gv|gp|gt)-/.test(id)
+                        || id === 'bazarlist' || id === 'foodmenu';
+                }).map(function (id) { return B.cloudRef(id).delete(); });
+                return Promise.all(jobs);
+            });
+        })
+        .then(function () {
+            clearLocal(null);
+            try { localStorage.removeItem('bazarListStore'); localStorage.removeItem('foodMenuStore'); } catch (e) {}
+            if (window.BAZARLIST && window.BAZARLIST.dropMonth) window.BAZARLIST.dropMonth('');
+            if (window.FOODMENU && window.FOODMENU.dropMonth) window.FOODMENU.dropMonth('');
+            if (B.clearAll) B.clearAll();
+            Object.keys(window.__DXC).forEach(function (k) {
+                window.__DXC[k] = k === 'extraMonths' ? [] : 0;
+            });
+            at = {}; atAll = 0;
+        });
+}
+window.DELEXTRA = { counts: counts, del: del, check: check, months: months, delMonth: delMonth, delAll: delAll, countsAll: countsAll, sharedDel: sharedDel, chips: chips, factoryExtra: factoryExtra, _test: { bazarCount: bazarCount, menuDates: menuDates, monthsOfDates: monthsOfDates, tsMk: tsMk, inMk: inMk, filterChatDoc: filterChatDoc, sharedCount: sharedCount, sharedParts: sharedParts, reqCount: reqCount } };
 })();
