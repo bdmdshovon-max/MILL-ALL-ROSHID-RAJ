@@ -13964,7 +13964,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=821';
+        sc.src = 'bazar/bazar-list.js?v=823';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -14004,11 +14004,11 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         allowedMonths:function(){const u=getCurrentUser();return(u&&state.panelMode==='admin'&&!isMainAdmin(u)&&isSubAdminActive(u)&&!isMasterAdmin(u))?getSubAdminMonths(u):null;},
         user:function(){const u=getCurrentUser();return u?{id:u.id,name:u.name,room:u.room}:null;},mealOff:fmMealOff,slotOff:fmSlotOff};
         if(window.__fmLoading){if(cb)(window.__fmCbs=window.__fmCbs||[]).push(cb);return;}
-        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=813';
+        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=823';
         sc.onload=()=>{window.__fmLoading=0;render();if(cb)cb();(window.__fmCbs||[]).forEach(f=>f());window.__fmCbs=[];};
         sc.onerror=()=>{window.__fmLoading=0;showToast('খাবার মেনু লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};
         document.head.appendChild(sc);}
-    function renderFoodMenuTab(){const back=state.panelMode==='admin'?'<button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← হোমে ফিরুন</button>':'';if(!window.FOODMENU){loadFoodMenuModule();return'<div class="space-y-4 animate-fade-up">'+back+'<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">খাবার মেনু লোড হচ্ছে…</div></div>';}return back?'<div class="space-y-4 animate-fade-up">'+back+window.FOODMENU.renderPage()+'</div>':window.FOODMENU.renderPage();}
+    function renderFoodMenuTab(){if(state.panelMode==='admin')loadBazarListModule();const back=state.panelMode==='admin'?'<button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← হোমে ফিরুন</button>':'';if(!window.FOODMENU){loadFoodMenuModule();return'<div class="space-y-4 animate-fade-up">'+back+'<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">খাবার মেনু লোড হচ্ছে…</div></div>';}return back?'<div class="space-y-4 animate-fade-up">'+back+window.FOODMENU.renderPage()+'</div>':window.FOODMENU.renderPage();}
     function menuGoFoodMenu(){sideMenuOpen=false;setActiveTab('foodmenu');}
     function fmPdfPageHtml(d){if(!window.FOODMENU){loadFoodMenuModule();return'';}return window.FOODMENU.pdfPageHtml(d);}
         function bazarDateLocked(d) { const p = String(d).split('-').map(Number); return new Date() < new Date(p[0], p[1] - 1, p[2] - 1, 20, 0, 0); }
