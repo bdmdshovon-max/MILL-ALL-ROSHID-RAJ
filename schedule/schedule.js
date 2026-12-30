@@ -1,4 +1,8 @@
-/* fix768: কল থেকে জরিমানা/অন্যান্য/গ্যাসের সারি তোলা —
+/* fix790: সারিতে ক্লিক করলে নিচে না খুলে নতুন পেজ ওঠে
+ * (৭৪ নম্বর নমুনা) — উপরে ← সহ হেডিং, ভিতরে আগের এডিট
+ * বক্সই; ঠিক আছে চাপলে লিস্টে ফিরে সেভ করুন দিলে সেভ হয়,
+ * বাতিল/← চাপলে বদল ছাড়া ফেরে। রিফ্রেশে পেজেই থাকে।
+ * fix768: কল থেকে জরিমানা/অন্যান্য/গ্যাসের সারি তোলা —
  * Schedule-এর Call ট্যাবে ওই তিনটা আর নেই; SMS ট্যাবে
  * তিনটাই আগের মতোই আছে।
  * fix767: জরিমানা/ব্যালেন্স/অন্যান্য/গ্যাসের সারি Schedule-এ —
@@ -44,6 +48,21 @@
   var channel = 'sms';
   try { if (localStorage.getItem('scheduleChannel') === 'call') channel = 'call'; } catch (e) {}
   var draft = null, draftBase = '', openKind = null, edit = null;
+  function persistEdit() {
+    try {
+      if (openKind && edit) localStorage.setItem('scheduleEditPage', JSON.stringify({ channel: channel, kind: openKind, edit: edit }));
+      else localStorage.removeItem('scheduleEditPage');
+    } catch (e) {}
+  }
+  try {
+    var savedPage = JSON.parse(localStorage.getItem('scheduleEditPage') || 'null');
+    if (savedPage && (savedPage.channel === 'sms' || savedPage.channel === 'call')
+      && KINDS[savedPage.channel].some(function (k) { return k[0] === savedPage.kind; })) {
+      channel = savedPage.channel;
+      openKind = savedPage.kind;
+      edit = normOne(DEF[channel][openKind], savedPage.edit);
+    }
+  } catch (e) {}
 
   function bn(s) { return B.bn ? B.bn(String(s)) : String(s); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -123,7 +142,7 @@
   }
   function editorHtml(ch, kind) {
     var c = colors(ch), v = edit;
-    var h = '<div style="padding:14px 16px 16px;background:' + c.soft + ';border-top:1px solid ' + c.border + '">';
+    var h = '<div style="padding:14px 16px 16px;background:' + c.soft + '">';
     if (DATE_KINDS.indexOf(kind) !== -1) {
       h += '<div style="font-size:12px;font-weight:800;color:#475569;margin-bottom:8px">তারিখ (চাপ দিলে বাদ, + তারিখে নতুন যোগ)</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">';
       v.dates.forEach(function (d) {
@@ -150,8 +169,21 @@
       + '<button type="button" onclick="SCHEDULE.okEdit()" style="flex:1;height:44px;border-radius:999px;background:' + c.main + ';border:none;font-size:13px;font-weight:800;color:#fff">ঠিক আছে</button></div></div>';
     return h;
   }
+  function pageHtml() {
+    var ch = channel, c = colors(ch);
+    var k = KINDS[ch].find(function (x) { return x[0] === openKind; });
+    var label = k ? k[1] : '';
+    var sub = DATE_KINDS.indexOf(openKind) !== -1 ? 'তারিখ ও সময় পরিবর্তন করুন' : 'সময় পরিবর্তন করুন';
+    return '<div style="background:#fff;border-radius:24px;overflow:hidden;border:1.5px solid ' + c.border + ';box-shadow:0 1px 3px rgba(0,0,0,.05)">'
+      + '<div style="background:' + c.main + ';color:#fff;padding:16px;display:flex;gap:12px;align-items:flex-start">'
+      + '<button type="button" onclick="SCHEDULE.cancelEdit()" aria-label="ফিরুন" style="background:none;border:none;color:#fff;font-size:18px;font-weight:800;padding:2px 0;line-height:1;cursor:pointer">←</button>'
+      + '<div><div style="font-size:19px;font-weight:800;line-height:1.25">' + label + ' শিডিউল</div>'
+      + '<div style="font-size:12px;opacity:.85;margin-top:3px">' + sub + '</div></div></div>'
+      + editorHtml(ch, openKind) + '</div>';
+  }
   function html() {
     ensureDraft();
+    if (openKind && edit) return pageHtml();
     var ch = channel, c = colors(ch);
     var h = '<div style="display:flex;justify-content:center"><div style="display:flex;width:340px;max-width:100%;background:#fff;border-radius:999px;padding:4px;box-shadow:0 1px 3px rgba(0,0,0,.06)">';
     ['sms', 'call'].forEach(function (x) {
@@ -162,13 +194,12 @@
     h += '<div style="background:#fff;border-radius:24px;overflow:hidden;border:1.5px solid ' + c.border + ';box-shadow:0 1px 3px rgba(0,0,0,.05)">';
     h += '<div style="background:' + c.head + ';color:' + c.dark + ';font-size:15px;font-weight:800;padding:14px 16px">' + (ch === 'sms' ? '✉ SMS শিডিউল' : '📞 কল শিডিউল') + '</div>';
     KINDS[ch].forEach(function (k, i) {
-      var kind = k[0], open = openKind === kind;
+      var kind = k[0];
       h += '<div style="' + (i ? 'border-top:1px solid #F1F5F9;' : '') + '">'
         + '<button type="button" onclick="SCHEDULE.toggleRow(\'' + kind + '\')" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:#fff;border:none;text-align:left">'
         + '<span><span style="display:block;font-size:15px;font-weight:800;color:' + c.dark + '">' + k[1] + '</span>'
         + '<span style="display:block;font-size:12px;color:#94A3B8;margin-top:3px">' + summary(ch, kind, draft[ch][kind]) + '</span></span>'
-        + '<span style="width:34px;height:34px;border-radius:50%;background:' + c.soft + ';color:' + c.dark + ';display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0">' + (open ? '⌄' : '›') + '</span></button>'
-        + (open && edit ? editorHtml(ch, kind) : '') + '</div>';
+        + '<span style="width:34px;height:34px;border-radius:50%;background:' + c.soft + ';color:' + c.dark + ';display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0">›</span></button></div>';
     });
     h += '</div>';
     h += '<div style="text-align:center;font-size:12px;color:#64748B">যেকোনো সারিতে চাপ দিলে তারিখ ও সময় বদলানো যাবে</div>';
@@ -298,7 +329,7 @@
       if (total < 15) { if (B.toast) B.toast('কমপক্ষে ১৫ মিনিট আগে সেট করুন।', 'error'); return; }
       edit.before = Math.min(1440, total);
     }
-    closeSheet(); rerender();
+    closeSheet(); persistEdit(); rerender();
   }
   var datePick = null;
   function openDates() {
@@ -327,14 +358,14 @@
   function okDates() {
     if (!datePick.length) { if (B.toast) B.toast('কমপক্ষে একটা তারিখ সিলেক্ট করুন।', 'error'); return; }
     edit.dates = datePick.slice();
-    closeSheet(); rerender();
+    closeSheet(); persistEdit(); rerender();
   }
 
   window.SCHEDULE = {
     html: html,
     setChannel: function (ch) {
       channel = ch === 'call' ? 'call' : 'sms';
-      openKind = null; edit = null;
+      openKind = null; edit = null; persistEdit();
       try { localStorage.setItem('scheduleChannel', channel); } catch (e) {}
       rerender();
     },
@@ -342,27 +373,27 @@
       ensureDraft();
       if (openKind === kind) { openKind = null; edit = null; }
       else { openKind = kind; edit = clone(draft[channel][kind]); }
-      rerender();
+      persistEdit(); rerender();
     },
-    setMode: function (mode) { if (edit) { edit.mode = mode; rerender(); } },
+    setMode: function (mode) { if (edit) { edit.mode = mode; persistEdit(); rerender(); } },
     removeDate: function (d) {
       if (!edit) return;
       if (edit.dates.length <= 1) { if (B.toast) B.toast('কমপক্ষে একটা তারিখ থাকতে হবে।', 'error'); return; }
       edit.dates = edit.dates.filter(function (x) { return x !== d; });
-      rerender();
+      persistEdit(); rerender();
     },
     openDates: openDates, toggleDate: toggleDate, okDates: okDates,
     openPicker: openPicker, okPicker: okPicker, closeSheet: closeSheet, pickScroll: pickScroll, pickTap: pickTap,
-    cancelEdit: function () { openKind = null; edit = null; rerender(); },
+    cancelEdit: function () { openKind = null; edit = null; persistEdit(); rerender(); },
     okEdit: function () {
       if (!edit || !openKind) return;
       draft[channel][openKind] = clone(edit);
-      openKind = null; edit = null;
+      openKind = null; edit = null; persistEdit();
       rerender();
     },
     saveAll: function () {
       ensureDraft();
-      if (openKind && edit) { draft[channel][openKind] = clone(edit); openKind = null; edit = null; }
+      if (openKind && edit) { draft[channel][openKind] = clone(edit); openKind = null; edit = null; persistEdit(); }
       if (B.state) B.state.smsSchedule = clone(draft);
       if (B.save) B.save();
       draftBase = JSON.stringify(saved());
