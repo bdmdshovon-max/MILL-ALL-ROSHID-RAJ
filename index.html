@@ -16233,36 +16233,36 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             }
         }
         return { delta, changed };
-    }        function isOtherBillRefundTx(tx) {
-        const d = (tx && tx.description) || '';
-        return !!tx && tx.type === 'refund' && d.startsWith('মুছে ফেলা অন্যান্য বিল ফেরত');
-    }
-    function isFineRefundTx(tx) {
-        const d = (tx && tx.description) || '';
-        return !!tx && tx.type === 'refund' && d.startsWith('মুছে ফেলা জরিমানা ফেরত');
-    }
+}        function isOtherBillRefundTx(tx) {
+const d = (tx && tx.description) || '';
+return !!tx && tx.type === 'refund' && d.startsWith('মুছে ফেলা অন্যান্য বিল ফেরত');
+}
+function isFineRefundTx(tx) {
+const d = (tx && tx.description) || '';
+return !!tx && tx.type === 'refund' && d.startsWith('মুছে ফেলা জরিমানা ফেরত');
+}
 
-    function getLedgerRowDeleteExtraTxs(userId, date, kind, excludeIds) {
-        const excluded = excludeIds || new Set();
-        const mine = (tx) => tx.userId === userId && tx.date === date && !excluded.has(tx.id);
-        const y = Number(String(date || '').slice(0, 4));
-        const m = Number(String(date || '').slice(5, 7)) - 1;
-        const txs = monthArraysOrEmpty(y, m).transactions;
-        if (kind === 'meal') {
-            return txs.filter(tx => mine(tx) && (tx.type === 'guest_fee' || isMealRefundTx(tx)));
-        }
-        if (kind === 'guest_fee') {
-            return txs.filter(tx => mine(tx) && isGuestFeeRefundTx(tx));
-        }
-        if (kind === 'other_bill') {
-            return txs.filter(tx => mine(tx) && isOtherBillRefundTx(tx));
-        }
-        if (kind === 'fine') {
-            return txs.filter(tx => mine(tx) && isFineRefundTx(tx));
-        }
-        return [];
-    }
-    function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
+function getLedgerRowDeleteExtraTxs(userId, date, kind, excludeIds) {
+const excluded = excludeIds || new Set();
+const mine = (tx) => tx.userId === userId && tx.date === date && !excluded.has(tx.id);
+const y = Number(String(date || '').slice(0, 4));
+const m = Number(String(date || '').slice(5, 7)) - 1;
+const txs = monthArraysOrEmpty(y, m).transactions;
+if (kind === 'meal') {
+return txs.filter(tx => mine(tx) && (tx.type === 'guest_fee' || isMealRefundTx(tx)));
+}
+if (kind === 'guest_fee') {
+return txs.filter(tx => mine(tx) && isGuestFeeRefundTx(tx));
+}
+if (kind === 'other_bill') {
+return txs.filter(tx => mine(tx) && isOtherBillRefundTx(tx));
+}
+if (kind === 'fine') {
+return txs.filter(tx => mine(tx) && isFineRefundTx(tx));
+}
+return [];
+}
+function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
         const user = getUserById(userId);
         if (!user) return;
         const viewer = getCurrentUser();
@@ -20877,111 +20877,111 @@ ${adminPanel ? '' : `
         if (monthCache[key]) monthCache[key].hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(map);
     }
 
-    function isLedgerHiddenAll(year, month) {
-        const key = monthKey(year, month);
-        if (state.ledgerHiddenAllByMonth && state.ledgerHiddenAllByMonth[key] === true) return true;
-        const cached = monthCache[key];
-        if (cached && cached.ledgerHiddenAll === true) return true;
-        return false;
-    }
-    function setLedgerHiddenAll(year, month, hidden) {
-        const key = monthKey(year, month);
-        if (!state.ledgerHiddenAllByMonth || typeof state.ledgerHiddenAllByMonth !== 'object') state.ledgerHiddenAllByMonth = {};
-        if (hidden) state.ledgerHiddenAllByMonth[key] = true;
-        else delete state.ledgerHiddenAllByMonth[key];
-        if (monthCache[key]) monthCache[key].ledgerHiddenAll = hidden === true;
-    }
-    function ledgerRowKey(row) {
-        return (row.txIds || []).slice().sort().join(',');
-    }
-    function isAdminLedgerPageShowing() {
-        if (state.activeTab !== 'ledger') return false;
-        const user = getCurrentUser();
-        if (!user) return false;
-        if (isMainAdmin(user)) return true;
-        if (isSubAdminActive(user)) return state.panelMode === 'admin';
-        return false;
-    }
-    function getVisibleLedgerRows() {
-        if (isLedgerHiddenAll(state.selectedYear, state.selectedMonth)) return [];
-        const hiddenIds = new Set(getHiddenLedgerTxIds(state.selectedYear, state.selectedMonth));
-        if (isAdminLedgerPageShowing()) {
-            const txs = (state.transactions || [])
-            .filter(tx => tx.year === state.selectedYear && tx.month === state.selectedMonth)
-            .sort((a, b) => a.date.localeCompare(b.date));
-            return groupLedgerTxs(txs.filter(tx => !hiddenIds.has(tx.id)));
-        }
-        const user = getCurrentUser();
-        if (!user) return [];
-        const summary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
-        return groupLedgerTxs((summary.txs || []).filter(tx => !hiddenIds.has(tx.id)));
-    }
-    function clearLedgerSelection() {
-        state.ledgerSelection = [];
-    }
-    function getLedgerSelectedKeys(rows) {
-        return (Array.isArray(state.ledgerSelection) ? state.ledgerSelection : [])
-            .filter(k => rows.some(r => ledgerRowKey(r) === k));
-    }
-    function toggleLedgerRow(rowKey) {
-        if (state.activeTab !== 'ledger') return;
-        const rows = getVisibleLedgerRows();
-        const validKeys = new Set(rows.map(ledgerRowKey));
-        if (!validKeys.has(rowKey)) return;
-        const sel = Array.isArray(state.ledgerSelection) ? state.ledgerSelection.slice() : [];
+function isLedgerHiddenAll(year, month) {
+const key = monthKey(year, month);
+if (state.ledgerHiddenAllByMonth && state.ledgerHiddenAllByMonth[key] === true) return true;
+const cached = monthCache[key];
+if (cached && cached.ledgerHiddenAll === true) return true;
+return false;
+}
+function setLedgerHiddenAll(year, month, hidden) {
+const key = monthKey(year, month);
+if (!state.ledgerHiddenAllByMonth || typeof state.ledgerHiddenAllByMonth !== 'object') state.ledgerHiddenAllByMonth = {};
+if (hidden) state.ledgerHiddenAllByMonth[key] = true;
+else delete state.ledgerHiddenAllByMonth[key];
+if (monthCache[key]) monthCache[key].ledgerHiddenAll = hidden === true;
+}
+function ledgerRowKey(row) {
+return (row.txIds || []).slice().sort().join(',');
+}
+function isAdminLedgerPageShowing() {
+if (state.activeTab !== 'ledger') return false;
+const user = getCurrentUser();
+if (!user) return false;
+if (isMainAdmin(user)) return true;
+if (isSubAdminActive(user)) return state.panelMode === 'admin';
+return false;
+}
+function getVisibleLedgerRows() {
+if (isLedgerHiddenAll(state.selectedYear, state.selectedMonth)) return [];
+const hiddenIds = new Set(getHiddenLedgerTxIds(state.selectedYear, state.selectedMonth));
+if (isAdminLedgerPageShowing()) {
+const txs = (state.transactions || [])
+.filter(tx => tx.year === state.selectedYear && tx.month === state.selectedMonth)
+.sort((a, b) => a.date.localeCompare(b.date));
+return groupLedgerTxs(txs.filter(tx => !hiddenIds.has(tx.id)),true);
+}
+const user = getCurrentUser();
+if (!user) return [];
+const summary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
+return groupLedgerTxs((summary.txs || []).filter(tx => !hiddenIds.has(tx.id)));
+}
+function clearLedgerSelection() {
+state.ledgerSelection = [];
+}
+function getLedgerSelectedKeys(rows) {
+return (Array.isArray(state.ledgerSelection) ? state.ledgerSelection : [])
+.filter(k => rows.some(r => ledgerRowKey(r) === k));
+}
+function toggleLedgerRow(rowKey) {
+if (state.activeTab !== 'ledger') return;
+const rows = getVisibleLedgerRows();
+const validKeys = new Set(rows.map(ledgerRowKey));
+if (!validKeys.has(rowKey)) return;
+const sel = Array.isArray(state.ledgerSelection) ? state.ledgerSelection.slice() : [];
 
-        if (sel.length === 0) return;
-        const ix = sel.indexOf(rowKey);
-        if (ix >= 0) sel.splice(ix, 1); else sel.push(rowKey);
-        state.ledgerSelection = sel;
-        render();
-    }
-    function toggleLedgerSelectAll() {
-        if (state.activeTab !== 'ledger') return;
-        const keys = getVisibleLedgerRows().map(ledgerRowKey);
-        const sel = Array.isArray(state.ledgerSelection) ? state.ledgerSelection : [];
-        const allSelected = keys.length > 0 && keys.every(k => sel.indexOf(k) !== -1);
-        state.ledgerSelection = allSelected ? [] : keys.slice();
-        render();
-    }
-    function askDeleteLedgerSelected() {
-        if (state.activeTab !== 'ledger') return;
-        const rows = getVisibleLedgerRows();
-        const validKeys = new Set(rows.map(ledgerRowKey));
-        const sel = (Array.isArray(state.ledgerSelection) ? state.ledgerSelection : []).filter(k => validKeys.has(k));
-        if (sel.length === 0) { showToast('প্রথমে মুছতে চাওয়া সারি সিলেক্ট করুন।', 'error'); return; }
-        const count = sel.length;
-        openConfirmModal(
-            'সিলেক্ট করা সারি মুছে ফেলবেন?',
-            count + 'টি সারি এই পেজ থেকে লুকানো হবে। লেনদেনের ডেটা মুছে ফেলা হবে না — কোনো মেম্বারের ব্যালেন্স বা এই পেজের মোট জমা/খরচে কোনো পরিবর্তন হবে না।',
-            'হ্যাঁ, মুছুন',
-            'bg-rose-600 hover:bg-rose-700',
-            () => hideLedgerSelectedRows()
-        );
-    }
-    function hideLedgerSelectedRows() {
-        if (state.activeTab !== 'ledger') return;
-        const user = getCurrentUser();
-        if (!user) return;
-        const rows = getVisibleLedgerRows();
-        const byKey = {};
-        rows.forEach(r => { byKey[ledgerRowKey(r)] = r; });
-        const sel = (Array.isArray(state.ledgerSelection) ? state.ledgerSelection : []).filter(k => byKey[k]);
-        if (sel.length === 0) return;
-        const idsToHide = [];
-        sel.forEach(k => { (byKey[k].txIds || []).forEach(id => { if (idsToHide.indexOf(id) === -1) idsToHide.push(id); }); });
-        const year = state.selectedYear, month = state.selectedMonth;
-        const merged = getHiddenLedgerTxIds(year, month);
-        idsToHide.forEach(id => { if (merged.indexOf(id) === -1) merged.push(id); });
-        setHiddenLedgerTxIdsForUser(year, month, user.id, merged);
-        const count = sel.length;
-        clearLedgerSelection();
-        saveData();
-        render();
-        showToast(count + 'টি সারি লুকানো হয়েছে। ব্যালেন্সে কোনো পরিবর্তন হয়নি।', 'success');
-    }
+if (sel.length === 0) return;
+const ix = sel.indexOf(rowKey);
+if (ix >= 0) sel.splice(ix, 1); else sel.push(rowKey);
+state.ledgerSelection = sel;
+render();
+}
+function toggleLedgerSelectAll() {
+if (state.activeTab !== 'ledger') return;
+const keys = getVisibleLedgerRows().map(ledgerRowKey);
+const sel = Array.isArray(state.ledgerSelection) ? state.ledgerSelection : [];
+const allSelected = keys.length > 0 && keys.every(k => sel.indexOf(k) !== -1);
+state.ledgerSelection = allSelected ? [] : keys.slice();
+render();
+}
+function askDeleteLedgerSelected() {
+if (state.activeTab !== 'ledger') return;
+const rows = getVisibleLedgerRows();
+const validKeys = new Set(rows.map(ledgerRowKey));
+const sel = (Array.isArray(state.ledgerSelection) ? state.ledgerSelection : []).filter(k => validKeys.has(k));
+if (sel.length === 0) { showToast('প্রথমে মুছতে চাওয়া সারি সিলেক্ট করুন।', 'error'); return; }
+const count = sel.length;
+openConfirmModal(
+'সিলেক্ট করা সারি মুছে ফেলবেন?',
+count + 'টি সারি এই পেজ থেকে লুকানো হবে। লেনদেনের ডেটা মুছে ফেলা হবে না — কোনো মেম্বারের ব্যালেন্স বা এই পেজের মোট জমা/খরচে কোনো পরিবর্তন হবে না।',
+'হ্যাঁ, মুছুন',
+'bg-rose-600 hover:bg-rose-700',
+() => hideLedgerSelectedRows()
+);
+}
+function hideLedgerSelectedRows() {
+if (state.activeTab !== 'ledger') return;
+const user = getCurrentUser();
+if (!user) return;
+const rows = getVisibleLedgerRows();
+const byKey = {};
+rows.forEach(r => { byKey[ledgerRowKey(r)] = r; });
+const sel = (Array.isArray(state.ledgerSelection) ? state.ledgerSelection : []).filter(k => byKey[k]);
+if (sel.length === 0) return;
+const idsToHide = [];
+sel.forEach(k => { (byKey[k].txIds || []).forEach(id => { if (idsToHide.indexOf(id) === -1) idsToHide.push(id); }); });
+const year = state.selectedYear, month = state.selectedMonth;
+const merged = getHiddenLedgerTxIds(year, month);
+idsToHide.forEach(id => { if (merged.indexOf(id) === -1) merged.push(id); });
+setHiddenLedgerTxIdsForUser(year, month, user.id, merged);
+const count = sel.length;
+clearLedgerSelection();
+saveData();
+render();
+showToast(count + 'টি সারি লুকানো হয়েছে। ব্যালেন্সে কোনো পরিবর্তন হয়নি।', 'success');
+}
 
-    function ledgerListSectionHtml(rows, hasAnyTx, emptyText) {
+function ledgerListSectionHtml(rows, hasAnyTx, emptyText) {
         const selectedKeys = getLedgerSelectedKeys(rows);
         const selectionMode = selectedKeys.length > 0;
         const allSelected = rows.length > 0 && rows.every(r => selectedKeys.indexOf(ledgerRowKey(r)) !== -1);
@@ -21097,7 +21097,7 @@ ${adminPanel ? '' : `
 
         const hiddenLedgerIds = new Set(getHiddenLedgerTxIds(state.selectedYear, state.selectedMonth));
         const visibleLedgerTxs = txs.filter(tx => !hiddenLedgerIds.has(tx.id));
-        const ledgerRows = isLedgerHiddenAll(state.selectedYear, state.selectedMonth) ? [] : groupLedgerTxs(visibleLedgerTxs);            return `
+        const ledgerRows = isLedgerHiddenAll(state.selectedYear, state.selectedMonth) ? [] : groupLedgerTxs(visibleLedgerTxs,true);            return `
                 <div class="space-y-4 animate-fade-up">
                     <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
@@ -25018,7 +25018,8 @@ ${dot}
         if (tx.type === 'other_bill') return 'অন্যান্য বাবদ';
         return tx.description;
     }
-    function groupLedgerTxs(txs) {
+    function ledgerChargeRecId(tx){const y=Number(String(tx.date||'').slice(0,4)),m=Number(String(tx.date||'').slice(5,7))-1,a=monthArraysOrEmpty(y,m),pools=tx.type==='fine'?[{list:a.fines||[],desc:r=>fineChargeTxInfo(r).desc}]:[{list:a.otherBills||[],desc:r=>'অন্যান্য বিল: '+r.title},{list:a.fines||[],desc:r=>fineChargeTxInfo(r).desc}],hits=[];pools.forEach(pool=>(pool.list||[]).forEach(r=>{if(r&&r.date===tx.date&&(r.memberIds||[]).includes(tx.userId)&&(tx.description||'')===pool.desc(r)&&Math.abs(Number(tx.amount)||0)===recMemberAmt(r,tx.userId))hits.push(r.id);}));return hits.length===1?hits[0]:tx.id;}
+    function groupLedgerTxs(txs,admin) {
         const byDate = new Map();
         for (const tx of txs) {
             if (!byDate.has(tx.date)) byDate.set(tx.date, []);
@@ -25039,9 +25040,13 @@ ${dot}
             const depSum = depTxs.reduce((sum, tx) => sum + tx.amount, 0);
             if (depTxs.length > 0) rows.push({ title: 'জমা', date, ts: Math.max(0, ...depTxs.map(recTs)), amount: depSum, kind: 'deposit', txIds: depTxs.map(tx => tx.id) });
             for (const tx of settleTxs) rows.push({ title: 'পরিশোধ', date, ts: recTs(tx), amount: tx.amount, kind: 'settle', txIds: [tx.id] });
+            const chargeRows=new Map();
             for (const tx of dayTxs) {
             if (tx.type === 'meal' || tx.type === 'guest_fee' || tx.type === 'deposit' || settleIds.has(tx.id)) continue;
-            rows.push({ title: ledgerChargeTitle(tx), date, ts: recTs(tx), amount: tx.amount, kind: tx.type, txIds: [tx.id] });
+            const key=admin&&(tx.type==='fine'||tx.type==='other_bill')?(tx.recId||ledgerChargeRecId(tx)):null;
+            if(key&&chargeRows.has(key)){const r=chargeRows.get(key);r.amount+=tx.amount;r.ts=Math.max(r.ts,recTs(tx));r.txIds.push(tx.id);continue;}
+            const row={ title: ledgerChargeTitle(tx), date, ts: recTs(tx), amount: tx.amount, kind: tx.type, txIds: [tx.id] };
+            rows.push(row);if(key)chargeRows.set(key,row);
             }
         }
         return rows;
