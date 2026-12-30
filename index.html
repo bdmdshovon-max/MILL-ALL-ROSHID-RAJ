@@ -24605,16 +24605,16 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                 const dayAllOff = ['lunch', 'dinner', 'morning'].every(sk => { const m = slots[sk]; if (!m) return false; const on = Object.values(m.records || {}).filter(Boolean).length; const g = Object.values(m.guestRecords || {}).reduce((s2, v) => s2 + sanitizeGuestCount(v), 0); return on === 0 && g === 0 && !getMemberMealChoice(dateKey, sk, user.id); });
                 const hasAny = Object.keys(slots).length>0 || ['lunch','dinner','morning'].some(sk=>getMemberMealChoice(dateKey,sk,user.id));
                 return `
-                                        <div class="cv cvm p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 space-y-2.5">
-                                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                                <div class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:#059669"><svg style="width:14px;height:14px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span>${formatDateBN(dateKey)} <span class="inline-flex items-center gap-1.5 text-xs font-bold" style="color:#9CA3AF;vertical-align:middle"><span style="width:5px;height:5px;border-radius:9999px;background:#9CA3AF;display:inline-block"></span>${getWeekdayBN(dateKey)}</span></span></div>
+                                        <div class="cv cvm rounded-2xl border border-slate-200/80 bg-white overflow-hidden">
+                                            <div class="flex flex-wrap items-center justify-between gap-2" style="background:#F1F5F9;padding:5px 14px 5px 11px;line-height:1.35">
+                                                <div class="font-bold text-slate-900 flex items-center" style="font-size:12.5px;gap:6px"><span class="rounded-full text-white flex items-center justify-center shrink-0" style="width:13px;height:13px;background:#059669"><svg style="width:8px;height:8px" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span>${formatDateBN(dateKey)}</span></div><span class="flex items-center" style="gap:8px">
                                                 ${dayFeeCount > 0 ? `
                                                     <span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold">
                                                         দৈনিক গেস্ট চার্জ: ৳${dayFeeCount * GUEST_MEAL_EXTRA_FEE} (প্রতি গেস্ট প্রতিদিন একবার • ${dayFeeCount} জন)
                                                     </span>
-                                                ` : ''}
+                                                ` : ''}<span class="font-bold" style="font-size:10.5px;color:#9CA3AF;white-space:nowrap">${getWeekdayBN(dateKey)}</span></span>
                                             </div>
-                                            ${!hasAny?`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="color:#94A3B8;font-size:12px">${dateKey>todayKey?'এখনো ডেট আসেনি':'এই দিনের মিলের হিসাব লেখা হয়নি'}</span><span style="background:#F1F5F9;color:#94A3B8;border-radius:9999px;padding:5px 14px;font-size:12px;font-weight:700;white-space:nowrap;flex:none">${dateKey>todayKey?'ডেট আসেনি':'এন্ট্রি হয়নি'}</span></div>`:`<div class="grid grid-cols-3 gap-2">
+                                            <div style="padding:12px 14px 14px">${!hasAny?`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="color:#94A3B8;font-size:12px">${dateKey>todayKey?'এখনো ডেট আসেনি':'এই দিনের মিলের হিসাব লেখা হয়নি'}</span><span style="background:#F1F5F9;color:#94A3B8;border-radius:9999px;padding:5px 14px;font-size:12px;font-weight:700;white-space:nowrap;flex:none">${dateKey>todayKey?'ডেট আসেনি':'এন্ট্রি হয়নি'}</span></div>`:`<div class="grid grid-cols-3 gap-2">
                                                 ${['lunch', 'dinner', 'morning'].map(sk => {
                 const m = slots[sk];
                 const pendingChoice = getMemberMealChoice(dateKey, sk, user.id);
@@ -24653,7 +24653,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                                                         </div>
                                                     `;
                 }).join('')}
-                                            </div>`}
+                                            </div>`}</div>
                                         </div>
                                     `;
                 }).join('')}
