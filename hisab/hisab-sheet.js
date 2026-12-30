@@ -281,6 +281,7 @@ function downloadPdf(){
 /* PDF বারকোড স্ক্যান (fix639): MS/BZ/HS-তারিখ স্ক্যানে পপ-আপ (২ সেকেন্ড) তারপর ওই তারিখের PDF খোলে */
 var SCAN_POP={meal:{c:'#059669',t:'মিলশিট PDF খুলেছে'},bazar:{c:'#EA580C',t:'বাজার PDF খুলেছে'},hisab:{c:'#2563EB',t:'হিসাব শিট PDF খুলেছে'},member:{c:'#DC2626',t:'মেম্বার হিসাব PDF খুলেছে'}};
 function scanPopup(kind,date,code,done){
+ try{PS()}catch(e){}
  var p=SCAN_POP[kind]||SCAN_POP.hisab;
  var old=document.getElementById('pdf-scan-popup');if(old)old.remove();
  var ov=document.createElement('div');ov.id='pdf-scan-popup';
