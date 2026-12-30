@@ -1,4 +1,9 @@
-/* fix794: মাস/সব মাস ডিলিটে SMS/কল হিস্ট্রি, বাজার তালিকা ও
+/* fix797: মাস/সব মাস ডিলিটে আলাপ/ইনবক্স/কার্ড, ঘোষণা, মিটিং/ফিক্সড,
+ * owner message, খাবারের রিকোয়েস্ট, presence, পেন্ডিং SMS/কল অর্ডার ও
+ * legacy কপিও মুছবে। অ্যাকাউন্ট/অ্যাক্সেস/পাসওয়ার্ড/নাম-লোগো/জরুরি
+ * যোগাযোগ, খাবারের নাম ও বাজারের দামের তালিকা, tombstone এবং
+ * SMS ব্যালেন্স থেকে যাবে।
+ * fix794: মাস/সব মাস ডিলিটে SMS/কল হিস্ট্রি, বাজার তালিকা ও
  * খাবার মেনুও মুছবে (আগে বাদ থাকত); সব মাসে সব তারিখ/মাসের
  * রেকর্ড যাবে, দামের তালিকা ও খাবারের নাম থেকে যাবে।
  * fix791: সব হিস্ট্রি ডিলিট পেজে কল হিস্ট্রি, বাজার তালিকা ও
@@ -18,6 +23,95 @@ window.__DXC = window.__DXC || {};
 var at = {}, busy = {}, errAt = 0;
 function mk(y, m) { return y + '-' + String(m + 1).padStart(2, '0'); }
 function pref(y, m) { return mk(y, m) + '-'; }
+function tsMk(ts) { var d = new Date((Number(ts) || 0) + 6 * 3600000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); }
+function inMk(ts, y, m) { return y == null || (!!Number(ts) && tsMk(ts) === mk(y, m)); }
+function getJson(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error('rtdb'); return r.json(); }); }
+function delJson(url) { return fetch(url, { method: 'DELETE' }).then(function (r) { if (!r.ok) throw new Error('rtdb'); }); }
+function putJson(url, v) { return fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) }).then(function (r) { if (!r.ok) throw new Error('rtdb'); }); }
+function parseData(raw) { try { return raw && typeof raw.data === 'string' ? JSON.parse(raw.data) : (raw && typeof raw === 'object' ? raw : null); } catch (e) { return null; } }
+function chatUrl(id) { return B.rtdb + '/chat/' + encodeURIComponent(id) + '.json'; }
+function sharedState() { return B.state ? B.state() : null; }
+function sharedCount(y, m) {
+    var st = sharedState(); if (!st) return 0;
+    var n = 0, key = y == null ? '' : mk(y, m);
+    n += (st.ownerMessages || []).filter(function (x) { return x && inMk(x.sentAt, y, m); }).length;
+    n += (st.dismissedNotifications || []).filter(function (x) { return y == null || String(x || '').indexOf(key) !== -1; }).length;
+    if (st.meeting && (y == null || String(st.meeting.date || '').indexOf(key) === 0)) n++;
+    if (st.fixedMeal && (y == null || String(st.fixedMeal.date || '').indexOf(key) === 0)) n++;
+    if (y == null) { if (String(st.announcement || '').trim()) n++; if (String(st.urgentAnnouncement || '').trim()) n++; }
+    return n;
+}
+function sharedMonths() {
+    var st = sharedState(), set = {}; if (!st) return [];
+    (st.ownerMessages || []).forEach(function (x) { if (x && x.sentAt) set[tsMk(x.sentAt)] = 1; });
+    if (st.meeting && st.meeting.date) set[String(st.meeting.date).slice(0, 7)] = 1;
+    if (st.fixedMeal && st.fixedMeal.date) set[String(st.fixedMeal.date).slice(0, 7)] = 1;
+    return Object.keys(set);
+}
+function sharedDel(y, m) {
+    var st = sharedState(); if (!st) return;
+    var key = y == null ? '' : mk(y, m);
+    st.ownerMessages = (st.ownerMessages || []).filter(function (x) { return !(x && inMk(x.sentAt, y, m)); });
+    st.dismissedNotifications = (st.dismissedNotifications || []).filter(function (x) { return !(y == null || String(x || '').indexOf(key) !== -1); });
+    if (st.meeting && (y == null || String(st.meeting.date || '').indexOf(key) === 0)) { st.meeting = null; st.meetingDraft = null; }
+    if (st.fixedMeal && (y == null || String(st.fixedMeal.date || '').indexOf(key) === 0)) { st.fixedMeal = null; st.fixedMealDraft = null; }
+    if (y == null) { st.announcement = ''; st.announcementDraft = ''; st.urgentAnnouncement = ''; st.urgentAnnouncementDraft = ''; }
+}
+function reqCount(d, y, m) { return ((d && d.requests) || []).filter(function (r) { return r && inMk(r.at, y, m); }).length; }
+function presenceCount(y, m) {
+    return getJson(B.rtdb + '/presence.json').then(function (d) {
+        var months = {};
+        var n = Object.keys(d || {}).filter(function (k) { var t = typeof d[k] === 'number' ? d[k] : (d[k] && (d[k].ts || d[k].lastSeen)); if (t) months[tsMk(t)] = 1; return inMk(t, y, m); }).length;
+        return { n: n, months: Object.keys(months) };
+    });
+}
+function queueCount(y, m) {
+    return Promise.all([getJson(B.rtdb + '/chat/manualqueue.json'), getJson(B.rtdb + '/chat/manualresult.json')]).then(function (ds) {
+        var months = {}, n = 0;
+        Object.keys(ds[0] || {}).forEach(function (k) { var e = ds[0][k] || {}, t = e.sendAt || e.createdAt; if (t) months[tsMk(t)] = 1; if (inMk(t, y, m)) n++; });
+        Object.keys(ds[1] || {}).forEach(function (k) { var e = ds[1][k] || {}; if (e.ts) months[tsMk(e.ts)] = 1; if (inMk(e.ts, y, m)) n++; });
+        return { n: n, months: Object.keys(months) };
+    });
+}
+function chatDocCount(id, raw, y, m, months) {
+    var d = parseData(raw); if (!d) return 0;
+    var n = 0;
+    (d.msgs || []).forEach(function (x) { if (x && x.ts) months[tsMk(x.ts)] = 1; if (x && inMk(x.ts, y, m)) n++; });
+    Object.keys(d.threads || {}).forEach(function (k) { var t = d.threads[k] && d.threads[k].ts; if (t) months[tsMk(t)] = 1; if (inMk(t, y, m)) n++; });
+    (d.items || []).forEach(function (x) { if (x && x.ts) months[tsMk(x.ts)] = 1; if (x && inMk(x.ts, y, m)) n++; });
+    if (id === 'grouptyping') Object.keys(d).forEach(function (k) { var t = typeof d[k] === 'number' ? d[k] : (d[k] && d[k].ts); if (t) months[tsMk(t)] = 1; if (inMk(t, y, m)) n++; });
+    return n;
+}
+function chatKeys() { return shallow(B.rtdb + '/chat.json').then(function (d) { return Object.keys(d || {}); }); }
+function isChatDoc(id) { return id === 'groupchat' || id === 'dmnotify' || id === 'grouptyping' || id.indexOf('dm-') === 0 || id.indexOf('inbox-') === 0; }
+var chatCacheAt = 0, chatCacheP = null;
+function chatDocs() {
+    if (chatCacheP && Date.now() - chatCacheAt < 10000) return chatCacheP;
+    chatCacheAt = Date.now();
+    chatCacheP = chatKeys().then(function (keys) {
+        return Promise.all(keys.filter(isChatDoc).map(function (id) {
+            return getJson(chatUrl(id)).then(function (raw) { return { id: id, raw: raw }; });
+        }));
+    }).catch(function (e) { chatCacheP = null; chatCacheAt = 0; throw e; });
+    return chatCacheP;
+}
+function chatCount(y, m) {
+    return chatDocs().then(function (docs) {
+        var months = {}, n = 0;
+        docs.forEach(function (d) { n += chatDocCount(d.id, d.raw, y, m, months); });
+        return { n: n, months: Object.keys(months) };
+    });
+}
+function otherCount(y, m) {
+    return Promise.all([chatCount(y, m), presenceCount(y, m), queueCount(y, m),
+        docData('foodmenu').then(function (d) { return { n: reqCount(d, y, m), months: ((d && d.requests) || []).filter(function (r) { return r && r.at; }).map(function (r) { return tsMk(r.at); }) }; })])
+        .then(function (rs) {
+            var months = {};
+            rs.forEach(function (r) { (r.months || []).forEach(function (k) { months[k] = 1; }); });
+            sharedMonths().forEach(function (k) { months[k] = 1; });
+            return { n: rs.reduce(function (a, r) { return a + r.n; }, 0) + sharedCount(y, m), months: Object.keys(months) };
+        });
+}
 function setC(k, y, m, v) { var key = k + mk(y, m), old = window.__DXC[key]; window.__DXC[key] = v; return old !== v; }
 function histCount(kind, y, m) {
     return fetch(B.rtdb + '/' + (kind === 'call' ? 'calllogs' : 'smslogs') + '/' + mk(y, m) + '.json')
@@ -61,7 +155,8 @@ function counts(y, m) {
         ['sms', histCount('sms', y, m)],
         ['call', histCount('call', y, m)],
         ['bazarlist', docData('bazarlist').then(function (d) { return bazarCount(d, y, m); })],
-        ['foodmenu', docData('foodmenu').then(function (d) { return menuDates(d, y, m).length; })]
+        ['foodmenu', docData('foodmenu').then(function (d) { return menuDates(d, y, m).length; })],
+        ['other', otherCount(y, m).then(function (r) { return r.n; })]
     ];
     var left = jobs.length, changed = false, failed = false;
     jobs.forEach(function (j) {
@@ -117,6 +212,7 @@ function dropCache(cacheKey, p) {
         ['menus', 'confirmedMenus', 'memberMenus'].forEach(function (k) {
             if (c[k]) Object.keys(c[k]).forEach(function (x) { if (x.indexOf(p) === 0) delete c[k][x]; });
         });
+        if (Array.isArray(c.requests)) c.requests = p ? c.requests.filter(function (r) { return !(r && r.at && tsMk(r.at) + '-' === p); }) : [];
         localStorage.setItem(cacheKey, JSON.stringify(c));
     } catch (e) {}
 }
@@ -139,6 +235,7 @@ function delMenu(y, m) {
         ['menus', 'confirmedMenus', 'memberMenus'].forEach(function (k) {
             Object.keys(d[k] || {}).forEach(function (x) { if (x.indexOf(p) === 0) { delete d[k][x]; n++; } });
         });
+        d.requests = (d.requests || []).filter(function (r) { return !(r && inMk(r.at, y, m)); });
         return n;
     }, false).then(function () {
         setC('foodmenu', y, m, 0); at[mk(y, m)] = 0;
@@ -190,7 +287,8 @@ function countsAll() {
         ['foodmenuAll', docData('foodmenu').then(function (d) {
             var dates = menuDates(d, null);
             return { n: dates.length, months: monthsOfDates(dates) };
-        })]
+        })],
+        ['otherAll', otherCount(null)]
     ];
     var left = jobs.length, changed = false, monthSet = {}, monthChanged = false;
     jobs.forEach(function (j) {
@@ -210,8 +308,8 @@ function countsAll() {
 }
 function check(y, m) {
     var jobs = y == null
-        ? [histAll('sms'), histAll('call'), docData('bazarlist'), docData('foodmenu')]
-        : [histCount('sms', y, m), histCount('call', y, m), docData('bazarlist'), docData('foodmenu')];
+        ? [histAll('sms'), histAll('call'), docData('bazarlist'), docData('foodmenu'), chatKeys(), getJson(B.rtdb + '/presence.json')]
+        : [histCount('sms', y, m), histCount('call', y, m), docData('bazarlist'), docData('foodmenu'), chatKeys(), getJson(B.rtdb + '/presence.json')];
     return Promise.all(jobs).then(function () { return true; });
 }
 function months() {
@@ -233,11 +331,138 @@ function months() {
         return { keys: out, ids: ids };
     }).catch(function () { return { keys: [], ids: {} }; });
 }
+
+function filterChatDoc(id, d, y, m, removedIds) {
+    if (!d || typeof d !== 'object') return d;
+    if (Array.isArray(d.msgs)) {
+        d.msgs = d.msgs.filter(function (x) {
+            var drop = x && inMk(x.ts, y, m);
+            if (drop && x.id && (x.voice || x.photo)) removedIds.push(x.id);
+            return !drop;
+        });
+        if (!d.msgs.length) d.seen = {};
+        d.legacyMerged = 1;
+    }
+    if (d.threads) Object.keys(d.threads).forEach(function (k) { if (inMk(d.threads[k] && d.threads[k].ts, y, m)) delete d.threads[k]; });
+    if (Array.isArray(d.items)) d.items = d.items.filter(function (x) { return !(x && inMk(x.ts, y, m)); });
+    if (id === 'grouptyping') Object.keys(d).forEach(function (k) { var t = typeof d[k] === 'number' ? d[k] : (d[k] && d[k].ts); if (inMk(t, y, m)) delete d[k]; });
+    return d;
+}
+function legacyDocs() {
+    var db = B.cloudDb && B.cloudDb();
+    if (!db) return Promise.reject(new Error('cloud'));
+    return db.collection('messApp').get().then(function (snap) {
+        var out = [];
+        snap.forEach(function (doc) { out.push(doc.id); });
+        return out;
+    });
+}
+function legacyDelMonth(y, m, removedIds) {
+    var db = B.cloudDb && B.cloudDb();
+    return legacyDocs().then(function (ids) {
+        var jobs = ids.filter(isChatDoc).map(function (id) {
+            return db.runTransaction(function (tx) {
+                var ref = B.cloudRef(id);
+                return tx.get(ref).then(function (snap) {
+                    var raw = snap && snap.exists ? snap.data() : null;
+                    var d = parseData(raw);
+                    if (!d) return;
+                    filterChatDoc(id, d, y, m, removedIds);
+                    tx.set(ref, { data: JSON.stringify(d), updatedAt: Date.now() });
+                });
+            });
+        });
+        return Promise.all(jobs);
+    });
+}
+function mediaDel(ids) {
+    var jobs = [];
+    (ids || []).forEach(function (id) {
+        ['gv-', 'gp-', 'gt-'].forEach(function (pre) {
+            jobs.push(delJson(chatUrl(pre + id)).catch(function () {}));
+            if (B.cloudRef) jobs.push(B.cloudRef(pre + id).delete().catch(function () {}));
+        });
+    });
+    return Promise.all(jobs);
+}
+function chatDelMonth(y, m) {
+    var removedIds = [];
+    return chatKeys().then(function (keys) {
+        var ids = keys.filter(isChatDoc);
+        return Promise.all(ids.map(function (id) {
+            return getJson(chatUrl(id)).then(function (raw) {
+                var d = parseData(raw);
+                if (!d) return;
+                filterChatDoc(id, d, y, m, removedIds);
+                return putJson(chatUrl(id), { data: JSON.stringify(d), updatedAt: Date.now() });
+            });
+        }));
+    }).then(function () { return legacyDelMonth(y, m, removedIds); })
+      .then(function () { return mediaDel(removedIds); });
+}
+function queueDel(y, m) {
+    return Promise.all([getJson(B.rtdb + '/chat/manualqueue.json'), getJson(B.rtdb + '/chat/manualresult.json')]).then(function (ds) {
+        var jobs = [];
+        Object.keys(ds[0] || {}).forEach(function (k) { var e = ds[0][k] || {}; if (inMk(e.sendAt || e.createdAt, y, m)) jobs.push(delJson(B.rtdb + '/chat/manualqueue/' + encodeURIComponent(k) + '.json')); });
+        Object.keys(ds[1] || {}).forEach(function (k) { var e = ds[1][k] || {}; if (inMk(e.ts, y, m)) jobs.push(delJson(B.rtdb + '/chat/manualresult/' + encodeURIComponent(k) + '.json')); });
+        return Promise.all(jobs);
+    });
+}
+function presenceDel(y, m) {
+    if (y == null) return delJson(B.rtdb + '/presence.json');
+    return getJson(B.rtdb + '/presence.json').then(function (d) {
+        var jobs = Object.keys(d || {}).filter(function (k) { var t = typeof d[k] === 'number' ? d[k] : (d[k] && (d[k].ts || d[k].lastSeen)); return inMk(t, y, m); })
+            .map(function (k) { return delJson(B.rtdb + '/presence/' + encodeURIComponent(k) + '.json'); });
+        return Promise.all(jobs);
+    });
+}
+function clearLocal(y, m) {
+    try {
+        if (y == null) { localStorage.removeItem('gcCache598'); localStorage.removeItem('manualResultPendingV1'); }
+        else {
+            var c = JSON.parse(localStorage.getItem('gcCache598') || 'null');
+            if (c && Array.isArray(c.msgs)) { c.msgs = c.msgs.filter(function (x) { return !(x && inMk(x.ts, y, m)); }); localStorage.setItem('gcCache598', JSON.stringify(c)); }
+        }
+    } catch (e) {}
+}
+function flagDel(y, m) {
+    return putJson(B.rtdb + '/chat/historydelete.json', { at: Date.now(), month: y == null ? null : mk(y, m) });
+}
+function extraDelMonth(y, m) {
+    return flagDel(y, m)
+        .then(function () { return queueDel(y, m); })
+        .then(function () { return chatDelMonth(y, m); })
+        .then(function () { return presenceDel(y, m); })
+        .then(function () { clearLocal(y, m); setC('other', y, m, 0); });
+}
+function extraDelAll() {
+    return flagDel(null)
+        .then(function () { return chatKeys(); })
+        .then(function (keys) {
+            var keep = { smsbalance: 1, historydelete: 1 };
+            return Promise.all(keys.filter(function (k) { return !keep[k]; }).map(function (k) { return delJson(chatUrl(k)); }));
+        })
+        .then(function () { return presenceDel(null); })
+        .then(function () {
+            return legacyDocs().then(function (ids) {
+                var jobs = ids.filter(function (id) {
+                    return isChatDoc(id) || id === 'main-backup-2026-12-10' || /^(gv|gp|gt)-/.test(id);
+                }).map(function (id) { return B.cloudRef(id).delete(); });
+                return Promise.all(jobs);
+            });
+        })
+        .then(function () {
+            clearLocal(null);
+            window.__DXC.otherAll = 0;
+            Object.keys(window.__DXC).forEach(function (k) { if (k.indexOf('other20') === 0) window.__DXC[k] = 0; });
+        });
+}
 function delMonth(y, m) {
     return del('sms', y, m)
         .then(function () { return del('call', y, m); })
         .then(function () { return del('bazarlist', y, m); })
         .then(function () { return del('foodmenu', y, m); })
+        .then(function () { return extraDelMonth(y, m); })
         .then(function () { atAll = 0; countsAll(); });
 }
 function delHistAll(kind) {
@@ -273,6 +498,7 @@ function delAll() {
                     n += Object.keys(d[k] || {}).length;
                     d[k] = {};
                 });
+                d.requests = [];
                 return n;
             }, false);
         })
@@ -286,7 +512,8 @@ function delAll() {
             dropCache('foodMenuStore', '');
             if (window.FOODMENU && window.FOODMENU.dropMonth) window.FOODMENU.dropMonth('');
             if (B.clearAll) B.clearAll();
-        });
+        })
+        .then(function () { return extraDelAll(); });
 }
-window.DELEXTRA = { counts: counts, del: del, check: check, months: months, delMonth: delMonth, delAll: delAll, countsAll: countsAll, _test: { bazarCount: bazarCount, menuDates: menuDates, monthsOfDates: monthsOfDates } };
+window.DELEXTRA = { counts: counts, del: del, check: check, months: months, delMonth: delMonth, delAll: delAll, countsAll: countsAll, sharedDel: sharedDel, _test: { bazarCount: bazarCount, menuDates: menuDates, monthsOfDates: monthsOfDates, tsMk: tsMk, inMk: inMk, filterChatDoc: filterChatDoc, sharedCount: sharedCount, reqCount: reqCount } };
 })();
