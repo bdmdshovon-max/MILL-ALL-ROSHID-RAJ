@@ -1,4 +1,4 @@
-/* আলাপ + ইনবক্স (fix793: লক কার্ডে অ্যাশ ছোট টাইমার, ৩ সেকেন্ডে হোমে back; fix697) — lazy-loaded module; bridge: window.__GC
+/* আলাপ + ইনবক্স (fix811: মেসেজ ডিলিট/সব SMS ডিলিটে ডিলিট শব্দ; fix793: লক কার্ডে অ্যাশ ছোট টাইমার, ৩ সেকেন্ডে হোমে back; fix697) — lazy-loaded module; bridge: window.__GC
    ডাটা: আলাদা ক্লাউডে RTDB chat/<docId> {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    পুরনো Firestore ডক থেকে মেসেজ মার্জ হয় (legacyMerged চিহ্ন), আর সেতু/দ্বিমুখী
    লেখায় পুরনো ফোনও মিলে থাকে — পুরনো মেসেজ হারাবে না। শেষ ২০০ মেসেজ থাকে। */
@@ -1371,7 +1371,7 @@ function doDelete(forAll) {
   var ids = Object.keys(selected);
   if (!ids.length) return;
   if (forAll && !canDeleteForAll(m, ids)) { var ownExpired = ids.some(function (id) { var x = msgById(id); return x && x.uid === m.id && !withinWindow(m, x); }); toast(ownExpired ? '১০ মিনিট পার হয়ে গেছে — এখন আর সবার জন্য ডিলিট করা যাবে না।' : 'অন্যের মেসেজ সবার জন্য ডিলিট শুধু মেইন এডমিন পারবেন।', 'error'); return; }
-  buzz(60);
+  try { appSound('delete'); } catch (e) { buzz(60); }
   if (forAll) deleteVoiceDocs(ids); /* fix660: অডিও ডকুমেন্টও মুছবে */
   showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {};
   transact(function (d) {
@@ -1387,7 +1387,7 @@ function doDelete(forAll) {
 function canClearAll(m) { return !!(m && m.role === 'main' && view === 'group'); } /* ইনবক্সের ব্যক্তিগত চ্যাট সব মোছা নয় */
 function doClearAll() {
   var m = me(); if (!canClearAll(m)) { toast('সব SMS ডিলিট শুধু মেইন এডমিন পারবেন।', 'error'); return; }
-  buzz(60);
+  try { appSound('delete'); } catch (e) { buzz(60); }
   showClearPopup = false; showAdminMenu = false; selectMode = false; selected = {};
   if (data) deleteVoiceDocs(data.msgs.map(function (x) { return x.id; }));
   transact(function (d) { d.msgs = []; d.legacyMerged = 1; })
