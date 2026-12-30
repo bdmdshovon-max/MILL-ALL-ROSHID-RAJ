@@ -13964,7 +13964,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=820';
+        sc.src = 'bazar/bazar-list.js?v=821';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -24404,7 +24404,7 @@ ${dot}
             const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d))); return isNaN(n) ? 0 : n; };
             const money = v => has(v) ? String(Math.round(num(v) * 100) / 100) : '—';
             const who = rec.who || getScheduledBazarUserIdsForDate(dateStr).map(id => { const u = getUserById(id); return u ? u.name : ''; }).filter(Boolean).join(', ');
-            const base = has(rec.paid) ? num(rec.paid) : num(rec.budget);
+            const base = num(rec.budget);
             const remLabel = has(rec.spent) && num(rec.spent) > base ? 'বাড়তি' : 'অবশিষ্ট';
             const remVal = has(rec.spent) ? String(Math.round(Math.abs(base - num(rec.spent)) * 100) / 100) : '—';
             const td = 'padding:10px 4px;border-top:1px solid #E5E7EB;font-size:15px;color:#111827';
