@@ -1,4 +1,8 @@
-/* fix793: লক কার্ডে অ্যাশ ছোট টাইমার, ৩ সেকেন্ডে হোমে back (৭৬ নমুনা)।
+/* fix809: মূল হিসাবে ফিক্সড মিলের তারিখ অটোমেটিক বসবে —
+ * একটা আসন্ন থাকলে সেটাই, একাধিক আসন্ন থাকলে সেগুলো থেকেই
+ * সিলেক্ট করা যাবে; পার হয়ে যাওয়া তারিখ আসবে না, অন্য
+ * তারিখও দেওয়া যাবে না। ম্যানুয়াল আগের মতোই।
+ * fix793: লক কার্ডে অ্যাশ ছোট টাইমার, ৩ সেকেন্ডে হোমে back (৭৬ নমুনা)।
  * fix789: সাব-অ্যাডমিন এক্সেস বন্ধ থাকলে হোমের বাটনে তালা
  * থাকবে না; হিসাব/ম্যানুয়াল পেজ খুলবে, ভিতরে ঝাপসা নকল
  * বক্স ও লাল কার্ড আসবে (৭৩ নম্বর নমুনা)। আসল মেম্বারের
@@ -415,22 +419,36 @@
   // ম্যানুয়ালে তারিখ ও বেলা নিজে সিলেক্ট করতে হয়। লেখা তথ্য
   // মূল হিসাবের সাথে যোগ-বিয়োগ হয় না।
   var FIXED_SLOTS = [['lunch', 'দুপুর'], ['dinner', 'রাত'], ['morning', 'সকাল']];
+  function fixedList() {
+    var f = state().fixedMeal, out = [], seen = {};
+    var raw = f && Array.isArray(f.list) && f.list.length ? f.list : (f ? [f] : []);
+    raw.forEach(function (x) {
+      if (!x || !validDateStr(x.date) || seen[x.date]) return;
+      var slots = cleanSlots(x.slots);
+      if (!slots.length) return;
+      seen[x.date] = 1;
+      out.push({ date: x.date, slots: slots });
+    });
+    return out.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  }
+  function upcomingFixed() {
+    var today = todayStr();
+    return fixedList().filter(function (x) { return x.date >= today; });
+  }
   function fixedInfo() {
-    var f = state().fixedMeal;
-    if (!f || typeof f !== 'object' || !validDateStr(f.date)) return null;
-    var raw = Array.isArray(f.slots) ? f.slots : [];
-    var slots = FIXED_SLOTS.map(function (x) { return x[0]; })
-      .filter(function (k) { return raw.indexOf(k) !== -1; });
-    return slots.length ? { date: f.date, slots: slots } : null;
+    var up = upcomingFixed();
+    return up.length ? up[0] : null;
   }
   function cleanSlots(raw) {
     return FIXED_SLOTS.map(function (x) { return x[0]; })
       .filter(function (k) { return Array.isArray(raw) && raw.indexOf(k) !== -1; });
   }
   function ensureFixedDraft() {
-    var saved = fixedInfo(), today = todayStr();
-    if (!validDateStr(S.fixedDate) || S.fixedDate < today) {
-      S.fixedDate = saved && saved.date >= today ? saved.date : today;
+    var today = todayStr(), up = upcomingFixed();
+    // মূল হিসাবে শুধু আসন্ন সেট করা তারিখই থাকবে; একটা থাকলে
+    // সেটাই অটোমেটিক, না থাকলে ফাঁকা (আজকের তারিখ বসবে না)।
+    if (!up.some(function (x) { return x.date === S.fixedDate; })) {
+      S.fixedDate = up.length ? up[0].date : '';
     }
     // ম্যানুয়াল ড্রাফট হিসাব থেকে ভরা হবে না — তারিখ প্রথমে ফাঁকা।
     if (S.manualFixedDate && (!validDateStr(S.manualFixedDate) || S.manualFixedDate < today)) {
@@ -445,9 +463,8 @@
       if (!validDateStr(S.manualFixedDate) || !S.manualFixedSlots.length) return null;
       return { date: S.manualFixedDate, slots: S.manualFixedSlots.slice() };
     }
-    var saved = fixedInfo();
-    if (!saved) return null;
-    return { date: S.fixedDate, slots: saved.slots.slice() };
+    var sel = upcomingFixed().filter(function (x) { return x.date === S.fixedDate; })[0];
+    return sel ? { date: sel.date, slots: sel.slots.slice() } : null;
   }
   function fixedDraftError() {
     if (S.kind !== 'fixed') return '';
@@ -460,7 +477,7 @@
       if (noSlot) return 'বেলা সিলেক্ট করা নাই';
     }
     var f = effectiveFixed();
-    if (!f) return 'ফিক্সড মিল ডেট সেট করা নেই। আগে ফিক্সড মিল ডেট সেট করুন।';
+    if (!f) return 'আসন্ন ফিক্সড মিল ডেট সেট করা নেই। আগে ফিক্সড মিল ডেট সেট করুন।';
     if (f.date < todayStr()) return 'পার হয়ে যাওয়া তারিখ সিলেক্ট করা যাবে না।';
     return '';
   }
@@ -1059,6 +1076,7 @@
       var manualFixed = S.source === 'manual';
       var fRed = '#FCA5A5', fAsh = '#D1D5DB';
       var fShownDate = manualFixed ? S.manualFixedDate : S.fixedDate;
+      var fUp = manualFixed ? [] : upcomingFixed();
       var fDateDone = validDateStr(fShownDate);
       var fSlots = manualFixed ? S.manualFixedSlots : (efBox ? efBox.slots : []);
       var fField = function (flex, label, value, border, extra, muted) {
@@ -1068,18 +1086,30 @@
           + (extra || '') + '</label>';
       };
       var fCalIcon = '<svg width="15" height="15" fill="none" stroke="#DC2626" stroke-width="2" viewBox="0 0 24 24" style="flex:none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+      var fDateExtra = fCalIcon;
+      if (manualFixed) {
+        fDateExtra += '<input id="manualFixedDate" type="date" value="' + esc(fShownDate) + '" min="' + todayStr()
+          + '" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0">';
+      } else if (fUp.length > 1) {
+        // একাধিক আসন্ন তারিখ: শুধু সেগুলো থেকেই সিলেক্ট করা যাবে।
+        fDateExtra += '<select id="manualFixedDate" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0">'
+          + fUp.map(function (x) {
+              return '<option value="' + x.date + '"' + (x.date === fShownDate ? ' selected' : '') + '>'
+                + esc(fmtDate(x.date)) + ' (' + esc(weekdayOf(x.date)) + ')</option>';
+            }).join('')
+          + '</select>';
+      }
       var fDateField = fField('1.25', 'তারিখ',
-        fDateDone ? esc(fmtDate(fShownDate)) : 'তারিখ সিলেক্ট করুন',
+        fDateDone ? esc(fmtDate(fShownDate)) : (manualFixed ? 'তারিখ সিলেক্ট করুন' : 'সেট করা নেই'),
         fDateDone ? fAsh : fRed,
-        fCalIcon + '<input id="manualFixedDate" type="date" value="' + esc(fShownDate) + '" min="' + todayStr()
-          + '" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0">',
+        fDateExtra,
         !fDateDone);
       var fWeekdayField = fField('.85', 'বার', fDateDone ? esc(weekdayOf(fShownDate)) : '—', fAsh, '', !fDateDone);
       var slotBtns = FIXED_SLOTS.map(function (x) {
         var on = fSlots.indexOf(x[0]) !== -1;
         // ম্যানুয়ালে কোনো বেলাই সিলেক্ট না থাকলে তিনটাই লাল;
         // একটা সিলেক্ট হয়ে গেলে বাকিগুলো অ্যাশ (৩৮ নমুনা)।
-        var border = (manualFixed && !fSlots.length) ? fRed : fAsh;
+        var border = !fSlots.length ? fRed : fAsh;
         return '<button data-fixed-slot="' + x[0] + '" style="flex:1;height:42px;box-sizing:border-box;background:#fff;border:1.5px solid ' + border
           + ';border-radius:12px;padding:0;font-size:13px;font-weight:800;color:#111827;cursor:' + (manualFixed ? 'pointer' : 'default') + '">'
           + (on ? '<span style="color:#059669">✓ </span>' : '') + x[1] + '</button>';
@@ -1087,10 +1117,14 @@
       fixedBox = sectionBox('২', 'ডেট, বার ও বেলা',
         '<div style="display:flex;gap:8px">' + fDateField + fWeekdayField + '</div>'
         + '<div style="display:flex;gap:8px;margin-top:8px">' + slotBtns + '</div>'
-        + '<div style="font-size:12px;color:#475569;margin-top:10px;line-height:1.6">তারিখ সিলেক্ট করলেই পাশে বার নিজে নিজে চলে আসবে। '
+        + '<div style="font-size:12px;color:#475569;margin-top:10px;line-height:1.6">'
         + (manualFixed
-          ? 'ফিক্সড মিলের বেলা নিজে সিলেক্ট করে দিতে পারবেন।'
-          : 'ফিক্সড মিলের তারিখ ও বেলা হিসাব থেকে নিজে নিজে চলে আসবে।')
+          ? 'তারিখ সিলেক্ট করলেই পাশে বার নিজে নিজে চলে আসবে। ফিক্সড মিলের বেলা নিজে সিলেক্ট করে দিতে পারবেন।'
+          : fUp.length > 1
+            ? 'আসন্ন ফিক্সড মিলের তারিখগুলো থেকে সিলেক্ট করুন। পার হয়ে যাওয়া তারিখ এখানে আসবে না।'
+            : fUp.length === 1
+              ? 'ফিক্সড মিলের তারিখ ও বেলা হিসাব থেকে নিজে নিজে চলে এসেছে।'
+              : 'আসন্ন ফিক্সড মিল ডেট সেট করা নেই। আগে মিটিং ও ফিক্সড ডেট থেকে সেট করুন।')
         + '</div>', 28, C);
     }
     // fix773 (৪৩ নম্বর নমুনা): বাজার ডেটের SMS/কলে মাঝখানে
@@ -1482,7 +1516,12 @@
           render(); return;
         }
         if (S.source === 'manual') S.manualFixedDate = fixedDateInput.value;
-        else S.fixedDate = fixedDateInput.value;
+        else if (upcomingFixed().some(function (x) { return x.date === fixedDateInput.value; })) {
+          S.fixedDate = fixedDateInput.value;
+        } else {
+          toast('শুধু আসন্ন ফিক্সড মিলের তারিখ সিলেক্ট করা যাবে।', 'error');
+          render(); return;
+        }
         render();
       };
     }
