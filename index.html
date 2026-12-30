@@ -52,6 +52,7 @@
 body{margin:0;background:#f5f5f4;font-family:"AdorshoDigits","Hind Siliguri","Inter",sans-serif}
 .bill-avatar-thin div{border-width:1px!important;border-radius:50%!important}
 @keyframes presencePulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.8);opacity:.5}}
+.onDot{position:relative;width:5px;height:5px;border-radius:50%;background:#fff;display:inline-block;flex-shrink:0}.onDot::after{content:'';position:absolute;inset:-1px;border-radius:50%;border:1px solid rgba(255,255,255,.9);animation:onRing 1.6s ease-out infinite}@keyframes onRing{0%{transform:scale(.6);opacity:1}70%,100%{transform:scale(1.9);opacity:0}}@media(prefers-reduced-motion:reduce){.onDot::after{animation:none}}
 </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -8397,37 +8398,37 @@ return out;
                 openModal(buildDataCleanupV3FailedHtml({ stage: 'balances', readback: null }));
                 return { status: 'failed', stage: 'balances' };
             }
-            fixed = rebuilt.fixed;
-            verify2 = verifyCleanupBalances(allSlices);
-            const monthPayload = buildMonthPayload(CLEANUP_YEAR, CLEANUP_MONTH);
-            const deletedIds = CLEANUP_V3_DELETED_IDS;
-            if (!monthPayload
-                || !assertCleanupV2PayloadClean(JSON.stringify(monthPayload), deletedIds)
-                || monthPayload.meals.length !== v3Expected.meals
-                || monthPayload.transactions.length !== v3Expected.transactions
-                || monthPayload.otherBills.length !== v3Expected.otherBills) {
-                dataCleanupV3Running = false;
-                await reloadCleanupV2MonthFromCloud();
-                openModal(buildDataCleanupV3FailedHtml({ stage: 'payload' }));
-                return { status: 'failed', stage: 'payload' };
-            }
-            const monthJson = JSON.stringify(monthPayload);
-            try { localStorage.setItem(monthLocalKey(CLEANUP_MONTH_KEY), monthJson); } catch (e) {   }
+fixed = rebuilt.fixed;
+verify2 = verifyCleanupBalances(allSlices);
+const monthPayload = buildMonthPayload(CLEANUP_YEAR, CLEANUP_MONTH);
+const deletedIds = CLEANUP_V3_DELETED_IDS;
+if (!monthPayload
+|| !assertCleanupV2PayloadClean(JSON.stringify(monthPayload), deletedIds)
+|| monthPayload.meals.length !== v3Expected.meals
+|| monthPayload.transactions.length !== v3Expected.transactions
+|| monthPayload.otherBills.length !== v3Expected.otherBills) {
+dataCleanupV3Running = false;
+await reloadCleanupV2MonthFromCloud();
+openModal(buildDataCleanupV3FailedHtml({ stage: 'payload' }));
+return { status: 'failed', stage: 'payload' };
+}
+const monthJson = JSON.stringify(monthPayload);
+try { localStorage.setItem(monthLocalKey(CLEANUP_MONTH_KEY), monthJson); } catch (e) {   }
 
-            const v3WrittenCounts = { meals: monthPayload.meals.length, transactions: monthPayload.transactions.length, otherBills: monthPayload.otherBills.length };
-            let monthGen = (lastKnownCleanupGenByDoc[CLEANUP_MONTH_KEY] || 0);
-            try {
-                const pre = await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).get();
-                if (pre && pre.exists) monthGen = Number((pre.data() && pre.data().cleanupGen) || 0);
-            } catch (e) {   }
-            const newMonthGen = monthGen + 1;
-            lastKnownCleanupGenByDoc[CLEANUP_MONTH_KEY] = newMonthGen;
-            let written = false;
-            let writeErr = null;
-            for (let attempt = 0; attempt < 3 && !written; attempt++) {
-                try {
-    await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).set(cloudDocDataFor(CLEANUP_MONTH_KEY, monthJson));
-                written = true;
+const v3WrittenCounts = { meals: monthPayload.meals.length, transactions: monthPayload.transactions.length, otherBills: monthPayload.otherBills.length };
+let monthGen = (lastKnownCleanupGenByDoc[CLEANUP_MONTH_KEY] || 0);
+try {
+const pre = await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).get();
+if (pre && pre.exists) monthGen = Number((pre.data() && pre.data().cleanupGen) || 0);
+} catch (e) {   }
+const newMonthGen = monthGen + 1;
+lastKnownCleanupGenByDoc[CLEANUP_MONTH_KEY] = newMonthGen;
+let written = false;
+let writeErr = null;
+for (let attempt = 0; attempt < 3 && !written; attempt++) {
+try {
+await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).set(cloudDocDataFor(CLEANUP_MONTH_KEY, monthJson));
+written = true;
                 } catch (e) { writeErr = e; }
             }
             if (!written) throw writeErr || new Error('month doc write failed');
@@ -21982,17 +21983,7 @@ function ledgerListSectionHtml(rows, hasAnyTx, emptyText) {
         else ago = digitsToBn(String(Math.floor(mins / 1440))) + ' দিন আগে';
         return { online: false, line1: ago, line2: 'অনলাইন ছিল' };
     }
-    function renderPresenceAvatar(user) {
-        const name = String((user && user.name) || '').trim();
-        const initial = escapeHtml(Array.from(name)[0] || '?');
-        const src = user && typeof user.avatar === 'string' ? user.avatar.trim() : '';
-        const circle = 'width:44px;height:44px;border-radius:9999px;background:#D1FAE5;color:#047857;border:1px solid #059669;box-sizing:border-box;';
-        if (src) {
-            return `<div class="relative shrink-0" style="${circle}overflow:hidden"><img src="${escapeHtml(src)}" alt="${escapeHtml(name)}" loading="lazy" decoding="async" class="w-full h-full object-cover" data-fn-error="avatarImgError"><span style="display:none;${circle}" class="w-full h-full items-center justify-center font-extrabold text-lg">${initial}</span></div>`;
-        }
-        return `<div class="shrink-0 flex items-center justify-center font-extrabold text-lg" style="${circle}" role="img" aria-label="${escapeHtml(name)}">${initial}</div>`;
-    }
-
+function renderPresenceAvatar(user,online){const name=String((user&&user.name)||'').trim();const src=user&&typeof user.avatar==='string'?user.avatar.trim():'';const pal=['#FEF3C7','#DBEAFE','#D1FAE5','#FCE7F3','#EDE9FE','#FFEDD5','#CFFAFE','#FEE2E2'];let h=0;const id=String((user&&user.id)||name);for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;const circle='width:30px;height:30px;border-radius:50%;flex-shrink:0;object-fit:cover;border:1.5px solid #CBD5E1;box-sizing:border-box;';const fb=`<span style="display:none;${circle}background:${pal[h%8]};color:#334155;align-items:center;justify-content:center;font-size:12px;font-weight:800">${escapeHtml(Array.from(name).slice(0,2).join('')||'?')}</span>`;const inner=src?`<img src="${escapeHtml(src)}" alt="${escapeHtml(name)}" loading="lazy" decoding="async" style="${circle}display:block" data-fn-error="avatarImgError">${fb}`:fb.replace('display:none;','display:flex;');return `<span style="position:relative;display:inline-block;flex-shrink:0;line-height:0">${inner}<span style="position:absolute;right:1.697px;bottom:1.697px;width:6px;height:6px;border-radius:50%;background:${online?'#22C55E':'#CBD5E1'};border:1px solid #CBD5E1;box-sizing:border-box;z-index:2"></span></span>`;}
     let smsHistoryUserId=(function(){try{return localStorage.getItem('histUser')||null}catch(e){return null}})();
     const SMS_PANEL_URL='https://dashboard.awajdigital.com/';function openSmsPanel(){openInAppOrTab(SMS_PANEL_URL,'SMS প্যানেল','AwajDigital');}let histTab=(function(){try{return localStorage.getItem('histTab')==='call'?'call':'sms'}catch(e){return 'sms'}})(),callLogs=[],callRtdbAt={},histAllOpen=(function(){try{return localStorage.getItem('histAll')==='1'}catch(e){return false}})();function setHistTab(t){histTab=t;histAllOpen=false;try{localStorage.setItem('histTab',t);localStorage.removeItem('histUser');localStorage.removeItem('histAll')}catch(e){}smsHistoryUserId=null;smsSelectedIds=[];smsOuterSelectedUsers=[];render();}function openHistAll(){if(!isMainAdmin(getCurrentUser()))return;histAllOpen=true;smsHistoryUserId=null;smsSelectedIds=[];smsOuterSelectedUsers=[];try{localStorage.setItem('histAll','1');localStorage.removeItem('histUser')}catch(e){}render();window.scrollTo({top:0});}function closeHistAll(){histAllOpen=false;smsSelectedIds=[];try{localStorage.removeItem('histAll')}catch(e){}render();}function histIsCall(){return histTab==='call';}function histAllLogs(){return histIsCall()?callLogs:(state.smsLogs||[]);}
     function recMemberAmt(r,uid){const v=(r.memberAmounts||{})[uid];return Number(v===undefined?r.amount:v)||0;}
@@ -22186,54 +22177,7 @@ ${ICONS.sms}
 ${body}
 </div>`;
 }
-    function renderAdminMemberOnline() {
-        const backBtn = `
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
-                        ← হোমে ফিরুন
-                    </button>`;
-        if (!isMainAdmin(getCurrentUser())) {
-            return `
-                <div class="space-y-5 animate-fade-up">
-                    ${backBtn}
-                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
-                </div>`;
-        }
-        const members = sortMembersBySerial(getApprovedMembers());
-        const now = Date.now();
-        const map = presenceMap || {};
-        let body;
-        if (members.length === 0) {
-            body = `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">এখনো কোনো মেম্বার নেই।</div>`;
-        } else {
-            body = `${memberSearchBar('online')}<div class="space-y-2.5" style="margin-top:10px">${members.map(u => {
-            const st = presenceStatus(map[u.id], now);
-            const color = st.online ? '#059669' : '#DC2626';
-            return `
-                        <div ${memberSearchAttr(u,'online')} class="rounded-3xl shadow-sm flex items-center gap-2.5" style="background:#F3F4F6;border:1px solid #D1D5DB;padding:8px;overflow:hidden">
-                            ${renderPresenceAvatar(u)}
-                            <div class="min-w-0 flex-1">
-                                <div class="font-extrabold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
-                                <div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room || '')}</div>
-                            </div>
-                            <div class="shrink-0 text-right" style="background:#fff;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding:4px 8px;margin:-8px -8px -8px 0;border-left:1px solid #E5E7EB">
-                                <span class="inline-flex items-center justify-center gap-1 px-1 rounded-full text-[6px] font-bold" style="height:14px;line-height:1;border:1px solid ${color};color:${color};background:#fff"><span style="width:3px;height:3px;border-radius:9999px;background:${color};display:inline-block"></span>${st.online ? 'Online' : 'Offline'}</span>
-                                <div class="mt-2 text-[10px] leading-tight" style="color:#64748B">${st.line1}</div>
-                                <div class="text-[10px] leading-tight" style="color:#64748B">${st.line2}</div>
-                            </div>
-                        </div>`;
-            }).join('')}</div>`;
-        }
-        return `
-                <div class="space-y-4 animate-fade-up">
-                    ${backBtn}
-                    <div class="member-tab-title">
-                        ${ICONS.users}
-                        <span>মেম্বার অনলাইন অবস্থা</span>
-                    </div>
-                    ${presenceLoadError ? `<div class="bg-white rounded-3xl border shadow-sm p-4 text-center text-xs font-bold" style="border-color:#FECACA;color:#DC2626">অনলাইন তথ্য আনা যায়নি — ইন্টারনেট সংযোগ দেখুন।</div>` : presenceMap === null ? `<div class="text-center text-xs presLoad">অনলাইন তথ্য লোড হচ্ছে<i>.</i><i>.</i><i>.</i></div>` : ''}
-                    ${body}
-                </div>`;
-    }
+function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← হোমে ফিরুন</button>`;if(!isMainAdmin(getCurrentUser()))return `<div class="space-y-5 animate-fade-up">${backBtn}<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div></div>`;const members=sortMembersBySerial(getApprovedMembers());const now=Date.now();const map=presenceMap||{};let body;if(members.length===0){body=`<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">এখনো কোনো মেম্বার নেই।</div>`;}else{let onlineCount=0;const rows=members.map(u=>{const st=presenceStatus(map[u.id],now);if(st.online)onlineCount++;const pill=`<span style="display:inline-flex;align-items:center;gap:4px;background:${st.online?'#059669':'#94A3B8'};color:#fff;font-size:8px;font-weight:800;line-height:1;height:14px;box-sizing:border-box;padding:3px 7px;border-radius:999px;white-space:nowrap">${st.online?'<span class="onDot"></span>':'<span style="width:5px;height:5px;border-radius:50%;background:#E2E8F0;display:inline-block;flex-shrink:0"></span>'}${st.online?'অনলাইন':'অফলাইন'}</span>`;return `<div ${memberSearchAttr(u,'online')} style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #F1F5F9">${renderPresenceAvatar(u,st.online)}<div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:800;color:#0F172A;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(String(u.name||'').trim()||'মেম্বার')}</div><div style="font-size:10px;color:#64748B;line-height:1.3">রুমঃ ${escapeHtml(String(u.room||'').replace(/^রুম[ঃ:]?\s*/,''))}</div></div><div style="text-align:right;flex-shrink:0">${pill}<div style="font-size:8.5px;color:#94A3B8;line-height:1.3;margin-top:2px;white-space:nowrap">${st.line1} ${st.line2}</div></div></div>`;}).join('');body=`${memberSearchBar('online')}<div style="margin-top:10px;background:#fff;border:1px solid #E5E7EB;border-radius:18px;box-shadow:0 1px 3px rgba(15,23,42,.06);overflow:hidden"><div style="background:#E5E7EB;padding:9px 12px 8px;text-align:center"><div style="font-size:14px;font-weight:800;color:#0F172A;line-height:1.3">অনলাইন</div><div style="font-size:10px;color:#475569;line-height:1.4;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px"><span style="width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0"></span><span>মোট ${digitsToBn(String(onlineCount))} জন</span></div></div>${rows}</div>`;}return `<div class="space-y-4 animate-fade-up">${backBtn}<div class="member-tab-title">${ICONS.users}<span>মেম্বার অনলাইন অবস্থা</span></div>${presenceLoadError?`<div class="bg-white rounded-3xl border shadow-sm p-4 text-center text-xs font-bold" style="border-color:#FECACA;color:#DC2626">অনলাইন তথ্য আনা যায়নি — ইন্টারনেট সংযোগ দেখুন।</div>`:presenceMap===null?`<div class="text-center text-xs presLoad">অনলাইন তথ্য লোড হচ্ছে<i>.</i><i>.</i><i>.</i></div>`:''}${body}</div>`;}
     function renderAdminLayout(user) {
         const mainAdmin = isMainAdmin(user);
         const subAdmin = !mainAdmin && isSubAdminActive(user);
