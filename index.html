@@ -12038,7 +12038,7 @@ syncMealDraftWithExisting();                saveData({ months: [docId], shared: 
 }
     function getMonthDeleteCategoryMeta() {
 const nb = 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।';
-return [
+const _m = [
     { key: 'meal', label: 'মিল', balanceNote: 'ওই মাসের মিল ও গেস্ট চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হবে।' },
     { key: 'bazar', label: 'বাজারের ডেট', balanceNote: nb },
     { key: 'dailybazar', label: 'দৈনিক বাজার হিসাব', balanceNote: nb },
@@ -12053,13 +12053,15 @@ return [
     { key: 'foodmenu', label: 'খাবার মেনু', balanceNote: nb + ' খাবারের নামের তালিকা থেকে যাবে।' },
     { key: 'history', label: 'হিস্ট্রি', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না — লেনদেনের ডেটা থেকে যাবে, শুধু ওই মাসের জমা ও খরচের বিস্তারিত (হিস্টোরি) সবার কাছে আর দেখা যাবে না।' },
 ];
+_m.splice(_m.length - 1, 0, ...(window.DELEXTRA && window.DELEXTRA.catMeta ? window.DELEXTRA.catMeta(nb) : []));
+return _m;
 }
     function getMonthCategoryCounts(year, month) {
 const inMonth = (it) => it && it.year === year && it.month === month;
 const slice = monthArraysOrEmpty(year, month);
 const dxc = k => (window.__DXC || {})[k + monthKey(year, month)] || 0;
 const txs = slice.transactions.filter(inMonth);
-return {
+return Object.assign({
     meal: slice.meals.filter(inMonth).length,
     bazar: slice.bazarSchedule.filter(inMonth).length,
     dailybazar: slice.dailyBazarLogs.filter(inMonth).length,
@@ -12075,7 +12077,7 @@ return {
     sms: Math.max((slice.smsLogs||[]).filter(inMonth).length, dxc('sms')),
     call: dxc('call'), bazarlist: dxc('bazarlist'), foodmenu: dxc('foodmenu'),
     history: isLedgerHiddenAll(year, month) ? 0 : groupLedgerTxs(slice.transactions.filter(inMonth)).length,
-};
+}, window.DELEXTRA && window.DELEXTRA.catCounts ? window.DELEXTRA.catCounts(slice, year, month) : {});
 }
     function askDeleteMonthCategory(catKey, year, month) {
 if (!canDeleteAllHistory(getCurrentUser())) {
@@ -12232,9 +12234,9 @@ if (catKey === 'meal') {
 } else if (catKey === 'expense') {
     state.otherExpenses = state.otherExpenses.filter(o => !inMonth(o));
     if (isCurrentMonth) state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
-} else if (['sms','call','bazarlist','foodmenu'].includes(catKey)) {
+} else if (catKey !== 'history') {
     if (!window.DELEXTRA) throw new Error('delete-extra not loaded');
-    dxDel = catKey;
+    if (!(window.DELEXTRA.preCat && window.DELEXTRA.preCat(catKey, year, month))) dxDel = catKey;
     if (window.__DXC) window.__DXC[catKey + docId] = 0;
     if (catKey === 'sms') {
     markDeletedIds((state.smsLogs||[]).filter(inMonth).map(l=>l.id),year,month);
@@ -18313,13 +18315,13 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const el = document.getElementById('idcard-print-overlay');
         if (el) el.remove();
     }
-    /*fix804*/
+    /*fix805*/
     function loadDelExtra() {
 if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selectedMonth); return; }
 if (window.__dxL) return;
 window.__dxL = 1;
-window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); }, clearAll: () => { callLogs = []; }, state: () => state };
-const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=803';
+window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); }, clearAll: () => { callLogs = []; }, state: () => state, mark: markDeletedIds };
+const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=805';
 sc.onload = () => { window.__dxL = 0; loadDelExtra(); render(); };
 sc.onerror = () => { window.__dxL = 0; };
 document.head.appendChild(sc);
@@ -18367,7 +18369,7 @@ return `
                 <div style="padding:14px">
                     ${getMonthDeleteCategoryMeta().map(cat => {
         const count = catCounts[cat.key] || 0;
-        const ci = catIcon[cat.key] || [ICONS.wallet, '#475569'];
+        const ci = catIcon[cat.key] || [ICONS[cat.icon] || ICONS.wallet, cat.color || '#475569'];
         return `
                             <div class="flex items-center gap-2.5 py-2" style="border-bottom:1px solid #F1F5F9">
                                 <span class="delete-cat-icon w-6 h-6 rounded-full flex items-center justify-center shrink-0" style="background:${ci[1]};color:#FFFFFF">${ci[0]}</span>
