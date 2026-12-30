@@ -25123,28 +25123,10 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                     ${renderMonthlyIncomeExpense()}
                 </div>`;
     }
-    function renderFoodQualityResultsList(days, myVotes) {
-        return `
-                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-extrabold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — প্রতিদিনের খাবারের মান</h3>
-                        ${days.length === 0 ? `<div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে এখনো কোনো ভোট পড়েনি।</div>` : `
-                        <div class="space-y-2">
-                            ${days.map(d => {
-                const bandColor = foodQualityBandColor(d.avg);
-                return `
-                                <div class="cv p-3 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-2">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <div class="font-extrabold text-slate-900 text-sm">${formatDateBN(d.date)}</div>
-                                        <div class="font-extrabold text-sm" style="color:${bandColor}">${d.avg}%</div>
-                                    </div>
-                                    <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full" style="background:${bandColor};width: ${d.avg}%"></div></div>
-                                    <div class="text-[11px] text-slate-500">${d.count} জন ভোট দিয়েছেন${myVotes[d.date] !== undefined ? ` • আপনার ভোট: ${myVotes[d.date]}%` : ''}</div>
-                                </div>`;
-                }).join('')}
-                        </div>`}
-                    </div>
-            `;
-    }
+    function renderFoodQualityResultsList(days,myVotes){const by={},n=new Date(state.selectedYear,state.selectedMonth+1,0).getDate(),today=getTodayStr();let h='';days.forEach(d=>by[d.date]=d);
+        for(let i=1;i<=n;i++){const ds=`${state.selectedYear}-${pad2(state.selectedMonth+1)}-${pad2(i)}`,d=by[ds],c=d?foodQualityBandColor(d.avg):'';
+            h+=`<div class="cv cvm rounded-2xl border border-slate-200/80 bg-white overflow-hidden"><div class="flex flex-wrap items-center justify-between gap-2" style="background:#F1F5F9;padding:5px 14px 5px 11px;line-height:1.35"><div class="font-bold text-slate-900 flex items-center" style="font-size:12.5px;gap:6px"><span class="rounded-full text-white flex items-center justify-center shrink-0" style="width:13px;height:13px;background:#059669"><svg style="width:8px;height:8px" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span><span>${formatDateBN(ds)}</span></div><span class="font-bold" style="font-size:10.5px;color:#9CA3AF;white-space:nowrap">${getWeekdayBN(ds)}</span></div><div style="padding:12px 14px 14px">${d?`<div class="flex items-center justify-between gap-2"><div class="text-[11px] text-slate-500">${d.count} জন ভোট দিয়েছেন${myVotes[ds]!==undefined?` • আপনার ভোট: ${myVotes[ds]}%`:''}</div><div class="font-extrabold" style="font-size:16px;color:${c}">${d.avg}%</div></div><div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden" style="margin-top:8px"><div class="h-full rounded-full" style="background:${c};width:${d.avg}%"></div></div>`:`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="color:#94A3B8;font-size:12px">${ds>today?'এখনো ডেট আসেনি':'এই দিনে কোনো ভোট পড়েনি'}</span><span style="background:#F1F5F9;color:#94A3B8;border-radius:9999px;padding:5px 14px;font-size:12px;font-weight:700;white-space:nowrap;flex:none">${ds>today?'ডেট আসেনি':'ভোট পড়েনি'}</span></div>`}</div></div>`;}
+        return `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3"><h3 class="font-extrabold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — প্রতিদিনের খাবারের মান</h3><div class="space-y-3">${h}</div></div>`;}
     function renderMemberFoodQuality(user) {
         const today = getTodayStr();
         const myToday = (state.foodQualityVotes || []).find(v => v.userId === user.id && v.date === today);
