@@ -13689,7 +13689,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
                                                 <div class="min-w-0">
                                                     <div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div>
                                                     <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5" style="margin-top:-2px">
-                                                        <span>${escapeHtml(u.room)}</span> • ${renderBalanceBadge(getDerivedBalance(u.id))}
+                                                        <span>${escapeHtml(u.room)}</span>
                                                         ${feeCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">দৈনিক গেস্ট চার্জ (প্রতি গেস্ট প্রতিদিন একবার): ৳${feeCount * GUEST_MEAL_EXTRA_FEE}</span>` : ''}
                                                     </div>
                                                 </div>
