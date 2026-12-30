@@ -19245,7 +19245,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                         ${renderFoodQualityAvgBoxInner()}
                     </button>`;
     }
-    let subAdminSmsCallChoice = '';
+    let subAdminSmsCallChoice = 'main';
     function renderEmergencyContactsButton(adminPanel) { ensureGcBadge();
         const _viewer = getCurrentUser();
         const _isMainSms = !!(_viewer && isMainAdmin(_viewer));
