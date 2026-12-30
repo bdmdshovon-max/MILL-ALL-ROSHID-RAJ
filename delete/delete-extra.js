@@ -1,4 +1,10 @@
-/* fix805: "একটি হিসাব ডিলিট"-এ সব অপশন — আগের ১৩টার সঙ্গে আরও
+/* fix806: "একটি হিসাব ডিলিট"-এ মোটের বাকি ৬টা অপশনও অ্যাড —
+ * মোট মাস, মোট রেকর্ড, জমা-খরচ, মোট জমা, কাটা/খরচ, মাইনাস।
+ * মোট মাস/মোট রেকর্ডে ওই মাসের সব হিস্ট্রি মুছবে (মাসের হিস্ট্রি
+ * ডিলিটের মতোই); জমা-খরচে সব লেনদেন, মোট জমায় শুধু জমার
+ * লেনদেন, কাটা/খরচে কাটা লেনদেন ও তার ফেরত, মাইনাসে শুধু
+ * মাইনাসের লেনদেন মুছবে — ব্যালেন্স সেই অনুযায়ী ঠিক হবে।
+ * fix805: "একটি হিসাব ডিলিট"-এ সব অপশন — আগের ১৩টার সঙ্গে আরও
  * ১৫টা (মিল সংগ্রহ, মান ভোট, ON/OFF পছন্দ, অতিরিক্ত মিল, সংশোধনী,
  * রিকোয়েস্ট, আলাপ চ্যাট, পাঠানো মেসেজ, নোটিফিকেশন, অনলাইন,
  * পেন্ডিং অর্ডার, মিটিং ডেট, ফিক্সড ডেট, ঘোষণা, জরুরি) আলাদা
@@ -303,6 +309,9 @@ function del(kind, y, m) {
         .then(function () { setC('presence', y, m, 0); at[mk(y, m)] = 0; });
     else if (kind === 'queue') p = flagDel(y, m).then(function () { return queueDel(y, m); })
         .then(function () { setC('queue', y, m, 0); at[mk(y, m)] = 0; });
+    else if (kind === 'tm' || kind === 'tr') p = delMonth(y, m)
+        .then(function () { delete totalFlag[mk(y, m)]; })
+        .catch(function (e) { delete totalFlag[mk(y, m)]; throw e; });
     else return Promise.reject(new Error('kind'));
     return p.then(function () { try { counts(y, m); } catch (e) {} })
         .catch(function (e) { at[mk(y, m)] = 0; throw e; });
@@ -328,8 +337,41 @@ function catMeta(nb) {
         { key: 'meeting', label: 'মিটিং ডেট', icon: 'meetingPeople', color: '#2563EB', balanceNote: nb },
         { key: 'fixed', label: 'ফিক্সড ডেট', icon: 'calendar', color: '#7C3AED', balanceNote: nb },
         { key: 'announcement', label: 'ঘোষণা', icon: 'bell', color: '#059669', balanceNote: nb + ' ঘোষণার তারিখ থাকে না — বর্তমান ঘোষণাটাই মুছে যাবে।' },
-        { key: 'urgent', label: 'জরুরি', icon: 'fine', color: '#DC2626', balanceNote: nb + ' জরুরি ঘোষণার তারিখ থাকে না — বর্তমান জরুরি ঘোষণাটাই মুছে যাবে।' }
+        { key: 'urgent', label: 'জরুরি', icon: 'fine', color: '#DC2626', balanceNote: nb + ' জরুরি ঘোষণার তারিখ থাকে না — বর্তমান জরুরি ঘোষণাটাই মুছে যাবে।' },
+        { key: 'tm', label: 'মোট মাস', icon: 'calendarX', color: '#EA580C', scopeNote: 'ওই মাসের সব হিস্ট্রি (হিসাব, SMS/কল হিস্ট্রি, বাজার তালিকা, খাবার মেনু, আলাপ চ্যাটসহ সব) মুছবে, অন্য মাসের হিসাবেও কোনো হাত পড়বে না।', finalNote: 'ওই মাসের সব হিস্ট্রিই মুছে যাবে।', balanceNote: 'এটি মোটের অপশন — নিচের “মাসের হিস্ট্রি ডিলিট”-এর মতোই কাজ করবে। ওই মাসের জমা-খরচ অনুযায়ী সবার ব্যালেন্স ঠিক করা হবে।' },
+        { key: 'tr', label: 'মোট রেকর্ড', icon: 'history', color: '#DC2626', scopeNote: 'ওই মাসের সব হিস্ট্রি (হিসাব, SMS/কল হিস্ট্রি, বাজার তালিকা, খাবার মেনু, আলাপ চ্যাটসহ সব) মুছবে, অন্য মাসের হিসাবেও কোনো হাত পড়বে না।', finalNote: 'ওই মাসের সব হিস্ট্রিই মুছে যাবে।', balanceNote: 'এটি মোটের অপশন — মোট রেকর্ডের সবগুলোই মুছবে, নিচের “মাসের হিস্ট্রি ডিলিট”-এর মতোই কাজ করবে। ওই মাসের জমা-খরচ অনুযায়ী সবার ব্যালেন্স ঠিক করা হবে।' },
+        { key: 'lg', label: 'জমা-খরচ', icon: 'wallet', color: '#0891B2', scopeNote: 'ওই মাসের সব জমা-খরচের লেনদেন মুছবে, অন্য মাসের হিসাবেও কোনো হাত পড়বে না।', balanceNote: 'ওই মাসের সব লেনদেনের হিসাব অনুযায়ী সবার ব্যালেন্স ঠিক করা হবে। মিল, বিল ও অন্যান্য রেকর্ড থেকে যাবে, শুধু টাকার লেনদেনগুলো যাবে। পরিশোধের লেনদেনও এর মধ্যে থাকলে মুছবে।' },
+        { key: 'td', label: 'মোট জমা', icon: 'cash', color: '#059669', amount: 1, balanceNote: 'শুধু জমার লেনদেনগুলো মুছবে (পরিশোধের জমা অংশও থাকলে যাবে), সবার ব্যালেন্স থেকে ওই জমা বাদ যাবে। মাইনাস ও খরচের লেনদেন থেকে যাবে।' },
+        { key: 'tc', label: 'কাটা/খরচ', icon: 'expense', color: '#DC2626', amount: 1, balanceNote: 'শুধু কাটা/খরচের লেনদেন ও তার ফেরতগুলো মুছবে, সবার ব্যালেন্সে ওই কাটা টাকা ফিরে আসবে। জমা ও মাইনাসের লেনদেন থেকে যাবে। মিল, বিল ও জরিমানার রেকর্ড থেকে যাবে।' },
+        { key: 'mn', label: 'মাইনাস', icon: 'minus', color: '#7C3AED', amount: 1, balanceNote: 'শুধু মাইনাসের লেনদেনগুলো মুছবে (পরিশোধের মাইনাস অংশও থাকলে যাবে), সবার ব্যালেন্সে ওই মাইনাস টাকা ফিরে আসবে। জমা ও খরচের লেনদেন থেকে যাবে।' }
     ];
+}
+var totalFlag = {};
+var MONTHF = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections'];
+function inYM(x, y, m) { return x && x.year === y && x.month === m; }
+function txMatch(kind, tx) {
+    if (kind === 'lg') return true;
+    if (kind === 'td') return tx.type === 'deposit';
+    if (kind === 'mn') return tx.type === 'deduct';
+    if (kind === 'tc') return tx.type === 'refund' || ((Number(tx.amount) || 0) < 0 && tx.type !== 'deduct');
+    return false;
+}
+function reverseTxDel(st, kind, y, m) {
+    var ids = [];
+    (st.users || []).forEach(function (u) {
+        if (u.role !== 'member') return;
+        var net = 0;
+        (st.transactions || []).forEach(function (tx) {
+            if (tx && tx.userId === u.id && inYM(tx, y, m) && txMatch(kind, tx)) net += Number(tx.amount) || 0;
+        });
+        if (net) u.balance = (Number(u.balance) || 0) - net;
+    });
+    st.transactions = (st.transactions || []).filter(function (tx) {
+        var drop = tx && inYM(tx, y, m) && txMatch(kind, tx);
+        if (drop && tx.id) ids.push(tx.id);
+        return !drop;
+    });
+    if (B.mark && ids.length) B.mark(ids, y, m);
 }
 function catCounts(slice, y, m) {
     var inM = function (x) { return x && x.year === y && x.month === m; };
@@ -338,10 +380,49 @@ function catCounts(slice, y, m) {
     Object.keys(MAINCAT).forEach(function (k) { out[k] = ((slice && slice[MAINCAT[k]]) || []).filter(inM).length; });
     ['foodreq', 'chat', 'owner', 'dismissed', 'presence', 'queue', 'meeting', 'fixed', 'announcement', 'urgent']
         .forEach(function (k) { out[k] = dxc(k); });
+    var txs = ((slice && slice.transactions) || []).filter(function (x) { return inYM(x, y, m); });
+    out.lg = txs.length;
+    out.td = txs.filter(function (t) { return t.type === 'deposit'; }).length;
+    out.tdAmt = txs.filter(function (t) { return t.type === 'deposit'; }).reduce(function (a, t) { return a + (Number(t.amount) || 0); }, 0);
+    out.mn = txs.filter(function (t) { return t.type === 'deduct'; }).length;
+    out.mnAmt = txs.filter(function (t) { return t.type === 'deduct'; }).reduce(function (a, t) { return a + Math.abs(Number(t.amount) || 0); }, 0);
+    out.tc = txs.filter(function (t) { return txMatch('tc', t); }).length;
+    out.tcAmt = Math.max(0, txs.filter(function (t) { return (Number(t.amount) || 0) < 0 && t.type !== 'deduct'; })
+        .reduce(function (a, t) { return a + Math.abs(Number(t.amount) || 0); }, 0)
+        - txs.filter(function (t) { return t.type === 'refund'; }).reduce(function (a, t) { return a + (Number(t.amount) || 0); }, 0));
+    var main = 0;
+    MONTHF.forEach(function (f) { main += ((slice && slice[f]) || []).filter(function (x) { return inYM(x, y, m); }).length; });
+    var st0 = sharedState();
+    var smsN = Math.max(dxc('sms'), ((st0 && st0.smsLogs) || []).filter(function (x) { return inYM(x, y, m); }).length);
+    out.tr = totalFlag[mk(y, m)] ? 0 : main + smsN + dxc('call') + dxc('bazarlist') + dxc('foodmenu') + dxc('other');
+    out.tm = out.tr > 0 ? 1 : 0;
     return out;
 }
 function preCat(kind, y, m) {
     var st = sharedState(); if (!st) return false;
+    if (kind === 'lg' || kind === 'td' || kind === 'tc' || kind === 'mn') {
+        reverseTxDel(st, kind, y, m);
+        return true;
+    }
+    if (kind === 'tm' || kind === 'tr') {
+        var ids = [];
+        reverseTxDel(st, 'lg', y, m);
+        MONTHF.forEach(function (f) {
+            (st[f] || []).forEach(function (x) { if (x && x.id && inYM(x, y, m)) ids.push(x.id); });
+            st[f] = (st[f] || []).filter(function (x) { return !inYM(x, y, m); });
+        });
+        (st.smsLogs || []).forEach(function (x) { if (x && x.id && inYM(x, y, m)) ids.push(x.id); });
+        st.smsLogs = (st.smsLogs || []).filter(function (x) { return !inYM(x, y, m); });
+        if (B.mark && ids.length) B.mark(ids, y, m);
+        sharedDel(y, m);
+        var dk = mk(y, m);
+        if (st.ledgerHiddenAllByMonth) delete st.ledgerHiddenAllByMonth[dk];
+        if (st.hiddenLedgerTxIdsByUserByMonth) delete st.hiddenLedgerTxIdsByUserByMonth[dk];
+        if (st.purgedTotalsByMonth) delete st.purgedTotalsByMonth[dk];
+        if (st.purgedMealCountsByMonth) delete st.purgedMealCountsByMonth[dk];
+        totalFlag[dk] = 1;
+        return false;
+    }
     if (MAINCAT[kind]) {
         var f = MAINCAT[kind], ids = [];
         st[f] = (st[f] || []).filter(function (x) {
@@ -699,5 +780,5 @@ function factoryExtra() {
             at = {}; atAll = 0;
         });
 }
-window.DELEXTRA = { counts: counts, del: del, check: check, months: months, delMonth: delMonth, delAll: delAll, countsAll: countsAll, sharedDel: sharedDel, chips: chips, factoryExtra: factoryExtra, catMeta: catMeta, catCounts: catCounts, preCat: preCat, _test: { bazarCount: bazarCount, menuDates: menuDates, monthsOfDates: monthsOfDates, tsMk: tsMk, inMk: inMk, filterChatDoc: filterChatDoc, sharedCount: sharedCount, sharedParts: sharedParts, reqCount: reqCount, catMeta: catMeta, catCounts: catCounts, preCat: preCat } };
+window.DELEXTRA = { counts: counts, del: del, check: check, months: months, delMonth: delMonth, delAll: delAll, countsAll: countsAll, sharedDel: sharedDel, chips: chips, factoryExtra: factoryExtra, catMeta: catMeta, catCounts: catCounts, preCat: preCat, _test: { bazarCount: bazarCount, menuDates: menuDates, monthsOfDates: monthsOfDates, tsMk: tsMk, inMk: inMk, filterChatDoc: filterChatDoc, sharedCount: sharedCount, sharedParts: sharedParts, reqCount: reqCount, catMeta: catMeta, catCounts: catCounts, preCat: preCat, txMatch: txMatch, totalFlag: totalFlag } };
 })();
