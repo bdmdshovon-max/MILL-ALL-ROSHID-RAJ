@@ -18313,7 +18313,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const el = document.getElementById('idcard-print-overlay');
         if (el) el.remove();
     }
-    /*fix803*/
+    /*fix804*/
     function loadDelExtra() {
 if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selectedMonth); return; }
 if (window.__dxL) return;
@@ -18391,7 +18391,7 @@ return `
 </div>
 ${monthStats.totalEntries > 0 ? `
 <div class="flex flex-col flex-1" style="padding:14px">
-<div class="flex flex-wrap gap-1.5 text-[11px] font-bold">${window.DELEXTRA?window.DELEXTRA.chips(monthStats,monthKey(state.selectedYear,state.selectedMonth)):''}</div>
+<div class="flex flex-wrap gap-1.5 text-[11px] font-bold" style="margin-bottom:36px">${window.DELEXTRA?window.DELEXTRA.chips(monthStats,monthKey(state.selectedYear,state.selectedMonth)):''}</div>
 <button data-fn-click="askDeleteMonthHistory" data-args-click="n:${state.selectedYear}|n:${state.selectedMonth}" class="mx-auto px-4 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#EA580C;color:#FFFFFF;width:252px;height:42px;margin-top:auto">
 <span class="delete-head-icon flex items-center">${ICONS.calendarX}</span> মাসের হিস্ট্রি ডিলিট
 </button>
@@ -18410,7 +18410,7 @@ ${monthStats.totalEntries > 0 ? `
 </div>
 ${historyStats.totalEntries > 0 ? `
 <div class="flex flex-col flex-1" style="padding:14px">
-<div class="flex flex-wrap gap-1.5 text-[11px] font-bold">${window.DELEXTRA?window.DELEXTRA.chips(historyStats,null):''}</div>
+<div class="flex flex-wrap gap-1.5 text-[11px] font-bold" style="margin-bottom:36px">${window.DELEXTRA?window.DELEXTRA.chips(historyStats,null):''}</div>
 <button data-fn-click="askDeleteAllHistory" class="mx-auto px-4 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#DC2626;color:#FFFFFF;width:252px;height:42px;margin-top:auto">
 <span class="delete-head-icon flex items-center">${ICONS.trash}</span> সব মাসের হিস্ট্রি ডিলিট
 </button>
