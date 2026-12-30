@@ -10570,8 +10570,9 @@ state.messageDraft = null;
 state.messBrandingDraft = null;
 }
 function appSound(kind){try{ntfInitAudio();if(!ntfCtx)return;const _play=()=>{if(kind==='delete'){const o=ntfCtx.createOscillator(),g=ntfCtx.createGain(),t=ntfCtx.currentTime;o.type='sine';o.frequency.setValueAtTime(600,t);o.frequency.exponentialRampToValueAtTime(285,t+.35);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);g.connect(ntfCtx.destination);o.start(t);o.stop(t+.36);return;}const notes=kind==='pending'?[880,880,1318.5]:[660,990];notes.forEach((f,i)=>{const o=ntfCtx.createOscillator(),g=ntfCtx.createGain(),t=ntfCtx.currentTime+i*.12;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(ntfCtx.destination);o.start(t);o.stop(t+.26);});};if(ntfCtx.state==='suspended'){ntfCtx.resume().then(_play).catch(()=>{});}else _play();if(navigator.vibrate)navigator.vibrate(kind==='delete'?60:30);}catch(e){}}
+const DS=()=>appSound('delete');
 function openConfirmModal(title, description, confirmLabel, confirmClass, onConfirmCallback) {
-window.__pendingConfirmKind=/(ডিলিট|মুছুন|বাতিল|রিমুভ)/.test(confirmLabel||'')?'delete':'confirm';
+window.__pendingConfirmKind=/(ডিলিট|মুছুন|বাতিল|রিমুভ|রিসেট|সরান)/.test(confirmLabel||'')?'delete':'confirm';
 window.__pendingConfirmAction = () => {
         closeModal();
         onConfirmCallback();
@@ -10915,7 +10916,7 @@ function onRegAvatarChange(input) {
     });
 }
 function clearRegAvatar() {
-    state.regAvatarData = '';
+    DS();state.regAvatarData = '';
     const preview = document.getElementById('reg-avatar-preview');
     if (preview) {
         preview.innerHTML = `<span class="text-slate-400">${ICONS.camera}</span>`;
@@ -11017,7 +11018,7 @@ function onMessLogoChange(input) {
 }
 function clearMessLogo() {
     if (!state.messBrandingDraft) return;
-    state.messBrandingDraft.logo = '';
+    DS();state.messBrandingDraft.logo = '';
     openModal(buildEditMessModalHtml());
 }
 function saveMessName(event) {
@@ -11154,7 +11155,7 @@ function onProfileEditAvatarChange(input) {
 }
 function clearProfileEditAvatar() {
     if (!state.profileEditDraft) return;
-    state.profileEditDraft.avatar = '';
+    DS();state.profileEditDraft.avatar = '';
     openModal(buildEditProfileModalHtml());
 }
 function saveMemberProfile(event) {
@@ -13900,7 +13901,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=793';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=811';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
         sc.onerror = () => { window.__gcLoading = 0; showToast('আলাপ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -14001,7 +14002,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         allowedMonths:function(){const u=getCurrentUser();return(u&&state.panelMode==='admin'&&!isMainAdmin(u)&&isSubAdminActive(u)&&!isMasterAdmin(u))?getSubAdminMonths(u):null;},
         user:function(){const u=getCurrentUser();return u?{id:u.id,name:u.name,room:u.room}:null;},mealOff:fmMealOff,slotOff:fmSlotOff};
         if(window.__fmLoading){if(cb)(window.__fmCbs=window.__fmCbs||[]).push(cb);return;}
-        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=795';
+        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=811';
         sc.onload=()=>{window.__fmLoading=0;render();if(cb)cb();(window.__fmCbs||[]).forEach(f=>f());window.__fmCbs=[];};
         sc.onerror=()=>{window.__fmLoading=0;showToast('খাবার মেনু লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};
         document.head.appendChild(sc);}
@@ -16050,7 +16051,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         }
         const user = getUserById(userId);
         if (!user) return;
-        user.serialNo = null;
+        DS();user.serialNo = null;
         saveData();
         showToast(`${user.name}-এর সিরিয়াল নাম্বার মুছে ফেলা হয়েছে।`, 'info');
         render();
@@ -18481,7 +18482,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
             showToast('দুঃখিত, ঘোষণা লেখার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
         }
-        state.announcement = '';
+        DS();state.announcement = '';
         state.announcementDraft = '';
         saveData();
         showToast('ঘোষণা মুছে ফেলা হয়েছে।', 'info');
@@ -18532,7 +18533,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
             showToast('দুঃখিত, জরুরি ঘোষণা লেখার অনুমতি আপনার নেই।', 'error');
             return;
         }
-        state.urgentAnnouncement = '';
+        DS();state.urgentAnnouncement = '';
         state.urgentAnnouncementDraft = '';
         saveData();
         showToast('জরুরি ঘোষণা মুছে ফেলা হয়েছে।', 'info');
@@ -18606,7 +18607,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
     }
     function clearMeeting() {
         if (!canSetMeeting(getCurrentUser())) { showToast('দুঃখিত, মিটিং ডেট মুছার অনুমতি আপনার নেই।', 'error'); return; }
-        state.meeting = null;
+        DS();state.meeting = null;
         state.meetingDraft = { date: getTodayStr(), time: '20:00', place: '' };
         saveData();
         showToast('মিটিং ডেট মুছে ফেলা হয়েছে।', 'info');
@@ -18678,7 +18679,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
         if (!canSetMeeting(getCurrentUser())) { showToast('দুঃখিত, ফিক্সড মিল ডেট মোছার অনুমতি আপনার নেই।', 'error'); return; }
         const cur = normalizeFixedMeal(state.fixedMeal);
         if (!cur) return;
-        const list = cur.list.filter(x => x.date !== date);
+        DS();const list = cur.list.filter(x => x.date !== date);
         if (!list.length) {
             state.fixedMeal = null;
             state.fixedMealDraft = { date: getTodayStr(), slots: [] };
