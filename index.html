@@ -11218,7 +11218,7 @@ function copyEntryLink(mode) {
             fallbackCopyText(link, done);
         }
     }
-    function fallbackCopyText(text, done) {
+function fallbackCopyText(text, done) {
         try {
             const ta = document.createElement('textarea');
             ta.value = text;
@@ -11233,7 +11233,7 @@ function copyEntryLink(mode) {
             showToast('কপি করা যায়নি — লিংকটি সিলেক্ট করে হাতে কপি করুন।', 'error');
         }
     }
-    function approveMember(userId) {
+function approveMember(userId) {
         if (!canApproveMembers(getCurrentUser())) {
             showToast('দুঃখিত, নতুন রেজিস্ট্রেশন অ্যাপ্রুভ করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
@@ -11252,7 +11252,7 @@ function copyEntryLink(mode) {
         showToast(`${u.name}-কে সফলভাবে অ্যাপ্রুভ করা হয়েছে। এখন তিনি লগইন করতে পারবেন।`, 'success');
         render();
     }
-    function rejectMember(userId) {
+function rejectMember(userId) {
         if (!canApproveMembers(getCurrentUser())) {
             showToast('দুঃখিত, রেজিস্ট্রেশন বাতিল করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
@@ -11273,7 +11273,7 @@ function copyEntryLink(mode) {
         );
     }
 
-    function openSubAdminModal(userId, mode) {
+function openSubAdminModal(userId, mode) {
         if (!canManageSubAdmins(getCurrentUser())) {
             showToast('দুঃখিত, সাব-অ্যাডমিন অ্যাক্সেস দেওয়ার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
@@ -11292,7 +11292,7 @@ function copyEntryLink(mode) {
         };
         renderSubAdminGrantModal();
     }
-    function renderSubAdminGrantModal() {
+function renderSubAdminGrantModal() {
         const grant = state.subAdminGrant;
         if (!grant) return;
         const u = getUserById(grant.userId);
@@ -11344,7 +11344,7 @@ function copyEntryLink(mode) {
                 </form>
             `);
     }
-    function toggleSubAdminGrantMonth(monthIndex) {
+function toggleSubAdminGrantMonth(monthIndex) {
         const grant = state.subAdminGrant;
         if (!grant) return;
         const year = grant.year || state.selectedYear;
@@ -11356,13 +11356,13 @@ function copyEntryLink(mode) {
         grant.months = months;
         renderSubAdminGrantModal();
     }
-    function setSubAdminGrantYear(year) {
+function setSubAdminGrantYear(year) {
         const grant = state.subAdminGrant;
         if (!grant) return;
         grant.year = Number(year);
         renderSubAdminGrantModal();
     }
-    function handleSubAdminGrant(event) {
+function handleSubAdminGrant(event) {
         event.preventDefault();
         if (!canManageSubAdmins(getCurrentUser())) {
             showToast('দুঃখিত, সাব-অ্যাডমিন অ্যাক্সেস দেওয়ার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -11395,7 +11395,7 @@ function copyEntryLink(mode) {
         render();
     }
 
-    function openSubAdminPicker() {
+function openSubAdminPicker() {
         if (!canManageSubAdmins(getCurrentUser())) {
             showToast('দুঃখিত, সাব-অ্যাডমিন অ্যাক্সেস দেওয়ার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
@@ -11431,19 +11431,19 @@ function copyEntryLink(mode) {
                 </div>
             `);
     }
-    function openMasterAdminPicker() {
+function openMasterAdminPicker() {
         if (!isOriginalMainAdmin(getCurrentUser())) { showToast('দুঃখিত, মাস্টার অ্যাডমিন করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
         const members = sortMembersBySerial(getApprovedMembers());
         openModal(`<div class="p-6 space-y-4"><div class="flex items-start justify-between gap-3"><div><h3 class="text-lg font-bold text-slate-900">মাস্টার অ্যাডমিন করুন</h3><p class="text-xs text-slate-500 mt-0.5">কোনো মেয়াদ নেই — আপনি না সরালে থেকে যাবে।</p></div><button type="button" data-fn-click="closeModal" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button></div>${memberSearchBar('masterpick')}<div class="space-y-2 max-h-[60vh] overflow-y-auto pr-0.5">${members.map(u => `<div ${memberSearchAttr(u,'masterpick')} class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200"><div class="flex items-center gap-2.5 min-w-0">${renderAvatar(u, 'w-10 h-10', 'text-sm')}<div class="min-w-0"><div class="font-bold text-slate-900 text-sm" style="line-height:1.35">${escapeHtml(u.name)}</div><div class="text-[11px] text-slate-500" style="margin-top:-2px">${escapeHtml(u.room)}</div></div></div><button type="button" data-fn-click="askToggleMasterAdmin" data-args-click="s:${u.id}" class="px-3 py-2 rounded-xl text-white text-xs font-bold shrink-0 transition" style="background:${isMasterAdmin(u) ? '#DC2626' : '#B45309'}">${isMasterAdmin(u) ? 'সরান' : 'মাস্টার করুন'}</button></div>`).join('')}</div></div>`);
     }
-    function askToggleMasterAdmin(userId) {
+function askToggleMasterAdmin(userId) {
         if (!isOriginalMainAdmin(getCurrentUser())) { showToast('দুঃখিত, মাস্টার অ্যাডমিন করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
         const u = getUserById(userId);
         if (!u || u.role !== 'member' || u.status !== 'approved') return;
         const removing = isMasterAdmin(u);
         openConfirmModal(removing ? 'মাস্টার অ্যাডমিন সরাবেন?' : 'মাস্টার অ্যাডমিন করবেন?', removing ? `${u.name}-এর মাস্টার অ্যাডমিন অ্যাক্সেস এখনই বন্ধ হয়ে যাবে।` : `${u.name} মেইন অ্যাডমিনের সব ক্ষমতা পাবেন। কোনো মেয়াদ নেই — আপনি না সরালে থেকে যাবে।`, removing ? 'হ্যাঁ, সরান' : 'হ্যাঁ, মাস্টার করুন', removing ? 'bg-rose-600 hover:bg-rose-700' : 'bg-amber-600 hover:bg-amber-700', () => { u.isMasterAdmin = !removing; saveData(); closeModal(); showToast(removing ? `${u.name}-এর মাস্টার অ্যাডমিন অ্যাক্সেস সরানো হয়েছে।` : `${u.name}-কে মাস্টার অ্যাডমিন করা হয়েছে।`, 'success'); render(); });
     }
-    function askRemoveSubAdmin(userId) {
+function askRemoveSubAdmin(userId) {
         if (!canManageSubAdmins(getCurrentUser())) {
             showToast('দুঃখিত, সাব-অ্যাডমিন রিমুভ করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
@@ -11470,7 +11470,7 @@ function copyEntryLink(mode) {
 
     const shownMessageIdsThisSession = new Set();
     let pendingShownMessageIds = [];
-    function maybeShowUserMessages(user) {
+function maybeShowUserMessages(user) {
         if (!user) return;
         const modalRoot = document.getElementById('modal-root');
         if (modalRoot && !modalRoot.classList.contains('hidden')) return;
@@ -11501,7 +11501,7 @@ function copyEntryLink(mode) {
                 </div>
             `);
     }
-    function dismissUserMessages() {
+function dismissUserMessages() {
         const ids = pendingShownMessageIds.slice();
         pendingShownMessageIds = [];
         let changed = false;
@@ -11515,7 +11515,7 @@ function copyEntryLink(mode) {
         closeModal();
     }
 
-    function markBlockedMessagesSeen(userId) {
+function markBlockedMessagesSeen(userId) {
         let changed = false;
         (state.ownerMessages || []).forEach(m => {
             if (m && m.userId === userId && !m.seen) {
@@ -11527,7 +11527,7 @@ function copyEntryLink(mode) {
         render();
     }
 
-    function scrubMemberFromArrays(A, userId) {
+function scrubMemberFromArrays(A, userId) {
         let changed = false;
         (A.meals || []).forEach(m => {
             if (m.records && m.records[userId] !== undefined) { delete m.records[userId]; changed = true; }
@@ -11574,7 +11574,7 @@ function copyEntryLink(mode) {
         return changed;
     }
 
-    function ensureAllMonthsLoaded() {
+function ensureAllMonthsLoaded() {
         const keys = getMonthsIndex();
         if (keys.length === 0) return Promise.resolve([]);
         return Promise.all(keys.map(k => {
@@ -11582,13 +11582,13 @@ function copyEntryLink(mode) {
             return loadMonthDoc(y, m).then(() => k).catch(() => k);
         }));
     }
-    function addMonthsMs649(ms, months) {
+function addMonthsMs649(ms, months) {
         const d = new Date(ms); const day = d.getDate();
         d.setDate(1); d.setMonth(d.getMonth() + months);
         const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
         d.setDate(Math.min(day, last)); return d.getTime();
     }
-    function deleteMember(userId) {
+function deleteMember(userId) {
         if (!canDeleteMembers(getCurrentUser())) {
             showToast('দুঃখিত, মেম্বার ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
@@ -11638,7 +11638,7 @@ function copyEntryLink(mode) {
             }
         );
     }
-    function askDeleteAllHistory() {
+function askDeleteAllHistory() {
 if (!canDeleteAllHistory(getCurrentUser())) {
     showToast('দুঃখিত, সব হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
     return;
@@ -11656,7 +11656,7 @@ openConfirmModal(
     () => { askDeleteAllHistoryFinal(); }
 );
 }
-    function askDeleteAllHistoryFinal() {
+function askDeleteAllHistoryFinal() {
 if (!canDeleteAllHistory(getCurrentUser())) {
     showToast('দুঃখিত, সব হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
     return;
@@ -11670,7 +11670,7 @@ openConfirmModal(
     () => { deleteAllHistory(); }
 );
 }
-    function snapshotDeleteHistoryState() {
+function snapshotDeleteHistoryState() {
 const snap = {
     arrays: {},
     monthCache: {},
@@ -11697,7 +11697,7 @@ state.users.forEach(u => {
 });
 return snap;
 }
-    function restoreDeleteHistoryState(snap) {
+function restoreDeleteHistoryState(snap) {
 MONTH_FIELDS.forEach(k => { state[k] = (snap.arrays[k] || []).slice(); });
 Object.keys(snap.monthCache).forEach(k => {
     if (!monthCache[k]) monthCache[k] = {};
@@ -11722,7 +11722,7 @@ if (snap.sharedHist) { state.announcement=snap.sharedHist.a; state.announcementD
 monthStatsCache = {};
 persistMonthStatsCache();
 }
-    function deleteHistoryBalancesOk() {
+function deleteHistoryBalancesOk() {
 const all = collectAllMonthRecords();
 const sums = {};
 (all.transactions || []).forEach(tx => {
@@ -11852,7 +11852,7 @@ syncMealDraftWithExisting();                saveData({ months: deletedMonths, em
     deleteHistoryRunning = false;
 }
 }
-    function getMonthHistoryStats(year, month) {
+function getMonthHistoryStats(year, month) {
 const inMonth = (it) => it && it.year === year && it.month === month;
 const slice = monthArraysOrEmpty(year, month);
 const meals = slice.meals.filter(inMonth);
@@ -11896,7 +11896,7 @@ return {
     deductTotal
 };
 }
-    function askDeleteMonthHistory(year, month) {
+function askDeleteMonthHistory(year, month) {
 if (!canDeleteAllHistory(getCurrentUser())) {
     showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
     return;
@@ -11916,7 +11916,7 @@ openConfirmModal(
     () => { askDeleteMonthHistoryFinal(year, month); }
 );
 }
-    function askDeleteMonthHistoryFinal(year, month) {
+function askDeleteMonthHistoryFinal(year, month) {
 if (!canDeleteAllHistory(getCurrentUser())) {
     showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
     return;
@@ -12036,7 +12036,7 @@ syncMealDraftWithExisting();                saveData({ months: [docId], shared: 
     deleteHistoryRunning = false;
 }
 }
-    function getMonthDeleteCategoryMeta() {
+function getMonthDeleteCategoryMeta() {
 const nb = 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।';
 const _m = [
     { key: 'meal', label: 'মিল', balanceNote: 'ওই মাসের মিল ও গেস্ট চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হবে।' },
@@ -12056,7 +12056,7 @@ const _m = [
 _m.splice(_m.length - 1, 0, ...(window.DELEXTRA && window.DELEXTRA.catMeta ? window.DELEXTRA.catMeta(nb) : []));
 return _m;
 }
-    function getMonthCategoryCounts(year, month) {
+function getMonthCategoryCounts(year, month) {
 const inMonth = (it) => it && it.year === year && it.month === month;
 const slice = monthArraysOrEmpty(year, month);
 const dxc = k => (window.__DXC || {})[k + monthKey(year, month)] || 0;
@@ -12079,7 +12079,7 @@ return Object.assign({
     history: isLedgerHiddenAll(year, month) ? 0 : groupLedgerTxs(slice.transactions.filter(inMonth)).length,
 }, window.DELEXTRA && window.DELEXTRA.catCounts ? window.DELEXTRA.catCounts(slice, year, month) : {});
 }
-    function askDeleteMonthCategory(catKey, year, month) {
+function askDeleteMonthCategory(catKey, year, month) {
 if (!canDeleteAllHistory(getCurrentUser())) {
     showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
     return;
@@ -12110,13 +12110,13 @@ if (catKey === 'history') {
 }
 openConfirmModal(
     `${MONTHS_BN[month]} ${year}-এর ${meta.label} ডিলিট করবেন?`,
-    `${MONTHS_BN[month]} ${year} মাসের ${meta.label} (${count}টি রেকর্ড) স্থায়ীভাবে মুছে যাবে — শুধু এই হিসাবটাই যাবে, ওই মাসের বাকি হিসাব যেমন আছে তেমনই থাকবে, আর অন্য মাসের হিসাবেও কোনো হাত পড়বে না। ${meta.balanceNote}${settleNote}${settlementNote} মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+    `${MONTHS_BN[month]} ${year} মাসের ${meta.label} (${count}টি রেকর্ড) স্থায়ীভাবে মুছে যাবে — ${meta.scopeNote || 'শুধু এই হিসাবটাই যাবে, ওই মাসের বাকি হিসাব যেমন আছে তেমনই থাকবে, আর অন্য মাসের হিসাবেও কোনো হাত পড়বে না।'} ${meta.balanceNote}${settleNote}${settlementNote} মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
     'আমি বুঝেছি, পরের ধাপে যান',
     'bg-rose-600 hover:bg-rose-700',
     () => { askDeleteMonthCategoryFinal(catKey, year, month); }
 );
 }
-    function askDeleteMonthCategoryFinal(catKey, year, month) {
+function askDeleteMonthCategoryFinal(catKey, year, month) {
 if (!canDeleteAllHistory(getCurrentUser())) {
     showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
     return;
@@ -12142,7 +12142,7 @@ if (catKey === 'history') {
 }
 openConfirmModal(
     'শেষ নিশ্চিতকরণ — সত্যিই ডিলিট করবেন?',
-    `এটি শেষ ধাপ। নিচের বাটনে চাপলেই ${MONTHS_BN[month]} ${year} মাসের ${meta.label} (${counts[catKey] || 0}টি রেকর্ড) স্থায়ীভাবে মুছে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না।${settleNote}${settlementNote} ওই মাসের বাকি হিসাব অপরিবর্তিত থাকবে।`,
+    `এটি শেষ ধাপ। নিচের বাটনে চাপলেই ${MONTHS_BN[month]} ${year} মাসের ${meta.label} (${counts[catKey] || 0}টি রেকর্ড) স্থায়ীভাবে মুছে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না।${settleNote}${settlementNote} ${meta.finalNote || 'ওই মাসের বাকি হিসাব অপরিবর্তিত থাকবে।'}`,
     `হ্যাঁ, ${meta.label} ডিলিট করুন`,
     'bg-rose-700 hover:bg-rose-800',
     () => { deleteMonthCategory(catKey, year, month); }
@@ -12156,7 +12156,7 @@ if (!canDeleteAllHistory(getCurrentUser())) {
 if (deleteHistoryRunning) { showToast('একটি ডিলিট চলছে — শেষ হলে আবার চেষ্টা করুন।', 'error'); return; }
 const meta = getMonthDeleteCategoryMeta().find(c => c.key === catKey);
 if (!meta) return;
-if (['meal', 'bill', 'fine', 'deposit'].includes(catKey) && !deleteHistoryBalancesOk()) {
+if (['meal', 'bill', 'fine', 'deposit', 'tm', 'tr', 'lg', 'td', 'tc', 'mn'].includes(catKey) && !deleteHistoryBalancesOk()) {
     showToast('ব্যালেন্সের হিসাব মিলছে না — ডিলিট করা হয়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।', 'error');
     return;
 }
@@ -12265,7 +12265,8 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
     if (afterCounts[catKey] !== 0) throw new Error('category not empty after delete: ' + catKey);
     ['meal', 'bazar', 'dailybazar', 'deposit', 'bill', 'fine', 'gas', 'expense'].forEach(k => {
     if (k === catKey) return;
-    if (k === 'deposit' && ['meal', 'bill', 'fine'].includes(catKey)) return;
+    if (k === 'deposit' && ['meal', 'bill', 'fine', 'lg', 'td', 'mn'].includes(catKey)) return;
+    if (catKey === 'tm' || catKey === 'tr') return;
     if (afterCounts[k] !== beforeCounts[k]) throw new Error('other category changed: ' + k);
     });
     await writeDeleteMonthDoc(year, month, payloadJson);
@@ -12291,7 +12292,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
 }
 }
 
-    function askToggleMemberBlock(userId) {
+function askToggleMemberBlock(userId) {
         if (!canBlockMembers(getCurrentUser())) {
             showToast('দুঃখিত, মেম্বার ব্লক/আনব্লক করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
@@ -12319,7 +12320,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
             );
         }
     }
-    function doToggleMemberBlock(userId) {
+function doToggleMemberBlock(userId) {
         if (!canBlockMembers(getCurrentUser())) {
             showToast('দুঃখিত, মেম্বার ব্লক/আনব্লক করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
@@ -12339,34 +12340,34 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         render();
     }
 
-    function consumeFreshLaunch() {
+function consumeFreshLaunch() {
         try {
             if (sessionStorage.getItem(SESSION_FLAG_KEY)) return false;
             sessionStorage.setItem(SESSION_FLAG_KEY, '1');
             return true;
         } catch (e) { return false; }
     }
-    function markSessionAlive() {
+function markSessionAlive() {
         try { sessionStorage.setItem(SESSION_FLAG_KEY, '1'); } catch (e) {   }
     }
-    function savePanelMode() {
+function savePanelMode() {
         try { localStorage.setItem(PANEL_MODE_KEY, state.panelMode); } catch (e) {}
     }
-    function restorePanelMode() {
+function restorePanelMode() {
         try {
             const saved = localStorage.getItem(PANEL_MODE_KEY);
             if (saved === 'member' || saved === 'admin') state.panelMode = saved;
         } catch (e) {}
     }
 
-    function getSavedTabPanel() {
+function getSavedTabPanel() {
         const user = getCurrentUser();
         if (!user) return state.panelMode;
         if (isMainAdmin(user)) return 'admin';
         if (isMasterAdmin(user) || isSubAdminActive(user)) return state.panelMode;
         return 'member';
     }
-    function isSavedTabAllowed(tab, user) {
+function isSavedTabAllowed(tab, user) {
         if (getSavedTabPanel() === 'admin') {
             if (ADMIN_TABS.indexOf(tab) === -1) return false;
             if (ADMIN_TABS_MAIN_ONLY.indexOf(tab) !== -1) return isMainAdmin(user);
@@ -12374,7 +12375,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         }
         return MEMBER_TABS.indexOf(tab) !== -1;
     }
-    function saveSavedTab() {
+function saveSavedTab() {
         try {
             if (isSheetEntry()) return;
             if (!state.currentUserId) return;
@@ -12383,10 +12384,10 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         } catch (e) {}
     }
     window.addEventListener('pagehide', function () { try { saveSavedTab(); } catch (e) {} });
-    function clearSavedTab() {
+function clearSavedTab() {
         try { localStorage.removeItem(SAVED_TAB_KEY); localStorage.removeItem('manualSmsCallStateV1'); if (window.MANUALSMS) window.MANUALSMS.close(); } catch (e) {}
     }
-    function restoreSavedTab(user) {
+function restoreSavedTab(user) {
         if (!user) return;
         if (isSheetEntry()) return;
         let saved = null;
@@ -12396,7 +12397,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         state.activeTab = saved.tab; if (['expense','gas','bill','fine'].indexOf(saved.sub) !== -1) state.adminOtherSubTab = saved.sub; if (saved.kind === 'other' || saved.kind === 'fine') state.fineDraft.kind = saved.kind; if ((saved.hist==='bill'||saved.hist==='fine') && saved.tab==='bills') { try{ histPageOpen=saved.hist; }catch(e){} } if(saved.tab==='historydetail'&&saved.hd&&saved.hd.date){try{openMealHistoryDetail(saved.hd.date,saved.hd.slot||'lunch',false);}catch(e){state.activeTab='mealhistory';}} try{ if(saved.bam==='minus')balanceAddMinusMode='minus'; if(saved.co){state.adminCollectOpen=true;if(saved.cs)state.adminCollectSlot=saved.cs;if(saved.cd)state.adminCollectDate=saved.cd;} if(saved.bld)state.bazarListDate=saved.bld; if(saved.blo)state.bazarListOpen=true; if(saved.mpd)state.mealPdfDate=saved.mpd; if(saved.idc)idCardDetailUserId=saved.idc; if(saved.hsub)adminHomeSubShortcutsOpen=true; if(Array.isArray(saved.ym)&&saved.ym.length===2&&(saved.ym[0]!==state.selectedYear||saved.ym[1]!==state.selectedMonth)){var _sv=isSubAdminActive(user)&&state.panelMode==='admin';if(!_sv||isMonthAllocatedForUser(user,saved.ym[0],saved.ym[1])){if(saved.ym[0]!==state.selectedYear)selectYear(saved.ym[0]);if(saved.ym[1]!==state.selectedMonth)selectMonth(saved.ym[1]);}} if(saved.man&&(isMainAdmin(user)||(isSubAdminActive(user)||isMasterAdmin(user)))){var _mc=document.createElement('div');_mc.id='manualRestoreCover';_mc.style.cssText='position:fixed;inset:0;z-index:8999;background:#F2F8F4';document.body.appendChild(_mc);var _ms=null;try{_ms=JSON.parse(localStorage.getItem('manualSmsCallStateV1')||'null');}catch(e){}if(isMainAdmin(user)){if(_ms&&_ms.lockSource===true&&_ms.senderRole!=='sub'){menuGoMainAdminSmsCall(_ms.source==='manual'?'manual':'main');}else{menuGoManualSmsCall();}}else{menuGoSubAdminSmsCall(_ms&&_ms.source==='manual'?'manual':'main');}} }catch(e){}
     }
 
-    function playSwitchSplash(variant) {
+function playSwitchSplash(variant) {
         try {
             var old = document.getElementById('splSwitch');
             if (old) old.remove();
@@ -12444,7 +12445,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
             }, reduced ? 350 : 3200);
         } catch (e) {}
     }
-    function togglePanelMode(kind) { if(kind==='sub'||kind==='main') state.adminViewKind=kind;
+function togglePanelMode(kind) { if(kind==='sub'||kind==='main') state.adminViewKind=kind;
         const user = getCurrentUser();
         if (!user || isOriginalMainAdmin(user) || (!isMasterAdmin(user) && !isSubAdminActive(user))) return;
 
@@ -12471,7 +12472,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         window.scrollTo(0, 0);
     }
 
-    function renderHeaderPanelSwitchButtons(user) {
+function renderHeaderPanelSwitchButtons(user) {
         if (!user || isOriginalMainAdmin(user)) return '';
         const master = isMasterAdmin(user);
         const sub = isSubAdminActive(user);
@@ -12494,7 +12495,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
             return `<button type="button" data-fn-click="${m.fn}"${m.args} data-panel-switch="${kind}" title="${m.label}" aria-label="${m.label}" class="header-panel-switch-btn relative rounded-full text-white shadow-sm transition shrink-0" style="width:34px;height:34px;box-sizing:border-box;padding:0;display:inline-flex;align-items:center;justify-content:center;background:${m.bg};border:1.5px solid ${m.ring}">${m.icon.replace('class="w-5 h-5"', 'style="width:16px;height:16px"')}</button>`;
         }).join('');
     }
-    function setActiveTab(tab) {
+function setActiveTab(tab) {
         if (tab === 'groupchat' && state.activeTab !== 'groupchat') window.__gcPrevTab = state.activeTab;
         state.activeTab = tab;
         saveSavedTab();
@@ -12520,7 +12521,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     }
-    function selectYear(year) {
+function selectYear(year) {
         stashCurrentMonthToCache();
         clearLedgerSelection();
         const prevYear = state.selectedYear;
@@ -12556,7 +12557,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         saveSavedTab();
         render();
     }
-    function selectMonth(monthIndex) {
+function selectMonth(monthIndex) {
         const _monthViewer = getCurrentUser();
         if (_monthViewer && isSubAdminActive(_monthViewer) && state.panelMode === 'admin' && !isMonthAllocatedForUser(_monthViewer, state.selectedYear, Number(monthIndex))) {
             showToast('এই মাসে আপনার অ্যাক্সেস নেই', 'error');
@@ -12590,7 +12591,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         saveSavedTab();
         render();
     }
-    function setAdminOtherSubTab(subTab) {
+function setAdminOtherSubTab(subTab) {
         if (subTab === 'otherbill') { state.fineDraft.kind = 'other'; subTab = 'fine'; }
         if (subTab === 'finebill') { state.fineDraft.kind = 'fine'; subTab = 'fine'; }
         state.adminOtherSubTab = subTab;
@@ -12598,7 +12599,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         render();
     }
 
-    function getCarryForwardEntries(dateStr) {
+function getCarryForwardEntries(dateStr) {
         const prevDate = memberMealAddDays(dateStr, -1);
         const parts = String(prevDate).split('-').map(Number);
         const empty = { lunch: null, dinner: null, morning: null };
@@ -12615,7 +12616,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         });
         return { ready: true, entries: entries };
     }
-    function syncMealDraftWithExisting() {
+function syncMealDraftWithExisting() {
         const { date } = state.mealDraft;
         const approved = getApprovedMembers();
 
@@ -12679,7 +12680,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         }
     }
 
-    function getMemberMealChoice(dateStr, slot, userId) {
+function getMemberMealChoice(dateStr, slot, userId) {
         if (!dateStr || !slot || !userId) return null;
         const parts = String(dateStr).split('-').map(Number);
         const sources = [state.memberMealChoices || []];
@@ -12694,7 +12695,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         return null;
     }
 
-    function getMemberMealDateLockState(dateStr) {
+function getMemberMealDateLockState(dateStr) {
         if (!dateStr) return 'expired';
         const parts = String(dateStr).split('-').map(Number);
         if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return 'expired';
@@ -12705,15 +12706,15 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         if (now >= deadline) return 'expired';
         return 'open';
     }
-    function isMemberMealDateLocked(dateStr) {
+function isMemberMealDateLocked(dateStr) {
         return getMemberMealDateLockState(dateStr) !== 'open';
     }
 
-    function memberMealNotYetText(dateStr) {
+function memberMealNotYetText(dateStr) {
         return 'এই তারিখের মিল ' + formatDateBN(memberMealAddDays(dateStr, -1)) + ' রাত ১২টা থেকে করা যাবে।';
     }
 
-    function hasPendingMemberMealChoiceForDate(dateStr, userId) {
+function hasPendingMemberMealChoiceForDate(dateStr, userId) {
         if (!dateStr || !userId) return false;
         const slots = ['lunch', 'dinner', 'morning'];
         for (let i = 0; i < slots.length; i++) {
@@ -12729,7 +12730,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         return false;
     }
 
-    function saveMemberMealChoices(userId, dateStr, slots, _isRetry, _opts) {
+function saveMemberMealChoices(userId, dateStr, slots, _isRetry, _opts) {
         const me = getCurrentUser();
         const scanSave = !!(_opts && _opts.scan);
         if (scanSave) {
@@ -12791,7 +12792,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         return true;
     }
 
-    function consumeMemberMealChoices(dateStr) {
+function consumeMemberMealChoices(dateStr) {
         if (!dateStr) return;
         if (Array.isArray(state.memberMealChoices)) {
             state.memberMealChoices = state.memberMealChoices.filter(c => !c || c.date !== dateStr);
@@ -12804,14 +12805,14 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
             }
         }
     }
-    function setMealDraftDate(dateStr) {
+function setMealDraftDate(dateStr) {
         if (!dateStr) return;
         state.mealDraft.date = dateStr;
         syncMealDraftWithExisting();
         render();
     }
 
-    function computeMealDraftSummaryStats() {
+function computeMealDraftSummaryStats() {
         const approved = getApprovedMembers();
         const { date, slots } = state.mealDraft;
         let onCount = 0;
@@ -12846,7 +12847,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         return { onCount, guestCount, mealBill, guestFeeTotal, slotStats };
     }
 
-    function renderMealDraftSummaryHtml(s) {
+function renderMealDraftSummaryHtml(s) {
         const bn = (n) => digitsToBn(String(n));
         const th = 'border:1px solid #E5E7EB;padding:3px;background:#F8FAFC;font-weight:400';
         const td = 'border:1px solid #E5E7EB;padding:3px';
@@ -12854,7 +12855,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         const slots = ['lunch', 'dinner', 'morning'];
         return `<span style="background:#FFFFFF;border-radius:14px;overflow:hidden;display:block"><table style="width:100%;border-collapse:collapse;font-size:11px;text-align:center;color:#000000;line-height:1.15"><tr><th style="${th}"></th>${slots.map(sk => `<th style="${th}">${MEAL_SLOTS[sk].label}</th>`).join('')}</tr>${row('মিল', slots.map(sk => s.slotStats[sk].on))}${row('অতিরিক্ত', slots.map(sk => s.slotStats[sk].extras))}${row('সর্বমোট', slots.map(sk => s.slotStats[sk].total), true)}</table></span><div style="display:flex;gap:8px;margin-top:5px"><span style="flex:1;background:#FFFFFF;border-radius:999px;padding:4px 8px;text-align:center;font-size:11px;color:#000000;white-space:nowrap">গেস্ট: <b>${bn(s.guestCount)} জন</b></span><span style="flex:1;background:#FFFFFF;border-radius:999px;padding:4px 8px;text-align:center;font-size:11px;color:#000000;white-space:nowrap">সর্বমোট টাকা: <b style="color:#DC2626">৳${(s.mealBill || 0) + (s.guestFeeTotal || 0)}</b></span></div>`;
     }
-    function setMealDraftRate(slot, val) {
+function setMealDraftRate(slot, val) {
         const d = state.mealDraft.slots[slot];
         if (!d) return;
         d.rate = val;
@@ -12863,7 +12864,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
             previewEl.innerHTML = renderMealDraftSummaryHtml(computeMealDraftSummaryStats());
         }
     }
-    function mealDraftTargetedUpdate(userId) {
+function mealDraftTargetedUpdate(userId) {
         try {
             const card = document.querySelector('[data-meal-card="' + userId + '"]');
             const u = getUserById(userId);
@@ -12883,7 +12884,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
             return true;
         } catch (e) { return false; }
     }
-    function toggleMealDraftSlotMember(userId, slot) {
+function toggleMealDraftSlotMember(userId, slot) {
         const d = state.mealDraft.slots[slot];
         if (!d) return;
         d.toggles[userId] = !d.toggles[userId];
@@ -12891,7 +12892,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         const _se=document.getElementById('meal-draft-summary'); if(_se) _se.innerHTML=renderMealDraftSummaryHtml(computeMealDraftSummaryStats());
     }
 
-    function toggleAllMealDraftSlots() {
+function toggleAllMealDraftSlots() {
         const approved = getApprovedMembers();
         if (approved.length === 0) return;
         const allOn = ['lunch', 'dinner', 'morning'].every(sk => approved.every(u => state.mealDraft.slots[sk].toggles[u.id]));
@@ -12906,31 +12907,31 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         render();
     }
 
-    function stepMealDraftGuest(userId, slot, delta) {
+function stepMealDraftGuest(userId, slot, delta) {
         const d = state.mealDraft.slots[slot];
         if (!d) return;
         const cur = sanitizeGuestCount(d.guests[userId]);
         d.guests[userId] = sanitizeGuestCount(cur + delta);
         if (!mealDraftTargetedUpdate(userId)) render();
     }
-    function setMealDraftGuestInput(userId, slot, val) {
+function setMealDraftGuestInput(userId, slot, val) {
         const d = state.mealDraft.slots[slot];
         if (!d) return;
         d.guests[userId] = sanitizeGuestCount(val);
         if (!mealDraftTargetedUpdate(userId)) render();
     }
-    function sanitizeExtraMealCount(val) {
+function sanitizeExtraMealCount(val) {
         const num = parseInt(val, 10);
         if (isNaN(num) || num < 0) return 0;
         return Math.min(num, 50);
     }
 
-    function getExtraMealRecord(date) {
+function getExtraMealRecord(date) {
         if (!date) return null;
         return (state.extraMeals || []).find(r => r && r.date === date) || null;
     }
 
-    function setExtraMealCount(slot, val) {
+function setExtraMealCount(slot, val) {
         if (!['lunch', 'dinner', 'morning'].includes(slot)) return;
         if (!state.mealDraft.extras) state.mealDraft.extras = { lunch: 0, dinner: 0, morning: 0 };
         state.mealDraft.extras[slot] = sanitizeExtraMealCount(val);
@@ -12940,7 +12941,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         }
     }
 
-    function saveExtraMealsForDate(date) {
+function saveExtraMealsForDate(date) {
         if (!date) return;
         if (!Array.isArray(state.extraMeals)) state.extraMeals = [];
         const extras = state.mealDraft.extras || {};
@@ -12958,12 +12959,12 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
     }
 
     let correctionNoticeBatch = null;
-    function beginCorrectionNoticeBatch(year, month, kind) {
+function beginCorrectionNoticeBatch(year, month, kind) {
         const prev = correctionNoticeBatch;
         correctionNoticeBatch = { year, month, kind, byUser: {} };
         return prev;
     }
-    function addCorrectionNotice(userId, amount, reason) {
+function addCorrectionNotice(userId, amount, reason) {
         const amt = Number(amount) || 0;
         if (!userId || amt <= 0 || !correctionNoticeBatch) return;
         const cur = correctionNoticeBatch.byUser[userId] || { amount: 0, slotOff: true };
@@ -12971,7 +12972,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         if (reason !== 'off') cur.slotOff = false;
         correctionNoticeBatch.byUser[userId] = cur;
     }
-    function flushCorrectionNoticeBatch(prev) {
+function flushCorrectionNoticeBatch(prev) {
         const batch = correctionNoticeBatch;
         correctionNoticeBatch = prev || null;
         if (!batch) return 0;
@@ -12988,7 +12989,7 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
         return written;
     }
 
-    function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharge, findRefund) {
+function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharge, findRefund) {
         const prev = beginCorrectionNoticeBatch(year, month, kind);
         (memberIds || []).forEach(uid => {
             if (!getUserById(uid)) return;
@@ -18315,13 +18316,13 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const el = document.getElementById('idcard-print-overlay');
         if (el) el.remove();
     }
-    /*fix805*/
+    /*fix806*/
     function loadDelExtra() {
 if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selectedMonth); return; }
 if (window.__dxL) return;
 window.__dxL = 1;
 window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); }, clearAll: () => { callLogs = []; }, state: () => state, mark: markDeletedIds };
-const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=805';
+const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=806';
 sc.onload = () => { window.__dxL = 0; loadDelExtra(); render(); };
 sc.onerror = () => { window.__dxL = 0; };
 document.head.appendChild(sc);
@@ -18375,7 +18376,7 @@ return `
                                 <span class="delete-cat-icon w-6 h-6 rounded-full flex items-center justify-center shrink-0" style="background:${ci[1]};color:#FFFFFF">${ci[0]}</span>
                                 <div class="min-w-0 flex-1">
                                     <div class="font-bold text-sm" style="color:#0F172A">${cat.label}</div>
-                                    <div class="text-[11px]" style="color:#94A3B8">${count > 0 ? `${count}টি রেকর্ড` : 'এই মাসে কিছু নেই'}</div>
+                                    <div class="text-[11px]" style="color:#94A3B8">${count > 0 ? (cat.amount ? '৳' + (catCounts[cat.key + 'Amt'] || 0) : `${count}টি রেকর্ড`) : 'এই মাসে কিছু নেই'}</div>
                                 </div>
                                 ${count > 0 ? `
                         <button type="button" data-fn-click="askDeleteMonthCategory" data-args-click="s:${cat.key}|n:${state.selectedYear}|n:${state.selectedMonth}" class="px-4 py-1.5 rounded-full text-xs font-extrabold shrink-0 shadow transition" style="background:#DC2626;color:#FFFFFF">ডিলিট</button>
