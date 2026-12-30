@@ -1,4 +1,6 @@
-/* fix802: দুই বক্সেই একই চিপ, একই নাম, লাইনে ৩টা করে; সব মাসের
+/* fix803: চিপের কালার বক্স সবচেয়ে বড় লেখার মাপে (73px) সবগুলোতে
+ * একই মাপ, সাদা অংশও সব চিপে সমান।
+ * fix802: দুই বক্সেই একই চিপ, একই নাম, লাইনে ৩টা করে; সব মাসের
  * বাড়তি ৩টা (মোট মাস, ঘোষণা, জরুরি) এক মাসের বক্সেও অ্যাড —
  * মাসের ডিলিটেও ঘোষণা ও জরুরি ঘোষণা মুছবে।
  * fix801/sample92: ডিলিট বক্সের চিপ একই মাপে, মাসে লাইনে ৩টা,
@@ -543,9 +545,12 @@ function delAll() {
 
 function chips(stats, key) {
     var all = key == null;
-    /* fix802: দুই বক্সেই হুবহু একই চিপ ও একই নাম, এক লাইনে ৩টা করে;
+    /* fix803: দুই বক্সেই হুবহু একই চিপ ও একই নাম, এক লাইনে ৩টা করে;
        SMS ব্যালেন্স বক্সের মতো বামে হালকা রঙে নাম, ডানে সাদায় সংখ্যা।
-       শুধু রঙ আলাদা: মাসেরটা কমলা, সব মাসেরটা লাল। */
+       শুধু রঙ আলাদা: মাসেরটা কমলা, সব মাসেরটা লাল।
+       কালার বক্স সবগুলোতে একই মাপ: সবচেয়ে বড় লেখা 'ON/OFF পছন্দ'
+       9.5px bold-এ 61.3px, বামে 8px ফাঁক + লেখার শেষে একটু ফাঁক = 73px
+       নির্দিষ্ট; বাকি সাদা অংশও তাই সব চিপে একই মাপের থাকে। */
     var c = all ? ['#FEE2E2', '#FECACA', '#DC2626'] : ['#FFEDD5', '#FED7AA', '#EA580C'];
     function pc(name) { return (window.__DXC || {})[name + (all ? 'All' : key)] || 0; }
     var items = [
@@ -571,8 +576,8 @@ function chips(stats, key) {
     var h = 24, nf = '9.5px', vf = '10px';
     return '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%">' + items.map(function (it) {
         return '<span style="display:flex;align-items:stretch;height:' + h + 'px;border:1px solid ' + c[1] + ';border-radius:999px;overflow:hidden;background:#FFFFFF;white-space:nowrap">'
-            + '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;padding:0 2px 0 8px;background:' + c[0] + ';color:#334155;font-size:' + nf + ';font-weight:700">' + it[0] + '</span>'
-            + '<span style="display:flex;align-items:center;justify-content:center;padding:0 7px;color:' + c[2] + ';font-size:' + vf + ';font-weight:800">' + (it[1] == null ? 0 : it[1]) + '</span></span>';
+            + '<span style="flex:none;width:73px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;padding:0 2px 0 8px;background:' + c[0] + ';color:#334155;font-size:' + nf + ';font-weight:700">' + it[0] + '</span>'
+            + '<span style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:0 1px;color:' + c[2] + ';font-size:' + vf + ';font-weight:800">' + (it[1] == null ? 0 : it[1]) + '</span></span>';
     }).join('') + '</div>';
 }
 function factoryExtra() {
