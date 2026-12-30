@@ -1,4 +1,4 @@
-/* আলাপ + ইনবক্স (fix697) — lazy-loaded module; bridge: window.__GC
+/* আলাপ + ইনবক্স (fix793: লক কার্ডে অ্যাশ ছোট টাইমার, ৩ সেকেন্ডে হোমে back; fix697) — lazy-loaded module; bridge: window.__GC
    ডাটা: আলাদা ক্লাউডে RTDB chat/<docId> {data: JSON {msgs, seen}} — হিসাব থেকে আলাদা।
    পুরনো Firestore ডক থেকে মেসেজ মার্জ হয় (legacyMerged চিহ্ন), আর সেতু/দ্বিমুখী
    লেখায় পুরনো ফোনও মিলে থাকে — পুরনো মেসেজ হারাবে না। শেষ ২০০ মেসেজ থাকে। */
@@ -428,6 +428,7 @@ function restoreBubble() { /* fix692: ব্যাক/কার্ডের ক�
   else showBubble();
 }
 function minimizeChat() {
+  stopLockTimer();
   if (minimized) return;
   buzz(30);
   if (showOnlineList) setOnlineList(false);
@@ -2804,6 +2805,21 @@ function elFromHtml(html) {
   for (var i = 0; i < imgs.length; i++) imgs[i].decoding = 'async';
   return el;
 }
+var lockTimer = null, lockLeft = 0; /* fix793 */
+function stopLockTimer() { if (lockTimer) { clearInterval(lockTimer); lockTimer = null; } }
+function startLockTimer() {
+  if (lockTimer || minimized) return;
+  lockLeft = 3;
+  var el0 = document.getElementById('gc-lock-timer');
+  if (el0) el0.textContent = bn(3) + ' সেকেন্ড পর হোমে ফিরবে';
+  lockTimer = setInterval(function () {
+    var el = document.getElementById('gc-lock-timer');
+    if (!el || minimized || !(B.accessOn && !B.accessOn())) { stopLockTimer(); return; }
+    lockLeft--;
+    if (lockLeft <= 0) { stopLockTimer(); exitChat(); return; }
+    el.textContent = bn(lockLeft) + ' সেকেন্ড পর হোমে ফিরবে';
+  }, 1000);
+}
 function paint() {
   var root = document.getElementById('gc-root');
   if (!root) return;
@@ -2826,6 +2842,7 @@ function paint() {
       '<div style="width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:#FEF2F2;border:1.5px solid #FECACA;display:flex;align-items:center;justify-content:center">' + lockSvg + '</div>' +
       '<div style="font-size:21px;font-weight:800;color:#DC2626;line-height:1.45">বর্তমান চ্যাট বক্স<br>বন্ধ আছে</div>' +
       '<div style="font-size:13.5px;color:#475569;line-height:1.7;margin-top:12px">এডমিন চ্যাট চালু করলে<br>আবার SMS দেখা ও করা যাবে।</div>' +
+      '<div id="gc-lock-timer" style="font-size:11px;color:#94A3B8;margin-top:16px">৩ সেকেন্ড পর হোমে ফিরবে</div>' +
       '</div></div>';
     var offHtml = '<div style="' + shellStyle() + '">' +
       headerHtml() +
@@ -2834,13 +2851,15 @@ function paint() {
       '<div style="flex:1;border:1.5px solid #CBD5E1;border-radius:999px;padding:11px 17px;font-size:14px;color:#94A3B8">মেসেজ লিখুন…</div>' +
       '<div style="width:42px;height:42px;border-radius:50%;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + sendIconSvg() + '</div>' +
       '</div></div>';
-    if (shellMode === 'off:' + popupMode && root.__gcHtml === offHtml) { paintDirty = false; return; }
+    if (shellMode === 'off:' + popupMode && root.__gcHtml === offHtml) { paintDirty = false; startLockTimer(); return; }
     shellMode = 'off:' + popupMode; rendered = {}; headerSig = null; popupSig = null; typingSig = null;
     root.__gcHtml = offHtml;
     root.innerHTML = offHtml;
     paintDirty = false;
+    startLockTimer();
     return;
   }
+  stopLockTimer(); /* fix793: এক্সেস চালু হলে টাইমার বন্ধ */
   /* fix609: খোলস (হেডার/মেসেজ জায়গা/ইনপুট) একবারই বানানো হয়; পরে শুধু
      বদলানো অংশ বদলায় — স্ক্রলের জায়গা আর গতি কখনো নষ্ট হয় না। */
   if (shellMode !== 'on:' + view + ':' + popupMode || !document.getElementById('gc-msgs')) {
@@ -2974,7 +2993,7 @@ function paint() {
   observePhotos(); /* fix672 */
 }
 
-function exitChat() { /* fix676: কার্ডের বাটনেও একই পথে বেরিয়ে সরাসরি ওই পেজে */
+function exitChat() { stopLockTimer(); /* fix676: কার্ডের বাটনেও একই পথে বেরিয়ে সরাসরি ওই পেজে */
   if (bubbleSession && !pendingAction) { minimizeChat(); return; } /* fix692: ← দিলেও বাবলে ফিরবে */
   if (view !== 'group') { view = 'group'; dmPeer = null; data = groupData; if (dmUnsub) { try { dmUnsub(); } catch (e) {} dmUnsub = null; } shellMode = ''; }
   showEmojiPanel = false; showPollForm = false; photoViewId = null; replyTo = null; mentionQuery = null; mentionStart = -1;
