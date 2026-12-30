@@ -18911,7 +18911,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
         } catch (e) {}
     }
     setInterval(function () { const u = getCurrentUser(); if (u) maybeShowEntryPopups(u); }, 20000);
-    document.addEventListener('visibilitychange',function(){if(document.hidden){urgentHiddenAt=Date.now()}else{if(urgentHiddenAt&&Date.now()-urgentHiddenAt>1000){urgentEntryKey='';urgentBoxKey='';urgStore()}urgentHiddenAt=0;const u=getCurrentUser();if(u)maybeShowEntryPopups(u)}});
+    document.addEventListener('visibilitychange',function(){if(!document.hidden){const u=getCurrentUser();if(u)maybeShowEntryPopups(u)}});
     let balanceAddMinusMode = 'add';
     let balanceAddMinusAmounts = {};
     let lastBamKey = '';
