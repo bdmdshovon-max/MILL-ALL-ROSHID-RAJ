@@ -5401,39 +5401,45 @@ width: 2rem;
             .filter(m => m && m.userId === userId && !m.seen)
             .sort((a, b) => (Number(a.sentAt) || 0) - (Number(b.sentAt) || 0));
     }
-
     function getAllHistoryStats() {
-
-        const all = collectAllMonthRecords();
-        const coveredMonths = new Set();
-        MONTH_FIELDS.forEach(k => (all[k] || []).forEach(it => {
-            if (it && typeof it.year === 'number' && typeof it.month === 'number') coveredMonths.add(monthKey(it.year, it.month));
-        }));
-        const stats = computeMonthStatsFromArrays(all);
-        getMonthsIndex().forEach(key => {
-            if (coveredMonths.has(key)) return;
-            const cached = monthStatsCache[key];
-            if (!cached) return;
-            stats.mealCount += cached.mealCount || 0;
-            stats.bazarScheduleCount += cached.bazarScheduleCount || 0;
-            stats.dailyBazarCount += cached.dailyBazarCount || 0;
-            stats.otherExpenseCount += cached.otherExpenseCount || 0;
-            stats.otherBillCount += cached.otherBillCount || 0;
-            stats.fineCount += cached.fineCount || 0;
-            stats.gasCount += cached.gasCount || 0;
-            stats.txCount += cached.txCount || 0;
-            stats.totalEntries += cached.totalEntries || 0;
-            stats.totalDeposits += cached.totalDeposits || 0;
-            stats.totalCharges += cached.totalCharges || 0;
-            stats.deductTotal += cached.deductTotal || 0;
-            coveredMonths.add(key);
-        });
-        const totalBalance = state.users
-            .filter(u => u.role === 'member')
-            .reduce((s, u) => s + getDerivedBalance(u.id), 0);
-        return { ...stats, monthCount: coveredMonths.size, totalBalance };
-    }
-
+const all = collectAllMonthRecords();
+const coveredMonths = new Set();
+MONTH_FIELDS.forEach(k => (all[k] || []).forEach(it => {
+    if (it && typeof it.year === 'number' && typeof it.month === 'number') coveredMonths.add(monthKey(it.year, it.month));
+}));
+const stats = computeMonthStatsFromArrays(all);
+getMonthsIndex().forEach(key => {
+    if (coveredMonths.has(key)) return;
+    const cached = monthStatsCache[key];
+    if (!cached) return;
+    stats.mealCount += cached.mealCount || 0;
+    stats.bazarScheduleCount += cached.bazarScheduleCount || 0;
+    stats.dailyBazarCount += cached.dailyBazarCount || 0;
+    stats.otherExpenseCount += cached.otherExpenseCount || 0;
+    stats.otherBillCount += cached.otherBillCount || 0;
+    stats.fineCount += cached.fineCount || 0;
+    stats.gasCount += cached.gasCount || 0;
+    stats.txCount += cached.txCount || 0;
+    stats.extraMain = (stats.extraMain || 0) + (cached.extraMain || 0);
+    stats.totalEntries += cached.totalEntries || 0;
+    stats.totalDeposits += cached.totalDeposits || 0;
+    stats.totalCharges += cached.totalCharges || 0;
+    stats.deductTotal += cached.deductTotal || 0;
+    coveredMonths.add(key);
+});
+const dxc = window.__DXC || {};
+stats.smsCount = Math.max((state.smsLogs || []).length, dxc.smsAll || 0);
+stats.callCount = dxc.callAll || 0;
+stats.bazarListCount = dxc.bazarlistAll || 0;
+stats.foodMenuCount = dxc.foodmenuAll || 0;
+stats.extraCount = stats.smsCount + stats.callCount + stats.bazarListCount + stats.foodMenuCount;
+stats.totalEntries += stats.extraCount;
+(dxc.extraMonths || []).forEach(k => coveredMonths.add(k));
+const totalBalance = state.users
+    .filter(u => u.role === 'member')
+    .reduce((s, u) => s + getDerivedBalance(u.id), 0);
+return { ...stats, monthCount: coveredMonths.size, totalBalance };
+}
     const SUBADMIN_MONTH_ALLOWED_HANDLERS = new Set([
         'setActiveTab', 'selectMonth', 'selectYear',
         'menuGoAdminPanel', 'menuGoMemberView', 'menuGoHome', 'menuGoMemberInfo',
@@ -5612,103 +5618,103 @@ width: 2rem;
     }
 
     function monthPayloadFromObject(src, year, month) {
-        const p = { updateTime: (src && src.updateTime) || 0 };
-        MONTH_FIELDS.forEach(k => {
-            let arr = (src && Array.isArray(src[k])) ? src[k].filter(it => it && it.year === year && it.month === month) : [];
-            if (k === 'meals') arr = arr.map(m => ({ ...m, records: m.records || {}, guestRecords: m.guestRecords || {} }));
-            p[k] = cleanupV3StripTombstoned(arr);
-        });
-        if (src && Array.isArray(src.cleanupV3DeletedIds) && src.cleanupV3DeletedIds.length > 0) {
-            p.cleanupV3DeletedIds = src.cleanupV3DeletedIds.slice();
-            cleanupV3AdoptTombstone(p.cleanupV3DeletedIds);
-        }
+const p = { updateTime: (src && src.updateTime) || 0 };
+MONTH_FIELDS.forEach(k => {
+    let arr = (src && Array.isArray(src[k])) ? src[k].filter(it => it && it.year === year && it.month === month) : [];
+    if (k === 'meals') arr = arr.map(m => ({ ...m, records: m.records || {}, guestRecords: m.guestRecords || {} }));
+    p[k] = cleanupV3StripTombstoned(arr);
+});
+if (src && Array.isArray(src.cleanupV3DeletedIds) && src.cleanupV3DeletedIds.length > 0) {
+    p.cleanupV3DeletedIds = src.cleanupV3DeletedIds.slice();
+    cleanupV3AdoptTombstone(p.cleanupV3DeletedIds);
+}
 
-        if (src && src.hiddenLedgerTxIdsByUser && typeof src.hiddenLedgerTxIdsByUser === 'object' && Object.keys(src.hiddenLedgerTxIdsByUser).length > 0) {
-            p.hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(src.hiddenLedgerTxIdsByUser);
-        }
-        if (src && src.ledgerHiddenAll === true) p.ledgerHiddenAll = true;
-        return p;
-    }
+if (src && src.hiddenLedgerTxIdsByUser && typeof src.hiddenLedgerTxIdsByUser === 'object' && Object.keys(src.hiddenLedgerTxIdsByUser).length > 0) {
+    p.hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(src.hiddenLedgerTxIdsByUser);
+}
+if (src && src.ledgerHiddenAll === true) p.ledgerHiddenAll = true;
+return p;
+}
 
     function deletedIdSet(){const set=new Set();for(let i=0;i<arguments.length;i++){const a=arguments[i];if(Array.isArray(a))a.forEach(id=>{if(id)set.add(String(id));});}return set;}
     function stripDeletedFromMonth(o,set){if(!o||!set||!set.size)return o;MONTH_FIELDS.forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].filter(it=>!(it&&it.id&&set.has(String(it.id))));});['fines','otherBills'].forEach(k=>{(o[k]||[]).forEach(r=>{if(r&&Array.isArray(r.memberIds))r.memberIds=r.memberIds.filter(uid=>!set.has(r.id+'|'+uid));});});set.forEach(id=>{if(String(id).indexOf('member:')!==0)return;const uid=String(id).slice(7);(o.meals||[]).forEach(m=>{if(m.records)delete m.records[uid];if(m.guestRecords)delete m.guestRecords[uid];});['transactions','bazarSchedule','dailyBazarLogs','foodQualityVotes','mealCollections','memberMealChoices','correctionNotices','smsLogs'].forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].filter(it=>!(it&&it.userId===uid));});['otherBills','fines'].forEach(k=>{(o[k]||[]).forEach(r=>{if(r&&Array.isArray(r.memberIds))r.memberIds=r.memberIds.filter(x=>x!==uid);if(r&&r.memberAmounts)delete r.memberAmounts[uid];});});});return o;}
     function purgedMemberIdSet(){const set=new Set();(state.deletedMembers||[]).forEach(e=>{if(e&&e.id&&e.purgedAt)set.add(e.id);});return set;}
     function markDeletedIds(ids,year,month){try{const key=monthKey(year===undefined?state.selectedYear:year,month===undefined?state.selectedMonth:month);if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={};const cur=new Set(state.deletedIdsByMonth[key]||[]);(ids||[]).forEach(id=>{if(id)cur.add(String(id));});state.deletedIdsByMonth[key]=Array.from(cur);}catch(e){}}
     function buildMonthPayload(year, month) {
-        const key = monthKey(year, month);
-        const isSelected = (year === state.selectedYear && month === state.selectedMonth);
-        let base = null;
-        if (isSelected) base = state;
-        else if (monthCache[key]) base = monthCache[key];
-        else if (lastCloudJsonByDoc[key]) {
-            try { base = JSON.parse(lastCloudJsonByDoc[key]); } catch (e) { base = null; }
+const key = monthKey(year, month);
+const isSelected = (year === state.selectedYear && month === state.selectedMonth);
+let base = null;
+if (isSelected) base = state;
+else if (monthCache[key]) base = monthCache[key];
+else if (lastCloudJsonByDoc[key]) {
+    try { base = JSON.parse(lastCloudJsonByDoc[key]); } catch (e) { base = null; }
+}
+if (!base) {
+
+    const strays = {};
+    let any = false;
+    MONTH_FIELDS.forEach(k => {
+    strays[k] = (state[k] || []).filter(it => it && it.year === year && it.month === month);
+    if (strays[k].length > 0) any = true;
+    });
+    if (!any) return null;
+    base = strays;
+}
+const out = { updateTime: Date.now() };
+MONTH_FIELDS.forEach(k => {
+    let arr = Array.isArray(base[k]) ? base[k].slice() : [];
+    if (!isSelected) {
+    (state[k] || []).forEach(it => {
+        if (it && it.year === year && it.month === month) {
+const ix = arr.findIndex(x => x && x.id === it.id);
+if (ix >= 0) arr[ix] = it; else arr.push(it);
         }
-        if (!base) {
-
-            const strays = {};
-            let any = false;
-            MONTH_FIELDS.forEach(k => {
-            strays[k] = (state[k] || []).filter(it => it && it.year === year && it.month === month);
-            if (strays[k].length > 0) any = true;
-            });
-            if (!any) return null;
-            base = strays;
-        }
-        const out = { updateTime: Date.now() };
-        MONTH_FIELDS.forEach(k => {
-            let arr = Array.isArray(base[k]) ? base[k].slice() : [];
-            if (!isSelected) {
-            (state[k] || []).forEach(it => {
-                if (it && it.year === year && it.month === month) {
-    const ix = arr.findIndex(x => x && x.id === it.id);
-    if (ix >= 0) arr[ix] = it; else arr.push(it);
-                }
-            });
-            } else {
-            arr = arr.filter(it => it && it.year === year && it.month === month);
-            }
-            if (k === 'meals') arr = arr.map(m => ({ ...m, records: m.records || {}, guestRecords: m.guestRecords || {} }));
-
-            arr = cleanupV3StripTombstoned(arr);
-            out[k] = arr;
-        });
-
-        const _v3ids = cleanupV3TombstoneIds();
-        if (_v3ids.length > 0) out.cleanupV3DeletedIds = _v3ids.slice();
-        else if (base && Array.isArray(base.cleanupV3DeletedIds) && base.cleanupV3DeletedIds.length > 0) {
-            out.cleanupV3DeletedIds = base.cleanupV3DeletedIds.slice();
-            cleanupV3AdoptTombstone(out.cleanupV3DeletedIds);
-        }
-        dedupeMonthArrays(out);
-
-        const _hidKey = monthKey(year, month);
-        let _hidMap = {};
-        if (isSelected) {
-            _hidMap = copyHiddenLedgerMap(state.hiddenLedgerTxIdsByUserByMonth && state.hiddenLedgerTxIdsByUserByMonth[_hidKey]);
-        } else if (monthCache[_hidKey] && monthCache[_hidKey].hiddenLedgerTxIdsByUser && typeof monthCache[_hidKey].hiddenLedgerTxIdsByUser === 'object') {
-            _hidMap = copyHiddenLedgerMap(monthCache[_hidKey].hiddenLedgerTxIdsByUser);
-        } else if (base && base.hiddenLedgerTxIdsByUser && typeof base.hiddenLedgerTxIdsByUser === 'object') {
-            _hidMap = copyHiddenLedgerMap(base.hiddenLedgerTxIdsByUser);
-        }
-        unionHiddenLedgerMapInto(_hidMap, state.hiddenLedgerTxIdsByUserByMonth && state.hiddenLedgerTxIdsByUserByMonth[_hidKey]);
-        Object.keys(_hidMap).forEach(uid => { if (!Array.isArray(_hidMap[uid]) || _hidMap[uid].length === 0) delete _hidMap[uid]; });
-        if (Object.keys(_hidMap).length > 0) out.hiddenLedgerTxIdsByUser = _hidMap;
-
-        let _ledHidden = false;
-        if (state.ledgerHiddenAllByMonth && state.ledgerHiddenAllByMonth[_hidKey] === true) _ledHidden = true;
-        else if (monthCache[_hidKey] && monthCache[_hidKey].ledgerHiddenAll === true) _ledHidden = true;
-        else if (base && base.ledgerHiddenAll === true) _ledHidden = true;
-        if (_ledHidden) out.ledgerHiddenAll = true;
-        const _pt=(state.purgedTotalsByMonth&&state.purgedTotalsByMonth[key])||(monthCache[key]&&monthCache[key].purgedTotals)||(base&&base.purgedTotals);if(_pt)out.purgedTotals=_pt;
-        const _pmc=(state.purgedMealCountsByMonth&&state.purgedMealCountsByMonth[key])||(monthCache[key]&&monthCache[key].purgedMealCounts)||(base&&base.purgedMealCounts);if(_pmc)out.purgedMealCounts=_pmc;
-        const _pf=(monthCache[key]&&monthCache[key].purgedFor)||(base&&base.purgedFor);if(Array.isArray(_pf)&&_pf.length)out.purgedFor=_pf.slice();
-        const _delSet=deletedIdSet(base&&base.deletedIds,state.deletedIdsByMonth&&state.deletedIdsByMonth[key],monthCache[key]&&monthCache[key].deletedIds,out.deletedIds);
-        if((isSelected||monthCache[key])&&lastCloudJsonByDoc[key]){try{const _cloud=JSON.parse(lastCloudJsonByDoc[key]);( _cloud.deletedIds||[]).forEach(id=>_delSet.add(String(id)));['fines','otherBills'].forEach(k=>{(_cloud[k]||[]).forEach(cr=>{const lr=(out[k]||[]).find(r=>r&&r.id===cr.id);if(lr)(cr.memberIds||[]).forEach(uid=>{if(!(lr.memberIds||[]).includes(uid))_delSet.add(cr.id+'|'+uid);});});});}catch(e){}}
-        try{(out.otherBills||[]).filter(b=>b&&(b.kind==='gas'||(b.title||'').indexOf('গ্যাস')!==-1)).forEach(b=>{(out.transactions||[]).forEach(tx=>{if(tx&&tx.type==='other_bill'&&tx.date===b.date&&(tx.description||'').indexOf('গ্যাস')!==-1&&!(b.memberIds||[]).includes(tx.userId)&&!_delSet.has(b.id+'|'+tx.userId)&&!_delSet.has(tx.id)){b.memberIds=b.memberIds||[];b.memberIds.push(tx.userId);if(Math.abs(Number(tx.amount)||0)!==Number(b.amount)){b.memberAmounts=b.memberAmounts||{};b.memberAmounts[tx.userId]=Math.abs(Number(tx.amount)||0);}}});});}catch(e){}
-        stripDeletedFromMonth(out,_delSet);
-        if(_delSet.size){out.deletedIds=Array.from(_delSet);if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={};state.deletedIdsByMonth[key]=out.deletedIds.slice();}
-        return out;
+    });
+    } else {
+    arr = arr.filter(it => it && it.year === year && it.month === month);
     }
+    if (k === 'meals') arr = arr.map(m => ({ ...m, records: m.records || {}, guestRecords: m.guestRecords || {} }));
+
+    arr = cleanupV3StripTombstoned(arr);
+    out[k] = arr;
+});
+
+const _v3ids = cleanupV3TombstoneIds();
+if (_v3ids.length > 0) out.cleanupV3DeletedIds = _v3ids.slice();
+else if (base && Array.isArray(base.cleanupV3DeletedIds) && base.cleanupV3DeletedIds.length > 0) {
+    out.cleanupV3DeletedIds = base.cleanupV3DeletedIds.slice();
+    cleanupV3AdoptTombstone(out.cleanupV3DeletedIds);
+}
+dedupeMonthArrays(out);
+
+const _hidKey = monthKey(year, month);
+let _hidMap = {};
+if (isSelected) {
+    _hidMap = copyHiddenLedgerMap(state.hiddenLedgerTxIdsByUserByMonth && state.hiddenLedgerTxIdsByUserByMonth[_hidKey]);
+} else if (monthCache[_hidKey] && monthCache[_hidKey].hiddenLedgerTxIdsByUser && typeof monthCache[_hidKey].hiddenLedgerTxIdsByUser === 'object') {
+    _hidMap = copyHiddenLedgerMap(monthCache[_hidKey].hiddenLedgerTxIdsByUser);
+} else if (base && base.hiddenLedgerTxIdsByUser && typeof base.hiddenLedgerTxIdsByUser === 'object') {
+    _hidMap = copyHiddenLedgerMap(base.hiddenLedgerTxIdsByUser);
+}
+unionHiddenLedgerMapInto(_hidMap, state.hiddenLedgerTxIdsByUserByMonth && state.hiddenLedgerTxIdsByUserByMonth[_hidKey]);
+Object.keys(_hidMap).forEach(uid => { if (!Array.isArray(_hidMap[uid]) || _hidMap[uid].length === 0) delete _hidMap[uid]; });
+if (Object.keys(_hidMap).length > 0) out.hiddenLedgerTxIdsByUser = _hidMap;
+
+let _ledHidden = false;
+if (state.ledgerHiddenAllByMonth && state.ledgerHiddenAllByMonth[_hidKey] === true) _ledHidden = true;
+else if (monthCache[_hidKey] && monthCache[_hidKey].ledgerHiddenAll === true) _ledHidden = true;
+else if (base && base.ledgerHiddenAll === true) _ledHidden = true;
+if (_ledHidden) out.ledgerHiddenAll = true;
+const _pt=(state.purgedTotalsByMonth&&state.purgedTotalsByMonth[key])||(monthCache[key]&&monthCache[key].purgedTotals)||(base&&base.purgedTotals);if(_pt)out.purgedTotals=_pt;
+const _pmc=(state.purgedMealCountsByMonth&&state.purgedMealCountsByMonth[key])||(monthCache[key]&&monthCache[key].purgedMealCounts)||(base&&base.purgedMealCounts);if(_pmc)out.purgedMealCounts=_pmc;
+const _pf=(monthCache[key]&&monthCache[key].purgedFor)||(base&&base.purgedFor);if(Array.isArray(_pf)&&_pf.length)out.purgedFor=_pf.slice();
+const _delSet=deletedIdSet(base&&base.deletedIds,state.deletedIdsByMonth&&state.deletedIdsByMonth[key],monthCache[key]&&monthCache[key].deletedIds,out.deletedIds);
+if((isSelected||monthCache[key])&&lastCloudJsonByDoc[key]){try{const _cloud=JSON.parse(lastCloudJsonByDoc[key]);( _cloud.deletedIds||[]).forEach(id=>_delSet.add(String(id)));['fines','otherBills'].forEach(k=>{(_cloud[k]||[]).forEach(cr=>{const lr=(out[k]||[]).find(r=>r&&r.id===cr.id);if(lr)(cr.memberIds||[]).forEach(uid=>{if(!(lr.memberIds||[]).includes(uid))_delSet.add(cr.id+'|'+uid);});});});}catch(e){}}
+try{(out.otherBills||[]).filter(b=>b&&(b.kind==='gas'||(b.title||'').indexOf('গ্যাস')!==-1)).forEach(b=>{(out.transactions||[]).forEach(tx=>{if(tx&&tx.type==='other_bill'&&tx.date===b.date&&(tx.description||'').indexOf('গ্যাস')!==-1&&!(b.memberIds||[]).includes(tx.userId)&&!_delSet.has(b.id+'|'+tx.userId)&&!_delSet.has(tx.id)){b.memberIds=b.memberIds||[];b.memberIds.push(tx.userId);if(Math.abs(Number(tx.amount)||0)!==Number(b.amount)){b.memberAmounts=b.memberAmounts||{};b.memberAmounts[tx.userId]=Math.abs(Number(tx.amount)||0);}}});});}catch(e){}
+stripDeletedFromMonth(out,_delSet);
+if(_delSet.size){out.deletedIds=Array.from(_delSet);if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={};state.deletedIdsByMonth[key]=out.deletedIds.slice();}
+return out;
+}
 
     function monthPayloadHasContent(payload) {
         if (!payload) return false;
@@ -5873,44 +5879,42 @@ width: 2rem;
     let deferredCloudJsonByDoc = {};
     let deleteHistoryRunning = false;
     let cloudStatus = 'connecting';
-
     let localDirtyByDoc = {};
-
     let monthCache = {};
-
     function computeMonthStatsFromArrays(arrs) {
-        const txs = arrs.transactions || [];
-        const totalDeposits = txs.filter(tx => tx.type === 'deposit').reduce((s, tx) => s + tx.amount, 0);
-        const totalChargesGross = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
-
-        const refundTotal = txs.filter(tx => tx.type === 'refund').reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
-        const totalCharges = Math.max(0, totalChargesGross - refundTotal);
-        const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
-        const totalEntries = (arrs.meals || []).length + (arrs.bazarSchedule || []).length
-            + (arrs.dailyBazarLogs || []).length + (arrs.otherExpenses || []).length
-            + (arrs.otherBills || []).length + (arrs.fines || []).length
-            + (arrs.gasPurchases || []).length + txs.length;
-        return {
-            mealCount: (arrs.meals || []).length,
-            bazarScheduleCount: (arrs.bazarSchedule || []).length,
-            dailyBazarCount: new Set((arrs.dailyBazarLogs || []).map(b => b.date)).size,
-            otherExpenseCount: (arrs.otherExpenses || []).length,
-            otherBillCount: (arrs.otherBills || []).length,
-            fineCount: (arrs.fines || []).length,
-            gasCount: (arrs.gasPurchases || []).length,
-            txCount: txs.length,
-            totalEntries,
-            totalDeposits,
-            totalCharges,
-            deductTotal
-        };
-    }
+const txs = arrs.transactions || [];
+const totalDeposits = txs.filter(tx => tx.type === 'deposit').reduce((s, tx) => s + tx.amount, 0);
+const totalChargesGross = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
+const refundTotal = txs.filter(tx => tx.type === 'refund').reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+const totalCharges = Math.max(0, totalChargesGross - refundTotal);
+const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
+const extraMain = (arrs.foodQualityVotes || []).length + (arrs.memberMealChoices || []).length
+    + (arrs.extraMeals || []).length + (arrs.correctionNotices || []).length + (arrs.mealCollections || []).length;
+const totalEntries = (arrs.meals || []).length + (arrs.bazarSchedule || []).length
+    + (arrs.dailyBazarLogs || []).length + (arrs.otherExpenses || []).length
+    + (arrs.otherBills || []).length + (arrs.fines || []).length
+    + (arrs.gasPurchases || []).length + txs.length + extraMain;
+return {
+    mealCount: (arrs.meals || []).length,
+    bazarScheduleCount: (arrs.bazarSchedule || []).length,
+    dailyBazarCount: new Set((arrs.dailyBazarLogs || []).map(b => b.date)).size,
+    otherExpenseCount: (arrs.otherExpenses || []).length,
+    otherBillCount: (arrs.otherBills || []).length,
+    fineCount: (arrs.fines || []).length,
+    gasCount: (arrs.gasPurchases || []).length,
+    txCount: txs.length,
+    extraMain,
+    totalEntries,
+    totalDeposits,
+    totalCharges,
+    deductTotal
+};
+}
     function computeMonthStatsFromJson(json) {
         let parsed = null;
         try { parsed = JSON.parse(json); } catch (e) { return computeMonthStatsFromArrays({}); }
         return computeMonthStatsFromArrays(parsed || {});
     }
-
     let monthStatsCache = {};
     function loadMonthStatsCache() {
         try {
@@ -5923,49 +5927,49 @@ width: 2rem;
         try { localStorage.setItem(MONTH_STATS_KEY, JSON.stringify(monthStatsCache)); } catch (e) {   }
     }
     function updateMonthStatsCache(year, month, arrs) {
-        monthStatsCache[monthKey(year, month)] = computeMonthStatsFromArrays(arrs);
-        persistMonthStatsCache();
+    monthStatsCache[monthKey(year, month)] = computeMonthStatsFromArrays(arrs);
+    persistMonthStatsCache();
     }
 
     function stashCurrentMonthToCache() {
-        bumpPerfDataVersion();
-        const key = monthKey(state.selectedYear, state.selectedMonth);
-        const arrs = {};
-        MONTH_FIELDS.forEach(k => {
-            arrs[k] = (state[k] || []).filter(it => it && it.year === state.selectedYear && it.month === state.selectedMonth);
-        });
-        arrs.hiddenLedgerTxIdsByUser = getHiddenLedgerTxIdsByUserMap(state.selectedYear, state.selectedMonth);
-        arrs.ledgerHiddenAll = state.ledgerHiddenAllByMonth && state.ledgerHiddenAllByMonth[key] === true;
-        monthCache[key] = arrs;
-        updateMonthStatsCache(state.selectedYear, state.selectedMonth, arrs);
-        try { localStorage.setItem(monthLocalKey(key), JSON.stringify({ updateTime: Date.now(), ...arrs })); } catch (e) {   }
+    bumpPerfDataVersion();
+    const key = monthKey(state.selectedYear, state.selectedMonth);
+    const arrs = {};
+    MONTH_FIELDS.forEach(k => {
+        arrs[k] = (state[k] || []).filter(it => it && it.year === state.selectedYear && it.month === state.selectedMonth);
+    });
+    arrs.hiddenLedgerTxIdsByUser = getHiddenLedgerTxIdsByUserMap(state.selectedYear, state.selectedMonth);
+    arrs.ledgerHiddenAll = state.ledgerHiddenAllByMonth && state.ledgerHiddenAllByMonth[key] === true;
+    monthCache[key] = arrs;
+    updateMonthStatsCache(state.selectedYear, state.selectedMonth, arrs);
+    try { localStorage.setItem(monthLocalKey(key), JSON.stringify({ updateTime: Date.now(), ...arrs })); } catch (e) {   }
     }
 
     function applyMonthFromCache(year, month) {
-        bumpPerfDataVersion();
-        const cached = monthCache[monthKey(year, month)];
-        if (!cached) return false;
-        if (year === state.selectedYear && month === state.selectedMonth) {
-            MONTH_FIELDS.forEach(k => {
-            const strays = (state[k] || []).filter(it => it && (it.year !== year || it.month !== month));
-            const ownInState = (state[k] || []).filter(it => it && it.year === year && it.month === month);
-            const merged = cleanupV3StripTombstoned((cached[k] || []).slice());
-            const _mergedIds = new Set(merged.map(x => x && x.id));
-            ownInState.forEach(it => { if (cleanupV3IsTombstoned(it && it.id)) return; if (!_mergedIds.has(it.id)) { _mergedIds.add(it.id); merged.push(it); } });
-            state[k] = merged.concat(strays);
-            });
-            if (cached.hiddenLedgerTxIdsByUser && typeof cached.hiddenLedgerTxIdsByUser === 'object') {
-            if (!state.hiddenLedgerTxIdsByUserByMonth || typeof state.hiddenLedgerTxIdsByUserByMonth !== 'object') state.hiddenLedgerTxIdsByUserByMonth = {};
-            state.hiddenLedgerTxIdsByUserByMonth[monthKey(year, month)] = copyHiddenLedgerMap(cached.hiddenLedgerTxIdsByUser);
-            if (cached.ledgerHiddenAll === true) {
-            if (!state.ledgerHiddenAllByMonth || typeof state.ledgerHiddenAllByMonth !== 'object') state.ledgerHiddenAllByMonth = {};
-            state.ledgerHiddenAllByMonth[monthKey(year, month)] = true;
-            }
-            }
-            syncMealDraftWithExisting();
-        }
-        return true;
+bumpPerfDataVersion();
+const cached = monthCache[monthKey(year, month)];
+if (!cached) return false;
+if (year === state.selectedYear && month === state.selectedMonth) {
+    MONTH_FIELDS.forEach(k => {
+    const strays = (state[k] || []).filter(it => it && (it.year !== year || it.month !== month));
+    const ownInState = (state[k] || []).filter(it => it && it.year === year && it.month === month);
+    const merged = cleanupV3StripTombstoned((cached[k] || []).slice());
+    const _mergedIds = new Set(merged.map(x => x && x.id));
+    ownInState.forEach(it => { if (cleanupV3IsTombstoned(it && it.id)) return; if (!_mergedIds.has(it.id)) { _mergedIds.add(it.id); merged.push(it); } });
+    state[k] = merged.concat(strays);
+    });
+    if (cached.hiddenLedgerTxIdsByUser && typeof cached.hiddenLedgerTxIdsByUser === 'object') {
+    if (!state.hiddenLedgerTxIdsByUserByMonth || typeof state.hiddenLedgerTxIdsByUserByMonth !== 'object') state.hiddenLedgerTxIdsByUserByMonth = {};
+    state.hiddenLedgerTxIdsByUserByMonth[monthKey(year, month)] = copyHiddenLedgerMap(cached.hiddenLedgerTxIdsByUser);
+    if (cached.ledgerHiddenAll === true) {
+    if (!state.ledgerHiddenAllByMonth || typeof state.ledgerHiddenAllByMonth !== 'object') state.ledgerHiddenAllByMonth = {};
+    state.ledgerHiddenAllByMonth[monthKey(year, month)] = true;
     }
+    }
+    syncMealDraftWithExisting();
+}
+return true;
+}
 
     function monthArraysFor(year, month) {
         if (year === state.selectedYear && month === state.selectedMonth) return state;
@@ -5976,11 +5980,11 @@ width: 2rem;
     }
 
     function monthArraysOrEmpty(year, month) {
-        const found = monthArraysFor(year, month);
-        if (found) return found;
-        const empty = {};
-        MONTH_FIELDS.forEach(k => { empty[k] = []; });
-        return empty;
+    const found = monthArraysFor(year, month);
+    if (found) return found;
+    const empty = {};
+    MONTH_FIELDS.forEach(k => { empty[k] = []; });
+    return empty;
     }
 
     let perfDataVersion = 0;
@@ -6066,21 +6070,21 @@ width: 2rem;
         return true;
     }
     function collectAllMonthRecords() {
-        const out = {};
-        const seen = {};
-        MONTH_FIELDS.forEach(k => { out[k] = []; seen[k] = new Set(); });
-        const add = (arrs) => {
-            MONTH_FIELDS.forEach(k => (arrs[k] || []).forEach(it => {
-            if (!it || !it.id) { out[k].push(it); return; }
-            if (seen[k].has(it.id)) return;
-            seen[k].add(it.id);
-            out[k].push(it);
-            }));
-        };
-        add(state);
-        Object.keys(monthCache).forEach(k => add(monthCache[k]));
-        return out;
-    }
+const out = {};
+const seen = {};
+MONTH_FIELDS.forEach(k => { out[k] = []; seen[k] = new Set(); });
+const add = (arrs) => {
+    MONTH_FIELDS.forEach(k => (arrs[k] || []).forEach(it => {
+    if (!it || !it.id) { out[k].push(it); return; }
+    if (seen[k].has(it.id)) return;
+    seen[k].add(it.id);
+    out[k].push(it);
+    }));
+};
+add(state);
+Object.keys(monthCache).forEach(k => add(monthCache[k]));
+return out;
+}
 
     function getDerivedBalance(userId, year, month) {
         if (!userId) return 0;
@@ -10327,15 +10331,15 @@ width: 2rem;
     }
 
     function askResetDemoData() {
-        if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        if (!state.adminPasswordHash) {
-            showToast('অ্যাডমিন প্যানেলের পাসওয়ার্ড সেট করা নেই — আগে মিল এক্সেস পেজ থেকে পাসওয়ার্ড সেট করুন, তারপর রিসেট করা যাবে।', 'error');
-            return;
-        }
-        openModal(`
+if (!isMainAdmin(getCurrentUser())) {
+    showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+    return;
+}
+if (!state.adminPasswordHash) {
+    showToast('অ্যাডমিন প্যানেলের পাসওয়ার্ড সেট করা নেই — আগে মিল এক্সেস পেজ থেকে পাসওয়ার্ড সেট করুন, তারপর রিসেট করা যাবে।', 'error');
+    return;
+}
+openModal(`
                 <form data-fn-submit="verifyResetDemoPassword" data-args-submit="e" class="p-6 space-y-4">
                     <div class="flex items-start justify-between gap-3">
                         <h3 class="text-lg font-bold text-slate-900">ডেমো ডেটা রিসেট — পাসওয়ার্ড দিন</h3>
@@ -10354,7 +10358,7 @@ width: 2rem;
                     </div>
                 </form>
             `);
-    }
+}
     function verifyResetDemoPassword(ev) {
         if (ev && ev.preventDefault) ev.preventDefault();
         if (!isMainAdmin(getCurrentUser())) {
@@ -10373,30 +10377,30 @@ width: 2rem;
         askResetDemoDataConfirm();
     }
     function askResetDemoDataConfirm() {
-        if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        openConfirmModal(
-            'ডেমো ডেটা রিসেট করবেন?',
-            'এতে আপনার করা সব পরিবর্তন মুছে গিয়ে অ্যাপটি আবার শুরুর ডেমো অবস্থায় ফিরে যাবে — মেম্বারদের অ্যাকাউন্ট, সব হিসাব, ছাত্রাবাসের নাম-লোগো ও পাসওয়ার্ডসহ সবকিছু মুছে যাবে। এই কাজটি আর ফেরানো যাবে না।',
-            'আমি বুঝেছি, পরের ধাপে যান',
-            'bg-rose-600 hover:bg-rose-700',
-            () => { askResetDemoDataFinal(); }
-        );
+    if (!isMainAdmin(getCurrentUser())) {
+        showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+        return;
+    }
+    openConfirmModal(
+        'ডেমো ডেটা রিসেট করবেন?',
+        'এতে আপনার করা সব পরিবর্তন মুছে গিয়ে অ্যাপটি আবার শুরুর ডেমো অবস্থায় ফিরে যাবে — মেম্বারদের অ্যাকাউন্ট, সব হিসাব, ছাত্রাবাসের নাম-লোগো ও পাসওয়ার্ডসহ সবকিছু মুছে যাবে। এই কাজটি আর ফেরানো যাবে না।',
+        'আমি বুঝেছি, পরের ধাপে যান',
+        'bg-rose-600 hover:bg-rose-700',
+        () => { askResetDemoDataFinal(); }
+    );
     }
     function askResetDemoDataFinal() {
-        if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        openConfirmModal(
-            'শেষ নিশ্চিতকরণ — সত্যিই ডেমো ডেটা রিসেট করবেন?',
-            'এটি শেষ ধাপ। নিচের বাটনে চাপলেই সব ডেটা মুছে অ্যাপটি শুরুর ডেমো অবস্থায় ফিরে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না।',
-            'হ্যাঁ, রিসেট করুন',
-            'bg-rose-700 hover:bg-rose-800',
-            () => { doResetDemoData(); }
-        );
+    if (!isMainAdmin(getCurrentUser())) {
+        showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+        return;
+    }
+    openConfirmModal(
+        'শেষ নিশ্চিতকরণ — সত্যিই ডেমো ডেটা রিসেট করবেন?',
+        'এটি শেষ ধাপ। নিচের বাটনে চাপলেই সব ডেটা মুছে অ্যাপটি শুরুর ডেমো অবস্থায় ফিরে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না।',
+        'হ্যাঁ, রিসেট করুন',
+        'bg-rose-700 hover:bg-rose-800',
+        () => { doResetDemoData(); }
+    );
     }
     function doResetDemoData() {
         if (!isMainAdmin(getCurrentUser())) {
@@ -11587,616 +11591,649 @@ width: 2rem;
             }
         );
     }
-
     function askDeleteAllHistory() {
-        if (!canDeleteAllHistory(getCurrentUser())) {
-            showToast('দুঃখিত, সব হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        const stats = getAllHistoryStats();
-        if (stats.totalEntries === 0 && stats.totalBalance === 0) {
-            showToast('ডিলিট করার মতো কোনো হিস্ট্রি নেই — সব হিসাব ইতিমধ্যে খালি।', 'info');
-            return;
-        }
-        openConfirmModal(
-            'সব মাসের সব হিস্ট্রি ডিলিট করবেন?',
-            `${stats.monthCount}টি মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (ON/OFF ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি ও গ্যাস ক্রয় হিসাব ${stats.gasCount}টি। সবার ব্যালেন্স ৳0 হয়ে যাবে। মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
-            'আমি বুঝেছি, পরের ধাপে যান',
-            'bg-rose-600 hover:bg-rose-700',
-            () => { askDeleteAllHistoryFinal(); }
-        );
-    }
+if (!canDeleteAllHistory(getCurrentUser())) {
+    showToast('দুঃখিত, সব হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+    return;
+}
+const stats = getAllHistoryStats();
+if (stats.totalEntries === 0 && stats.totalBalance === 0) {
+    showToast('ডিলিট করার মতো কোনো হিস্ট্রি নেই — সব হিসাব ইতিমধ্যে খালি।', 'info');
+    return;
+}
+openConfirmModal(
+    'সব মাসের সব হিস্ট্রি ডিলিট করবেন?',
+    `${stats.monthCount}টি মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (ON/OFF ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি, গ্যাস ক্রয় হিসাব ${stats.gasCount}টি, মিল সংগ্রহ/ভোট/পছন্দসহ আরও ${stats.extraMain || 0}টি, SMS হিস্ট্রি ${stats.smsCount || 0}টি, কল হিস্ট্রি ${stats.callCount || 0}টি, বাজার তালিকা ${stats.bazarListCount || 0}টি ও খাবার মেনু ${stats.foodMenuCount || 0}টি। সবার ব্যালেন্স ৳0 হয়ে যাবে। মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+    'আমি বুঝেছি, পরের ধাপে যান',
+    'bg-rose-600 hover:bg-rose-700',
+    () => { askDeleteAllHistoryFinal(); }
+);
+}
     function askDeleteAllHistoryFinal() {
-        if (!canDeleteAllHistory(getCurrentUser())) {
-            showToast('দুঃখিত, সব হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        const stats = getAllHistoryStats();
-        openConfirmModal(
-            'শেষ নিশ্চিতকরণ — সত্যিই সব ডিলিট করবেন?',
-            `এটি শেষ ধাপ। নিচের বাটনে চাপলেই ${stats.monthCount}টি মাসের ${stats.totalEntries}টি রেকর্ডসহ পুরো হিস্ট্রি স্থায়ীভাবে মুছে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না। হিসাব আবার ৳0 থেকে নতুন করে শুরু হবে।`,
-            'হ্যাঁ, সব হিস্ট্রি ডিলিট করুন',
-            'bg-rose-700 hover:bg-rose-800',
-            () => { deleteAllHistory(); }
-        );
-    }
-
+if (!canDeleteAllHistory(getCurrentUser())) {
+    showToast('দুঃখিত, সব হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+    return;
+}
+const stats = getAllHistoryStats();
+openConfirmModal(
+    'শেষ নিশ্চিতকরণ — সত্যিই সব ডিলিট করবেন?',
+    `এটি শেষ ধাপ। নিচের বাটনে চাপলেই ${stats.monthCount}টি মাসের ${stats.totalEntries}টি রেকর্ডসহ পুরো হিস্ট্রি স্থায়ীভাবে মুছে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না। হিসাব আবার ৳0 থেকে নতুন করে শুরু হবে।`,
+    'হ্যাঁ, সব হিস্ট্রি ডিলিট করুন',
+    'bg-rose-700 hover:bg-rose-800',
+    () => { deleteAllHistory(); }
+);
+}
     function snapshotDeleteHistoryState() {
-        const snap = {
-            arrays: {},
-            monthCache: {},
-            balances: {},
-            monthsIndex: getMonthsIndex().slice(),
-            dismissed: (state.dismissedNotifications || []).slice(),
-            hiddenLedger: JSON.parse(JSON.stringify(state.hiddenLedgerTxIdsByUserByMonth || {})),
-            ledgerHiddenAll: JSON.parse(JSON.stringify(state.ledgerHiddenAllByMonth || {}))
-        };
-        MONTH_FIELDS.forEach(k => { snap.arrays[k] = (state[k] || []).slice(); });
-        Object.keys(monthCache).forEach(k => {
-            snap.monthCache[k] = {};
-            MONTH_FIELDS.forEach(f => { snap.monthCache[k][f] = (monthCache[k][f] || []).slice(); });
-            if (monthCache[k].hiddenLedgerTxIdsByUser && typeof monthCache[k].hiddenLedgerTxIdsByUser === 'object') snap.monthCache[k].hiddenLedgerTxIdsByUser = JSON.parse(JSON.stringify(monthCache[k].hiddenLedgerTxIdsByUser));
-            if (monthCache[k].ledgerHiddenAll === true) snap.monthCache[k].ledgerHiddenAll = true;
-        });
-        state.users.forEach(u => {
-            snap.balances[u.id] = { balance: u.balance };
-        });
-        return snap;
-    }
+const snap = {
+    arrays: {},
+    monthCache: {},
+    balances: {},
+    monthsIndex: getMonthsIndex().slice(),
+    dismissed: (state.dismissedNotifications || []).slice(),
+    hiddenLedger: JSON.parse(JSON.stringify(state.hiddenLedgerTxIdsByUserByMonth || {})),
+    ledgerHiddenAll: JSON.parse(JSON.stringify(state.ledgerHiddenAllByMonth || {})),
+    smsLogs: (state.smsLogs || []).slice(),
+    deletedIds: JSON.parse(JSON.stringify(state.deletedIdsByMonth || {})),
+    purgedTotals: JSON.parse(JSON.stringify(state.purgedTotalsByMonth || {})),
+    purgedMeals: JSON.parse(JSON.stringify(state.purgedMealCountsByMonth || {}))
+};
+MONTH_FIELDS.forEach(k => { snap.arrays[k] = (state[k] || []).slice(); });
+Object.keys(monthCache).forEach(k => {
+    snap.monthCache[k] = {};
+    MONTH_FIELDS.forEach(f => { snap.monthCache[k][f] = (monthCache[k][f] || []).slice(); });
+    if (monthCache[k].hiddenLedgerTxIdsByUser && typeof monthCache[k].hiddenLedgerTxIdsByUser === 'object') snap.monthCache[k].hiddenLedgerTxIdsByUser = JSON.parse(JSON.stringify(monthCache[k].hiddenLedgerTxIdsByUser));
+    if (monthCache[k].ledgerHiddenAll === true) snap.monthCache[k].ledgerHiddenAll = true;
+});
+state.users.forEach(u => {
+    snap.balances[u.id] = { balance: u.balance };
+});
+return snap;
+}
     function restoreDeleteHistoryState(snap) {
-        MONTH_FIELDS.forEach(k => { state[k] = (snap.arrays[k] || []).slice(); });
-        Object.keys(snap.monthCache).forEach(k => {
-            if (!monthCache[k]) monthCache[k] = {};
-            MONTH_FIELDS.forEach(f => { monthCache[k][f] = (snap.monthCache[k][f] || []).slice(); });
-            if (snap.monthCache[k].hiddenLedgerTxIdsByUser && typeof snap.monthCache[k].hiddenLedgerTxIdsByUser === 'object') monthCache[k].hiddenLedgerTxIdsByUser = JSON.parse(JSON.stringify(snap.monthCache[k].hiddenLedgerTxIdsByUser));
-            if (snap.monthCache[k].ledgerHiddenAll === true) monthCache[k].ledgerHiddenAll = true; else delete monthCache[k].ledgerHiddenAll;
-        });
-        state.users.forEach(u => {
-            if (snap.balances.hasOwnProperty(u.id)) {
-            u.balance = snap.balances[u.id].balance;
-            }
-        });
-        setMonthsIndex(snap.monthsIndex.slice());
-        state.dismissedNotifications = snap.dismissed.slice();
-        state.hiddenLedgerTxIdsByUserByMonth = JSON.parse(JSON.stringify(snap.hiddenLedger || {}));
-        state.ledgerHiddenAllByMonth = JSON.parse(JSON.stringify(snap.ledgerHiddenAll || {}));
-        monthStatsCache = {};
-        persistMonthStatsCache();
+MONTH_FIELDS.forEach(k => { state[k] = (snap.arrays[k] || []).slice(); });
+Object.keys(snap.monthCache).forEach(k => {
+    if (!monthCache[k]) monthCache[k] = {};
+    MONTH_FIELDS.forEach(f => { monthCache[k][f] = (snap.monthCache[k][f] || []).slice(); });
+    if (snap.monthCache[k].hiddenLedgerTxIdsByUser && typeof snap.monthCache[k].hiddenLedgerTxIdsByUser === 'object') monthCache[k].hiddenLedgerTxIdsByUser = JSON.parse(JSON.stringify(snap.monthCache[k].hiddenLedgerTxIdsByUser));
+    if (snap.monthCache[k].ledgerHiddenAll === true) monthCache[k].ledgerHiddenAll = true; else delete monthCache[k].ledgerHiddenAll;
+});
+state.users.forEach(u => {
+    if (snap.balances.hasOwnProperty(u.id)) {
+    u.balance = snap.balances[u.id].balance;
     }
-
+});
+setMonthsIndex(snap.monthsIndex.slice());
+state.dismissedNotifications = snap.dismissed.slice();
+state.hiddenLedgerTxIdsByUserByMonth = JSON.parse(JSON.stringify(snap.hiddenLedger || {}));
+state.ledgerHiddenAllByMonth = JSON.parse(JSON.stringify(snap.ledgerHiddenAll || {}));
+state.smsLogs = (snap.smsLogs || []).slice();
+state.deletedIdsByMonth = JSON.parse(JSON.stringify(snap.deletedIds || {}));
+state.purgedTotalsByMonth = JSON.parse(JSON.stringify(snap.purgedTotals || {}));
+state.purgedMealCountsByMonth = JSON.parse(JSON.stringify(snap.purgedMeals || {}));
+monthStatsCache = {};
+persistMonthStatsCache();
+}
     function deleteHistoryBalancesOk() {
-        const all = collectAllMonthRecords();
-        const sums = {};
-        (all.transactions || []).forEach(tx => {
-            if (!tx || !tx.userId) return;
-            sums[tx.userId] = (sums[tx.userId] || 0) + (Number(tx.amount) || 0);
-        });
-        return state.users.every(u => {
-            if (u.role !== 'member') return true;
-            return (Number(u.balance) || 0) === (sums[u.id] || 0);
-        });
-    }
+const all = collectAllMonthRecords();
+const sums = {};
+(all.transactions || []).forEach(tx => {
+    if (!tx || !tx.userId) return;
+    sums[tx.userId] = (sums[tx.userId] || 0) + (Number(tx.amount) || 0);
+});
+return state.users.every(u => {
+    if (u.role !== 'member') return true;
+    return (Number(u.balance) || 0) === (sums[u.id] || 0);
+});
+}
     async function writeDeleteMonthDoc(year, month, payloadJson) {
-        const docId = monthKey(year, month);
-        let lastErr = null;
-        for (let attempt = 0; attempt < 3; attempt++) {
-            try {
-            await monthDocRef(year, month).set(cloudDocDataFor(docId, payloadJson));
-            const back = await monthDocRef(year, month).get();
-            const backData = back && back.data ? back.data() : null;
-            if (!backData || backData.data !== payloadJson) throw new Error('month doc verify failed: ' + docId);
-            storeCloudJsonFor(docId, payloadJson);
-            localDirtyByDoc[docId] = false;
-            pendingCloudJsonByDoc[docId] = null;
-            return;
-            } catch (e) {
-            lastErr = e;
-            if (attempt < 2) await new Promise(r => setTimeout(r, 1500));
-            }
-        }
-        throw lastErr || new Error('month doc write failed: ' + docId);
+const docId = monthKey(year, month);
+let lastErr = null;
+for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+    await monthDocRef(year, month).set(cloudDocDataFor(docId, payloadJson));
+    const back = await monthDocRef(year, month).get();
+    const backData = back && back.data ? back.data() : null;
+    if (!backData || backData.data !== payloadJson) throw new Error('month doc verify failed: ' + docId);
+    storeCloudJsonFor(docId, payloadJson);
+    localDirtyByDoc[docId] = false;
+    pendingCloudJsonByDoc[docId] = null;
+    return;
+    } catch (e) {
+    lastErr = e;
+    if (attempt < 2) await new Promise(r => setTimeout(r, 1500));
     }
+}
+throw lastErr || new Error('month doc write failed: ' + docId);
+}
     async function writeDeleteSharedDoc(sharedJson) {
-        let lastErr = null;
-        for (let attempt = 0; attempt < 3; attempt++) {
-            try {
-            await sharedDocRef().set(cloudDocDataFor('main', sharedJson));
-            const back = await sharedDocRef().get();
-            const backData = back && back.data ? back.data() : null;
-            if (!backData || backData.data !== sharedJson) throw new Error('shared doc verify failed');
-            storeCloudJsonFor('main', sharedJson);
-            localDirtyByDoc['main'] = false;
-            pendingCloudJsonByDoc['main'] = null;
-            return;
-            } catch (e) {
-            lastErr = e;
-            if (attempt < 2) await new Promise(r => setTimeout(r, 1500));
-            }
-        }
-        throw lastErr || new Error('shared doc write failed');
+let lastErr = null;
+for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+    await sharedDocRef().set(cloudDocDataFor('main', sharedJson));
+    const back = await sharedDocRef().get();
+    const backData = back && back.data ? back.data() : null;
+    if (!backData || backData.data !== sharedJson) throw new Error('shared doc verify failed');
+    storeCloudJsonFor('main', sharedJson);
+    localDirtyByDoc['main'] = false;
+    pendingCloudJsonByDoc['main'] = null;
+    return;
+    } catch (e) {
+    lastErr = e;
+    if (attempt < 2) await new Promise(r => setTimeout(r, 1500));
     }
+}
+throw lastErr || new Error('shared doc write failed');
+}
     async function deleteAllHistory() {
-        if (!canDeleteAllHistory(getCurrentUser())) {
-            showToast('দুঃখিত, সব হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        if (deleteHistoryRunning) { showToast('একটি ডিলিট চলছে — শেষ হলে আবার চেষ্টা করুন।', 'error'); return; }
-        const deletedMonths = getMonthsIndex();
-        const snap = snapshotDeleteHistoryState();
-        deleteHistoryRunning = true;
-        try {
-            deletedMonths.forEach(k => { delete deferredCloudJsonByDoc[k]; });
-            delete deferredCloudJsonByDoc['main'];
-        MONTH_FIELDS.forEach(k => { state[k] = []; });
-        Object.keys(monthCache).forEach(k => { MONTH_FIELDS.forEach(f => { monthCache[k][f] = []; }); });
-        monthStatsCache = {};
-        persistMonthStatsCache();
-        setMonthsIndex([]);
-
-        state.dismissedNotifications = [];
-        state.historyEditDraft = null;
-        state.users.forEach(u => {
-            u.balance = 0;
-        });
-        const approvedNow = getApprovedMembers();
-        const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : '';
-        state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [] };
-        state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '' };
-        state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
-        state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
-        state.billDraft = { editId: null, date: getTodayStr(), amount: '', memberToggles: {} };
-        state.fineDraft = { date: getTodayStr(), kind: 'fine', amount: '', memberToggles: {} };
-        syncMealDraftWithExisting();                saveData({ months: deletedMonths, emptyMonths: deletedMonths, shared: true });
-            if (MONTH_FIELDS.some(k => (state[k] || []).length !== 0)) throw new Error('arrays not empty after delete-all');
-            if (!state.users.every(u => (Number(u.balance) || 0) === 0)) throw new Error('balances not zero after delete-all');
-            for (const key of deletedMonths) {
-            const [y, m] = parseMonthKey(key);
-            const payload = { updateTime: Date.now() };
-            MONTH_FIELDS.forEach(k => { payload[k] = []; });
-            await writeDeleteMonthDoc(y, m, JSON.stringify(payload));
-            }
-            await writeDeleteSharedDoc(JSON.stringify(buildSharedPayload()));
-            showToast('সব মাসের সব হিস্ট্রি ডিলিট করা হয়েছে। সবার ব্যালেন্স ৳0 — হিসাব আবার নতুন করে শুরু হবে।', 'info');
-            render();
-        } catch (e) {
-            console.warn('ডিলিট যাচাই ব্যর্থ:', e);
-            restoreDeleteHistoryState(snap);
-            saveData({ months: snap.monthsIndex, shared: true });
-            deletedMonths.forEach(k => { localDirtyByDoc[k] = false; pendingCloudJsonByDoc[k] = null; if (cloudPushRetryTimerByDoc[k]) { clearTimeout(cloudPushRetryTimerByDoc[k]); cloudPushRetryTimerByDoc[k] = null; } });
-            localDirtyByDoc['main'] = false; pendingCloudJsonByDoc['main'] = null;
-            if (cloudPushRetryTimerByDoc['main']) { clearTimeout(cloudPushRetryTimerByDoc['main']); cloudPushRetryTimerByDoc['main'] = null; }
-            showToast('ডিলিট সম্পূর্ণ হয়নি — ক্লাউডে যাচাই করা যায়নি। আগের হিসাব ফিরিয়ে আনা হয়েছে। আবার চেষ্টা করুন।', 'error');
-            render();
-        } finally {
-            deletedMonths.forEach(k => { delete deferredCloudJsonByDoc[k]; });
-            delete deferredCloudJsonByDoc['main'];
-            deleteHistoryRunning = false;
-        }
+if (!canDeleteAllHistory(getCurrentUser())) {
+    showToast('দুঃখিত, সব হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+    return;
+}
+if (deleteHistoryRunning) { showToast('একটি ডিলিট চলছে — শেষ হলে আবার চেষ্টা করুন।', 'error'); return; }
+let deletedMonths = getMonthsIndex();
+const snap = snapshotDeleteHistoryState();
+let mainDone = false;
+deleteHistoryRunning = true;
+try {
+if (!window.DELEXTRA || !window.DELEXTRA.delAll) { loadDelExtra(); throw new Error('delete-extra not loaded'); }
+await window.DELEXTRA.check(null);
+const _mm = await window.DELEXTRA.months();
+const _all = collectAllMonthRecords();
+const _mset = new Set(deletedMonths.concat(Object.keys(monthCache), _mm.keys || []));
+MONTH_FIELDS.forEach(k => (_all[k] || []).forEach(it => { if (it && typeof it.year === 'number') _mset.add(monthKey(it.year, it.month)); }));
+deletedMonths = Array.from(_mset).sort();
+MONTH_FIELDS.forEach(k => (_all[k] || []).forEach(it => { if (it && it.id && typeof it.year === 'number') markDeletedIds([it.id], it.year, it.month); }));
+(state.smsLogs || []).forEach(l => { if (l && l.id && typeof l.year === 'number') markDeletedIds([l.id], l.year, l.month); });
+Object.keys(_mm.ids || {}).forEach(key => { const [y, m] = parseMonthKey(key); markDeletedIds(_mm.ids[key], y, m); });
+    deletedMonths.forEach(k => { delete deferredCloudJsonByDoc[k]; });
+    delete deferredCloudJsonByDoc['main'];
+MONTH_FIELDS.forEach(k => { state[k] = []; });
+state.smsLogs = [];
+state.ledgerHiddenAllByMonth = {}; state.hiddenLedgerTxIdsByUserByMonth = {};
+state.purgedTotalsByMonth = {}; state.purgedMealCountsByMonth = {};
+Object.keys(monthCache).forEach(k => { MONTH_FIELDS.forEach(f => { monthCache[k][f] = []; }); delete monthCache[k].ledgerHiddenAll; delete monthCache[k].hiddenLedgerTxIdsByUser; delete monthCache[k].purgedTotals; delete monthCache[k].purgedMealCounts; delete monthCache[k].purgedFor; });
+monthStatsCache = {};
+persistMonthStatsCache();
+setMonthsIndex([]);
+state.dismissedNotifications = [];
+state.historyEditDraft = null;
+state.users.forEach(u => {
+    u.balance = 0;
+});
+const approvedNow = getApprovedMembers();
+const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : '';
+state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [] };
+state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '' };
+state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
+state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
+state.billDraft = { editId: null, date: getTodayStr(), amount: '', memberToggles: {} };
+state.fineDraft = { date: getTodayStr(), kind: 'fine', amount: '', memberToggles: {} };
+syncMealDraftWithExisting();                saveData({ months: deletedMonths, emptyMonths: deletedMonths, shared: true });
+    if (MONTH_FIELDS.some(k => (state[k] || []).length !== 0)) throw new Error('arrays not empty after delete-all');
+    if (!state.users.every(u => (Number(u.balance) || 0) === 0)) throw new Error('balances not zero after delete-all');
+    for (const key of deletedMonths) {
+    const [y, m] = parseMonthKey(key);
+    const payload = { updateTime: Date.now() };
+    MONTH_FIELDS.forEach(k => { payload[k] = []; });
+    const _dids = (state.deletedIdsByMonth || {})[key] || [];
+    if (_dids.length) payload.deletedIds = _dids.slice();
+    const _v3 = cleanupV3TombstoneIds();
+    if (_v3.length) payload.cleanupV3DeletedIds = _v3.slice();
+    await writeDeleteMonthDoc(y, m, JSON.stringify(payload));
     }
+    await writeDeleteSharedDoc(JSON.stringify(buildSharedPayload()));
+    mainDone = true;
+    await window.DELEXTRA.delAll();
+    showToast('সব মাসের হিস্ট্রি ডিলিট করা হয়েছে। সবার ব্যালেন্স ৳0 — হিসাব আবার নতুন করে শুরু হবে।', 'info');
+    render();
+} catch (e) {
+    console.warn('ডিলিট যাচাই ব্যর্থ:', e);
+    if (mainDone) { showToast('হিসাব ডিলিট হয়েছে, কিন্তু SMS/কল হিস্ট্রি, বাজার তালিকা বা খাবার মেনু ডিলিট সম্পূর্ণ হয়নি। আবার সব মাসের হিস্ট্রি ডিলিট চাপুন।', 'error'); render(); return; }
+    restoreDeleteHistoryState(snap);
+    saveData({ months: snap.monthsIndex, shared: true });
+    deletedMonths.forEach(k => { localDirtyByDoc[k] = false; pendingCloudJsonByDoc[k] = null; if (cloudPushRetryTimerByDoc[k]) { clearTimeout(cloudPushRetryTimerByDoc[k]); cloudPushRetryTimerByDoc[k] = null; } });
+    localDirtyByDoc['main'] = false; pendingCloudJsonByDoc['main'] = null;
+    if (cloudPushRetryTimerByDoc['main']) { clearTimeout(cloudPushRetryTimerByDoc['main']); cloudPushRetryTimerByDoc['main'] = null; }
+    showToast('ডিলিট সম্পূর্ণ হয়নি — ক্লাউডে যাচাই করা যায়নি। আগের হিসাব ফিরিয়ে আনা হয়েছে। আবার চেষ্টা করুন।', 'error');
+    render();
+} finally {
+    deletedMonths.forEach(k => { delete deferredCloudJsonByDoc[k]; });
+    delete deferredCloudJsonByDoc['main'];
+    deleteHistoryRunning = false;
+}
+}
     function getMonthHistoryStats(year, month) {
-        const inMonth = (it) => it && it.year === year && it.month === month;
-        const slice = monthArraysOrEmpty(year, month);
-        const meals = slice.meals.filter(inMonth);
-        const bazarSchedule = slice.bazarSchedule.filter(inMonth);
-        const dailyBazarLogs = slice.dailyBazarLogs.filter(inMonth);
-        const otherExpenses = slice.otherExpenses.filter(inMonth);
-        const otherBills = slice.otherBills.filter(inMonth);
-        const fines = slice.fines.filter(inMonth);
-        const gasPurchases = slice.gasPurchases.filter(inMonth);
-        const txs = slice.transactions.filter(inMonth);
-        const totalDeposits = txs.filter(tx => tx.type === 'deposit').reduce((s, tx) => s + tx.amount, 0);
-        const totalChargesGross = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
-
-        const refundTotal = txs.filter(tx => tx.type === 'refund').reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
-        const totalCharges = Math.max(0, totalChargesGross - refundTotal);
-
-        const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
-        const totalEntries = meals.length + bazarSchedule.length + dailyBazarLogs.length
-            + otherExpenses.length + otherBills.length + fines.length + gasPurchases.length + txs.length;
-        return {
-            mealCount: meals.length,
-            bazarScheduleCount: bazarSchedule.length,
-            dailyBazarCount: new Set(dailyBazarLogs.map(b => b.date)).size,
-            otherExpenseCount: otherExpenses.length,
-            otherBillCount: otherBills.length,
-            fineCount: fines.length,
-            gasCount: gasPurchases.length,
-            txCount: txs.length,
-            totalEntries,
-            totalDeposits,
-            totalCharges,
-            deductTotal
-        };
-    }
+const inMonth = (it) => it && it.year === year && it.month === month;
+const slice = monthArraysOrEmpty(year, month);
+const meals = slice.meals.filter(inMonth);
+const bazarSchedule = slice.bazarSchedule.filter(inMonth);
+const dailyBazarLogs = slice.dailyBazarLogs.filter(inMonth);
+const otherExpenses = slice.otherExpenses.filter(inMonth);
+const otherBills = slice.otherBills.filter(inMonth);
+const fines = slice.fines.filter(inMonth);
+const gasPurchases = slice.gasPurchases.filter(inMonth);
+const txs = slice.transactions.filter(inMonth);
+const totalDeposits = txs.filter(tx => tx.type === 'deposit').reduce((s, tx) => s + tx.amount, 0);
+const totalChargesGross = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
+const refundTotal = txs.filter(tx => tx.type === 'refund').reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+const totalCharges = Math.max(0, totalChargesGross - refundTotal);
+const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
+const dxc = k => (window.__DXC || {})[k + monthKey(year, month)] || 0;
+const smsCount = Math.max((state.smsLogs || []).filter(inMonth).length, dxc('sms'));
+const callCount = dxc('call'), bazarListCount = dxc('bazarlist'), foodMenuCount = dxc('foodmenu');
+const extraMain = slice.foodQualityVotes.filter(inMonth).length + slice.memberMealChoices.filter(inMonth).length
+    + slice.extraMeals.filter(inMonth).length + slice.correctionNotices.filter(inMonth).length
+    + (slice.mealCollections || []).filter(inMonth).length;
+const extraCount = smsCount + callCount + bazarListCount + foodMenuCount;
+const totalEntries = meals.length + bazarSchedule.length + dailyBazarLogs.length
+    + otherExpenses.length + otherBills.length + fines.length + gasPurchases.length + txs.length + extraMain + extraCount;
+return {
+    smsCount, callCount, bazarListCount, foodMenuCount, extraCount, extraMain,
+    mealCount: meals.length,
+    bazarScheduleCount: bazarSchedule.length,
+    dailyBazarCount: new Set(dailyBazarLogs.map(b => b.date)).size,
+    otherExpenseCount: otherExpenses.length,
+    otherBillCount: otherBills.length,
+    fineCount: fines.length,
+    gasCount: gasPurchases.length,
+    txCount: txs.length,
+    totalEntries,
+    totalDeposits,
+    totalCharges,
+    deductTotal
+};
+}
     function askDeleteMonthHistory(year, month) {
-        if (!canDeleteAllHistory(getCurrentUser())) {
-            showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        const stats = getMonthHistoryStats(year, month);
-
-        const settleCount = state.transactions.filter(tx => tx.year === year && tx.month === month && isSettleTx(tx)).length;
-        const settleNote = settleCount > 0 ? ` ওই মাসের পরিশোধ ${settleCount}টিও মুছে যাবে।` : '';
-        if (stats.totalEntries === 0) {
-            showToast(`${MONTHS_BN[month]} ${year} মাসে ডিলিট করার মতো কোনো হিস্ট্রি নেই।`, 'info');
-            return;
-        }
-        openConfirmModal(
-            `${MONTHS_BN[month]} ${year}-এর হিস্ট্রি ডিলিট করবেন?`,
-            `${MONTHS_BN[month]} ${year} মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (ON/OFF ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি ও গ্যাস ক্রয় হিসাব ${stats.gasCount}টি। ওই মাসের জমা-খরচ অনুযায়ী সবার ব্যালেন্স শুধু ওই মাসের অংশটুকুই ঠিক করা হবে — অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে।${settleNote} মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
-            'আমি বুঝেছি, পরের ধাপে যান',
-            'bg-rose-600 hover:bg-rose-700',
-            () => { askDeleteMonthHistoryFinal(year, month); }
-        );
-    }
+if (!canDeleteAllHistory(getCurrentUser())) {
+    showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+    return;
+}
+const stats = getMonthHistoryStats(year, month);
+const settleCount = state.transactions.filter(tx => tx.year === year && tx.month === month && isSettleTx(tx)).length;
+const settleNote = settleCount > 0 ? ` ওই মাসের পরিশোধ ${settleCount}টিও মুছে যাবে।` : '';
+if (stats.totalEntries === 0) {
+    showToast(`${MONTHS_BN[month]} ${year} মাসে ডিলিট করার মতো কোনো হিস্ট্রি নেই।`, 'info');
+    return;
+}
+openConfirmModal(
+    `${MONTHS_BN[month]} ${year}-এর হিস্ট্রি ডিলিট করবেন?`,
+    `${MONTHS_BN[month]} ${year} মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (ON/OFF ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি, গ্যাস ক্রয় হিসাব ${stats.gasCount}টি, মিল সংগ্রহ/ভোট/পছন্দসহ আরও ${stats.extraMain}টি, SMS হিস্ট্রি ${stats.smsCount}টি, কল হিস্ট্রি ${stats.callCount}টি, বাজার তালিকা ${stats.bazarListCount}টি ও খাবার মেনু ${stats.foodMenuCount}টি। ওই মাসের জমা-খরচ অনুযায়ী সবার ব্যালেন্স শুধু ওই মাসের অংশটুকুই ঠিক করা হবে — অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে।${settleNote} মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+    'আমি বুঝেছি, পরের ধাপে যান',
+    'bg-rose-600 hover:bg-rose-700',
+    () => { askDeleteMonthHistoryFinal(year, month); }
+);
+}
     function askDeleteMonthHistoryFinal(year, month) {
-        if (!canDeleteAllHistory(getCurrentUser())) {
-            showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        const stats = getMonthHistoryStats(year, month);
-        const settleCount = state.transactions.filter(tx => tx.year === year && tx.month === month && isSettleTx(tx)).length;
-        const settleNote = settleCount > 0 ? ` ওই মাসের পরিশোধ ${settleCount}টিও মুছে যাবে।` : '';
-        openConfirmModal(
-            'শেষ নিশ্চিতকরণ — সত্যিই এই মাসের হিস্ট্রি ডিলিট করবেন?',
-            `এটি শেষ ধাপ। নিচের বাটনে চাপলেই ${MONTHS_BN[month]} ${year} মাসের ${stats.totalEntries}টি রেকর্ডসহ ওই মাসের হিস্ট্রি স্থায়ীভাবে মুছে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না।${settleNote} অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে।`,
-            'হ্যাঁ, এই মাসের হিস্ট্রি ডিলিট করুন',
-            'bg-rose-700 hover:bg-rose-800',
-            () => { deleteMonthHistory(year, month); }
-        );
-    }
+if (!canDeleteAllHistory(getCurrentUser())) {
+    showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+    return;
+}
+const stats = getMonthHistoryStats(year, month);
+const settleCount = state.transactions.filter(tx => tx.year === year && tx.month === month && isSettleTx(tx)).length;
+const settleNote = settleCount > 0 ? ` ওই মাসের পরিশোধ ${settleCount}টিও মুছে যাবে।` : '';
+openConfirmModal(
+    'শেষ নিশ্চিতকরণ — সত্যিই এই মাসের হিস্ট্রি ডিলিট করবেন?',
+    `এটি শেষ ধাপ। নিচের বাটনে চাপলেই ${MONTHS_BN[month]} ${year} মাসের ${stats.totalEntries}টি রেকর্ডসহ ওই মাসের হিস্ট্রি স্থায়ীভাবে মুছে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না।${settleNote} অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে।`,
+    'হ্যাঁ, এই মাসের হিস্ট্রি ডিলিট করুন',
+    'bg-rose-700 hover:bg-rose-800',
+    () => { deleteMonthHistory(year, month); }
+);
+}
     async function deleteMonthHistory(year, month) {
-        if (!canDeleteAllHistory(getCurrentUser())) {
-            showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        if (deleteHistoryRunning) { showToast('একটি ডিলিট চলছে — শেষ হলে আবার চেষ্টা করুন।', 'error'); return; }
-        if (!deleteHistoryBalancesOk()) {
-            showToast('ব্যালেন্সের হিসাব মিলছে না — ডিলিট করা হয়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।', 'error');
-            return;
-        }
-        const docId = monthKey(year, month);
-        const snap = snapshotDeleteHistoryState();
-        deleteHistoryRunning = true;
-        try {
-            delete deferredCloudJsonByDoc[docId];
-            delete deferredCloudJsonByDoc['main'];
-        const inMonth = (it) => it && it.year === year && it.month === month;
-
-        state.users.forEach(u => {
-            if (u.role !== 'member') return;
-            const monthNet = (state.transactions || [])
-            .filter(tx => tx.userId === u.id && inMonth(tx))
-            .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
-            u.balance -= monthNet;
-        });
-        state.meals = state.meals.filter(m => !inMonth(m));
-        state.bazarSchedule = state.bazarSchedule.filter(b => !inMonth(b));
-        state.dailyBazarLogs = state.dailyBazarLogs.filter(b => !inMonth(b));
-        state.otherExpenses = state.otherExpenses.filter(b => !inMonth(b));
-        state.otherBills = state.otherBills.filter(b => !inMonth(b));
-        state.fines = state.fines.filter(b => !inMonth(b));
-        state.gasPurchases = state.gasPurchases.filter(b => !inMonth(b));
-
-        state.foodQualityVotes = state.foodQualityVotes.filter(v => !inMonth(v));
-        state.memberMealChoices = state.memberMealChoices.filter(c => !inMonth(c));
-        state.extraMeals = state.extraMeals.filter(r => !inMonth(r));
-        state.correctionNotices = (state.correctionNotices || []).filter(n => !inMonth(n));
-        if (monthCache[docId]) monthCache[docId].correctionNotices = (monthCache[docId].correctionNotices || []).filter(n => !inMonth(n));
-        state.transactions = state.transactions.filter(tx => !inMonth(tx));
-
-        state.dismissedNotifications = (state.dismissedNotifications || []).filter(id => !String(id || '').includes(`|ntf:mealstatus:${year}-${pad2(month + 1)}-`));
-        state.historyEditDraft = null;
-
-        const todayParts = getTodayStr().split('-').map(Number);
-        if (year === todayParts[0] && month === todayParts[1] - 1) {
-            const approvedNow = getApprovedMembers();
-            const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : '';
-            state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [] };
-            state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '' };
-            state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
-            state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
-            state.billDraft = { editId: null, date: getTodayStr(), amount: '', memberToggles: {} };
-            state.fineDraft = { date: getTodayStr(), kind: 'fine', amount: '', memberToggles: {} };
-        }
-        syncMealDraftWithExisting();                saveData({ months: [docId], shared: true });
-            let payload = buildMonthPayload(year, month);
-            if (!payload) {
-
-            payload = { updateTime: Date.now() };
-            MONTH_FIELDS.forEach(k => { payload[k] = []; });
-            const _v3ids = cleanupV3TombstoneIds();
-            if (_v3ids.length > 0) payload.cleanupV3DeletedIds = _v3ids.slice();
-            }
-            const payloadJson = JSON.stringify(payload);
-
-            const afterCounts = getMonthCategoryCounts(year, month);
-            const _keptDeposit = 0;
-            if (['meal', 'bazar', 'dailybazar', 'bill', 'fine', 'gas', 'expense'].some(k => afterCounts[k] !== 0) || afterCounts.deposit !== _keptDeposit) throw new Error('month not empty after delete: ' + docId);
-            if (!deleteHistoryBalancesOk()) throw new Error('balances not reconciled after month delete: ' + docId);
-            await writeDeleteMonthDoc(year, month, payloadJson);
-            await writeDeleteSharedDoc(JSON.stringify(buildSharedPayload()));
-            showToast(`${MONTHS_BN[month]} ${year} মাসের হিস্ট্রি ডিলিট করা হয়েছে। ওই মাসের জমা-খরচ অনুযায়ী ব্যালেন্স ঠিক করা হয়েছে — অন্য মাসের হিসাব অপরিবর্তিত আছে।`, 'info');
-            render();
-        } catch (e) {
-            console.warn('ডিলিট যাচাই ব্যর্থ:', e);
-            restoreDeleteHistoryState(snap);
-            saveData({ months: [docId], shared: true });
-            localDirtyByDoc[docId] = false; localDirtyByDoc['main'] = false;
-            pendingCloudJsonByDoc[docId] = null; pendingCloudJsonByDoc['main'] = null;
-            if (cloudPushRetryTimerByDoc[docId]) { clearTimeout(cloudPushRetryTimerByDoc[docId]); cloudPushRetryTimerByDoc[docId] = null; }
-            if (cloudPushRetryTimerByDoc['main']) { clearTimeout(cloudPushRetryTimerByDoc['main']); cloudPushRetryTimerByDoc['main'] = null; }
-            showToast('ডিলিট সম্পূর্ণ হয়নি — ক্লাউডে যাচাই করা যায়নি। আগের হিসাব ফিরিয়ে আনা হয়েছে। আবার চেষ্টা করুন।', 'error');
-            render();
-        } finally {
-            delete deferredCloudJsonByDoc[docId];
-            delete deferredCloudJsonByDoc['main'];
-            deleteHistoryRunning = false;
-        }
+if (!canDeleteAllHistory(getCurrentUser())) {
+    showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+    return;
+}
+if (deleteHistoryRunning) { showToast('একটি ডিলিট চলছে — শেষ হলে আবার চেষ্টা করুন।', 'error'); return; }
+if (!deleteHistoryBalancesOk()) {
+    showToast('ব্যালেন্সের হিসাব মিলছে না — ডিলিট করা হয়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।', 'error');
+    return;
+}
+const docId = monthKey(year, month);
+const snap = snapshotDeleteHistoryState();
+let mainDone = false;
+deleteHistoryRunning = true;
+try {
+if (!window.DELEXTRA || !window.DELEXTRA.delMonth) { loadDelExtra(); throw new Error('delete-extra not loaded'); }
+await window.DELEXTRA.check(year, month);
+    delete deferredCloudJsonByDoc[docId];
+    delete deferredCloudJsonByDoc['main'];
+const inMonth = (it) => it && it.year === year && it.month === month;
+const _slice = monthArraysOrEmpty(year, month);
+MONTH_FIELDS.forEach(k => (_slice[k] || []).forEach(it => { if (it && it.id && inMonth(it)) markDeletedIds([it.id], year, month); }));
+if (monthCache[docId]) MONTH_FIELDS.forEach(k => (monthCache[docId][k] || []).forEach(it => { if (it && it.id && inMonth(it)) markDeletedIds([it.id], year, month); }));
+(state.smsLogs || []).forEach(l => { if (l && l.id && inMonth(l)) markDeletedIds([l.id], year, month); });
+state.users.forEach(u => {
+    if (u.role !== 'member') return;
+    const monthNet = (state.transactions || [])
+    .filter(tx => tx.userId === u.id && inMonth(tx))
+    .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+    u.balance -= monthNet;
+});
+state.meals = state.meals.filter(m => !inMonth(m));
+state.bazarSchedule = state.bazarSchedule.filter(b => !inMonth(b));
+state.dailyBazarLogs = state.dailyBazarLogs.filter(b => !inMonth(b));
+state.otherExpenses = state.otherExpenses.filter(b => !inMonth(b));
+state.otherBills = state.otherBills.filter(b => !inMonth(b));
+state.fines = state.fines.filter(b => !inMonth(b));
+state.gasPurchases = state.gasPurchases.filter(b => !inMonth(b));
+state.foodQualityVotes = state.foodQualityVotes.filter(v => !inMonth(v));
+state.memberMealChoices = state.memberMealChoices.filter(c => !inMonth(c));
+state.extraMeals = state.extraMeals.filter(r => !inMonth(r));
+state.correctionNotices = (state.correctionNotices || []).filter(n => !inMonth(n));
+state.mealCollections = (state.mealCollections || []).filter(r => !inMonth(r));
+state.smsLogs = (state.smsLogs || []).filter(l => !inMonth(l));
+if (state.ledgerHiddenAllByMonth) delete state.ledgerHiddenAllByMonth[docId];
+if (state.hiddenLedgerTxIdsByUserByMonth) delete state.hiddenLedgerTxIdsByUserByMonth[docId];
+if (state.purgedTotalsByMonth) delete state.purgedTotalsByMonth[docId];
+if (state.purgedMealCountsByMonth) delete state.purgedMealCountsByMonth[docId];
+if (monthCache[docId]) { MONTH_FIELDS.forEach(k => { monthCache[docId][k] = (monthCache[docId][k] || []).filter(it => !inMonth(it)); }); delete monthCache[docId].ledgerHiddenAll; delete monthCache[docId].hiddenLedgerTxIdsByUser; delete monthCache[docId].purgedTotals; delete monthCache[docId].purgedMealCounts; delete monthCache[docId].purgedFor; }
+state.transactions = state.transactions.filter(tx => !inMonth(tx));
+state.dismissedNotifications = (state.dismissedNotifications || []).filter(id => !String(id || '').includes(`|ntf:mealstatus:${year}-${pad2(month + 1)}-`));
+state.historyEditDraft = null;
+const todayParts = getTodayStr().split('-').map(Number);
+if (year === todayParts[0] && month === todayParts[1] - 1) {
+    const approvedNow = getApprovedMembers();
+    const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : '';
+    state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [] };
+    state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '' };
+    state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
+    state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
+    state.billDraft = { editId: null, date: getTodayStr(), amount: '', memberToggles: {} };
+    state.fineDraft = { date: getTodayStr(), kind: 'fine', amount: '', memberToggles: {} };
+}
+syncMealDraftWithExisting();                saveData({ months: [docId], shared: true });
+    let payload = buildMonthPayload(year, month);
+    if (!payload) {
+    payload = { updateTime: Date.now() };
+    MONTH_FIELDS.forEach(k => { payload[k] = []; });
+    const _v3ids = cleanupV3TombstoneIds();
+    if (_v3ids.length > 0) payload.cleanupV3DeletedIds = _v3ids.slice();
     }
-
+    delete payload.hiddenLedgerTxIdsByUser; delete payload.ledgerHiddenAll;
+    delete payload.purgedTotals; delete payload.purgedMealCounts; delete payload.purgedFor;
+    const _dids = (state.deletedIdsByMonth || {})[docId] || [];
+    if (_dids.length) payload.deletedIds = _dids.slice();
+    const payloadJson = JSON.stringify(payload);
+    const afterCounts = getMonthCategoryCounts(year, month);
+    const _keptDeposit = 0;
+    if (['meal', 'bazar', 'dailybazar', 'bill', 'fine', 'gas', 'expense'].some(k => afterCounts[k] !== 0) || afterCounts.deposit !== _keptDeposit) throw new Error('month not empty after delete: ' + docId);
+    if (!deleteHistoryBalancesOk()) throw new Error('balances not reconciled after month delete: ' + docId);
+    await writeDeleteMonthDoc(year, month, payloadJson);
+    await writeDeleteSharedDoc(JSON.stringify(buildSharedPayload()));
+    mainDone = true;
+    await window.DELEXTRA.delMonth(year, month);
+    showToast(`${MONTHS_BN[month]} ${year} মাসের হিস্ট্রি ডিলিট করা হয়েছে। ওই মাসের জমা-খরচ অনুযায়ী ব্যালেন্স ঠিক করা হয়েছে — অন্য মাসের হিসাব অপরিবর্তিত আছে।`, 'info');
+    render();
+} catch (e) {
+    console.warn('ডিলিট যাচাই ব্যর্থ:', e);
+    if (mainDone) { showToast('হিসাব ডিলিট হয়েছে, কিন্তু SMS/কল হিস্ট্রি, বাজার তালিকা বা খাবার মেনু ডিলিট সম্পূর্ণ হয়নি। আবার এই মাসের হিস্ট্রি ডিলিট চাপুন।', 'error'); render(); return; }
+    restoreDeleteHistoryState(snap);
+    saveData({ months: [docId], shared: true });
+    localDirtyByDoc[docId] = false; localDirtyByDoc['main'] = false;
+    pendingCloudJsonByDoc[docId] = null; pendingCloudJsonByDoc['main'] = null;
+    if (cloudPushRetryTimerByDoc[docId]) { clearTimeout(cloudPushRetryTimerByDoc[docId]); cloudPushRetryTimerByDoc[docId] = null; }
+    if (cloudPushRetryTimerByDoc['main']) { clearTimeout(cloudPushRetryTimerByDoc['main']); cloudPushRetryTimerByDoc['main'] = null; }
+    showToast('ডিলিট সম্পূর্ণ হয়নি — ক্লাউডে যাচাই করা যায়নি। আগের হিসাব ফিরিয়ে আনা হয়েছে। আবার চেষ্টা করুন।', 'error');
+    render();
+} finally {
+    delete deferredCloudJsonByDoc[docId];
+    delete deferredCloudJsonByDoc['main'];
+    deleteHistoryRunning = false;
+}
+}
     function getMonthDeleteCategoryMeta() {
-        const nb = 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।';
-        return [
-            { key: 'meal', label: 'মিল', balanceNote: 'ওই মাসের মিল ও গেস্ট চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হবে।' },
-            { key: 'bazar', label: 'বাজারের ডেট', balanceNote: nb },
-            { key: 'dailybazar', label: 'দৈনিক বাজার হিসাব', balanceNote: nb },
-            { key: 'deposit', label: 'টাকা জমা', balanceNote: 'ওই মাসের জমা সবার ব্যালেন্স থেকে বাদ যাবে (ব্যালেন্স কমবে)। ওই মাসের পরিশোধের রেকর্ডও মুছে যাবে। ওই মাসের মিল/বিলের খরচ থেকে যাবে।' },
-            { key: 'bill', label: 'অন্যান্য বিল', balanceNote: 'ওই মাসের বিলের চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হবে।' },
-            { key: 'fine', label: 'জরিমানা', balanceNote: 'ওই মাসের জরিমানার চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হবে।' },
-            { key: 'gas', label: 'গ্যাস ক্রয়', balanceNote: nb },
-            { key: 'expense', label: 'অন্যান্য খরচ', balanceNote: nb },
-            { key: 'sms', label: 'SMS হিস্ট্রি', balanceNote: nb },
-            { key: 'call', label: 'কল হিস্ট্রি', balanceNote: nb },
-            { key: 'bazarlist', label: 'বাজার তালিকা', balanceNote: nb + ' দামের তালিকা থেকে যাবে।' },
-            { key: 'foodmenu', label: 'খাবার মেনু', balanceNote: nb + ' খাবারের নামের তালিকা থেকে যাবে।' },
-            { key: 'history', label: 'হিস্ট্রি', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না — লেনদেনের ডেটা থেকে যাবে, শুধু ওই মাসের জমা ও খরচের বিস্তারিত (হিস্টোরি) সবার কাছে আর দেখা যাবে না।' },
-        ];
-    }
+const nb = 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।';
+return [
+    { key: 'meal', label: 'মিল', balanceNote: 'ওই মাসের মিল ও গেস্ট চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হবে।' },
+    { key: 'bazar', label: 'বাজারের ডেট', balanceNote: nb },
+    { key: 'dailybazar', label: 'দৈনিক বাজার হিসাব', balanceNote: nb },
+    { key: 'deposit', label: 'টাকা জমা', balanceNote: 'ওই মাসের জমা সবার ব্যালেন্স থেকে বাদ যাবে (ব্যালেন্স কমবে)। ওই মাসের পরিশোধের রেকর্ডও মুছে যাবে। ওই মাসের মিল/বিলের খরচ থেকে যাবে।' },
+    { key: 'bill', label: 'অন্যান্য বিল', balanceNote: 'ওই মাসের বিলের চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হবে।' },
+    { key: 'fine', label: 'জরিমানা', balanceNote: 'ওই মাসের জরিমানার চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হবে।' },
+    { key: 'gas', label: 'গ্যাস ক্রয়', balanceNote: nb },
+    { key: 'expense', label: 'অন্যান্য খরচ', balanceNote: nb },
+    { key: 'sms', label: 'SMS হিস্ট্রি', balanceNote: nb },
+    { key: 'call', label: 'কল হিস্ট্রি', balanceNote: nb },
+    { key: 'bazarlist', label: 'বাজার তালিকা', balanceNote: nb + ' দামের তালিকা থেকে যাবে।' },
+    { key: 'foodmenu', label: 'খাবার মেনু', balanceNote: nb + ' খাবারের নামের তালিকা থেকে যাবে।' },
+    { key: 'history', label: 'হিস্ট্রি', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না — লেনদেনের ডেটা থেকে যাবে, শুধু ওই মাসের জমা ও খরচের বিস্তারিত (হিস্টোরি) সবার কাছে আর দেখা যাবে না।' },
+];
+}
     function getMonthCategoryCounts(year, month) {
-        const inMonth = (it) => it && it.year === year && it.month === month;
-        const slice = monthArraysOrEmpty(year, month);
-        const dxc = k => (window.__DXC || {})[k + monthKey(year, month)] || 0;
-        const txs = slice.transactions.filter(inMonth);
-        return {
-            meal: slice.meals.filter(inMonth).length,
-            bazar: slice.bazarSchedule.filter(inMonth).length,
-            dailybazar: slice.dailyBazarLogs.filter(inMonth).length,
-            deposit: txs.filter(tx => tx.type === 'deposit' || tx.type === 'deduct').length,
-
-            settle: txs.filter(isSettleTx).length,
-            settleAmount: txs.filter(isSettleTx).reduce((s, tx) => s + Math.abs(Number(tx.amount) || 0), 0),
-            settlement: txs.filter(tx => tx.type === 'settlement').length,
-            settlementAmount: txs.filter(tx => tx.type === 'settlement').reduce((s, tx) => s + Math.abs(Number(tx.amount) || 0), 0),
-            bill: slice.otherBills.filter(inMonth).length,
-            fine: slice.fines.filter(inMonth).length,
-            gas: slice.gasPurchases.filter(inMonth).length,
-            expense: slice.otherExpenses.filter(inMonth).length,
-            sms: Math.max((slice.smsLogs||[]).filter(inMonth).length, dxc('sms')),
-            call: dxc('call'), bazarlist: dxc('bazarlist'), foodmenu: dxc('foodmenu'),
-            history: isLedgerHiddenAll(year, month) ? 0 : groupLedgerTxs(slice.transactions.filter(inMonth)).length,
-        };
-    }
+const inMonth = (it) => it && it.year === year && it.month === month;
+const slice = monthArraysOrEmpty(year, month);
+const dxc = k => (window.__DXC || {})[k + monthKey(year, month)] || 0;
+const txs = slice.transactions.filter(inMonth);
+return {
+    meal: slice.meals.filter(inMonth).length,
+    bazar: slice.bazarSchedule.filter(inMonth).length,
+    dailybazar: slice.dailyBazarLogs.filter(inMonth).length,
+    deposit: txs.filter(tx => tx.type === 'deposit' || tx.type === 'deduct').length,
+    settle: txs.filter(isSettleTx).length,
+    settleAmount: txs.filter(isSettleTx).reduce((s, tx) => s + Math.abs(Number(tx.amount) || 0), 0),
+    settlement: txs.filter(tx => tx.type === 'settlement').length,
+    settlementAmount: txs.filter(tx => tx.type === 'settlement').reduce((s, tx) => s + Math.abs(Number(tx.amount) || 0), 0),
+    bill: slice.otherBills.filter(inMonth).length,
+    fine: slice.fines.filter(inMonth).length,
+    gas: slice.gasPurchases.filter(inMonth).length,
+    expense: slice.otherExpenses.filter(inMonth).length,
+    sms: Math.max((slice.smsLogs||[]).filter(inMonth).length, dxc('sms')),
+    call: dxc('call'), bazarlist: dxc('bazarlist'), foodmenu: dxc('foodmenu'),
+    history: isLedgerHiddenAll(year, month) ? 0 : groupLedgerTxs(slice.transactions.filter(inMonth)).length,
+};
+}
     function askDeleteMonthCategory(catKey, year, month) {
-        if (!canDeleteAllHistory(getCurrentUser())) {
-            showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        const meta = getMonthDeleteCategoryMeta().find(c => c.key === catKey);
-        if (!meta) return;
-        const counts = getMonthCategoryCounts(year, month);
-        const count = counts[catKey] || 0;
-
-        const settleNote = (['meal', 'bill', 'fine', 'deposit'].includes(catKey) && (counts.settle || 0) > 0)
-            ? ` ওই মাসের পরিশোধ ${counts.settle}টিও মুছে যাবে (মোট ৳${counts.settleAmount})।`
-            : '';
-        const settlementNote = (['meal', 'bill', 'fine'].includes(catKey) && (counts.settlement || 0) > 0)
-            ? ` সেটেলমেন্ট ${counts.settlement}টিও মুছে যাবে (মোট ৳${counts.settlementAmount})।`
-            : '';
-        if (count === 0) {
-            showToast(`${MONTHS_BN[month]} ${year} মাসে ${meta.label} ডিলিট করার মতো কিছু নেই।`, 'info');
-            return;
-        }
-
-        if (catKey === 'history') {
-            openConfirmModal(
-            `${MONTHS_BN[month]} ${year}-এর হিস্টোরি ডিলিট করবেন?`,
-            `${MONTHS_BN[month]} ${year} মাসের জমা ও খরচের বিস্তারিত (হিস্টোরি, ${count}টি সারি) আর দেখা যাবে না — মেইন অ্যাডমিন, সাব-অ্যাডমিন ও সব মেম্বারের কাছে একসঙ্গে লুকানো হবে। লেনদেনের ডেটা মুছে ফেলা হবে না, তাই কারো ব্যালেন্স, মোট জমা/খরচ বা অন্য কোনো হিসাবে কোনো পরিবর্তন হবে না। অন্য মাসের হিস্টোরিতে কোনো হাত পড়বে না। এই কাজটি আর ফেরানো যাবে না।`,
-            'আমি বুঝেছি, পরের ধাপে যান',
-            'bg-emerald-600 hover:bg-emerald-700',
-            () => { askDeleteMonthCategoryFinal(catKey, year, month); }
-            );
-            return;
-        }
-        openConfirmModal(
-            `${MONTHS_BN[month]} ${year}-এর ${meta.label} ডিলিট করবেন?`,
-            `${MONTHS_BN[month]} ${year} মাসের ${meta.label} (${count}টি রেকর্ড) স্থায়ীভাবে মুছে যাবে — শুধু এই হিসাবটাই যাবে, ওই মাসের বাকি হিসাব যেমন আছে তেমনই থাকবে, আর অন্য মাসের হিসাবেও কোনো হাত পড়বে না। ${meta.balanceNote}${settleNote}${settlementNote} মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
-            'আমি বুঝেছি, পরের ধাপে যান',
-            'bg-rose-600 hover:bg-rose-700',
-            () => { askDeleteMonthCategoryFinal(catKey, year, month); }
-        );
-    }
+if (!canDeleteAllHistory(getCurrentUser())) {
+    showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+    return;
+}
+const meta = getMonthDeleteCategoryMeta().find(c => c.key === catKey);
+if (!meta) return;
+const counts = getMonthCategoryCounts(year, month);
+const count = counts[catKey] || 0;
+const settleNote = (['meal', 'bill', 'fine', 'deposit'].includes(catKey) && (counts.settle || 0) > 0)
+    ? ` ওই মাসের পরিশোধ ${counts.settle}টিও মুছে যাবে (মোট ৳${counts.settleAmount})।`
+    : '';
+const settlementNote = (['meal', 'bill', 'fine'].includes(catKey) && (counts.settlement || 0) > 0)
+    ? ` সেটেলমেন্ট ${counts.settlement}টিও মুছে যাবে (মোট ৳${counts.settlementAmount})।`
+    : '';
+if (count === 0) {
+    showToast(`${MONTHS_BN[month]} ${year} মাসে ${meta.label} ডিলিট করার মতো কিছু নেই।`, 'info');
+    return;
+}
+if (catKey === 'history') {
+    openConfirmModal(
+    `${MONTHS_BN[month]} ${year}-এর হিস্টোরি ডিলিট করবেন?`,
+    `${MONTHS_BN[month]} ${year} মাসের জমা ও খরচের বিস্তারিত (হিস্টোরি, ${count}টি সারি) আর দেখা যাবে না — মেইন অ্যাডমিন, সাব-অ্যাডমিন ও সব মেম্বারের কাছে একসঙ্গে লুকানো হবে। লেনদেনের ডেটা মুছে ফেলা হবে না, তাই কারো ব্যালেন্স, মোট জমা/খরচ বা অন্য কোনো হিসাবে কোনো পরিবর্তন হবে না। অন্য মাসের হিস্টোরিতে কোনো হাত পড়বে না। এই কাজটি আর ফেরানো যাবে না।`,
+    'আমি বুঝেছি, পরের ধাপে যান',
+    'bg-emerald-600 hover:bg-emerald-700',
+    () => { askDeleteMonthCategoryFinal(catKey, year, month); }
+    );
+    return;
+}
+openConfirmModal(
+    `${MONTHS_BN[month]} ${year}-এর ${meta.label} ডিলিট করবেন?`,
+    `${MONTHS_BN[month]} ${year} মাসের ${meta.label} (${count}টি রেকর্ড) স্থায়ীভাবে মুছে যাবে — শুধু এই হিসাবটাই যাবে, ওই মাসের বাকি হিসাব যেমন আছে তেমনই থাকবে, আর অন্য মাসের হিসাবেও কোনো হাত পড়বে না। ${meta.balanceNote}${settleNote}${settlementNote} মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+    'আমি বুঝেছি, পরের ধাপে যান',
+    'bg-rose-600 hover:bg-rose-700',
+    () => { askDeleteMonthCategoryFinal(catKey, year, month); }
+);
+}
     function askDeleteMonthCategoryFinal(catKey, year, month) {
-        if (!canDeleteAllHistory(getCurrentUser())) {
-            showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        const meta = getMonthDeleteCategoryMeta().find(c => c.key === catKey);
-        if (!meta) return;
-        const counts = getMonthCategoryCounts(year, month);
-        const settleNote = (['meal', 'bill', 'fine', 'deposit'].includes(catKey) && (counts.settle || 0) > 0)
-            ? ` ওই মাসের পরিশোধ ${counts.settle}টিও মুছে যাবে (মোট ৳${counts.settleAmount})।`
-            : '';
-        const settlementNote = (['meal', 'bill', 'fine'].includes(catKey) && (counts.settlement || 0) > 0)
-            ? ` সেটেলমেন্ট ${counts.settlement}টিও মুছে যাবে (মোট ৳${counts.settlementAmount})।`
-            : '';
-        if (catKey === 'history') {
-            openConfirmModal(
-            'শেষ নিশ্চিতকরণ — সত্যিই ডিলিট করবেন?',
-            `এটি শেষ ধাপ। নিচের বাটনে চাপলেই ${MONTHS_BN[month]} ${year} মাসের হিস্টোরি (জমা ও খরচের বিস্তারিত, ${counts.history || 0}টি সারি) সবার কাছে লুকানো হবে। লেনদেনের ডেটা থেকে যাবে — ব্যালেন্স, মোট জমা/খরচ ও অন্য কোনো হিসাবে কিছু বদলাবে না।`,
-            `হ্যাঁ, ${meta.label} ডিলিট করুন`,
-            'bg-emerald-600 hover:bg-emerald-700',
-            () => { deleteMonthCategory(catKey, year, month); }
-            );
-            return;
-        }
-        openConfirmModal(
-            'শেষ নিশ্চিতকরণ — সত্যিই ডিলিট করবেন?',
-            `এটি শেষ ধাপ। নিচের বাটনে চাপলেই ${MONTHS_BN[month]} ${year} মাসের ${meta.label} (${counts[catKey] || 0}টি রেকর্ড) স্থায়ীভাবে মুছে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না।${settleNote}${settlementNote} ওই মাসের বাকি হিসাব অপরিবর্তিত থাকবে।`,
-            `হ্যাঁ, ${meta.label} ডিলিট করুন`,
-            'bg-rose-700 hover:bg-rose-800',
-            () => { deleteMonthCategory(catKey, year, month); }
-        );
-    }
+if (!canDeleteAllHistory(getCurrentUser())) {
+    showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+    return;
+}
+const meta = getMonthDeleteCategoryMeta().find(c => c.key === catKey);
+if (!meta) return;
+const counts = getMonthCategoryCounts(year, month);
+const settleNote = (['meal', 'bill', 'fine', 'deposit'].includes(catKey) && (counts.settle || 0) > 0)
+    ? ` ওই মাসের পরিশোধ ${counts.settle}টিও মুছে যাবে (মোট ৳${counts.settleAmount})।`
+    : '';
+const settlementNote = (['meal', 'bill', 'fine'].includes(catKey) && (counts.settlement || 0) > 0)
+    ? ` সেটেলমেন্ট ${counts.settlement}টিও মুছে যাবে (মোট ৳${counts.settlementAmount})।`
+    : '';
+if (catKey === 'history') {
+    openConfirmModal(
+    'শেষ নিশ্চিতকরণ — সত্যিই ডিলিট করবেন?',
+    `এটি শেষ ধাপ। নিচের বাটনে চাপলেই ${MONTHS_BN[month]} ${year} মাসের হিস্টোরি (জমা ও খরচের বিস্তারিত, ${counts.history || 0}টি সারি) সবার কাছে লুকানো হবে। লেনদেনের ডেটা থেকে যাবে — ব্যালেন্স, মোট জমা/খরচ ও অন্য কোনো হিসাবে কিছু বদলাবে না।`,
+    `হ্যাঁ, ${meta.label} ডিলিট করুন`,
+    'bg-emerald-600 hover:bg-emerald-700',
+    () => { deleteMonthCategory(catKey, year, month); }
+    );
+    return;
+}
+openConfirmModal(
+    'শেষ নিশ্চিতকরণ — সত্যিই ডিলিট করবেন?',
+    `এটি শেষ ধাপ। নিচের বাটনে চাপলেই ${MONTHS_BN[month]} ${year} মাসের ${meta.label} (${counts[catKey] || 0}টি রেকর্ড) স্থায়ীভাবে মুছে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না।${settleNote}${settlementNote} ওই মাসের বাকি হিসাব অপরিবর্তিত থাকবে।`,
+    `হ্যাঁ, ${meta.label} ডিলিট করুন`,
+    'bg-rose-700 hover:bg-rose-800',
+    () => { deleteMonthCategory(catKey, year, month); }
+);
+}
     async function deleteMonthCategory(catKey, year, month) {
-        if (!canDeleteAllHistory(getCurrentUser())) {
-            showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-            return;
-        }
-        if (deleteHistoryRunning) { showToast('একটি ডিলিট চলছে — শেষ হলে আবার চেষ্টা করুন।', 'error'); return; }
-        const meta = getMonthDeleteCategoryMeta().find(c => c.key === catKey);
-        if (!meta) return;
-
-        if (['meal', 'bill', 'fine', 'deposit'].includes(catKey) && !deleteHistoryBalancesOk()) {
-            showToast('ব্যালেন্সের হিসাব মিলছে না — ডিলিট করা হয়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।', 'error');
-            return;
-        }
-        const docId = monthKey(year, month);
-        const beforeCounts = getMonthCategoryCounts(year, month);
-        const snap = snapshotDeleteHistoryState();
-        let dxDel = null;
-        deleteHistoryRunning = true;
-        try {
-
-            delete deferredCloudJsonByDoc[docId];
-            delete deferredCloudJsonByDoc['main'];
-        const inMonth = (it) => it && it.year === year && it.month === month;
-        const reverseTxs = (match) => {
-            state.users.forEach(u => {
-            if (u.role !== 'member') return;
-            const net = (state.transactions || [])
-                .filter(tx => tx.userId === u.id && inMonth(tx) && match(tx))
-                .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
-            if (net !== 0) u.balance -= net;
-            });
-            state.transactions = state.transactions.filter(tx => !(inMonth(tx) && match(tx)));
-        };
-        const desc = (tx) => (tx.description || '');
-
-        const mealTx = (tx) => tx.type === 'meal' || tx.type === 'guest_fee'
-            || (tx.type === 'refund' && desc(tx).includes(' মিল')
-            && !desc(tx).startsWith('মুছে ফেলা অন্যান্য বিল ফেরত')
-            && !desc(tx).startsWith('মুছে ফেলা জরিমানা ফেরত'));
-
-        const billTx = (tx) => (tx.type === 'other_bill' && desc(tx) !== 'অন্যান্য বিল')
-            || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা অন্যান্য বিল ফেরত') && desc(tx) !== 'মুছে ফেলা অন্যান্য বিল ফেরত: অন্যান্য বিল')
-            || (tx.type === 'refund' && desc(tx).includes('গ্যাস বিল'));
-        const fineTx = (tx) => tx.type === 'fine'
-            || (tx.type === 'other_bill' && desc(tx) === 'অন্যান্য বিল')
-            || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা জরিমানা ফেরত'))
-            || (tx.type === 'refund' && desc(tx) === 'মুছে ফেলা অন্যান্য বিল ফেরত: অন্যান্য বিল');
-        const depositTx = (tx) => tx.type === 'deposit' || tx.type === 'deduct';
-
-        const settleTx = (tx) => isSettleTx(tx);
-        const settlementTypeTx = (tx) => tx.type === 'settlement';
-        const todayParts = getTodayStr().split('-').map(Number);
-        const isCurrentMonth = (year === todayParts[0] && month === todayParts[1] - 1);
-        const approvedNow = isCurrentMonth ? getApprovedMembers() : [];
-        const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : '';
-        if (catKey === 'meal') {
-            reverseTxs(mealTx);
-            reverseTxs(settleTx);
-            reverseTxs(settlementTypeTx);
-            state.meals = state.meals.filter(m => !inMonth(m));
-            state.foodQualityVotes = state.foodQualityVotes.filter(v => !inMonth(v));
-            state.memberMealChoices = state.memberMealChoices.filter(c => !inMonth(c));
-            state.extraMeals = state.extraMeals.filter(r => !inMonth(r));
-            state.mealCollections = (state.mealCollections || []).filter(r => !inMonth(r));
-            syncMealDraftWithExisting();
-        } else if (catKey === 'bazar') {
-            state.bazarSchedule = state.bazarSchedule.filter(b => !inMonth(b));
-            if (isCurrentMonth) state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [] };
-        } else if (catKey === 'dailybazar') {
-            state.dailyBazarLogs = state.dailyBazarLogs.filter(b => !inMonth(b));
-            if (isCurrentMonth) state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '' };
-        } else if (catKey === 'deposit') {
-            reverseTxs(depositTx);
-        } else if (catKey === 'bill') {
-            reverseTxs(billTx);
-            reverseTxs(settleTx);
-            reverseTxs(settlementTypeTx);
-            state.otherBills = state.otherBills.filter(b => !inMonth(b));
-            if (isCurrentMonth) state.billDraft = { editId: null, date: getTodayStr(), amount: '', memberToggles: {} };
-        } else if (catKey === 'fine') {
-            reverseTxs(fineTx);
-            reverseTxs(settleTx);
-            reverseTxs(settlementTypeTx);
-            state.fines = state.fines.filter(f => !inMonth(f));
-            if (isCurrentMonth) state.fineDraft = { date: getTodayStr(), kind: 'fine', amount: '', memberToggles: {} };
-        } else if (catKey === 'gas') {
-            state.gasPurchases = state.gasPurchases.filter(g => !inMonth(g));
-            if (isCurrentMonth) state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
-        } else if (catKey === 'expense') {
-            state.otherExpenses = state.otherExpenses.filter(o => !inMonth(o));
-            if (isCurrentMonth) state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
-        } else if (['sms','call','bazarlist','foodmenu'].includes(catKey)) {
-            if (!window.DELEXTRA) throw new Error('delete-extra not loaded');
-            dxDel = catKey;
-            if (window.__DXC) window.__DXC[catKey + docId] = 0;
-            if (catKey === 'sms') {
-            markDeletedIds((state.smsLogs||[]).filter(inMonth).map(l=>l.id),year,month);
-            state.smsLogs = (state.smsLogs||[]).filter(l => !inMonth(l));
-            }
-        } else if (catKey === 'history') {
-
-            setLedgerHiddenAll(year, month, true);
-        } else {
-            return;
-        }
-        const cnKinds = catKey === 'meal' ? ['meal'] : catKey === 'bill' ? ['other', 'gas'] : catKey === 'fine' ? ['fine'] : [];
-        if (cnKinds.length) {
-            state.correctionNotices = (state.correctionNotices || []).filter(n => !(inMonth(n) && cnKinds.includes(n.kind)));
-            if (monthCache[docId]) monthCache[docId].correctionNotices = (monthCache[docId].correctionNotices || []).filter(n => !(inMonth(n) && cnKinds.includes(n.kind)));
-        }
-        state.historyEditDraft = null;                saveData({ months: [docId], shared: true });
-            let payload = buildMonthPayload(year, month);
-            if (!payload) {
-
-            payload = { updateTime: Date.now() };
-            MONTH_FIELDS.forEach(k => { payload[k] = []; });
-            const _v3ids = cleanupV3TombstoneIds();
-            if (_v3ids.length > 0) payload.cleanupV3DeletedIds = _v3ids.slice();
-            }
-            const payloadJson = JSON.stringify(payload);
-            const afterCounts = getMonthCategoryCounts(year, month);
-            if (afterCounts[catKey] !== 0) throw new Error('category not empty after delete: ' + catKey);
-            ['meal', 'bazar', 'dailybazar', 'deposit', 'bill', 'fine', 'gas', 'expense'].forEach(k => {
-            if (k === catKey) return;
-            if (k === 'deposit' && ['meal', 'bill', 'fine'].includes(catKey)) return;
-            if (afterCounts[k] !== beforeCounts[k]) throw new Error('other category changed: ' + k);
-            });
-            await writeDeleteMonthDoc(year, month, payloadJson);
-            await writeDeleteSharedDoc(JSON.stringify(buildSharedPayload()));
-            if (dxDel) await window.DELEXTRA.del(dxDel, year, month);
-            showToast(`${MONTHS_BN[month]} ${year} মাসের ${meta.label} ডিলিট হয়েছে। ${meta.balanceNote}`, 'info');
-            render();
-        } catch (e) {
-            console.warn('ডিলিট যাচাই ব্যর্থ:', e);
-            restoreDeleteHistoryState(snap);
-            saveData({ months: [docId], shared: true });
-            localDirtyByDoc[docId] = false; localDirtyByDoc['main'] = false;
-            pendingCloudJsonByDoc[docId] = null; pendingCloudJsonByDoc['main'] = null;
-            if (cloudPushRetryTimerByDoc[docId]) { clearTimeout(cloudPushRetryTimerByDoc[docId]); cloudPushRetryTimerByDoc[docId] = null; }
-            if (cloudPushRetryTimerByDoc['main']) { clearTimeout(cloudPushRetryTimerByDoc['main']); cloudPushRetryTimerByDoc['main'] = null; }
-            showToast('ডিলিট সম্পূর্ণ হয়নি — ক্লাউডে যাচাই করা যায়নি। আগের হিসাব ফিরিয়ে আনা হয়েছে। আবার চেষ্টা করুন।', 'error');
-            render();
-        } finally {
-
-            delete deferredCloudJsonByDoc[docId];
-            delete deferredCloudJsonByDoc['main'];
-            deleteHistoryRunning = false;
-        }
+if (!canDeleteAllHistory(getCurrentUser())) {
+    showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+    return;
+}
+if (deleteHistoryRunning) { showToast('একটি ডিলিট চলছে — শেষ হলে আবার চেষ্টা করুন।', 'error'); return; }
+const meta = getMonthDeleteCategoryMeta().find(c => c.key === catKey);
+if (!meta) return;
+if (['meal', 'bill', 'fine', 'deposit'].includes(catKey) && !deleteHistoryBalancesOk()) {
+    showToast('ব্যালেন্সের হিসাব মিলছে না — ডিলিট করা হয়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।', 'error');
+    return;
+}
+const docId = monthKey(year, month);
+const beforeCounts = getMonthCategoryCounts(year, month);
+const snap = snapshotDeleteHistoryState();
+let dxDel = null;
+deleteHistoryRunning = true;
+try {
+    delete deferredCloudJsonByDoc[docId];
+    delete deferredCloudJsonByDoc['main'];
+const inMonth = (it) => it && it.year === year && it.month === month;
+const reverseTxs = (match) => {
+    state.users.forEach(u => {
+    if (u.role !== 'member') return;
+    const net = (state.transactions || [])
+        .filter(tx => tx.userId === u.id && inMonth(tx) && match(tx))
+        .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+    if (net !== 0) u.balance -= net;
+    });
+    state.transactions = state.transactions.filter(tx => !(inMonth(tx) && match(tx)));
+};
+const desc = (tx) => (tx.description || '');
+const mealTx = (tx) => tx.type === 'meal' || tx.type === 'guest_fee'
+    || (tx.type === 'refund' && desc(tx).includes(' মিল')
+    && !desc(tx).startsWith('মুছে ফেলা অন্যান্য বিল ফেরত')
+    && !desc(tx).startsWith('মুছে ফেলা জরিমানা ফেরত'));
+const billTx = (tx) => (tx.type === 'other_bill' && desc(tx) !== 'অন্যান্য বিল')
+    || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা অন্যান্য বিল ফেরত') && desc(tx) !== 'মুছে ফেলা অন্যান্য বিল ফেরত: অন্যান্য বিল')
+    || (tx.type === 'refund' && desc(tx).includes('গ্যাস বিল'));
+const fineTx = (tx) => tx.type === 'fine'
+    || (tx.type === 'other_bill' && desc(tx) === 'অন্যান্য বিল')
+    || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা জরিমানা ফেরত'))
+    || (tx.type === 'refund' && desc(tx) === 'মুছে ফেলা অন্যান্য বিল ফেরত: অন্যান্য বিল');
+const depositTx = (tx) => tx.type === 'deposit' || tx.type === 'deduct';
+const settleTx = (tx) => isSettleTx(tx);
+const settlementTypeTx = (tx) => tx.type === 'settlement';
+const todayParts = getTodayStr().split('-').map(Number);
+const isCurrentMonth = (year === todayParts[0] && month === todayParts[1] - 1);
+const approvedNow = isCurrentMonth ? getApprovedMembers() : [];
+const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : '';
+if (catKey === 'meal') {
+    reverseTxs(mealTx);
+    reverseTxs(settleTx);
+    reverseTxs(settlementTypeTx);
+    state.meals = state.meals.filter(m => !inMonth(m));
+    state.foodQualityVotes = state.foodQualityVotes.filter(v => !inMonth(v));
+    state.memberMealChoices = state.memberMealChoices.filter(c => !inMonth(c));
+    state.extraMeals = state.extraMeals.filter(r => !inMonth(r));
+    state.mealCollections = (state.mealCollections || []).filter(r => !inMonth(r));
+    syncMealDraftWithExisting();
+} else if (catKey === 'bazar') {
+    state.bazarSchedule = state.bazarSchedule.filter(b => !inMonth(b));
+    if (isCurrentMonth) state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [] };
+} else if (catKey === 'dailybazar') {
+    state.dailyBazarLogs = state.dailyBazarLogs.filter(b => !inMonth(b));
+    if (isCurrentMonth) state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '' };
+} else if (catKey === 'deposit') {
+    reverseTxs(depositTx);
+} else if (catKey === 'bill') {
+    reverseTxs(billTx);
+    reverseTxs(settleTx);
+    reverseTxs(settlementTypeTx);
+    state.otherBills = state.otherBills.filter(b => !inMonth(b));
+    if (isCurrentMonth) state.billDraft = { editId: null, date: getTodayStr(), amount: '', memberToggles: {} };
+} else if (catKey === 'fine') {
+    reverseTxs(fineTx);
+    reverseTxs(settleTx);
+    reverseTxs(settlementTypeTx);
+    state.fines = state.fines.filter(f => !inMonth(f));
+    if (isCurrentMonth) state.fineDraft = { date: getTodayStr(), kind: 'fine', amount: '', memberToggles: {} };
+} else if (catKey === 'gas') {
+    state.gasPurchases = state.gasPurchases.filter(g => !inMonth(g));
+    if (isCurrentMonth) state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
+} else if (catKey === 'expense') {
+    state.otherExpenses = state.otherExpenses.filter(o => !inMonth(o));
+    if (isCurrentMonth) state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
+} else if (['sms','call','bazarlist','foodmenu'].includes(catKey)) {
+    if (!window.DELEXTRA) throw new Error('delete-extra not loaded');
+    dxDel = catKey;
+    if (window.__DXC) window.__DXC[catKey + docId] = 0;
+    if (catKey === 'sms') {
+    markDeletedIds((state.smsLogs||[]).filter(inMonth).map(l=>l.id),year,month);
+    state.smsLogs = (state.smsLogs||[]).filter(l => !inMonth(l));
     }
+} else if (catKey === 'history') {
+    setLedgerHiddenAll(year, month, true);
+} else {
+    return;
+}
+const cnKinds = catKey === 'meal' ? ['meal'] : catKey === 'bill' ? ['other', 'gas'] : catKey === 'fine' ? ['fine'] : [];
+if (cnKinds.length) {
+    state.correctionNotices = (state.correctionNotices || []).filter(n => !(inMonth(n) && cnKinds.includes(n.kind)));
+    if (monthCache[docId]) monthCache[docId].correctionNotices = (monthCache[docId].correctionNotices || []).filter(n => !(inMonth(n) && cnKinds.includes(n.kind)));
+}
+state.historyEditDraft = null;                saveData({ months: [docId], shared: true });
+    let payload = buildMonthPayload(year, month);
+    if (!payload) {
+    payload = { updateTime: Date.now() };
+    MONTH_FIELDS.forEach(k => { payload[k] = []; });
+    const _v3ids = cleanupV3TombstoneIds();
+    if (_v3ids.length > 0) payload.cleanupV3DeletedIds = _v3ids.slice();
+    }
+    const payloadJson = JSON.stringify(payload);
+    const afterCounts = getMonthCategoryCounts(year, month);
+    if (afterCounts[catKey] !== 0) throw new Error('category not empty after delete: ' + catKey);
+    ['meal', 'bazar', 'dailybazar', 'deposit', 'bill', 'fine', 'gas', 'expense'].forEach(k => {
+    if (k === catKey) return;
+    if (k === 'deposit' && ['meal', 'bill', 'fine'].includes(catKey)) return;
+    if (afterCounts[k] !== beforeCounts[k]) throw new Error('other category changed: ' + k);
+    });
+    await writeDeleteMonthDoc(year, month, payloadJson);
+    await writeDeleteSharedDoc(JSON.stringify(buildSharedPayload()));
+    if (dxDel) await window.DELEXTRA.del(dxDel, year, month);
+    showToast(`${MONTHS_BN[month]} ${year} মাসের ${meta.label} ডিলিট হয়েছে। ${meta.balanceNote}`, 'info');
+    render();
+} catch (e) {
+    console.warn('ডিলিট যাচাই ব্যর্থ:', e);
+    restoreDeleteHistoryState(snap);
+    saveData({ months: [docId], shared: true });
+    localDirtyByDoc[docId] = false; localDirtyByDoc['main'] = false;
+    pendingCloudJsonByDoc[docId] = null; pendingCloudJsonByDoc['main'] = null;
+    if (cloudPushRetryTimerByDoc[docId]) { clearTimeout(cloudPushRetryTimerByDoc[docId]); cloudPushRetryTimerByDoc[docId] = null; }
+    if (cloudPushRetryTimerByDoc['main']) { clearTimeout(cloudPushRetryTimerByDoc['main']); cloudPushRetryTimerByDoc['main'] = null; }
+    showToast('ডিলিট সম্পূর্ণ হয়নি — ক্লাউডে যাচাই করা যায়নি। আগের হিসাব ফিরিয়ে আনা হয়েছে। আবার চেষ্টা করুন।', 'error');
+    render();
+} finally {
+
+    delete deferredCloudJsonByDoc[docId];
+    delete deferredCloudJsonByDoc['main'];
+    deleteHistoryRunning = false;
+}
+}
 
     function askToggleMemberBlock(userId) {
         if (!canBlockMembers(getCurrentUser())) {
@@ -18222,61 +18259,61 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const el = document.getElementById('idcard-print-overlay');
         if (el) el.remove();
     }
-    /*fix791*/
+    /*fix794*/
     function loadDelExtra() {
-        if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selectedMonth); return; }
-        if (window.__dxL) return;
-        window.__dxL = 1;
-        window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); } };
-        const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=791';
-        sc.onload = () => { window.__dxL = 0; loadDelExtra(); };
-        sc.onerror = () => { window.__dxL = 0; };
-        document.head.appendChild(sc);
-    }
+if (window.DELEXTRA) { window.DELEXTRA.counts(state.selectedYear, state.selectedMonth); return; }
+if (window.__dxL) return;
+window.__dxL = 1;
+window.__DX = { cloudRef: cloudDocRef, cloudDb: () => cloudDb, rtdb: RTDB, render: render, toast: showToast, tab: () => state.activeTab, clear: (y, m) => { callLogs = callLogs.filter(l => !(l.year === y && l.month === m)); }, clearAll: () => { callLogs = []; } };
+const sc = document.createElement('script'); sc.src = 'delete/delete-extra.js?v=794';
+sc.onload = () => { window.__dxL = 0; loadDelExtra(); };
+sc.onerror = () => { window.__dxL = 0; };
+document.head.appendChild(sc);
+}
     function renderAdminDeleteHistory() {
-        const viewer = getCurrentUser();
-        const viewerIsMain = isMainAdmin(viewer);
-        if (!viewerIsMain) {
-            return `
+const viewer = getCurrentUser();
+const viewerIsMain = isMainAdmin(viewer);
+if (!viewerIsMain) {
+    return `
                 <div class="space-y-5 animate-fade-up">
                     <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
                 </div>`;
-        }
-        loadDelExtra();
-        const historyStats = getAllHistoryStats();
-        const monthStats = getMonthHistoryStats(state.selectedYear, state.selectedMonth);
-        const catCounts = getMonthCategoryCounts(state.selectedYear, state.selectedMonth);
-        const catIcon = {
-            meal: [ICONS.utensils, '#DC2626'],
-            bazar: [ICONS.calendar, '#059669'],
-            dailybazar: [ICONS.bazar, '#2563EB'],
-            deposit: [ICONS.wallet, '#7C3AED'],
-            bill: [ICONS.wallet, '#2563EB'],
-            fine: [ICONS.fine, '#7C3AED'],
-            gas: [ICONS.flame, '#D97706'],
-            expense: [ICONS.expense, '#0891B2'],
-            history: [ICONS.history, '#475569'], sms: [ICONS.bell, '#0891B2'],
-            call: [ICONS.phone, '#2563EB'], bazarlist: [ICONS.bazar, '#D97706'], foodmenu: [ICONS.utensils, '#059669'],
-        };
-        return `
+}
+loadDelExtra();
+const historyStats = getAllHistoryStats();
+const monthStats = getMonthHistoryStats(state.selectedYear, state.selectedMonth);
+const catCounts = getMonthCategoryCounts(state.selectedYear, state.selectedMonth);
+const catIcon = {
+    meal: [ICONS.utensils, '#DC2626'],
+    bazar: [ICONS.calendar, '#059669'],
+    dailybazar: [ICONS.bazar, '#2563EB'],
+    deposit: [ICONS.wallet, '#7C3AED'],
+    bill: [ICONS.wallet, '#2563EB'],
+    fine: [ICONS.fine, '#7C3AED'],
+    gas: [ICONS.flame, '#D97706'],
+    expense: [ICONS.expense, '#0891B2'],
+    history: [ICONS.history, '#475569'], sms: [ICONS.bell, '#0891B2'],
+    call: [ICONS.phone, '#2563EB'], bazarlist: [ICONS.bazar, '#D97706'], foodmenu: [ICONS.utensils, '#059669'],
+};
+return `
                 <div class="space-y-5 animate-fade-up">
                     <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     ${viewerIsMain ? `
-                    <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FED7AA">
-                        <div class="flex items-center gap-2.5">
-                            <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF">${ICONS.calendarX}</span>
-                            <h3 class="font-extrabold text-base" style="color:#0F172A">একটি হিসাব ডিলিট <span class="text-sm font-bold" style="color:#64748B">(${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</span></h3>
-                        </div>
-                        <div>
-                            ${getMonthDeleteCategoryMeta().map(cat => {
-                const count = catCounts[cat.key] || 0;
-                const ci = catIcon[cat.key] || [ICONS.wallet, '#475569'];
-                return `
+            <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FED7AA">
+                <div class="flex items-center gap-2.5">
+                    <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF">${ICONS.calendarX}</span>
+                    <h3 class="font-extrabold text-base" style="color:#0F172A">একটি হিসাব ডিলিট <span class="text-sm font-bold" style="color:#64748B">(${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</span></h3>
+                </div>
+                <div>
+                    ${getMonthDeleteCategoryMeta().map(cat => {
+        const count = catCounts[cat.key] || 0;
+        const ci = catIcon[cat.key] || [ICONS.wallet, '#475569'];
+        return `
                             <div class="flex items-center gap-2.5 py-2" style="border-bottom:1px solid #F1F5F9">
                                 <span class="delete-cat-icon w-6 h-6 rounded-full flex items-center justify-center shrink-0" style="background:${ci[1]};color:#FFFFFF">${ci[0]}</span>
                                 <div class="min-w-0 flex-1">
@@ -18284,19 +18321,19 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                                     <div class="text-[11px]" style="color:#94A3B8">${count > 0 ? `${count}টি রেকর্ড` : 'এই মাসে কিছু নেই'}</div>
                                 </div>
                                 ${count > 0 ? `
-                                <button type="button" data-fn-click="askDeleteMonthCategory" data-args-click="s:${cat.key}|n:${state.selectedYear}|n:${state.selectedMonth}" class="px-4 py-1.5 rounded-full text-xs font-extrabold shrink-0 shadow transition" style="background:#DC2626;color:#FFFFFF">ডিলিট</button>
-                                ` : `<span class="text-[11px] font-bold shrink-0 px-2" style="color:#94A3B8">নেই</span>`}
+                        <button type="button" data-fn-click="askDeleteMonthCategory" data-args-click="s:${cat.key}|n:${state.selectedYear}|n:${state.selectedMonth}" class="px-4 py-1.5 rounded-full text-xs font-extrabold shrink-0 shadow transition" style="background:#DC2626;color:#FFFFFF">ডিলিট</button>
+                        ` : `<span class="text-[11px] font-bold shrink-0 px-2" style="color:#94A3B8">নেই</span>`}
                             </div>`;
-                }).join('')}
-                        </div>
-                        <p class="text-[11px] font-semibold leading-snug" style="color:#C2410C">সতর্কতা: ডিলিট হয়ে গেলে ওই হিসাব আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
-                    </div>
-                    <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FED7AA">
-                        <div class="flex items-center gap-2.5">
-                            <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF">${ICONS.calendarX}</span>
-                            <h3 class="font-extrabold text-base" style="color:#0F172A">মাসের হিস্ট্রি ডিলিট <span class="text-sm font-bold" style="color:#64748B">(${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</span></h3>
-                        </div>
-                        ${monthStats.totalEntries > 0 ? `
+        }).join('')}
+                </div>
+                <p class="text-[11px] font-semibold leading-snug" style="color:#C2410C">সতর্কতা: ডিলিট হয়ে গেলে ওই হিসাব আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
+            </div>
+            <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FED7AA">
+                <div class="flex items-center gap-2.5">
+                    <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF">${ICONS.calendarX}</span>
+                    <h3 class="font-extrabold text-base" style="color:#0F172A">মাসের হিস্ট্রি ডিলিট <span class="text-sm font-bold" style="color:#64748B">(${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</span></h3>
+                </div>
+                ${monthStats.totalEntries > 0 ? `
                         <div class="flex flex-wrap gap-1 text-[10px] font-bold">
                             <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট ${monthStats.totalEntries}টি রেকর্ড</span>
                             <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মিল ${monthStats.mealCount}টি</span>
@@ -18311,13 +18348,13 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                         ` : `
                         <p class="text-[11px] font-semibold leading-snug" style="color:#64748B">এই মাসে কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে শুধু এই মাসের হিস্ট্রি ডিলিট করা যাবে।</p>
                         `}
-                    </div>
-                    <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FEE2E2">
-                        <div class="flex items-center gap-2.5">
-                            <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#DC2626;color:#FFFFFF">${ICONS.trash}</span>
-                            <h3 class="font-extrabold text-base" style="color:#0F172A">সব মাসের হিস্ট্রি ডিলিট</h3>
-                        </div>
-                        ${historyStats.totalEntries > 0 ? `
+            </div>
+            <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FEE2E2">
+                <div class="flex items-center gap-2.5">
+                    <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#DC2626;color:#FFFFFF">${ICONS.trash}</span>
+                    <h3 class="font-extrabold text-base" style="color:#0F172A">সব মাসের হিস্ট্রি ডিলিট</h3>
+                </div>
+                ${historyStats.totalEntries > 0 ? `
                         <div class="flex flex-wrap gap-1 text-[10px] font-bold">
                             <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">${historyStats.monthCount} মাসের হিস্ট্রি</span>
                             <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট ${historyStats.totalEntries}টি রেকর্ড</span>
@@ -18333,22 +18370,22 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                         ` : `
                         <p class="text-[11px] font-semibold leading-snug" style="color:#64748B">এখন কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে সব মাসের হিস্ট্রি একবারে ডিলিট করা যাবে।</p>
                         `}
-                    </div>
-                    <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FCA5A5">
-                        <div class="flex items-center gap-2.5">
-                            <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#7F1D1D;color:#FFFFFF">${ICONS.reset}</span>
-                            <h3 class="font-extrabold text-base" style="color:#0F172A">ফ্যাক্টরি রিসেট</h3>
-                        </div>
-                        ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" style="color:#7F1D1D">অ্যাডমিন প্যানেলের পাসওয়ার্ড এখনো সেট করা হয়নি — আগে মিল এক্সেস পেজ থেকে পাসওয়ার্ড সেট করুন, তারপর এখান থেকে রিসেট করা যাবে।</p>` : ''}
-                        <button data-fn-click="askResetDemoData" class="mx-auto w-56 px-4 py-2 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#7F1D1D;color:#FFFFFF">
-                            <span class="delete-head-icon flex items-center">${ICONS.reset}</span> ফ্যাক্টরি রিসেট
-                        </button>
-                        <p class="text-[11px] font-semibold leading-snug" style="color:#7F1D1D">সতর্কতা: রিসেট হয়ে গেলে কোনো ডেটাই আর ফেরত আনা যাবে না — তাই পাসওয়ার্ড ও দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
-                    </div>` : ''}
+            </div>
+            <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FCA5A5">
+                <div class="flex items-center gap-2.5">
+                    <span class="delete-head-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style="background:#7F1D1D;color:#FFFFFF">${ICONS.reset}</span>
+                    <h3 class="font-extrabold text-base" style="color:#0F172A">ফ্যাক্টরি রিসেট</h3>
+                </div>
+                ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" style="color:#7F1D1D">অ্যাডমিন প্যানেলের পাসওয়ার্ড এখনো সেট করা হয়নি — আগে মিল এক্সেস পেজ থেকে পাসওয়ার্ড সেট করুন, তারপর এখান থেকে রিসেট করা যাবে।</p>` : ''}
+                <button data-fn-click="askResetDemoData" class="mx-auto w-56 px-4 py-2 rounded-full text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#7F1D1D;color:#FFFFFF">
+                    <span class="delete-head-icon flex items-center">${ICONS.reset}</span> ফ্যাক্টরি রিসেট
+                </button>
+                <p class="text-[11px] font-semibold leading-snug" style="color:#7F1D1D">সতর্কতা: রিসেট হয়ে গেলে কোনো ডেটাই আর ফেরত আনা যাবে না — তাই পাসওয়ার্ড ও দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
+            </div>` : ''}
                         </div>
                 </div>
             `;
-    }
+}
 
     function renderAnnouncementMarquee() {
         const ann = (state.announcement || '').trim();
