@@ -1,4 +1,6 @@
-/* fix800: ফ্যাক্টরি রিসেটে সবকিছু (SMS/কল হিস্ট্রি, আলাপ/ইনবক্স,
+/* fix801/sample92: ডিলিট বক্সের চিপ একই মাপে, মাসে লাইনে ৩টা,
+ * সব মাসে লাইনে ৪টা, SMS ব্যালেন্স বক্সের ডিজাইনে।
+ * fix800: ফ্যাক্টরি রিসেটে সবকিছু (SMS/কল হিস্ট্রি, আলাপ/ইনবক্স,
  * বাজার তালিকা+দাম, খাবার মেনু+নাম+রিকোয়েস্ট, presence, পেন্ডিং
  * অর্ডার, SMS ব্যালেন্স, legacy/media) মুছবে; দুই বক্সে ডিলিটের
  * সব আইটেম আলাদা চিপে সংখ্যাসহ শো করবে।
@@ -540,35 +542,40 @@ function delAll() {
 
 function chips(stats, key) {
     var all = key == null;
-    var c = all ? ['#FEF2F2', '#FECACA', '#991B1B'] : ['#FFF7ED', '#FED7AA', '#9A3412'];
+    /* fix801/sample92: মাসের বক্সে এক লাইনে ৩টা, সব মাসের বক্সে এক লাইনে ৪টা;
+       SMS ব্যালেন্স বক্সের মতো বামে হালকা রঙে নাম, ডানে সাদায় সংখ্যা। */
+    var c = all ? ['#FEE2E2', '#FECACA', '#DC2626'] : ['#FFEDD5', '#FED7AA', '#EA580C'];
     function pc(name) { return (window.__DXC || {})[name + (all ? 'All' : key)] || 0; }
+    function L(a, b) { return all ? b : a; }
     var items = [];
-    if (all) items.push([stats.monthCount + ' মাসের হিস্ট্রি']);
+    if (all) items.push(['মোট মাস', stats.monthCount]);
     items.push(
-        ['মোট ' + stats.totalEntries + 'টি রেকর্ড'],
-        ['মিল', stats.mealCount], ['বাজারের ডেট', stats.bazarScheduleCount],
-        ['দৈনিক বাজার হিসাব', stats.dailyBazarCount], ['জমা-খরচ', stats.txCount],
-        ['মোট জমা ৳' + stats.totalDeposits], ['মোট কাটা/খরচ ৳' + stats.totalCharges]
+        ['মোট রেকর্ড', stats.totalEntries],
+        ['মিল', stats.mealCount], [L('বাজারের ডেট', 'বাজার ডেট'), stats.bazarScheduleCount],
+        [L('দৈনিক বাজার', 'দৈনিক'), stats.dailyBazarCount], ['জমা-খরচ', stats.txCount],
+        ['মোট জমা', '৳' + stats.totalDeposits], [L('কাটা/খরচ', 'কাটা'), '৳' + stats.totalCharges]
     );
-    if (stats.deductTotal > 0) items.push(['মাইনাস ৳' + stats.deductTotal]);
+    if (stats.deductTotal > 0) items.push(['মাইনাস', '৳' + stats.deductTotal]);
     items.push(
-        ['অন্যান্য বিল', stats.otherBillCount], ['জরিমানা', stats.fineCount],
-        ['গ্যাস ক্রয়', stats.gasCount], ['অন্যান্য খরচ', stats.otherExpenseCount],
-        ['মিল সংগ্রহ', stats.mealCollectionCount || 0], ['খাবারের মান ভোট', stats.voteCount || 0],
-        ['মিল ON/OFF পছন্দ', stats.choiceCount || 0], ['অতিরিক্ত মিল', stats.extraMealCount || 0],
-        ['সংশোধনী নোটিশ', stats.correctionCount || 0],
-        ['SMS হিস্ট্রি', stats.smsCount || 0], ['কল হিস্ট্রি', stats.callCount || 0],
-        ['বাজার তালিকা', stats.bazarListCount || 0], ['খাবার মেনু', stats.foodMenuCount || 0],
-        ['খাবারের রিকোয়েস্ট', pc('foodreq')], ['আলাপ/ইনবক্স চ্যাট', pc('chat')],
-        ['মেম্বারকে পাঠানো মেসেজ', pc('owner')], ['নোটিফিকেশন অবস্থা', pc('dismissed')],
-        ['অনলাইন/শেষ দেখা', pc('presence')], ['পেন্ডিং SMS/কল অর্ডার', pc('queue')],
-        ['মিটিং ডেট', pc('meeting')], ['ফিক্সড মিল ডেট', pc('fixed')]
+        [L('অন্যান্য বিল', 'অন্য বিল'), stats.otherBillCount], ['জরিমানা', stats.fineCount],
+        [L('গ্যাস ক্রয়', 'গ্যাস'), stats.gasCount], [L('অন্যান্য খরচ', 'অন্য খরচ'), stats.otherExpenseCount],
+        [L('মিল সংগ্রহ', 'সংগ্রহ'), stats.mealCollectionCount || 0], ['মান ভোট', stats.voteCount || 0],
+        [L('ON/OFF পছন্দ', 'ON/OFF'), stats.choiceCount || 0], [L('অতিরিক্ত মিল', 'অতিরিক্ত'), stats.extraMealCount || 0],
+        ['সংশোধনী', stats.correctionCount || 0],
+        [L('SMS হিস্ট্রি', 'SMS'), stats.smsCount || 0], [L('কল হিস্ট্রি', 'কল'), stats.callCount || 0],
+        [L('বাজার তালিকা', 'তালিকা'), stats.bazarListCount || 0], [L('খাবার মেনু', 'মেনু'), stats.foodMenuCount || 0],
+        ['রিকোয়েস্ট', pc('foodreq')], [L('আলাপ চ্যাট', 'আলাপ'), pc('chat')],
+        [L('পাঠানো মেসেজ', 'মেসেজ'), pc('owner')], [L('নোটিফিকেশন', 'নোটিফি.'), pc('dismissed')],
+        ['অনলাইন', pc('presence')], [L('পেন্ডিং অর্ডার', 'পেন্ডিং'), pc('queue')],
+        [L('মিটিং ডেট', 'মিটিং'), pc('meeting')], [L('ফিক্সড ডেট', 'ফিক্সড'), pc('fixed')]
     );
-    if (all) items.push(['ঘোষণা', pc('announcement')], ['জরুরি ঘোষণা', pc('urgent')]);
-    return items.map(function (it) {
-        var t = it.length > 1 ? it[0] + ' ' + (it[1] || 0) + 'টি' : it[0];
-        return '<span class="px-2 py-1 rounded-lg" style="background:' + c[0] + ';border:1px solid ' + c[1] + ';color:' + c[2] + '">' + t + '</span>';
-    }).join('');
+    if (all) items.push(['ঘোষণা', pc('announcement')], ['জরুরি', pc('urgent')]);
+    var h = all ? 22 : 24, nf = all ? '8.5px' : '9.5px', vf = all ? '9px' : '10px';
+    return '<div style="display:grid;grid-template-columns:repeat(' + (all ? 4 : 3) + ',1fr);gap:6px;width:100%">' + items.map(function (it) {
+        return '<span style="display:flex;align-items:stretch;height:' + h + 'px;border:1px solid ' + c[1] + ';border-radius:999px;overflow:hidden;background:#FFFFFF;white-space:nowrap">'
+            + '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;padding:0 2px 0 8px;background:' + c[0] + ';color:#334155;font-size:' + nf + ';font-weight:700">' + it[0] + '</span>'
+            + '<span style="display:flex;align-items:center;justify-content:center;padding:0 7px;color:' + c[2] + ';font-size:' + vf + ';font-weight:800">' + (it[1] == null ? 0 : it[1]) + '</span></span>';
+    }).join('') + '</div>';
 }
 function factoryExtra() {
     return flagDel(null)
