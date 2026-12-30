@@ -1,4 +1,4 @@
-/* খাবার মেনু (fix811: খাবার/রিকোয়েস্ট ডিলিট ও নতুন খাবার বাতিলে ডিলিট শব্দ; fix795: খাবার অ্যাড/এডিট/ডিলিট স্থায়ী — ডিফল্ট একবার আসল তালিকা, ডিলিটে tombstone, লোড/সেভ সিরিয়াল, সেভ ব্যর্থ হলে রোলব্যাক; fix628: পেন্ডিং কার্ডে মেম্বারের প্রোফাইল ছবি (ছবি না থাকলে নামের প্রথম অক্ষর); fix627: পেন্ডিং কার্ড ও নতুন খাবারের পপআপে রুম ডাবল লেখা ঠিক (রুম রুমঃ 110 → রুম 110); fix626: নমুনা ৪৮-৫১ — পেন্ডিং মেনু খালি বক্স (কোনো রিকোয়েস্ট আসেনি), ছোট খুলুন/বন্ধ করুন বাটনে বন্ধ অবস্থায় আসবে, দুই বক্সের মাঝে স্পেস বাড়িয়ে পেন্ডিং একটু নিচে, শুধু হেডিংয়ে হলুদ রঙ ব্যাকগ্রাউন্ড সাদা; fix625: নমুনা ৪৪-৪৭ — পেন্ডিং ব্যাজে শুধু ✓ কনফার্ম/✕ বাতিল (ক্যানসেল নয়), মেম্বারের আপনার মেনু কনফার্ম হয়েছে/বাতিল হয়ে গেছে + আজকে আর মেনু পাঠানো যাবে না, কনফার্ম হয়ে গেলে মেম্বার আর পাঠাতে পারবে না, মেম্বার হাতে লিখতে পারবে (হাতে লেখা ব্যাজ, তালিকায় তখনই নয়), পেন্ডিং সিলেক্টে নতুন খাবার থাকলে পপআপ — কনফার্মে মেনু+তালিকায় অ্যাড, বাতিলে দুটোতেই নয়, হিস্ট্রি অপরিবর্তিত; fix624: মেম্বার মেনু পেন্ডিং সিস্টেম নমুনা ৩৫-৩৯ (মেম্বার মেনু করে পাঠাবে, সাব-এডমিন পেন্ডিং বক্স থেকে সেট করে কনফার্ম, বাকিরা ক্যানসেল) + মেনু সেট না হলে হালকা কনফার্ম বাটন + চিকন হলুদ লেখা; fix623: কনফার্ম বাটন (সেভে মিলশীট নয়, কনফার্মে আপডেট) + আগের দিন রাত ৮টার নিয়ম + হিস্ট্রি নমুনা ৩৪; fix622: নমুনা ২৬ — মেনু করার জায়গায় ফিরুন হেডলাইনের ভিতরে বামে ছোট; fix621) — lazy-loaded module; bridge: window.__FM
+/* খাবার মেনু (fix823: নমুনা ১১২ — মেইন অ্যাডমিনে তিন বাটন অ্যাড / এডিট | বাজার এডিট | মেনু হিস্ট্রি, উপরে বাজার তালিকার মাপের হেডিংয়ে ক্লিক করা বাটনের নাম; বাজার এডিটে বাজার মডিউলের পেজ। fix811: খাবার/রিকোয়েস্ট ডিলিট ও নতুন খাবার বাতিলে ডিলিট শব্দ; fix795: খাবার অ্যাড/এডিট/ডিলিট স্থায়ী — ডিফল্ট একবার আসল তালিকা, ডিলিটে tombstone, লোড/সেভ সিরিয়াল, সেভ ব্যর্থ হলে রোলব্যাক; fix628: পেন্ডিং কার্ডে মেম্বারের প্রোফাইল ছবি (ছবি না থাকলে নামের প্রথম অক্ষর); fix627: পেন্ডিং কার্ড ও নতুন খাবারের পপআপে রুম ডাবল লেখা ঠিক (রুম রুমঃ 110 → রুম 110); fix626: নমুনা ৪৮-৫১ — পেন্ডিং মেনু খালি বক্স (কোনো রিকোয়েস্ট আসেনি), ছোট খুলুন/বন্ধ করুন বাটনে বন্ধ অবস্থায় আসবে, দুই বক্সের মাঝে স্পেস বাড়িয়ে পেন্ডিং একটু নিচে, শুধু হেডিংয়ে হলুদ রঙ ব্যাকগ্রাউন্ড সাদা; fix625: নমুনা ৪৪-৪৭ — পেন্ডিং ব্যাজে শুধু ✓ কনফার্ম/✕ বাতিল (ক্যানসেল নয়), মেম্বারের আপনার মেনু কনফার্ম হয়েছে/বাতিল হয়ে গেছে + আজকে আর মেনু পাঠানো যাবে না, কনফার্ম হয়ে গেলে মেম্বার আর পাঠাতে পারবে না, মেম্বার হাতে লিখতে পারবে (হাতে লেখা ব্যাজ, তালিকায় তখনই নয়), পেন্ডিং সিলেক্টে নতুন খাবার থাকলে পপআপ — কনফার্মে মেনু+তালিকায় অ্যাড, বাতিলে দুটোতেই নয়, হিস্ট্রি অপরিবর্তিত; fix624: মেম্বার মেনু পেন্ডিং সিস্টেম নমুনা ৩৫-৩৯ (মেম্বার মেনু করে পাঠাবে, সাব-এডমিন পেন্ডিং বক্স থেকে সেট করে কনফার্ম, বাকিরা ক্যানসেল) + মেনু সেট না হলে হালকা কনফার্ম বাটন + চিকন হলুদ লেখা; fix623: কনফার্ম বাটন (সেভে মিলশীট নয়, কনফার্মে আপডেট) + আগের দিন রাত ৮টার নিয়ম + হিস্ট্রি নমুনা ৩৪; fix622: নমুনা ২৬ — মেনু করার জায়গায় ফিরুন হেডলাইনের ভিতরে বামে ছোট; fix621) — lazy-loaded module; bridge: window.__FM
    সাব-এডমিন: খাবার মেনু সিলেক্ট + খাবার মেনুর হিস্ট্রি (শুধু নিজের মাস)
    মেইন এডমিন: খাবার অ্যাড / এডিট + খাবার মেনুর হিস্ট্রি (মেম্বারের রিকোয়েস্ট কনফার্ম/ডিলিট)
    মেম্বার: খাবার মেনুর হিস্ট্রি + মেনু করুন (মেনু পাঠালে পেন্ডিং, সাব-এডমিন কনফার্ম করলেই মিলশীটে; কে কে পাঠিয়েছে মেম্বার দেখবে না) + খাবার রিকোয়েস্ট
@@ -265,7 +265,7 @@ function initState() {
 }
 function syncRoleState() {
     var r = role();
-    var valid = r === 'main' ? ['add', 'history', 'menu'] : r === 'member' ? ['history', 'makemenu', 'request'] : ['menu', 'history'];
+    var valid = r === 'main' ? ['add', 'bazaredit', 'history', 'menu'] : r === 'member' ? ['history', 'makemenu', 'request'] : ['menu', 'history'];
     if (lastRole !== r) {
         lastRole = r; editSlot = null; viewOnly = false; editItemIdx = -1; delItemIdx = -1; delReqIdx = -1;
         if (valid.indexOf(tab) === -1 || (r === 'main' && tab === 'menu')) tab = r === 'main' ? 'add' : r === 'member' ? 'request' : 'menu';
@@ -556,8 +556,16 @@ function openHistoryDay(d) {
     render();
 }
 
+function mainHeadingHtml() {
+    /* নমুনা ১১২: হেডিং বাজার তালিকার হেডিংয়ের মাপেই; যে বাটনে ক্লিক, হেডিংয়ে সেই নাম */
+    if (!isMain()) return '';
+    var title = tab === 'bazaredit' ? 'বাজার এডিট' : tab === 'history' || (tab === 'menu' && viewOnly) ? 'খাবার মেনুর হিস্ট্রি' : 'খাবার অ্যাড / এডিট';
+    return '<div style="background:#065F46;border-radius:20px;padding:16px;text-align:center;color:#fff"><div style="font-size:26px;font-weight:800">' + title + '</div>' +
+        '<div style="font-size:13px;opacity:.92">আল-রশিদ ছাত্রাবাস — মালোপাড়া, রাজশাহী</div>' +
+        '<div style="display:inline-block;margin-top:8px;border:1px solid rgba(255,255,255,.6);border-radius:99px;padding:2px 14px;font-size:12px;font-weight:700">শুধুমাত্র মেইন অ্যাডমিন</div></div>';
+}
 function tabsHtml() {
-    var pair = isMain() ? [['add', 'খাবার অ্যাড / এডিট'], ['history', 'খাবার মেনুর হিস্ট্রি']]
+    var pair = isMain() ? [['add', 'অ্যাড / এডিট'], ['bazaredit', 'বাজার এডিট'], ['history', 'মেনু হিস্ট্রি']]
         : role() === 'member' ? [['history', 'খাবার মেনুর হিস্ট্রি'], ['makemenu', 'মেনু করুন'], ['request', 'খাবার রিকোয়েস্ট']]
         : [['menu', 'খাবার মেনু'], ['history', 'খাবার মেনুর হিস্ট্রি']];
     var btn = function (t, label) {
@@ -807,13 +815,11 @@ function addTabHtml() {
             '<button onclick="FOODMENU.confirmRequest(' + idx + ')" style="background:#059669;color:#fff;border:none;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">কনফার্ম করুন</button>' +
             '<button onclick="FOODMENU.delRequest(' + idx + ')" style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;height:30px;border-radius:999px;padding:0 14px;font-size:12px;font-weight:800;cursor:pointer">ডিলিট</button></div>';
     }).join('');
-    var head = '<div style="background:#059669;color:#fff;text-align:center;height:60px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 12px;border-radius:22px 22px 0 0"><div style="font-size:16px;font-weight:800;line-height:1.35">খাবার অ্যাড / এডিট</div>' +
-        '<span style="display:inline-block;background:#FACC15;color:#713F12;font-size:10px;font-weight:800;border-radius:999px;padding:1px 12px;margin-top:2px;line-height:1.4">শুধু মেইন এডমিন</span></div>';
     var body = '<div style="display:flex;gap:8px"><input id="fm-new-item" type="text" placeholder="নতুন খাবারের নাম লিখুন" style="flex:1;min-width:0;height:46px;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:14px;padding:0 12px;font-size:14px;outline:none">' +
         '<button onclick="FOODMENU.addItemMain()" style="height:46px;background:#059669;color:#fff;border:none;border-radius:14px;padding:0 16px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap">অ্যাড করুন</button></div>' + rows + reqRows +
         ((store.requests || []).length ? '<div style="text-align:center;font-size:11px;color:#047857;margin-top:12px;line-height:1.7">রিকোয়েস্টের খাবারের পাশে এডিটের বদলে কনফার্ম করুন অপশন থাকবে।<br>কনফার্মে ক্লিক করলেই খাবারটা অ্যাড হয়ে যাবে।</div>' : '') +
         '<div style="text-align:center;font-size:11px;color:#64748B;margin-top:12px;line-height:1.7">মেইন এডমিন যেকোনো সময় খাবার অ্যাড / এডিট / ডিলিট করতে পারবেন।<br>সাব-এডমিন নতুন খাবার লিখে সেভ করলে সেটাও এই তালিকায় অটোমেটিক যোগ হয়ে যাবে।</div>';
-    return boxWrap(head, body);
+    return '<div class="bg-white shadow-sm" style="border:2px solid #059669 !important;border-radius:24px;overflow:hidden"><div style="padding:16px">' + body + '</div></div>';
 }
 function historyHtml() {
     var days = new Date(fmYear, fmMonth + 1, 0).getDate();
@@ -848,8 +854,8 @@ function historyHtml() {
             '<span style="margin-left:auto;color:#64748B">' + weekday(ds) + '</span></div>' + inner + '</div>';
     }
     /* fix619: হিস্ট্রি কার্ড মিল-এন্ট্রি কার্ডের মাপে; fix618: নমুনা ২২ — পেছনে বড় পেজ/বক্স নেই, হেডিংয়ে বক্স নেই; হেডলাইন ও সাবলেখা ছোট */
-    return '<div><div style="padding:2px 2px 0"><div style="font-size:16px;font-weight:800;color:#0F172A;line-height:1.35">খাবার মেনুর হিস্ট্রি</div>' +
-        '<div style="font-size:12px;color:#64748B;margin-top:1px">কোন দিন কোন মেনু ছিল</div></div>' + cards + '</div>';
+    return '<div>' + (isMain() ? '' : '<div style="padding:2px 2px 0"><div style="font-size:16px;font-weight:800;color:#0F172A;line-height:1.35">খাবার মেনুর হিস্ট্রি</div>' +
+        '<div style="font-size:12px;color:#64748B;margin-top:1px">কোন দিন কোন মেনু ছিল</div></div>') + cards + '</div>';
 }
 function renderPage() {
     syncRoleState(); initState(); ensureStore();
@@ -865,9 +871,10 @@ function renderPage() {
             }
         }
     }
-    var html = '<div style="display:flex;flex-direction:column;gap:12px">' + tabsHtml();
+    var html = '<div style="display:flex;flex-direction:column;gap:12px">' + mainHeadingHtml() + tabsHtml();
     if (editSlot) html += slotEditorHtml();
     else if (tab === 'history') html += historyHtml();
+    else if (tab === 'bazaredit' && isMain()) html += window.BAZARLIST ? window.BAZARLIST.renderEditPage() : '<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">বাজার এডিট লোড হচ্ছে…</div>';
     else if (tab === 'add' && isMain()) html += addTabHtml();
     else if (tab === 'request' && role() === 'member') html += requestTabHtml();
     else html += menuTabHtml();
