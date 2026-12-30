@@ -11194,7 +11194,7 @@ function saveMemberProfile(event) {
     render();
 }
 function logout() {
-    urgentEntryKey = ''; urgentBoxKey = '';
+    urgentEntryKey = ''; urgentBoxKey = ''; urgStore();
     bumpPerfDataVersion();
     state.currentUserId = null;
     clearSession();
@@ -18490,7 +18490,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
 
     function hideUrgentBox(el) {
         const u = getCurrentUser();
-        urgentBoxKey = (u ? u.id : '') + '|' + urgentNotifId((state.urgentAnnouncement || '').trim());
+        urgentBoxKey = (u ? u.id : '') + '|' + urgentNotifId((state.urgentAnnouncement || '').trim()); urgStore();
         const b = el && el.closest ? el.closest('[data-urgent-box]') : null;
         if (b) b.remove();
     }
@@ -18777,7 +18777,9 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
     const ENTRY_POPUP_SEEN_KEY = 'mess_entry_popup_v1';
     let entryPopupQueue = [];
     let entryPopupShowing = false;
-    let urgentEntryKey = '', urgentBoxKey = '', entryPopupKind = '', urgentBatch = 0;
+    let urgentEntryKey = '', urgentBoxKey = '', entryPopupKind = '', urgentBatch = 0, urgentHiddenAt = 0;
+    try{urgentEntryKey=sessionStorage.getItem('mue')||'';urgentBoxKey=sessionStorage.getItem('mub')||''}catch(e){}
+    function urgStore(){try{sessionStorage.setItem('mue',urgentEntryKey);sessionStorage.setItem('mub',urgentBoxKey)}catch(e){}}
     function entryPopupSeenSet(userId) {
         try {
             const arr = JSON.parse(localStorage.getItem(ENTRY_POPUP_SEEN_KEY) || '[]');
@@ -18877,7 +18879,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
             const urgent = (state.urgentAnnouncement || '').trim();
             if (urgent) {
             const key = user.id + '|' + urgentNotifId(urgent);
-            if (urgentEntryKey !== key) { urgentEntryKey = key; items.push({ kind: 'urgent', key: key }); }
+            if (urgentEntryKey !== key) { urgentEntryKey = key; urgStore(); items.push({ kind: 'urgent', key: key }); }
             }
             const tp = today.split('-').map(Number);
             const todayMonthLoaded = (tp[0] === state.selectedYear && tp[1] - 1 === state.selectedMonth) || !!monthCache[monthKey(tp[0], tp[1] - 1)];
@@ -18906,7 +18908,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
         } catch (e) {}
     }
     setInterval(function () { const u = getCurrentUser(); if (u) maybeShowEntryPopups(u); }, 20000);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) { urgentEntryKey = ''; urgentBoxKey = ''; } else { const u = getCurrentUser(); if (u) maybeShowEntryPopups(u); } });
+    document.addEventListener('visibilitychange',function(){if(document.hidden){urgentHiddenAt=Date.now()}else{if(urgentHiddenAt&&Date.now()-urgentHiddenAt>1000){urgentEntryKey='';urgentBoxKey='';urgStore()}urgentHiddenAt=0;const u=getCurrentUser();if(u)maybeShowEntryPopups(u)}});
     let balanceAddMinusMode = 'add';
     let balanceAddMinusAmounts = {};
     let lastBamKey = '';
