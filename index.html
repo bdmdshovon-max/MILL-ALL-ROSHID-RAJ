@@ -26178,109 +26178,110 @@ ${dot}
     }
     const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
     /* */
-    let sideMenuOpen = false;
-    function openSideMenu() { state.adminDrawerFilter = 'none'; sideMenuOpen = true; render(); }
-    function closeSideMenu() { sideMenuOpen = false; render(); }
-    function menuOpenProfile() { sideMenuOpen = false; render(); openEditProfileModal(); }
-    function menuLogout() { sideMenuOpen = false; logout(); }
-    function menuGoMemberInfo() { sideMenuOpen = false; setActiveTab('memberinfo'); }
-    function menuGoHome() { sideMenuOpen = false; setActiveTab('home'); }
-    function getDaysLeftInMonth() { const now = new Date(); return new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate(); }
-    function menuGoClaimBazar() { sideMenuOpen = false; setActiveTab('bazar'); }
-    function menuGoEmergencyContacts() { sideMenuOpen = false; setActiveTab('emergencycontacts'); }
-    function menuGoMonthlyIncome() { sideMenuOpen = false; setActiveTab('monthlyincome'); }
-    function menuGoMyIdCard() { sideMenuOpen = false; setActiveTab('myidcard'); }
-    function menuGoNewspaper() { newspaperTab = 'paper'; newspaperSelectedDate = getTodayStr(); try { localStorage.setItem('newspaperTab', 'paper'); localStorage.setItem('newspaperSelectedDate', newspaperSelectedDate); } catch (e) {} sideMenuOpen = false; setActiveTab('newspaper'); }
-    function menuGoPrayer() { prayerLocAt = 0; sideMenuOpen = false; setActiveTab('prayer'); }
-    function menuGoAdminPanel(kind) { sideMenuOpen = false; togglePanelMode(kind); }
-    function menuGoMemberView() { sideMenuOpen = false; togglePanelMode(); }
-    function menuGoAdminLinkBranding() { sideMenuOpen = false; setActiveTab('linkbranding'); }
-    function menuGoAdminMealHistory() { sideMenuOpen = false; setActiveTab('mealhistory'); }
-    function menuGoMealSheetScan() { sideMenuOpen = false; setActiveTab('mealsheetscan'); }
-    function menuGoMemberCardScan() {
-        if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
-        sideMenuOpen = false; setActiveTab('membercardscan');
+let sideMenuOpen = false;
+let _menuPtr=false;function syncMenuPtr(){if(sideMenuOpen===_menuPtr)return;_menuPtr=sideMenuOpen;try{var b=window.MessAppBridge;if(!b||!b.setChatOpen)return;if(sideMenuOpen)b.setChatOpen(true);else{var m=document.getElementById('manualSmsCallPage');if(state.activeTab!=='groupchat'&&!(m&&m.style.display!=='none'))b.setChatOpen(false);}}catch(e){}}
+function openSideMenu() { state.adminDrawerFilter = 'none'; sideMenuOpen = true; render(); }
+function closeSideMenu() { sideMenuOpen = false; render(); }
+function menuOpenProfile() { sideMenuOpen = false; render(); openEditProfileModal(); }
+function menuLogout() { sideMenuOpen = false; logout(); }
+function menuGoMemberInfo() { sideMenuOpen = false; setActiveTab('memberinfo'); }
+function menuGoHome() { sideMenuOpen = false; setActiveTab('home'); }
+function getDaysLeftInMonth() { const now = new Date(); return new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate(); }
+function menuGoClaimBazar() { sideMenuOpen = false; setActiveTab('bazar'); }
+function menuGoEmergencyContacts() { sideMenuOpen = false; setActiveTab('emergencycontacts'); }
+function menuGoMonthlyIncome() { sideMenuOpen = false; setActiveTab('monthlyincome'); }
+function menuGoMyIdCard() { sideMenuOpen = false; setActiveTab('myidcard'); }
+function menuGoNewspaper() { newspaperTab = 'paper'; newspaperSelectedDate = getTodayStr(); try { localStorage.setItem('newspaperTab', 'paper'); localStorage.setItem('newspaperSelectedDate', newspaperSelectedDate); } catch (e) {} sideMenuOpen = false; setActiveTab('newspaper'); }
+function menuGoPrayer() { prayerLocAt = 0; sideMenuOpen = false; setActiveTab('prayer'); }
+function menuGoAdminPanel(kind) { sideMenuOpen = false; togglePanelMode(kind); }
+function menuGoMemberView() { sideMenuOpen = false; togglePanelMode(); }
+function menuGoAdminLinkBranding() { sideMenuOpen = false; setActiveTab('linkbranding'); }
+function menuGoAdminMealHistory() { sideMenuOpen = false; setActiveTab('mealhistory'); }
+function menuGoMealSheetScan() { sideMenuOpen = false; setActiveTab('mealsheetscan'); }
+function menuGoMemberCardScan() {
+    if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
+    sideMenuOpen = false; setActiveTab('membercardscan');
+}
+function menuGoAdminDueMembers() { sideMenuOpen = false; setActiveTab('duemembers'); }
+function menuGoAdminMemberAccounts() { sideMenuOpen = false; setActiveTab('memberaccounts'); }
+function menuGoAdminMembers() { sideMenuOpen = false; setActiveTab('users'); }
+function menuGoAdminFoodQuality() { sideMenuOpen = false; setActiveTab('foodquality'); }
+function menuGoAdminMemberInfo() { sideMenuOpen = false; setActiveTab('memberinfo'); }
+function menuGoAdminLedger() { sideMenuOpen = false; setActiveTab('ledger'); }
+function menuGoAdminSubAdmins() { sideMenuOpen = false; setActiveTab('subadmins'); }
+function menuGoAdminMemberSerial() { sideMenuOpen = false; setActiveTab('memberserial'); }
+function menuGoAdminIdCards() {
+    if (!isMainAdmin(getCurrentUser())) {
+        showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
+        return;
     }
-    function menuGoAdminDueMembers() { sideMenuOpen = false; setActiveTab('duemembers'); }
-    function menuGoAdminMemberAccounts() { sideMenuOpen = false; setActiveTab('memberaccounts'); }
-    function menuGoAdminMembers() { sideMenuOpen = false; setActiveTab('users'); }
-    function menuGoAdminFoodQuality() { sideMenuOpen = false; setActiveTab('foodquality'); }
-    function menuGoAdminMemberInfo() { sideMenuOpen = false; setActiveTab('memberinfo'); }
-    function menuGoAdminLedger() { sideMenuOpen = false; setActiveTab('ledger'); }
-    function menuGoAdminSubAdmins() { sideMenuOpen = false; setActiveTab('subadmins'); }
-    function menuGoAdminMemberSerial() { sideMenuOpen = false; setActiveTab('memberserial'); }
-    function menuGoAdminIdCards() {
-        if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
-            return;
-        }
-        sideMenuOpen = false;
-        idCardDetailUserId = null;
-        setActiveTab('idcards');
+    sideMenuOpen = false;
+    idCardDetailUserId = null;
+    setActiveTab('idcards');
+}
+function menuGoAdminDeleteHistory() { sideMenuOpen = false; setActiveTab('deletehistory'); }
+function menuGoAdminAnnouncement() { sideMenuOpen = false; setActiveTab('announcement'); }
+function menuGoAdminBalanceAddMinus() { sideMenuOpen = false; setActiveTab('balanceaddminus'); }
+function menuGoAdminMeeting() {
+    const saved = normalizeMeeting(state.meeting);
+    state.meetingDraft = saved ? { date: saved.date, time: saved.time, place: saved.place } : { date: getTodayStr(), time: '20:00', place: '' };
+    const fmSaved = normalizeFixedMeal(state.fixedMeal);
+    state.fixedMealDraft = fmSaved && fmSaved.date >= getTodayStr() ? { date: fmSaved.date, slots: fmSaved.slots.slice() } : { date: getTodayStr(), slots: [] };
+    sideMenuOpen = false; setActiveTab('meeting');
+}
+function menuGoAdminMealAccess(tab) { if (tab === 'password' || tab === 'access' || tab === 'schedule') { accessPasswordTab = tab; try { localStorage.setItem('accessPasswordTab', tab); } catch (e) {} } sideMenuOpen = false; setActiveTab('mealaccess'); }
+function menuGoAdminNazardari() { sideMenuOpen = false; setActiveTab('nazardari'); }
+function menuGoAdminMemberOnline() {
+    if (!isMainAdmin(getCurrentUser())) {
+        showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
+        return;
     }
-    function menuGoAdminDeleteHistory() { sideMenuOpen = false; setActiveTab('deletehistory'); }
-    function menuGoAdminAnnouncement() { sideMenuOpen = false; setActiveTab('announcement'); }
-    function menuGoAdminBalanceAddMinus() { sideMenuOpen = false; setActiveTab('balanceaddminus'); }
-    function menuGoAdminMeeting() {
-        const saved = normalizeMeeting(state.meeting);
-        state.meetingDraft = saved ? { date: saved.date, time: saved.time, place: saved.place } : { date: getTodayStr(), time: '20:00', place: '' };
-        const fmSaved = normalizeFixedMeal(state.fixedMeal);
-        state.fixedMealDraft = fmSaved && fmSaved.date >= getTodayStr() ? { date: fmSaved.date, slots: fmSaved.slots.slice() } : { date: getTodayStr(), slots: [] };
-        sideMenuOpen = false; setActiveTab('meeting');
+    sideMenuOpen = false;
+    setActiveTab('memberonline');
+}
+function menuGoAdminSmsHistory() {
+    if (!isMainAdmin(getCurrentUser())) {
+        showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
+        return;
     }
-    function menuGoAdminMealAccess(tab) { if (tab === 'password' || tab === 'access' || tab === 'schedule') { accessPasswordTab = tab; try { localStorage.setItem('accessPasswordTab', tab); } catch (e) {} } sideMenuOpen = false; setActiveTab('mealaccess'); }
-    function menuGoAdminNazardari() { sideMenuOpen = false; setActiveTab('nazardari'); }
-    function menuGoAdminMemberOnline() {
-        if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
-            return;
-        }
-        sideMenuOpen = false;
-        setActiveTab('memberonline');
-    }
-    function menuGoAdminSmsHistory() {
-        if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
-            return;
-        }
-        smsHistoryUserId = null;histTab='sms';histAllOpen=false;try{localStorage.setItem('histTab','sms');localStorage.removeItem('histUser');localStorage.removeItem('histAll')}catch(e){}smsSelectedIds=[];smsOuterSelectedUsers=[];
-        sideMenuOpen = false;
-        setActiveTab('smshistory');
-    }
-    function openManualSmsCallPage(opts) {
-        sideMenuOpen = false; render(); setTimeout(saveSavedTab, 700);
-        window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
-        if (window.MANUALSMS) { window.MANUALSMS.open(opts); return; }
-        const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=812';
-        sc.onload = () => window.MANUALSMS && window.MANUALSMS.open(opts);
-        sc.onerror = () => { const c = document.getElementById('manualRestoreCover'); if (c) c.remove(); showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
-        document.head.appendChild(sc);
-    }
-    function menuGoManualSmsCall() {
-        if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
-        openManualSmsCallPage(null);
-    }
-    /*fix785*/
-    function menuGoMainAdminSmsCall(source) {
-        if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
-        subAdminSmsCallChoice = source === 'manual' ? 'manual' : 'main';
-        openManualSmsCallPage({ source: subAdminSmsCallChoice, lockSource: true });
-    }
-    /*fix789*/
-    function menuGoSubAdminSmsCall(source) {
-        const viewer = getCurrentUser();
-        if (!viewer || isMainAdmin(viewer) || !(isSubAdminActive(viewer) || isMasterAdmin(viewer))) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র সাব-অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
-        subAdminSmsCallChoice = source === 'manual' ? 'manual' : 'main';
-        openManualSmsCallPage({ source: subAdminSmsCallChoice, lockSource: true, senderId: viewer.id, senderRole: 'sub' });
-    }
-    function toggleSubAdminSmsCallAccess() {
-        if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, সাব-অ্যাডমিন SMS ও কল এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
-        state.subAdminSmsCallAccess = state.subAdminSmsCallAccess !== true;
-        saveData();
-        showToast('সাব-অ্যাডমিন SMS ও কল এক্সেস ' + (state.subAdminSmsCallAccess ? 'চালু করা হয়েছে।' : 'বন্ধ করা হয়েছে।'), 'success');
-        render();
-    }
-    //fix762
+    smsHistoryUserId = null;histTab='sms';histAllOpen=false;try{localStorage.setItem('histTab','sms');localStorage.removeItem('histUser');localStorage.removeItem('histAll')}catch(e){}smsSelectedIds=[];smsOuterSelectedUsers=[];
+    sideMenuOpen = false;
+    setActiveTab('smshistory');
+}
+function openManualSmsCallPage(opts) {
+    sideMenuOpen = false; render(); setTimeout(saveSavedTab, 700);
+    window.__MANUAL = { get state() { return state; }, esc: escapeHtml, bn: digitsToBn, toast: showToast, serialOf: getMemberSerial, balanceOf: getDerivedBalance };
+    if (window.MANUALSMS) { window.MANUALSMS.open(opts); return; }
+    const sc = document.createElement('script'); sc.src = 'manual/manual-sms-call.js?v=812';
+    sc.onload = () => window.MANUALSMS && window.MANUALSMS.open(opts);
+    sc.onerror = () => { const c = document.getElementById('manualRestoreCover'); if (c) c.remove(); showToast('পেজ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
+    document.head.appendChild(sc);
+}
+function menuGoManualSmsCall() {
+    if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
+    openManualSmsCallPage(null);
+}
+/*fix785*/
+function menuGoMainAdminSmsCall(source) {
+    if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
+    subAdminSmsCallChoice = source === 'manual' ? 'manual' : 'main';
+    openManualSmsCallPage({ source: subAdminSmsCallChoice, lockSource: true });
+}
+/*fix789*/
+function menuGoSubAdminSmsCall(source) {
+    const viewer = getCurrentUser();
+    if (!viewer || isMainAdmin(viewer) || !(isSubAdminActive(viewer) || isMasterAdmin(viewer))) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র সাব-অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
+    subAdminSmsCallChoice = source === 'manual' ? 'manual' : 'main';
+    openManualSmsCallPage({ source: subAdminSmsCallChoice, lockSource: true, senderId: viewer.id, senderRole: 'sub' });
+}
+function toggleSubAdminSmsCallAccess() {
+    if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, সাব-অ্যাডমিন SMS ও কল এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error'); return; }
+    state.subAdminSmsCallAccess = state.subAdminSmsCallAccess !== true;
+    saveData();
+    showToast('সাব-অ্যাডমিন SMS ও কল এক্সেস ' + (state.subAdminSmsCallAccess ? 'চালু করা হয়েছে।' : 'বন্ধ করা হয়েছে।'), 'success');
+    render();
+}
+//fix762
     setTimeout(function () {
         try {
             var pend = JSON.parse(localStorage.getItem('manualResultPendingV1') || 'null');
@@ -26914,6 +26915,7 @@ ${drawerShowMain ? `
     }
     window.startHomeAnims = startHomeAnims;
     function render() {
+        syncMenuPtr();
         ensurePresenceHeartbeat();
         syncPresencePageRefresh();
         const root = document.getElementById('app');
