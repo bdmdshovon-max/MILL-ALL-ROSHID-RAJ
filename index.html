@@ -24562,16 +24562,9 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
             if (!byDate[m.date]) byDate[m.date] = {};
             byDate[m.date][m.slot] = m;
         });
-        const dates = Object.keys(byDate).sort((a, b) => a.localeCompare(b));
-        if (typeof getMemberMealChoice === 'function') {
-            const daysInMonth = new Date(state.selectedYear, state.selectedMonth + 1, 0).getDate();
-            for (let d = 1; d <= daysInMonth; d++) {
-            const ds = state.selectedYear + '-' + pad2(state.selectedMonth + 1) + '-' + pad2(d);
-            if (dates.indexOf(ds) !== -1) continue;
-            if (['lunch', 'dinner', 'morning'].some(sk => getMemberMealChoice(ds, sk, user.id))) dates.push(ds);
-            }
-            dates.sort((a, b) => a.localeCompare(b));
-        }
+        const daysInMonth = new Date(state.selectedYear, state.selectedMonth + 1, 0).getDate();
+        const dates = Array.from({length:daysInMonth},(_,i)=>state.selectedYear+'-'+pad2(state.selectedMonth+1)+'-'+pad2(i+1));
+        const _now=new Date();const todayKey=_now.getFullYear()+'-'+pad2(_now.getMonth()+1)+'-'+pad2(_now.getDate());
         const summary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
         const statLine = (label, labelW, valueHtml) => `
                 <div class="stat-line bg-white rounded-lg border border-slate-200/70 px-1 py-0.5 flex items-center gap-0.5 whitespace-nowrap">
@@ -24605,14 +24598,12 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                     </div>
                     <div class="member-meal-list-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — আপনার মিল ও গেস্ট তালিকা</h3>
-                        ${dates.length === 0 ? `
-                            <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে এখনো কোনো মিলের হিসাব যুক্ত হয়নি।</div>
-                        ` : `
                             <div class="space-y-3">
                                 ${dates.map(dateKey => {
                 const slots = byDate[dateKey] || {};
                 const dayFeeCount = getUserGuestFeeCount(dateKey, user.id);
                 const dayAllOff = ['lunch', 'dinner', 'morning'].every(sk => { const m = slots[sk]; if (!m) return false; const on = Object.values(m.records || {}).filter(Boolean).length; const g = Object.values(m.guestRecords || {}).reduce((s2, v) => s2 + sanitizeGuestCount(v), 0); return on === 0 && g === 0 && !getMemberMealChoice(dateKey, sk, user.id); });
+                const hasAny = Object.keys(slots).length>0 || ['lunch','dinner','morning'].some(sk=>getMemberMealChoice(dateKey,sk,user.id));
                 return `
                                         <div class="cv cvm p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 space-y-2.5">
                                             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -24623,7 +24614,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                                                     </span>
                                                 ` : ''}
                                             </div>
-                                            <div class="grid grid-cols-3 gap-2">
+                                            ${!hasAny?`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="color:#94A3B8;font-size:12px">${dateKey>todayKey?'এখনো ডেট আসেনি':'এই দিনের মিলের হিসাব লেখা হয়নি'}</span><span style="background:#F1F5F9;color:#94A3B8;border-radius:9999px;padding:5px 14px;font-size:12px;font-weight:700;white-space:nowrap;flex:none">${dateKey>todayKey?'ডেট আসেনি':'এন্ট্রি হয়নি'}</span></div>`:`<div class="grid grid-cols-3 gap-2">
                                                 ${['lunch', 'dinner', 'morning'].map(sk => {
                 const m = slots[sk];
                 const pendingChoice = getMemberMealChoice(dateKey, sk, user.id);
@@ -24662,12 +24653,11 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                                                         </div>
                                                     `;
                 }).join('')}
-                                            </div>
+                                            </div>`}
                                         </div>
                                     `;
                 }).join('')}
                             </div>
-                        `}
                     </div>
                 </div>
             `;
