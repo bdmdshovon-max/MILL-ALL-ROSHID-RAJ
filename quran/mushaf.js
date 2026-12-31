@@ -1,7 +1,8 @@
-/* fix860: মুসহাফ পড়ুন — উচ্চারণ/অর্থও বইয়ের পৃষ্ঠা আকারে হেডারসহ (নমুনা ১৯৮),
-   তিনটাতেই পাতা উল্টানোর অ্যানিমেশন; টাচে পৃষ্ঠা উল্টানো বন্ধ
-   (শুধু টেনে বা আগের/পরের বাটনে উল্টাবে)।
-   ব্যাকগ্রাউন্ড বক্স ছাড়া, কভার, ছাপা মুসহাফের পৃষ্ঠা (stream + cache)।
+/* fix861: মুসহাফ পড়ুন — সব পেজের মাপ সমান (কভারসহ একই উচ্চতা),
+   উচ্চারণ/অর্থেরও আলাদা কভার (নমুনা ১৯৯), আর তিনটার পেজ আলাদা আলাদা
+   মনে থাকবে (একটায় পৃষ্ঠা ৩ থাকলে অন্যটা ৩ হবে না, নিজের জায়গা/কভার
+   থেকে খুলবে)। পাতা উল্টানোর অ্যানিমেশন তিনটাতেই; টাচে উল্টানো বন্ধ।
+   ব্যাকগ্রাউন্ড বক্স ছাড়া, ছাপা মুসহাফের পৃষ্ঠা (stream + cache)।
    Lazy module; bridge: window.__M */
 (function () {
   'use strict';
@@ -16,16 +17,32 @@
      আগের সূরার শেষ অংশও আছে — দুটোই পৃষ্ঠা ধরে যাচাই করা (fix859) */
   var SURAH_START = [1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
   var PREV_PAGE = [106,221,235,255,267,293,312,359,385,396,404,434,440,458,467,489,502,515,520,523,528,531,534,537,545,551,554,564,566,568,570,575,577,578,580,583,589,592,594,596,599,600];
+  /* তিনটার পেজ সম্পূর্ণ আলাদা: মুসহাফে পৃষ্ঠা ৩ থাকলে উচ্চারণ/অর্থ ৩ হবে না —
+     প্রতিটা নিজের শেষ জায়গা থেকে, না থাকলে নিজের কভার থেকে খুলবে */
+  var pos = { mushaf: { p: 1, c: true }, pron: { p: 1, c: true }, meaning: { p: 1, c: true } };
   try {
     var m = localStorage.getItem('mushafMode');
     if (m === 'mushaf' || m === 'pron' || m === 'meaning') mode = m;
-    var p = parseInt(localStorage.getItem('mushafPage') || '1', 10);
-    if (p >= 1 && p <= 604) page = p;
+    ['mushaf', 'pron', 'meaning'].forEach(function (k) {
+      var v = JSON.parse(localStorage.getItem('mushafPos_' + k) || 'null');
+      if (v && v.p >= 1 && v.p <= 604) pos[k] = { p: Math.round(v.p), c: !!v.c };
+    });
+    /* পুরনো এক-পেজের হিসাব শুধু তখনকার বাটনটাতেই যাবে, বাকি দুটো কভার থেকে */
+    if (!localStorage.getItem('mushafPos_' + mode)) {
+      var p = parseInt(localStorage.getItem('mushafPage') || '1', 10);
+      if (p >= 1 && p <= 604) pos[mode] = { p: p, c: p === 1 };
+    }
   } catch (e) {}
-  /* শেষ পড়া পৃষ্ঠা ১ হলে বই কভার থেকে খুলবে; বেশি হলে ওই পৃষ্ঠা থেকেই */
-  cover = (mode === 'mushaf' && page === 1);
+  page = pos[mode].p; cover = pos[mode].c;
   function save() {
-    try { localStorage.setItem('mushafMode', mode); localStorage.setItem('mushafPage', String(page)); } catch (e) {}
+    pos[mode] = { p: page, c: cover };
+    try {
+      localStorage.setItem('mushafMode', mode);
+      localStorage.setItem('mushafPage', String(page));
+      ['mushaf', 'pron', 'meaning'].forEach(function (k) {
+        localStorage.setItem('mushafPos_' + k, JSON.stringify(pos[k]));
+      });
+    } catch (e) {}
   }
   function render() { if (B.render) B.render(); }
   function paraOf(p) {
@@ -52,8 +69,8 @@
      বামে সূরা, মাঝে পারা, ডানে পৃষ্ঠা, নিচে পাতলা সবুজ দাগ। কভারে নেই। */
   function pageHeader(p) {
     var label = 'সূরা ' + surahsOf(p).map(shortName).join(' • ');
-    return '<div style="display:flex;align-items:center;gap:8px;padding:9px 14px 7px;border-bottom:1px solid #A7F3D0;color:#0F766E;font-size:13.5px;font-weight:800;line-height:1.35;background:#FFFFFF;box-sizing:border-box">' +
-      '<span style="flex:1;min-width:0">' + esc(label) + '</span>' +
+    return '<div style="display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-bottom:1px solid #A7F3D0;color:#0F766E;font-size:13.5px;font-weight:800;line-height:1.35;background:#FFFFFF;box-sizing:border-box;flex-shrink:0">' +
+      '<span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(label) + '</span>' +
       '<span style="white-space:nowrap">পারা ' + bn(paraOf(p)) + '</span>' +
       '<span style="flex:1;min-width:0;text-align:right;white-space:nowrap">পৃষ্ঠা ' + bn(p) + ' / ' + bn(604) + '</span></div>';
   }
@@ -69,8 +86,9 @@
   }
   function setMode(m) {
     if (m !== 'mushaf' && m !== 'pron' && m !== 'meaning') return;
-    if (m !== 'mushaf') cover = false;
-    mode = m; save(); render();
+    pos[mode] = { p: page, c: cover };
+    mode = m; page = pos[m].p; cover = pos[m].c;
+    save(); render();
   }
   function go(p) {
     p = Math.round(Number(p));
@@ -92,15 +110,21 @@
 
   /* ---------- কভার ও পাতা উল্টানো ---------- */
   function coverFace(fill) {
-    return '<div style="position:relative;box-sizing:border-box;' + (fill ? 'height:100%;' : 'min-height:520px;') +
-      'background:linear-gradient(160deg,#065F46 0%,#064E3B 55%,#022C22 100%);color:#FDE68A;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 22px;overflow:hidden">' +
+    var cv = mode === 'pron'
+      ? { bg: 'linear-gradient(160deg,#0A4D5C 0%,#063B47 55%,#042A33 100%)', badge: 'বাংলা উচ্চারণ', sub: 'আরবির নিচে বাংলা উচ্চারণসহ<br>বই আকারে পড়ুন — মোট ' + bn(604) + ' পৃষ্ঠা', tc: '#CFFAFE' }
+      : mode === 'meaning'
+      ? { bg: 'linear-gradient(160deg,#5B3A17 0%,#4A2E12 55%,#2E1C08 100%)', badge: 'বাংলা অর্থ', sub: 'আরবির নিচে বাংলা অর্থসহ<br>বই আকারে পড়ুন — মোট ' + bn(604) + ' পৃষ্ঠা', tc: '#FDE68A' }
+      : { bg: 'linear-gradient(160deg,#065F46 0%,#064E3B 55%,#022C22 100%)', badge: '', sub: 'ছাপা মুসহাফের মতো বই আকারে পড়ুন<br>মোট ' + bn(604) + ' পৃষ্ঠা', tc: '#A7F3D0' };
+    return '<div style="position:relative;box-sizing:border-box;height:100%;' +
+      'background:' + cv.bg + ';color:#FDE68A;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 22px;overflow:hidden">' +
       '<div style="position:absolute;inset:10px;border:2px solid #D4AF37;border-radius:4px;pointer-events:none"></div>' +
       '<div style="position:absolute;inset:16px;border:1px solid rgba(212,175,55,.55);border-radius:3px;pointer-events:none"></div>' +
       '<div style="width:92px;height:92px;border:2px solid #D4AF37;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;color:#FDE68A;margin-bottom:18px;background:rgba(212,175,55,.08)">۞</div>' +
       '<div dir="rtl" style="font-size:44px;font-weight:800;line-height:1.5;color:#FDE68A">القرآن الكريم</div>' +
       '<div style="font-size:21px;font-weight:800;color:#FEF3C7;margin-top:6px">আল-কুরআনুল কারীম</div>' +
+      (cv.badge ? '<div style="margin-top:14px;border:1.5px solid #D4AF37;border-radius:999px;padding:6px 26px;font-size:17px;font-weight:800;color:#FFFFFF;background:rgba(0,0,0,.18)">' + cv.badge + '</div>' : '') +
       '<div style="width:64px;height:2px;background:#D4AF37;margin:18px 0"></div>' +
-      '<div style="font-size:13.5px;font-weight:700;line-height:1.9;color:#A7F3D0">ছাপা মুসহাফের মতো বই আকারে পড়ুন<br>মোট ' + bn(604) + ' পৃষ্ঠা</div>' +
+      '<div style="font-size:13.5px;font-weight:700;line-height:1.9;color:' + cv.tc + '">' + cv.sub + '</div>' +
       '<div style="margin-top:22px;border:1.5px solid #D4AF37;border-radius:999px;padding:8px 18px;font-size:13px;font-weight:800;color:#FDE68A;background:rgba(0,0,0,.18)">বামে টানলে বা বই খুলুন বাটনে বই খুলবে</div></div>';
   }
   /* নমুনা ১৯৮: উচ্চারণ/অর্থ একটানা বইয়ের পৃষ্ঠা — হেডার, আয়াতের মাঝে
@@ -123,16 +147,15 @@
     if (rows) inner = ayahsHtml(rows);
     else if (dataErr[p] && p === page && !fill) inner = '<div style="padding:24px 16px;text-align:center;color:#B91C1C;font-size:13.5px;font-weight:700;line-height:1.8">ইন্টারনেট সংযোগ পাওয়া যায়নি।<br><button type="button" onclick="MUSHAF.retry()" style="margin-top:8px;background:#0F766E;color:#FFFFFF;border:none;border-radius:12px;padding:9px 22px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer">আবার চেষ্টা করুন</button></div>';
     else inner = '<div style="padding:26px;text-align:center;color:#0F766E;font-size:14px;font-weight:800">লোড হচ্ছে...</div>';
-    return '<div style="display:flex;flex-direction:column;background:#FFFFFF;box-sizing:border-box;' + (fill ? 'height:100%;overflow:hidden;' : '') + '">' +
-      pageHeader(p) + inner + '</div>';
+    return '<div style="display:flex;flex-direction:column;background:#FFFFFF;box-sizing:border-box;height:100%;overflow:hidden">' +
+      pageHeader(p) + '<div style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch">' + inner + '</div></div>';
   }
   function faceHtml(p, fill) {
     if (p === 0) return coverFace(fill);
     if (mode !== 'mushaf') return textFace(p, fill);
-    return '<div style="display:flex;flex-direction:column;background:#FFFFFF;box-sizing:border-box;' + (fill ? 'height:100%;' : '') + '">' +
+    return '<div style="display:flex;flex-direction:column;background:#FFFFFF;box-sizing:border-box;height:100%;overflow:hidden">' +
       pageHeader(p) +
-      '<img src="' + imgUrl(p) + '" data-p="' + p + '" alt="মুসহাফের পৃষ্ঠা ' + bn(p) + '" onerror="MUSHAF.imgErr(this)" draggable="false" style="display:block;width:100%;' +
-      (fill ? 'flex:1;min-height:0;' : 'height:auto;min-height:420px;') + 'object-fit:contain;background:#FFFFFF;-webkit-user-drag:none;user-select:none"></div>';
+      '<img src="' + imgUrl(p) + '" data-p="' + p + '" alt="মুসহাফের পৃষ্ঠা ' + bn(p) + '" onerror="MUSHAF.imgErr(this)" draggable="false" style="display:block;width:100%;flex:1;min-height:0;object-fit:contain;background:#FFFFFF;-webkit-user-drag:none;user-select:none"></div>';
   }
   var flip = null; /* {dir,target,prog,anim} */
   var drag = null; /* {x,y,w,started} */
@@ -142,8 +165,8 @@
   function targetFor(dir) {
     if (cover) return dir > 0 ? 1 : null;
     var t = page + dir;
-    /* কভার (০) শুধু মুসহাফে; উচ্চারণ/অর্থে পৃষ্ঠা ১-এর আগে কিছু নেই */
-    return (t >= (mode === 'mushaf' ? 0 : 1) && t <= 604) ? t : null;
+    /* কভার (০) তিনটাতেই পৃষ্ঠা ১-এর আগে, প্রতিটার নিজের কভার */
+    return (t >= 0 && t <= 604) ? t : null;
   }
   function beginFlip(dir) {
     if (flip) return false;
@@ -271,7 +294,7 @@
         }
         return;
       }
-      if (page === p) render();
+      if (page === p && !cover) render();
     });
   }
   function retry() { delete dataErr[page]; ensureData(page); render(); }
@@ -287,11 +310,11 @@
   function controls() {
     var base = 'flex:1;height:42px;border-radius:14px;font-family:inherit;font-size:15px;font-weight:800;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;';
     var prevOff, nextOff, prevLabel, nextLabel;
-    if (mode === 'mushaf' && cover) {
+    if (cover) {
       prevOff = true; nextOff = false;
       prevLabel = '← আগের পৃষ্ঠা';
       nextLabel = 'বই খুলুন (পৃষ্ঠা ' + bn(1) + ') →';
-    } else if (mode === 'mushaf' && page === 1) {
+    } else if (page === 1) {
       prevOff = false; nextOff = false;
       prevLabel = '← কভার';
       nextLabel = 'পরের পৃষ্ঠা (' + bn(2) + ') →';
@@ -312,10 +335,12 @@
   /* তিন অবস্থাতেই একই বইয়ের বক্স + পাতা উল্টানো; টাচে উল্টাবে না,
      শুধু আঙুল টানলে বা আগের/পরের বাটনে উল্টাবে। */
   function bookWrap(cur) {
-    return '<div id="mushafFlipWrap" ontouchstart="MUSHAF.touchStart(event)" ontouchmove="MUSHAF.touchMove(event)" ontouchend="MUSHAF.touchEnd(event)" ontouchcancel="MUSHAF.touchEnd(event)" style="position:relative;background:#FFFFFF;border:1px solid #D1D5DB;border-radius:6px;box-shadow:3px 3px 0 #D1FAE5;overflow:hidden;box-sizing:border-box;perspective:1400px;touch-action:pan-y">' +
-      '<div id="mushafUnder">' + faceHtml(cur, false) + '</div>' +
+    /* সব পেজের মাপ সমান: প্রস্থ অনুযায়ী নির্দিষ্ট অনুপাতের উচ্চতা
+       (ছাপা পৃষ্ঠা 1260×2038 + হেডার), কভার/উচ্চারণ/অর্থও একই মাপে */
+    return '<div id="mushafFlipWrap" ontouchstart="MUSHAF.touchStart(event)" ontouchmove="MUSHAF.touchMove(event)" ontouchend="MUSHAF.touchEnd(event)" ontouchcancel="MUSHAF.touchEnd(event)" style="position:relative;background:#FFFFFF;border:1px solid #D1D5DB;border-radius:6px;box-shadow:3px 3px 0 #D1FAE5;overflow:hidden;box-sizing:border-box;perspective:1400px;touch-action:pan-y;aspect-ratio:29/50">' +
+      '<div id="mushafUnder" style="height:100%">' + faceHtml(cur, false) + '</div>' +
       '<div id="mushafSheet" style="display:none;position:absolute;inset:0;transform-origin:left center;backface-visibility:hidden;will-change:transform;background:#FFFFFF;box-shadow:6px 0 18px rgba(0,0,0,.18)"></div>' +
-      '<div id="mushafImgErr" style="display:none;padding:34px 16px;text-align:center;color:#B91C1C;font-size:13.5px;font-weight:700;line-height:1.8">পৃষ্ঠাটা লোড করা যাচ্ছে না।<br>ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</div></div>';
+      '<div id="mushafImgErr" style="display:none;position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;padding:20px 16px;text-align:center;color:#B91C1C;font-size:13.5px;font-weight:700;line-height:1.8">পৃষ্ঠাটা লোড করা যাচ্ছে না।<br>ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</div></div>';
   }
   function mushafBody() {
     preload();
@@ -328,9 +353,11 @@
     ensureData(page);
     ensureData(page - 1);
     ensureData(page + 1);
-    return bookWrap(page) +
-      '<div style="text-align:center;font-size:12px;color:#64748B;line-height:1.7;margin-top:10px">পৃষ্ঠা ' + bn(page) + ' / ' + bn(604) + ' — ' + (mode === 'pron' ? 'আরবির নিচে বাংলা উচ্চারণ' : 'আরবির নিচে বাংলা অর্থ') +
-      '<br>আঙুল দিয়ে টেনে বইয়ের মতো পৃষ্ঠা উল্টানো যাবে</div>';
+    return bookWrap(cover ? 0 : page) +
+      '<div style="text-align:center;font-size:12px;color:#64748B;line-height:1.7;margin-top:10px">' +
+      (cover ? 'কভার — বামে টানলে বা নিচের বাটনে বই খুলবে'
+             : 'পৃষ্ঠা ' + bn(page) + ' / ' + bn(604) + ' — ' + (mode === 'pron' ? 'আরবির নিচে বাংলা উচ্চারণ' : 'আরবির নিচে বাংলা অর্থ') +
+               '<br>আঙুল দিয়ে টেনে বইয়ের মতো পৃষ্ঠা উল্টানো যাবে') + '</div>';
   }
   function renderPage() {
     return '<div style="background:transparent;border:1.5px solid transparent;border-radius:16px;padding:12px;box-sizing:border-box">' +
@@ -340,6 +367,6 @@
     render: renderPage, setMode: setMode, go: go, step: step, jump: jump,
     touchStart: touchStart, touchMove: touchMove, touchEnd: touchEnd,
     coverTap: coverTap, imgErr: imgErr, retry: retry,
-    _state: function () { return { mode: mode, page: page, cover: cover, flip: flip ? { dir: flip.dir, target: flip.target, prog: flip.prog } : null }; }
+    _state: function () { return { mode: mode, page: page, cover: cover, pos: JSON.parse(JSON.stringify(pos)), flip: flip ? { dir: flip.dir, target: flip.target, prog: flip.prog } : null }; }
   };
 })();
