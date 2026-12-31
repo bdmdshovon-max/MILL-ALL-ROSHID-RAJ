@@ -1,12 +1,13 @@
-/* fix856: মুসহাফ পড়ুন — ছাপা মুসহাফের পৃষ্ঠা (stream + browser cache),
-   বাংলা উচ্চারণ ও বাংলা অর্থ। Lazy module; bridge: window.__M */
+/* fix857: মুসহাফ পড়ুন — কভার + বইয়ের পাতা উল্টানোর অ্যানিমেশন,
+   ছাপা মুসহাফের পৃষ্ঠা (stream + browser cache), বাংলা উচ্চারণ ও অর্থ।
+   Lazy module; bridge: window.__M */
 (function () {
   'use strict';
   var B = window.__M || {};
   var bn = B.bn || function (n) { return String(n); };
   var esc = B.esc || function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var names = B.names || [];
-  var mode = 'mushaf', page = 1, touchX = null, touchY = null;
+  var mode = 'mushaf', page = 1, cover = false;
   var dataCache = {}, dataBusy = {}, dataErr = {};
   var JUZ_START = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
   try {
@@ -15,6 +16,8 @@
     var p = parseInt(localStorage.getItem('mushafPage') || '1', 10);
     if (p >= 1 && p <= 604) page = p;
   } catch (e) {}
+  /* শেষ পড়া পৃষ্ঠা ১ হলে বই কভার থেকে খুলবে; বেশি হলে ওই পৃষ্ঠা থেকেই */
+  cover = (mode === 'mushaf' && page === 1);
   function save() {
     try { localStorage.setItem('mushafMode', mode); localStorage.setItem('mushafPage', String(page)); } catch (e) {}
   }
@@ -36,40 +39,143 @@
   }
   function setMode(m) {
     if (m !== 'mushaf' && m !== 'pron' && m !== 'meaning') return;
+    if (m !== 'mushaf') cover = false;
     mode = m; save(); render();
   }
   function go(p) {
     p = Math.round(Number(p));
     if (!(p >= 1 && p <= 604)) { if (B.toast) B.toast('পৃষ্ঠা নম্বর ১ থেকে ৬০৪-এর মধ্যে লিখুন।', 'error'); return; }
-    page = p; save(); render();
+    page = p; cover = false; save(); render();
   }
-  function step(d) { go(page + d); }
   function jump() {
     var el = document.getElementById('mushafPageInput');
     var v = el ? String(el.value || '').replace(/[০-৯]/g, function (c) { return '০১২৩৪৫৬৭৮৯'.indexOf(c); }) : '';
     go(parseInt(v, 10));
   }
-  function touchStart(ev) {
-    var t = ev.touches && ev.touches[0];
-    touchX = t ? t.clientX : null; touchY = t ? t.clientY : null;
-  }
-  function touchEnd(ev) {
-    var t = ev.changedTouches && ev.changedTouches[0];
-    if (!t || touchX == null) return;
-    var dx = t.clientX - touchX, dy = t.clientY - touchY;
-    touchX = touchY = null;
-    if (Math.abs(dx) < 55 || Math.abs(dx) <= Math.abs(dy)) return;
-    /* বইয়ের মতো: বামে টানলে পরের পৃষ্ঠা, ডানে টানলে আগের পৃষ্ঠা */
-    if (dx < 0 && page < 604) step(1);
-    else if (dx > 0 && page > 1) step(-1);
-  }
   function imgErr(el) {
-    var f = +(el.dataset.f || 0);
-    if (f < 2) { el.dataset.f = String(f + 1); el.src = imgUrl(page, f + 1); return; }
+    var f = +(el.dataset.f || 0), p = +(el.dataset.p || page);
+    if (f < 2) { el.dataset.f = String(f + 1); el.src = imgUrl(p, f + 1); return; }
     el.style.display = 'none';
     var box = document.getElementById('mushafImgErr');
     if (box) box.style.display = 'block';
   }
+
+  /* ---------- কভার ও পাতা উল্টানো ---------- */
+  function coverFace(fill) {
+    return '<div style="position:relative;box-sizing:border-box;' + (fill ? 'height:100%;' : 'min-height:520px;') +
+      'background:linear-gradient(160deg,#065F46 0%,#064E3B 55%,#022C22 100%);color:#FDE68A;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 22px;overflow:hidden">' +
+      '<div style="position:absolute;inset:10px;border:2px solid #D4AF37;border-radius:4px;pointer-events:none"></div>' +
+      '<div style="position:absolute;inset:16px;border:1px solid rgba(212,175,55,.55);border-radius:3px;pointer-events:none"></div>' +
+      '<div style="width:92px;height:92px;border:2px solid #D4AF37;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;color:#FDE68A;margin-bottom:18px;background:rgba(212,175,55,.08)">۞</div>' +
+      '<div dir="rtl" style="font-size:44px;font-weight:800;line-height:1.5;color:#FDE68A">القرآن الكريم</div>' +
+      '<div style="font-size:21px;font-weight:800;color:#FEF3C7;margin-top:6px">আল-কুরআনুল কারীম</div>' +
+      '<div style="width:64px;height:2px;background:#D4AF37;margin:18px 0"></div>' +
+      '<div style="font-size:13.5px;font-weight:700;line-height:1.9;color:#A7F3D0">ছাপা মুসহাফের মতো বই আকারে পড়ুন<br>মোট ' + bn(604) + ' পৃষ্ঠা</div>' +
+      '<div style="margin-top:22px;border:1.5px solid #D4AF37;border-radius:999px;padding:8px 18px;font-size:13px;font-weight:800;color:#FDE68A;background:rgba(0,0,0,.18)">কভারে টাচ করলেই বই খুলবে</div></div>';
+  }
+  function faceHtml(p, fill) {
+    if (p === 0) return coverFace(fill);
+    return '<img src="' + imgUrl(p) + '" data-p="' + p + '" alt="মুসহাফের পৃষ্ঠা ' + bn(p) + '" onerror="MUSHAF.imgErr(this)" draggable="false" style="display:block;width:100%;' +
+      (fill ? 'height:100%;' : 'height:auto;min-height:420px;') + 'object-fit:contain;background:#FFFFFF;-webkit-user-drag:none;user-select:none">';
+  }
+  var flip = null; /* {dir,target,prog,anim} */
+  var drag = null; /* {x,y,w,started} */
+  var lastDragEnd = 0;
+  function sheetEl() { return document.getElementById('mushafSheet'); }
+  function underEl() { return document.getElementById('mushafUnder'); }
+  function targetFor(dir) {
+    if (cover) return dir > 0 ? 1 : null;
+    var t = page + dir;
+    return (t >= 0 && t <= 604) ? t : null;
+  }
+  function beginFlip(dir) {
+    if (flip) return false;
+    var target = targetFor(dir);
+    var sheet = sheetEl(), under = underEl();
+    if (target == null || !sheet || !under) return false;
+    if (target >= 1) { var i = new Image(); i.src = imgUrl(target); }
+    var cur = cover ? 0 : page;
+    under.innerHTML = faceHtml(dir > 0 ? target : cur, false);
+    sheet.innerHTML = faceHtml(dir > 0 ? cur : target, true) +
+      '<div id="mushafShade" style="position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.38),rgba(0,0,0,0) 55%);opacity:0"></div>';
+    sheet.style.display = 'block';
+    sheet.style.transition = 'none';
+    flip = { dir: dir, target: target, prog: 0, anim: false };
+    setProg(0);
+    return true;
+  }
+  function setProg(p) {
+    if (!flip) return;
+    flip.prog = Math.max(0, Math.min(1, p));
+    var sheet = sheetEl();
+    if (!sheet) return;
+    var ang = flip.dir > 0 ? -90 * flip.prog : -90 * (1 - flip.prog);
+    sheet.style.transform = 'rotateY(' + ang + 'deg)';
+    var shade = document.getElementById('mushafShade');
+    if (shade) shade.style.opacity = String(0.85 * (flip.dir > 0 ? flip.prog : 1 - flip.prog));
+  }
+  function endFlip(complete) {
+    if (!flip || flip.anim) return;
+    var sheet = sheetEl(), f = flip;
+    if (!sheet) { flip = null; return; }
+    f.anim = true;
+    var from = f.prog, to = complete ? 1 : 0;
+    var dur = Math.max(120, 340 * Math.abs(to - from)), t0 = null;
+    function frame(ts) {
+      if (!t0) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      setProg(from + (to - from) * e);
+      if (k < 1) { requestAnimationFrame(frame); return; }
+      flip = null;
+      if (complete) {
+        if (f.target === 0) { cover = true; page = 1; }
+        else { cover = false; page = f.target; }
+        save(); render();
+      } else {
+        render();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  function step(d) {
+    if (flip) return;
+    if (mode === 'mushaf' && beginFlip(d)) { endFlip(true); return; }
+    if (cover && d > 0) { cover = false; page = 1; save(); render(); return; }
+    go(page + d);
+  }
+  function coverTap() {
+    if (!cover || flip) return;
+    if (Date.now() - lastDragEnd < 350) return;
+    step(1);
+  }
+  function touchStart(ev) {
+    var t = ev.touches && ev.touches[0];
+    if (!t || flip) { drag = null; return; }
+    var wrap = document.getElementById('mushafFlipWrap');
+    drag = { x: t.clientX, y: t.clientY, w: wrap ? wrap.clientWidth : 320, started: false };
+  }
+  function touchMove(ev) {
+    var t = ev.touches && ev.touches[0];
+    if (!t || !drag) return;
+    var dx = t.clientX - drag.x, dy = t.clientY - drag.y;
+    if (!drag.started) {
+      if (Math.abs(dx) < 12) return;
+      if (Math.abs(dx) <= Math.abs(dy)) { drag = null; return; }
+      if (!beginFlip(dx < 0 ? 1 : -1)) { drag = null; return; }
+      drag.started = true;
+    }
+    if (ev.cancelable) ev.preventDefault();
+    setProg(Math.abs(dx) / Math.max(160, drag.w * 0.72));
+  }
+  function touchEnd(ev) {
+    if (drag && drag.started && flip) {
+      lastDragEnd = Date.now();
+      endFlip(flip.prog > 0.5);
+    }
+    drag = null;
+  }
+
   function ensureData() {
     if (dataCache[page] || dataBusy[page]) return;
     try {
@@ -112,11 +218,24 @@
       btn('mushaf', 'মুসহাফ') + btn('pron', 'উচ্চারণ') + btn('meaning', 'অর্থ') + '</div>';
   }
   function controls() {
-    var prevOff = page <= 1, nextOff = page >= 604;
     var base = 'flex:1;height:42px;border-radius:14px;font-family:inherit;font-size:15px;font-weight:800;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;';
+    var prevOff, nextOff, prevLabel, nextLabel;
+    if (mode === 'mushaf' && cover) {
+      prevOff = true; nextOff = false;
+      prevLabel = '← আগের পৃষ্ঠা';
+      nextLabel = 'বই খুলুন (পৃষ্ঠা ' + bn(1) + ') →';
+    } else if (mode === 'mushaf' && page === 1) {
+      prevOff = false; nextOff = false;
+      prevLabel = '← কভার';
+      nextLabel = 'পরের পৃষ্ঠা (' + bn(2) + ') →';
+    } else {
+      prevOff = page <= 1; nextOff = page >= 604;
+      prevLabel = '← আগের পৃষ্ঠা (' + bn(Math.max(1, page - 1)) + ')';
+      nextLabel = 'পরের পৃষ্ঠা (' + bn(Math.min(604, page + 1)) + ') →';
+    }
     return '<div style="display:flex;gap:8px;margin-top:12px">' +
-      '<button type="button" onclick="MUSHAF.step(-1)"' + (prevOff ? ' disabled' : '') + ' style="' + base + 'background:#FFFFFF;color:#0F766E;border:1.5px solid #0F766E;cursor:' + (prevOff ? 'default' : 'pointer') + ';opacity:' + (prevOff ? '.45' : '1') + '">← আগের পৃষ্ঠা (' + bn(Math.max(1, page - 1)) + ')</button>' +
-      '<button type="button" onclick="MUSHAF.step(1)"' + (nextOff ? ' disabled' : '') + ' style="' + base + 'background:#0F766E;color:#FFFFFF;border:1.5px solid #0F766E;cursor:' + (nextOff ? 'default' : 'pointer') + ';opacity:' + (nextOff ? '.45' : '1') + '">পরের পৃষ্ঠা (' + bn(Math.min(604, page + 1)) + ') →</button></div>' +
+      '<button type="button" onclick="MUSHAF.step(-1)"' + (prevOff ? ' disabled' : '') + ' style="' + base + 'background:#FFFFFF;color:#0F766E;border:1.5px solid #0F766E;cursor:' + (prevOff ? 'default' : 'pointer') + ';opacity:' + (prevOff ? '.45' : '1') + '">' + prevLabel + '</button>' +
+      '<button type="button" onclick="MUSHAF.step(1)"' + (nextOff ? ' disabled' : '') + ' style="' + base + 'background:#0F766E;color:#FFFFFF;border:1.5px solid #0F766E;cursor:' + (nextOff ? 'default' : 'pointer') + ';opacity:' + (nextOff ? '.45' : '1') + '">' + nextLabel + '</button></div>' +
       '<div style="display:flex;align-items:center;gap:8px;margin-top:12px">' +
       '<span style="font-size:13px;font-weight:800;color:#111827;white-space:nowrap">পৃষ্ঠা নম্বর লিখুন:</span>' +
       '<input id="mushafPageInput" type="text" inputmode="numeric" value="' + bn(page) + '" onkeydown="if(event.key===\'Enter\')MUSHAF.jump()" style="width:64px;height:38px;border:1.5px solid #D1D5DB;border-radius:12px;text-align:center;font-family:inherit;font-size:15px;font-weight:800;color:#111827;box-sizing:border-box;outline:none;background:#FFFFFF">' +
@@ -125,10 +244,14 @@
   }
   function mushafBody() {
     preload();
-    return '<div ontouchstart="MUSHAF.touchStart(event)" ontouchend="MUSHAF.touchEnd(event)" style="background:#FFFFFF;border:1px solid #D1D5DB;border-radius:6px;box-shadow:3px 3px 0 #D1FAE5;overflow:hidden;box-sizing:border-box">' +
-      '<img src="' + imgUrl(page) + '" alt="মুসহাফের পৃষ্ঠা ' + bn(page) + '" onerror="MUSHAF.imgErr(this)" style="display:block;width:100%;height:auto;min-height:420px;object-fit:contain;background:#FFFFFF">' +
+    var cur = cover ? 0 : page;
+    return '<div id="mushafFlipWrap" onclick="MUSHAF.coverTap()" ontouchstart="MUSHAF.touchStart(event)" ontouchmove="MUSHAF.touchMove(event)" ontouchend="MUSHAF.touchEnd(event)" ontouchcancel="MUSHAF.touchEnd(event)" style="position:relative;background:#FFFFFF;border:1px solid #D1D5DB;border-radius:6px;box-shadow:3px 3px 0 #D1FAE5;overflow:hidden;box-sizing:border-box;perspective:1400px;touch-action:pan-y">' +
+      '<div id="mushafUnder">' + faceHtml(cur, false) + '</div>' +
+      '<div id="mushafSheet" style="display:none;position:absolute;inset:0;transform-origin:left center;backface-visibility:hidden;will-change:transform;background:#FFFFFF;box-shadow:6px 0 18px rgba(0,0,0,.18)"></div>' +
       '<div id="mushafImgErr" style="display:none;padding:34px 16px;text-align:center;color:#B91C1C;font-size:13.5px;font-weight:700;line-height:1.8">পৃষ্ঠাটা লোড করা যাচ্ছে না।<br>ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</div></div>' +
-      '<div style="text-align:center;font-size:12px;color:#64748B;line-height:1.7;margin-top:10px">ছাপা মুসহাফের পৃষ্ঠা — পৃষ্ঠা ' + bn(page) + ' / ' + bn(604) + ', আঙুল দিয়ে টেনে পৃষ্ঠা উল্টানো যাবে</div>';
+      '<div style="text-align:center;font-size:12px;color:#64748B;line-height:1.7;margin-top:10px">' +
+      (cover ? 'কভার — টাচ করলে বা বামে টানলে বই খুলবে'
+             : 'ছাপা মুসহাফের পৃষ্ঠা — পৃষ্ঠা ' + bn(page) + ' / ' + bn(604) + ', আঙুল দিয়ে টেনে পৃষ্ঠা উল্টানো যাবে') + '</div>';
   }
   function textBody() {
     ensureData();
@@ -162,6 +285,8 @@
   }
   window.MUSHAF = {
     render: renderPage, setMode: setMode, go: go, step: step, jump: jump,
-    touchStart: touchStart, touchEnd: touchEnd, imgErr: imgErr, retry: retry
+    touchStart: touchStart, touchMove: touchMove, touchEnd: touchEnd,
+    coverTap: coverTap, imgErr: imgErr, retry: retry,
+    _state: function () { return { mode: mode, page: page, cover: cover, flip: flip ? { dir: flip.dir, target: flip.target, prog: flip.prog } : null }; }
   };
 })();
