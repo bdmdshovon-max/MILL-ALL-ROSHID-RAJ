@@ -25784,7 +25784,7 @@ const playing = quranPlaying === 'azan';
 }
 const QBARS = '<span class="qbars"><i style="height:14px"></i><i style="height:22px;animation-delay:.15s"></i><i style="height:10px;animation-delay:.3s"></i><i style="height:18px;animation-delay:.45s"></i></span>';
 function renderQuran() {
-if(quranSub==='mushaf'){if(window.MUSHAF)return quranSubBox()+MUSHAF.render();if(!window.__ml){window.__ml=1;window.__M={render,bn:digitsToBn,esc:escapeHtml,toast:showToast,names:QURAN_BN};const sc=document.createElement('script');sc.src='quran/mushaf.js?v=856';sc.onload=()=>{window.__ml=0;render()};sc.onerror=()=>{window.__ml=0;showToast('মুসহাফ লোড করা যাচ্ছে না। ইন্টারনেট দেখুন।','error')};document.head.appendChild(sc)}return quranSubBox()+'<div style="padding:26px;text-align:center;color:#0F766E;font-weight:800">লোড হচ্ছে…</div>'}
+if(quranSub==='mushaf'){if(window.MUSHAF)return quranSubBox()+MUSHAF.render();if(!window.__ml){window.__ml=1;window.__M={render,bn:digitsToBn,esc:escapeHtml,toast:showToast,names:QURAN_BN};const sc=document.createElement('script');sc.src='quran/mushaf.js?v=857';sc.onload=()=>{window.__ml=0;render()};sc.onerror=()=>{window.__ml=0;showToast('মুসহাফ লোড করা যাচ্ছে না। ইন্টারনেট দেখুন।','error')};document.head.appendChild(sc)}return quranSubBox()+'<div style="padding:26px;text-align:center;color:#0F766E;font-weight:800">লোড হচ্ছে…</div>'}
 if (quranSub === 'azan') return quranSubBox() + renderAzan();
 if (quranSub !== 'tilawat') return quranSubBox() + renderDua();
 if (!quranSurah) return quranSubBox() + `
