@@ -24796,6 +24796,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                 </div>
             `;
     }
+    const mbx=(h,a,n,c,b,d=c)=>`<div class="shadow-sm overflow-hidden" style="border-radius:14px;border-left:4px solid ${c};background:${b}"><div class="text-[10px] font-bold whitespace-nowrap sbh">${h}</div><div class="text-xl font-extrabold pt-1" style="color:${d};padding-left:7px">${a}</div><div class="text-[10px] mt-0.5 pb-1" style="color:#94A3B8;padding-left:7px;font-size:8px;padding-bottom:3px">${n}</div></div>`;
     function renderMemberBill(user) {
         const monthBills = state.otherBills
             .filter(b => b.year === state.selectedYear && b.month === state.selectedMonth)
@@ -24807,18 +24808,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
         return `
                 <div class="space-y-4 animate-fade-up">
                     <h3 class="font-extrabold text-slate-900 text-base">গ্যাস বিল</h3>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} আপনার গ্যাস বিল</div>
-                            <div class="text-xl font-extrabold text-rose-600 mt-1">-৳${myTotal}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">আপনার ব্যালেন্স থেকে কাটা হয়েছে</div>
-                        </div>
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট গ্যাস বিল</div>
-                            <div class="text-xl font-extrabold mt-1" style="color:#EA580C">৳${monthTotal}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">${memberCount} জন • ${monthBills.length}টি এন্ট্রি</div>
-                        </div>
-                    </div>
+                    <div class="grid grid-cols-2 gap-3">${mbx(`${MONTHS_BN[state.selectedMonth]} আপনার গ্যাস বিল`,`-৳${myTotal}`,`আপনার ব্যালেন্স থেকে কাটা হয়েছে`,'#E11D48','#FFF1F2')}${mbx(`${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট গ্যাস বিল`,`৳${monthTotal}`,`${memberCount} জন • ${monthBills.length}টি এন্ট্রি`,'#F59E0B','#FFF7ED','#EA580C')}</div>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <div>
                             <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — গ্যাস বিলের তালিকা</h3>
@@ -24882,18 +24872,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
         };
         const fineSection = `
                     <h3 class="font-extrabold text-slate-900 text-base">জরিমানা</h3>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} আপনার জরিমানা</div>
-                            <div class="text-xl font-extrabold text-rose-600 mt-1">-৳${myFineTotal}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">আপনার ব্যালেন্স থেকে কাটা হয়েছে</div>
-                        </div>
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট জরিমানা</div>
-                            <div class="text-xl font-extrabold mt-1" style="color:#DC2626">৳${monthFineTotal}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">${memberCount(fineList)} জন • ${fineList.length}টি এন্ট্রি</div>
-                        </div>
-                    </div>
+                    <div class="grid grid-cols-2 gap-3">${mbx(`${MONTHS_BN[state.selectedMonth]} আপনার জরিমানা`,`-৳${myFineTotal}`,`আপনার ব্যালেন্স থেকে কাটা হয়েছে`,'#E11D48','#FFF1F2')}${mbx(`${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট জরিমানা`,`৳${monthFineTotal}`,`${memberCount(fineList)} জন • ${fineList.length}টি এন্ট্রি`,'#DC2626','#FEF2F2')}</div>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <div>
                             <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — জরিমানার তালিকা</h3>
@@ -24910,18 +24889,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
 `;
         const otherSection = `
                     <h3 class="font-extrabold text-slate-900 text-base">অন্যান্য</h3>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} আপনার অন্যান্য</div>
-                            <div class="text-xl font-extrabold text-rose-600 mt-1">-৳${myOtherTotal}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">আপনার ব্যালেন্স থেকে কাটা হয়েছে</div>
-                        </div>
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট অন্যান্য</div>
-                            <div class="text-xl font-extrabold mt-1" style="color:#2563EB">৳${monthOtherTotal}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">${memberCount(otherList)} জন • ${otherList.length}টি এন্ট্রি</div>
-                        </div>
-                    </div>
+                    <div class="grid grid-cols-2 gap-3">${mbx(`${MONTHS_BN[state.selectedMonth]} আপনার অন্যান্য`,`-৳${myOtherTotal}`,`আপনার ব্যালেন্স থেকে কাটা হয়েছে`,'#E11D48','#FFF1F2')}${mbx(`${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট অন্যান্য`,`৳${monthOtherTotal}`,`${memberCount(otherList)} জন • ${otherList.length}টি এন্ট্রি`,'#2563EB','#EFF6FF')}</div>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <div>
                             <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — অন্যান্যর তালিকা</h3>
