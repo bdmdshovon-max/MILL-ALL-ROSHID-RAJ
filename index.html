@@ -21099,16 +21099,7 @@ function ledgerListSectionHtml(rows, hasAnyTx, emptyText) {
                         <span>জমা-খরচ</span>
                         <span class="member-tab-title-month">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} মোট জমা</div>
-                            <div class="text-xl font-extrabold text-emerald-700 mt-1">+৳${totalAdded}</div>
-                        </div>
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} মোট খরচ</div>
-                            <div class="text-xl font-extrabold text-rose-600 mt-1">-৳${totalSpent}</div>
-                        </div>
-                    </div>
+                    <div class="grid grid-cols-2 gap-3">${mbx(`${MONTHS_BN[state.selectedMonth]} মোট জমা`,`+৳${totalAdded}`,'','#059669','#ECFDF5','#047857')}${mbx(`${MONTHS_BN[state.selectedMonth]} মোট খরচ`,`-৳${totalSpent}`,'','#E11D48','#FFF1F2')}</div>
                     ${deductTotal > 0 ? `<div class="bg-white p-3 rounded-2xl border border-slate-200/80 flex items-center justify-between"><span class="text-xs text-slate-500">মাইনাস</span><span class="text-sm font-extrabold text-rose-600">-৳${deductTotal}</span></div>` : ''}
                     <div class="p-4 rounded-2xl ${monthNet >= 0 ? 'bg-emerald-600' : 'bg-rose-600'} text-white flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -24796,7 +24787,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                 </div>
             `;
     }
-    const mbx=(h,a,n,c,b,d=c)=>`<div class="shadow-sm overflow-hidden" style="border-radius:14px;border-left:4px solid ${c};background:${b}"><div class="text-[10px] font-bold whitespace-nowrap sbh">${h}</div><div class="text-xl font-extrabold pt-1" style="color:${d};padding-left:7px">${a}</div><div class="text-[10px] mt-0.5 pb-1" style="color:#94A3B8;padding-left:7px;font-size:8px;padding-bottom:3px">${n}</div></div>`;
+    const mbx=(h,a,n,c,b,d=c)=>`<div class="shadow-sm overflow-hidden" style="border-radius:14px;border-left:4px solid ${c};background:${b}"><div class="text-[10px] font-bold whitespace-nowrap sbh">${h}</div><div class="text-xl font-extrabold pt-1" style="color:${d};padding-left:7px${n?'':';padding-bottom:5px'}">${a}</div>${n?`<div class="text-[10px] mt-0.5 pb-1" style="color:#94A3B8;padding-left:7px;font-size:8px;padding-bottom:3px">${n}</div>`:''}</div>`;
     const mbh=(r,c,b)=>{let t=recTs(r);if(!t&&r&&r.id&&typeof state!=='undefined'&&state.transactions){const tx=state.transactions.find(x=>x.recId===r.id);if(tx)t=recTs(tx);}return `<div class="cv rounded-2xl" style="border:1px solid ${b};overflow:hidden"><div style="background:#F1F5F9;padding:3px 10px;display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:4px"><b style="color:#000;font-size:11px">${formatDateBN(r.date)}</b><span style="color:#64748B;font-size:9px">• ${getWeekdayBN(r.date)}</span><span style="color:#94A3B8;font-size:10px">${t?'• '+timeBN(t):''}</span></span><span style="background:${c};color:#fff;padding:0 5px;border-radius:999px;font-size:8px;font-weight:700">খরচ</span></div><div style="padding:7px 10px;display:flex;justify-content:space-between;align-items:center"><b class="text-sm text-slate-900">${escapeHtml(r.title)}</b><span class="shrink-0 font-extrabold text-sm" style="color:${c}">-৳${Number(r.amount)||0}</span></div></div>`;};
     function renderMemberBill(user) {
         const monthBills = state.otherBills
@@ -24956,16 +24947,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
             `;
         return `
                 <div class="space-y-4 animate-fade-up">
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} মোট জমা</div>
-                            <div class="text-xl font-extrabold text-emerald-700 mt-1">+৳${summary.totalAdded}</div>
-                        </div>
-                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} মোট খরচ</div>
-                            <div class="text-xl font-extrabold text-rose-600 mt-1">-৳${summary.totalSpent}</div>
-                        </div>
-                    </div>
+                    <div class="grid grid-cols-2 gap-3">${mbx(`${MONTHS_BN[state.selectedMonth]} মোট জমা`,`+৳${summary.totalAdded}`,'','#059669','#ECFDF5','#047857')}${mbx(`${MONTHS_BN[state.selectedMonth]} মোট খরচ`,`-৳${summary.totalSpent}`,'','#E11D48','#FFF1F2')}</div>
                     ${summary.deductTotal > 0 ? `<div class="bg-white p-3 rounded-2xl border border-slate-200/80 flex items-center justify-between"><span class="text-xs text-slate-500">মাইনাস</span><span class="text-sm font-extrabold text-rose-600">-৳${summary.deductTotal}</span></div>` : ''}
 
                     <div class="p-4 rounded-2xl ${monthNet >= 0 ? 'bg-emerald-600' : 'bg-rose-600'} text-white flex flex-wrap items-center justify-between gap-2">
