@@ -24797,6 +24797,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
             `;
     }
     const mbx=(h,a,n,c,b,d=c)=>`<div class="shadow-sm overflow-hidden" style="border-radius:14px;border-left:4px solid ${c};background:${b}"><div class="text-[10px] font-bold whitespace-nowrap sbh">${h}</div><div class="text-xl font-extrabold pt-1" style="color:${d};padding-left:7px">${a}</div><div class="text-[10px] mt-0.5 pb-1" style="color:#94A3B8;padding-left:7px;font-size:8px;padding-bottom:3px">${n}</div></div>`;
+    const mbh=(r,c,b)=>{let t=recTs(r);if(!t&&r&&r.id&&typeof state!=='undefined'&&state.transactions){const tx=state.transactions.find(x=>x.recId===r.id);if(tx)t=recTs(tx);}return `<div class="cv rounded-2xl" style="border:1px solid ${b};overflow:hidden"><div style="background:#F1F5F9;padding:3px 10px;display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:4px"><b style="color:#000;font-size:11px">${formatDateBN(r.date)}</b><span style="color:#64748B;font-size:9px">• ${getWeekdayBN(r.date)}</span><span style="color:#94A3B8;font-size:10px">${t?'• '+timeBN(t):''}</span></span><span style="background:${c};color:#fff;padding:0 5px;border-radius:999px;font-size:8px;font-weight:700">খরচ</span></div><div style="padding:7px 10px;display:flex;justify-content:space-between;align-items:center"><b class="text-sm text-slate-900">${escapeHtml(r.title)}</b><span class="shrink-0 font-extrabold text-sm" style="color:${c}">-৳${Number(r.amount)||0}</span></div></div>`;};
     function renderMemberBill(user) {
         const monthBills = state.otherBills
             .filter(b => b.year === state.selectedYear && b.month === state.selectedMonth)
@@ -24818,15 +24819,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                             <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো গ্যাস বিল এন্ট্রি করা হয়নি।</div>
                         ` : `
                             <div class="space-y-2.5">
-                                ${myBills.map(bill => `
-                                        <div class="flex items-center justify-between gap-3 p-4 rounded-2xl border bg-indigo-50/50 border-indigo-200">
-                                            <div class="min-w-0">
-                                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(bill.title)}</div>
-                                                <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(bill.date, bill)}</div>
-                                            </div>
-                                            <span class="font-extrabold text-rose-600 text-sm shrink-0">-৳${Number(bill.amount) || 0}</span>
-                                        </div>
-                                    `).join('')}
+                                ${myBills.map(bill => mbh(bill,'#DC2626','#FECACA')).join('')}
                             </div>
                         `}
                     </div>
@@ -24854,22 +24847,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
         const monthFineTotal = sumMess(fineList);
         const myOtherTotal = sumMine(otherList);
         const monthOtherTotal = sumMess(otherList);
-        const fineRowHtml = (fine, kind) => {
-            const isOtherKind = kind === 'other';
-            const rowStyle = isOtherKind ? ' style="background-color:#EFF6FF;border-color:#BFDBFE"' : '';
-            const rowCls = isOtherKind ? '' : 'bg-rose-50/50 border-rose-200';
-            const amtStyle = isOtherKind ? ' style="color:#2563EB"' : '';
-            const amtCls = isOtherKind ? '' : 'text-rose-600';
-            return `
-                                        <div class="flex items-center justify-between gap-3 p-4 rounded-2xl border ${rowCls}"${rowStyle}>
-                                            <div class="min-w-0">
-                                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(fine.title)}</div>
-                                                <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(fine.date, fine)}</div>
-                                            </div>
-                                            <span class="font-extrabold ${amtCls} text-sm shrink-0"${amtStyle}>-৳${Number(fine.amount) || 0}</span>
-                                        </div>
-                                    `;
-        };
+        const fineRowHtml = (fine, kind) => kind === 'other' ? mbh(fine,'#2563EB','#BFDBFE') : mbh(fine,'#DC2626','#FECACA');
         const fineSection = `
                     <h3 class="font-extrabold text-slate-900 text-base">জরিমানা</h3>
                     <div class="grid grid-cols-2 gap-3">${mbx(`${MONTHS_BN[state.selectedMonth]} আপনার জরিমানা`,`-৳${myFineTotal}`,`আপনার ব্যালেন্স থেকে কাটা হয়েছে`,'#E11D48','#FFF1F2')}${mbx(`${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট জরিমানা`,`৳${monthFineTotal}`,`${memberCount(fineList)} জন • ${fineList.length}টি এন্ট্রি`,'#DC2626','#FEF2F2')}</div>
