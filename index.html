@@ -19377,7 +19377,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
             .sort((a, b) => a.date.localeCompare(b.date));
         const now = new Date(), cur = state.selectedYear === now.getFullYear() && state.selectedMonth === now.getMonth();
         return `
-                    <button ${!cur && myBazar.length === 0 ? 'disabled ' : ''}data-fn-click="setActiveTab" data-args-click="s:bazar" class="my-bazar-dates-box w-full text-left bg-emerald-50 rounded-3xl border border-emerald-200 shadow-sm p-4 space-y-2.5 transition hover:bg-emerald-100" style="background-color:#D1FAE5;border-color:#6EE7B7">
+                    <button data-fn-click="setActiveTab" data-args-click="s:bazar" class="my-bazar-dates-box w-full text-left bg-emerald-50 rounded-3xl border border-emerald-200 shadow-sm p-4 space-y-2.5 transition hover:bg-emerald-100" style="background-color:#D1FAE5;border-color:#6EE7B7">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="text-emerald-600 shrink-0">${ICONS.calendar}</span>
@@ -19440,7 +19440,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
         const cur=state.selectedYear===Number(vd.slice(0,4))&&state.selectedMonth===Number(vd.slice(5,7))-1,ended=!cur&&!monthAvg;
         const prompt=!monthAvg?'এই মাসে এখনো কোনো ভোট পড়েনি।':(!myVote&&cur?(vh<10?'গতকালের ভোট এখনো দেননি।':'আজকে এখনো ভোট দেননি।'):null);
         return `
-                    <button ${ended?'disabled ':''}data-fn-click="setActiveTab" data-args-click="s:foodquality" class="home-food-quality-avg-box w-full text-left rounded-3xl border shadow-sm p-4 space-y-2.5 transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:foodquality" class="home-food-quality-avg-box w-full text-left rounded-3xl border shadow-sm p-4 space-y-2.5 transition">
                         ${renderFoodQualityAvgBoxInner(prompt,vh===10,ended)}
                     </button>`;
     }
