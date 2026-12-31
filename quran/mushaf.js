@@ -1,4 +1,5 @@
-/* fix858: মুসহাফ পড়ুন — ব্যাকগ্রাউন্ড বক্স ছাড়া, কভার + পাতা উল্টানো,
+/* fix859: মুসহাফ পড়ুন — পৃষ্ঠার উপরে সূরা • পারা • পৃষ্ঠা হেডার (নমুনা ১৯৭),
+   ব্যাকগ্রাউন্ড বক্স ছাড়া, কভার + পাতা উল্টানো,
    ছাপা মুসহাফের পৃষ্ঠা (stream + browser cache), বাংলা উচ্চারণ ও অর্থ।
    Lazy module; bridge: window.__M */
 (function () {
@@ -10,6 +11,10 @@
   var mode = 'mushaf', page = 1, cover = false;
   var dataCache = {}, dataBusy = {}, dataErr = {};
   var JUZ_START = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+  /* মাদানী মুসহাফে কোন সূরা কোন পৃষ্ঠায় শুরু (১১৪ সূরা); PREV = যে পৃষ্ঠায়
+     আগের সূরার শেষ অংশও আছে — দুটোই পৃষ্ঠা ধরে যাচাই করা (fix859) */
+  var SURAH_START = [1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
+  var PREV_PAGE = [106,221,235,255,267,293,312,359,385,396,404,434,440,458,467,489,502,515,520,523,528,531,534,537,545,551,554,564,566,568,570,575,577,578,580,583,589,592,594,596,599,600];
   try {
     var m = localStorage.getItem('mushafMode');
     if (m === 'mushaf' || m === 'pron' || m === 'meaning') mode = m;
@@ -22,10 +27,34 @@
     try { localStorage.setItem('mushafMode', mode); localStorage.setItem('mushafPage', String(page)); } catch (e) {}
   }
   function render() { if (B.render) B.render(); }
-  function para() {
+  function paraOf(p) {
     var j = 1;
-    for (var i = 0; i < JUZ_START.length; i++) if (page >= JUZ_START[i]) j = i + 1;
+    for (var i = 0; i < JUZ_START.length; i++) if (p >= JUZ_START[i]) j = i + 1;
     return j;
+  }
+  function para() { return paraOf(page); }
+  function surahsOf(p) {
+    var base = [];
+    for (var n = 1; n <= 114; n++) if (SURAH_START[n - 1] === p) base.push(n);
+    if (!base.length) {
+      var cur = 1;
+      for (var m = 1; m <= 114; m++) if (SURAH_START[m - 1] < p) cur = m;
+      return [cur];
+    }
+    if (PREV_PAGE.indexOf(p) >= 0 && base[0] > 1) base.unshift(base[0] - 1);
+    return base;
+  }
+  function shortName(n) {
+    return String(names[n - 1] || '').replace(/^(আল|আন|আত|আর|আশ|আস|আয|আদ)-/, '');
+  }
+  /* নমুনা ১৯৭: সাদা বইয়ের বক্সের ভিতরে ছাপা পৃষ্ঠার ঠিক উপরে হেডার —
+     বামে সূরা, মাঝে পারা, ডানে পৃষ্ঠা, নিচে পাতলা সবুজ দাগ। কভারে নেই। */
+  function pageHeader(p) {
+    var label = 'সূরা ' + surahsOf(p).map(shortName).join(' • ');
+    return '<div style="display:flex;align-items:center;gap:8px;padding:9px 14px 7px;border-bottom:1px solid #A7F3D0;color:#0F766E;font-size:13.5px;font-weight:800;line-height:1.35;background:#FFFFFF;box-sizing:border-box">' +
+      '<span style="flex:1;min-width:0">' + esc(label) + '</span>' +
+      '<span style="white-space:nowrap">পারা ' + bn(paraOf(p)) + '</span>' +
+      '<span style="flex:1;min-width:0;text-align:right;white-space:nowrap">পৃষ্ঠা ' + bn(p) + ' / ' + bn(604) + '</span></div>';
   }
   function imgUrl(p, stage) {
     if (!stage) return 'https://android.quran.com/data/width_1260/page' + ('00' + p).slice(-3) + '.png';
@@ -75,8 +104,10 @@
   }
   function faceHtml(p, fill) {
     if (p === 0) return coverFace(fill);
-    return '<img src="' + imgUrl(p) + '" data-p="' + p + '" alt="মুসহাফের পৃষ্ঠা ' + bn(p) + '" onerror="MUSHAF.imgErr(this)" draggable="false" style="display:block;width:100%;' +
-      (fill ? 'height:100%;' : 'height:auto;min-height:420px;') + 'object-fit:contain;background:#FFFFFF;-webkit-user-drag:none;user-select:none">';
+    return '<div style="display:flex;flex-direction:column;background:#FFFFFF;box-sizing:border-box;' + (fill ? 'height:100%;' : '') + '">' +
+      pageHeader(p) +
+      '<img src="' + imgUrl(p) + '" data-p="' + p + '" alt="মুসহাফের পৃষ্ঠা ' + bn(p) + '" onerror="MUSHAF.imgErr(this)" draggable="false" style="display:block;width:100%;' +
+      (fill ? 'flex:1;min-height:0;' : 'height:auto;min-height:420px;') + 'object-fit:contain;background:#FFFFFF;-webkit-user-drag:none;user-select:none"></div>';
   }
   var flip = null; /* {dir,target,prog,anim} */
   var drag = null; /* {x,y,w,started} */
