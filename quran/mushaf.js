@@ -1,4 +1,4 @@
-/* fix857: মুসহাফ পড়ুন — কভার + বইয়ের পাতা উল্টানোর অ্যানিমেশন,
+/* fix858: মুসহাফ পড়ুন — ব্যাকগ্রাউন্ড বক্স ছাড়া, কভার + পাতা উল্টানো,
    ছাপা মুসহাফের পৃষ্ঠা (stream + browser cache), বাংলা উচ্চারণ ও অর্থ।
    Lazy module; bridge: window.__M */
 (function () {
@@ -280,7 +280,7 @@
     return html + '<div style="text-align:center;font-size:12px;color:#64748B;line-height:1.7">পৃষ্ঠা ' + bn(page) + ' / ' + bn(604) + ' — ' + (mode === 'pron' ? 'আরবির নিচে বাংলা উচ্চারণ' : 'আরবির নিচে বাংলা অর্থ') + '</div>';
   }
   function renderPage() {
-    return '<div style="background:#FFFFFF;border:1.5px solid #A7F3D0;border-radius:16px;padding:12px;box-sizing:border-box">' +
+    return '<div style="background:transparent;border:1.5px solid transparent;border-radius:16px;padding:12px;box-sizing:border-box">' +
       pills() + (mode === 'mushaf' ? mushafBody() : textBody()) + controls() + '</div>';
   }
   window.MUSHAF = {
