@@ -1,6 +1,8 @@
-/* fix790: সারিতে ক্লিক করলে নিচে না খুলে নতুন পেজ ওঠে
+/* fix864: প্রতি রো আলাদা সেভ — লিস্ট পেজে সেভ নেই,
+ * রো-এর পেজের নিচে সেভ করুন দিলে শুধু ওই রো সেভ হয়।
+ * fix790: সারিতে ক্লিক করলে নিচে না খুলে নতুন পেজ ওঠে
  * (৭৪ নম্বর নমুনা) — উপরে ← সহ হেডিং, ভিতরে আগের এডিট
- * বক্সই; ঠিক আছে চাপলে লিস্টে ফিরে সেভ করুন দিলে সেভ হয়,
+ * বক্সই; সেভ করুন চাপলে শুধু ওই রো সেভ হয়ে লিস্টে ফেরে,
  * বাতিল/← চাপলে বদল ছাড়া ফেরে। রিফ্রেশে পেজেই থাকে।
  * fix768: কল থেকে জরিমানা/অন্যান্য/গ্যাসের সারি তোলা —
  * Schedule-এর Call ট্যাবে ওই তিনটা আর নেই; SMS ট্যাবে
@@ -166,7 +168,7 @@
       + '<span style="font-size:12px;font-weight:800;color:' + c.dark + '">পরিবর্তন করুন ›</span></button>';
     h += '<div style="display:flex;gap:10px;margin-top:14px">'
       + '<button type="button" onclick="SCHEDULE.cancelEdit()" style="flex:1;height:44px;border-radius:999px;background:#fff;border:1.5px solid #E2E8F0;font-size:13px;font-weight:800;color:#111827">বাতিল করুন</button>'
-      + '<button type="button" onclick="SCHEDULE.okEdit()" style="flex:1;height:44px;border-radius:999px;background:' + c.main + ';border:none;font-size:13px;font-weight:800;color:#fff">ঠিক আছে</button></div></div>';
+      + '<button type="button" onclick="SCHEDULE.saveRow()" style="flex:1;height:44px;border-radius:999px;background:' + c.main + ';border:none;font-size:13px;font-weight:800;color:#fff">সেভ করুন</button></div></div>';
     return h;
   }
   function pageHtml() {
@@ -198,12 +200,11 @@
       h += '<div style="' + (i ? 'border-top:1px solid #F1F5F9;' : '') + '">'
         + '<button type="button" onclick="SCHEDULE.toggleRow(\'' + kind + '\')" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:#fff;border:none;text-align:left">'
         + '<span><span style="display:block;font-size:15px;font-weight:800;color:' + c.dark + '">' + k[1] + '</span>'
-        + '<span style="display:block;font-size:12px;color:#94A3B8;margin-top:3px">' + summary(ch, kind, draft[ch][kind]) + '</span></span>'
+        + '<span style="display:block;font-size:12px;color:#94A3B8;margin-top:3px">' + summary(ch, kind, saved()[ch][kind]) + '</span></span>'
         + '<span style="width:34px;height:34px;border-radius:50%;background:' + c.soft + ';color:' + c.dark + ';display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0">›</span></button></div>';
     });
     h += '</div>';
     h += '<div style="text-align:center;font-size:12px;color:#64748B">যেকোনো সারিতে চাপ দিলে তারিখ ও সময় বদলানো যাবে</div>';
-    h += '<button type="button" onclick="SCHEDULE.saveAll()" style="width:100%;height:52px;border-radius:16px;border:none;background:#059669;color:#fff;font-size:15px;font-weight:800">সেভ করুন</button>';
     return h;
   }
   function rerender() { if (B.render) B.render(); }
@@ -372,7 +373,7 @@
     toggleRow: function (kind) {
       ensureDraft();
       if (openKind === kind) { openKind = null; edit = null; }
-      else { openKind = kind; edit = clone(draft[channel][kind]); }
+      else { openKind = kind; edit = clone(saved()[channel][kind]); }
       persistEdit(); rerender();
     },
     setMode: function (mode) { if (edit) { edit.mode = mode; persistEdit(); rerender(); } },
@@ -385,18 +386,14 @@
     openDates: openDates, toggleDate: toggleDate, okDates: okDates,
     openPicker: openPicker, okPicker: okPicker, closeSheet: closeSheet, pickScroll: pickScroll, pickTap: pickTap,
     cancelEdit: function () { openKind = null; edit = null; persistEdit(); rerender(); },
-    okEdit: function () {
+    saveRow: function () {
       if (!edit || !openKind) return;
-      draft[channel][openKind] = clone(edit);
-      openKind = null; edit = null; persistEdit();
-      rerender();
-    },
-    saveAll: function () {
-      ensureDraft();
-      if (openKind && edit) { draft[channel][openKind] = clone(edit); openKind = null; edit = null; persistEdit(); }
-      if (B.state) B.state.smsSchedule = clone(draft);
+      var next = saved();
+      next[channel][openKind] = clone(edit);
+      if (B.state) B.state.smsSchedule = next;
       if (B.save) B.save();
-      draftBase = JSON.stringify(saved());
+      draft = clone(next); draftBase = JSON.stringify(next);
+      openKind = null; edit = null; persistEdit();
       if (B.toast) B.toast('শিডিউল সেভ হয়েছে।', 'success');
       rerender();
     }
