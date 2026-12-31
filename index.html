@@ -19375,8 +19375,9 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
         const myBazar = state.bazarSchedule
             .filter(b => b.year === state.selectedYear && b.month === state.selectedMonth && b.userId === me.id)
             .sort((a, b) => a.date.localeCompare(b.date));
+        const now = new Date(), cur = state.selectedYear === now.getFullYear() && state.selectedMonth === now.getMonth();
         return `
-                    <button data-fn-click="setActiveTab" data-args-click="s:bazar" class="my-bazar-dates-box w-full text-left bg-emerald-50 rounded-3xl border border-emerald-200 shadow-sm p-4 space-y-2.5 transition hover:bg-emerald-100" style="background-color:#D1FAE5;border-color:#6EE7B7">
+                    <button ${!cur && myBazar.length === 0 ? 'disabled ' : ''}data-fn-click="setActiveTab" data-args-click="s:bazar" class="my-bazar-dates-box w-full text-left bg-emerald-50 rounded-3xl border border-emerald-200 shadow-sm p-4 space-y-2.5 transition hover:bg-emerald-100" style="background-color:#D1FAE5;border-color:#6EE7B7">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="text-emerald-600 shrink-0">${ICONS.calendar}</span>
@@ -19390,7 +19391,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
                         ${myBazar.length === 0 ? `
                             <div class="my-bazar-date-row${!memberHomeAnimPlayed ? ' my-bazar-date-anim' : ''} flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white border border-emerald-200" style="min-height:54px">
                                 <span class="text-xs text-slate-500">এই মাসে আপনার কোনো বাজার ডেট নেই।</span>
-                                <span class="shrink-0" style="height:27px;padding:0 16px;border-radius:999px;background:#2563EB;color:#fff;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center">ডেট নিন</span>
+                                <span class="shrink-0" style="height:27px;padding:0 16px;border-radius:999px;background:${cur ? '#2563EB' : '#E5E7EB'};color:${cur ? '#fff' : '#64748B'};font-size:12.5px;font-weight:800;display:inline-flex;align-items:center">${cur ? 'ডেট নিন' : 'সময় শেষ'}</span>
                             </div>
                         ` : `
                             <div class="space-y-2">
@@ -19405,7 +19406,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
                     </button>`;
     }
 
-    function renderFoodQualityAvgBoxInner(prompt,grey) {
+    function renderFoodQualityAvgBoxInner(prompt,grey,ended) {
         const monthAvg = getFoodQualityMonthAvg(state.selectedYear, state.selectedMonth);
         const bandColor = monthAvg ? foodQualityBandColor(monthAvg.avg) : '#059669';
         const fqAnim = monthAvg && !foodQualityAvgAnimPlayed;
@@ -19422,7 +19423,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
                         ${prompt ? `
                         <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white border" style="min-height:54px;border-color:#BFDBFE !important">
                             <span class="text-xs text-slate-500">${prompt}</span>
-                            <span class="shrink-0" style="height:27px;padding:0 16px;border-radius:999px;background:${grey?'#E5E7EB':'#2563EB'};color:${grey?'#64748B':'#fff'};font-size:12.5px;font-weight:800;display:inline-flex;align-items:center">ভোট দিন</span>
+                            <span class="shrink-0" style="height:27px;padding:0 16px;border-radius:999px;background:${grey||ended?'#E5E7EB':'#2563EB'};color:${grey||ended?'#64748B':'#fff'};font-size:12.5px;font-weight:800;display:inline-flex;align-items:center">${ended?'সময় শেষ':'ভোট দিন'}</span>
                         </div>` : monthAvg ? `
                         <div class="flex items-center gap-2">
                             <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full${fqAnim ? ' food-quality-avg-fill-anim' : ''}" style="background:${bandColor};width: ${monthAvg.avg}%"></div></div>
@@ -19436,10 +19437,11 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
         const me=getCurrentUser(),vh=new Date().getHours(),vd=getTodayStr(vh<10?-1:0);
         const myVote=me&&(state.foodQualityVotes||[]).find(v=>v.userId===me.id&&v.date===vd);
         const monthAvg=getFoodQualityMonthAvg(state.selectedYear,state.selectedMonth);
-        const prompt=!monthAvg?'এই মাসে এখনো কোনো ভোট পড়েনি।':(!myVote&&state.selectedYear===Number(vd.slice(0,4))&&state.selectedMonth===Number(vd.slice(5,7))-1?(vh<10?'গতকালের ভোট এখনো দেননি।':'আজকে এখনো ভোট দেননি।'):null);
+        const cur=state.selectedYear===Number(vd.slice(0,4))&&state.selectedMonth===Number(vd.slice(5,7))-1,ended=!cur&&!monthAvg;
+        const prompt=!monthAvg?'এই মাসে এখনো কোনো ভোট পড়েনি।':(!myVote&&cur?(vh<10?'গতকালের ভোট এখনো দেননি।':'আজকে এখনো ভোট দেননি।'):null);
         return `
-                    <button data-fn-click="setActiveTab" data-args-click="s:foodquality" class="home-food-quality-avg-box w-full text-left rounded-3xl border shadow-sm p-4 space-y-2.5 transition">
-                        ${renderFoodQualityAvgBoxInner(prompt,vh===10)}
+                    <button ${ended?'disabled ':''}data-fn-click="setActiveTab" data-args-click="s:foodquality" class="home-food-quality-avg-box w-full text-left rounded-3xl border shadow-sm p-4 space-y-2.5 transition">
+                        ${renderFoodQualityAvgBoxInner(prompt,vh===10,ended)}
                     </button>`;
     }
     let subAdminSmsCallChoice = 'main';
