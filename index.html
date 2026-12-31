@@ -19405,7 +19405,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
                     </button>`;
     }
 
-    function renderFoodQualityAvgBoxInner() {
+    function renderFoodQualityAvgBoxInner(prompt,grey) {
         const monthAvg = getFoodQualityMonthAvg(state.selectedYear, state.selectedMonth);
         const bandColor = monthAvg ? foodQualityBandColor(monthAvg.avg) : '#059669';
         const fqAnim = monthAvg && !foodQualityAvgAnimPlayed;
@@ -19419,7 +19419,11 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
                                 <span class="text-xs font-bold text-slate-500">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
                             </div>
                         </div>
-                        ${monthAvg ? `
+                        ${prompt ? `
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white border" style="min-height:54px;border-color:#BFDBFE !important">
+                            <span class="text-xs text-slate-500">${prompt}</span>
+                            <span class="shrink-0" style="height:27px;padding:0 16px;border-radius:999px;background:${grey?'#E5E7EB':'#2563EB'};color:${grey?'#64748B':'#fff'};font-size:12.5px;font-weight:800;display:inline-flex;align-items:center">ভোট দিন</span>
+                        </div>` : monthAvg ? `
                         <div class="flex items-center gap-2">
                             <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full${fqAnim ? ' food-quality-avg-fill-anim' : ''}" style="background:${bandColor};width: ${monthAvg.avg}%"></div></div>
                             <span class="px-2 py-0.5 rounded-lg bg-white border border-blue-200 text-[11px] font-extrabold${fqAnim ? ' food-quality-avg-badge-anim' : ''}" style="color:${bandColor}"${fqAnim ? ' data-avg="' + monthAvg.avg + '"' : ''}>${fqAnim ? '0' : monthAvg.avg}%</span>
@@ -19429,9 +19433,13 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
     }
 
     function renderHomeFoodQualityAvgBox() {
+        const me=getCurrentUser(),vh=new Date().getHours(),vd=getTodayStr(vh<10?-1:0);
+        const myVote=me&&(state.foodQualityVotes||[]).find(v=>v.userId===me.id&&v.date===vd);
+        const monthAvg=getFoodQualityMonthAvg(state.selectedYear,state.selectedMonth);
+        const prompt=!monthAvg?'এই মাসে এখনো কোনো ভোট পড়েনি।':(!myVote&&state.selectedYear===Number(vd.slice(0,4))&&state.selectedMonth===Number(vd.slice(5,7))-1?(vh<10?'গতকালের ভোট এখনো দেননি।':'আজকে এখনো ভোট দেননি।'):null);
         return `
                     <button data-fn-click="setActiveTab" data-args-click="s:foodquality" class="home-food-quality-avg-box w-full text-left rounded-3xl border shadow-sm p-4 space-y-2.5 transition">
-                        ${renderFoodQualityAvgBoxInner()}
+                        ${renderFoodQualityAvgBoxInner(prompt,vh===10)}
                     </button>`;
     }
     let subAdminSmsCallChoice = 'main';
