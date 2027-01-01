@@ -25513,11 +25513,14 @@ function loadPrayerLoc() {
         prayerLocBusy = false;
         const la = +pos.coords.latitude.toFixed(4), lo = +pos.coords.longitude.toFixed(4);
         const moved = !prayerLoc || Math.abs(prayerLoc.lat - la) > 0.05 || Math.abs(prayerLoc.lon - lo) > 0.05;
-        let name = moved ? '' : prayerLoc.name;
-        if (moved) { try { const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=bn&lat=' + la + '&lon=' + lo); const j = await r.json(), a = j.address || {}; name = a.city || a.town || a.village || a.county || a.state_district || a.state || j.name || ''; } catch (e) {} }
-        prayerLoc = { lat: la, lon: lo, name: name || 'বর্তমান লোকেশন' };
+        const need = moved || !prayerLoc.name || prayerLoc.name === 'বর্তমান লোকেশন';
+        let name = need ? '' : prayerLoc.name;
+        if (need) { try { const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=bn&lat=' + la + '&lon=' + lo); const j = await r.json(), a = j.address || {}; name = a.city || a.town || a.village || a.county || a.state_district || a.state || a.suburb || a.municipality || a.district || j.name || (j.display_name || '').split(',')[0] || ''; } catch (e) {} }
+        const oldName = prayerLoc && prayerLoc.name;
+        prayerLoc = { lat: la, lon: lo, name: name || '' };
+        if (!name) prayerLocAt = 0;
         try { localStorage.setItem('prayerLocV1', JSON.stringify(prayerLoc)); } catch (e) {}
-        if (typeof activeMemberTab !== 'undefined' && activeMemberTab === 'prayer') render();
+        if (name && name !== oldName && typeof state !== 'undefined' && state.activeTab === 'prayer') render();
     }, () => { prayerLocBusy = false; }, { timeout: 8000, maximumAge: 300000 });
 }
 function prayerTimes(date) {
@@ -25760,7 +25763,7 @@ ${body}
 function renderMemberPrayer() {
 if(prayerTab!=='quran'){clearTimeout(window.__wqT);window.__wqT=setTimeout(()=>{if(prayerTab!=='quran'&&state.activeTab==='prayer')render()},(60-new Date().getSeconds())*1000);}
 loadPrayerLoc();
-const locName = prayerLoc && prayerLoc.name ? prayerLoc.name : 'রাজশাহী';
+const locName = prayerLoc ? (prayerLoc.name || 'বর্তমান লোকেশন') : 'রাজশাহী';
 const now = new Date(), todayStr = getTodayStr();
 const t = prayerTimes(now), tm = prayerTimes(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
 const nowH = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
