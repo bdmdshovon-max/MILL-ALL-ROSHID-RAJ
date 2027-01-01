@@ -1,4 +1,5 @@
-/* fix861: মুসহাফ পড়ুন — সব পেজের মাপ সমান (কভারসহ একই উচ্চতা),
+/* fix873 (fix861 ভিত্তি): হাতে টেনে/সোয়াইপে পাতা উল্টানো বন্ধ — শুধু আগের/পরের বাটনে (ও পৃষ্ঠা নম্বর) উল্টাবে; ট্যাপেও উল্টাবে না।
+   fix861: মুসহাফ পড়ুন — সব পেজের মাপ সমান (কভারসহ একই উচ্চতা),
    উচ্চারণ/অর্থেরও আলাদা কভার (নমুনা ১৯৯), আর তিনটার পেজ আলাদা আলাদা
    মনে থাকবে (একটায় পৃষ্ঠা ৩ থাকলে অন্যটা ৩ হবে না, নিজের জায়গা/কভার
    থেকে খুলবে)। পাতা উল্টানোর অ্যানিমেশন তিনটাতেই; টাচে উল্টানো বন্ধ।
@@ -125,7 +126,7 @@
       (cv.badge ? '<div style="margin-top:14px;border:1.5px solid #D4AF37;border-radius:999px;padding:6px 26px;font-size:17px;font-weight:800;color:#FFFFFF;background:rgba(0,0,0,.18)">' + cv.badge + '</div>' : '') +
       '<div style="width:64px;height:2px;background:#D4AF37;margin:18px 0"></div>' +
       '<div style="font-size:13.5px;font-weight:700;line-height:1.9;color:' + cv.tc + '">' + cv.sub + '</div>' +
-      '<div style="margin-top:22px;border:1.5px solid #D4AF37;border-radius:999px;padding:8px 18px;font-size:13px;font-weight:800;color:#FDE68A;background:rgba(0,0,0,.18)">বামে টানলে বা বই খুলুন বাটনে বই খুলবে</div></div>';
+      '<div style="margin-top:22px;border:1.5px solid #D4AF37;border-radius:999px;padding:8px 18px;font-size:13px;font-weight:800;color:#FDE68A;background:rgba(0,0,0,.18)">নিচের বই খুলুন বাটনে বই খুলবে</div></div>';
   }
   /* নমুনা ১৯৮: উচ্চারণ/অর্থ একটানা বইয়ের পৃষ্ঠা — হেডার, আয়াতের মাঝে
      হালকা ড্যাশ দাগ, আলাদা কার্ড নয়। */
@@ -158,8 +159,6 @@
       '<img src="' + imgUrl(p) + '" data-p="' + p + '" alt="মুসহাফের পৃষ্ঠা ' + bn(p) + '" onerror="MUSHAF.imgErr(this)" draggable="false" style="display:block;width:100%;flex:1;min-height:0;object-fit:contain;background:#FFFFFF;-webkit-user-drag:none;user-select:none"></div>';
   }
   var flip = null; /* {dir,target,prog,anim} */
-  var drag = null; /* {x,y,w,started} */
-  var lastDragEnd = 0;
   function sheetEl() { return document.getElementById('mushafSheet'); }
   function underEl() { return document.getElementById('mushafUnder'); }
   function targetFor(dir) {
@@ -225,34 +224,13 @@
     if (cover && d > 0) { cover = false; page = 1; save(); render(); return; }
     go(page + d);
   }
-  /* টাচে পৃষ্ঠা উল্টানো বন্ধ — শুধু টেনে বা আগের/পরের বাটনে উল্টাবে */
+  /* fix873: হাতে টেনে/সোয়াইপে ও ট্যাপে পৃষ্ঠা উল্টানো সম্পূর্ণ বন্ধ —
+     শুধু আগের/পরের বাটনে (ও পৃষ্ঠা নম্বর লিখে) উল্টাবে। ভিতরের
+     উল্লম্ব স্ক্রল (উচ্চারণ/অর্থ) আগের মতোই চলবে। */
   function coverTap() {}
-  function touchStart(ev) {
-    var t = ev.touches && ev.touches[0];
-    if (!t || flip) { drag = null; return; }
-    var wrap = document.getElementById('mushafFlipWrap');
-    drag = { x: t.clientX, y: t.clientY, w: wrap ? wrap.clientWidth : 320, started: false };
-  }
-  function touchMove(ev) {
-    var t = ev.touches && ev.touches[0];
-    if (!t || !drag) return;
-    var dx = t.clientX - drag.x, dy = t.clientY - drag.y;
-    if (!drag.started) {
-      if (Math.abs(dx) < 12) return;
-      if (Math.abs(dx) <= Math.abs(dy)) { drag = null; return; }
-      if (!beginFlip(dx < 0 ? 1 : -1)) { drag = null; return; }
-      drag.started = true;
-    }
-    if (ev.cancelable) ev.preventDefault();
-    setProg(Math.abs(dx) / Math.max(160, drag.w * 0.72));
-  }
-  function touchEnd(ev) {
-    if (drag && drag.started && flip) {
-      lastDragEnd = Date.now();
-      endFlip(flip.prog > 0.5);
-    }
-    drag = null;
-  }
+  function touchStart(ev) {}
+  function touchMove(ev) {}
+  function touchEnd(ev) {}
 
   function ensureData(p) {
     if (!(p >= 1 && p <= 604)) return;
@@ -332,12 +310,12 @@
       '<button type="button" onclick="MUSHAF.jump()" style="height:38px;padding:0 20px;background:#0F766E;color:#FFFFFF;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer">যান</button>' +
       '<span style="margin-left:auto;font-size:13px;font-weight:800;color:#64748B;white-space:nowrap">পারা ' + bn(para()) + '</span></div>';
   }
-  /* তিন অবস্থাতেই একই বইয়ের বক্স + পাতা উল্টানো; টাচে উল্টাবে না,
-     শুধু আঙুল টানলে বা আগের/পরের বাটনে উল্টাবে। */
+  /* তিন অবস্থাতেই একই বইয়ের বক্স; টেনে/ট্যাপে উল্টাবে না,
+     শুধু আগের/পরের বাটনে উল্টাবে (অ্যানিমেশন বাটনেই)। */
   function bookWrap(cur) {
     /* সব পেজের মাপ সমান: প্রস্থ অনুযায়ী নির্দিষ্ট অনুপাতের উচ্চতা
        (ছাপা পৃষ্ঠা 1260×2038 + হেডার), কভার/উচ্চারণ/অর্থও একই মাপে */
-    return '<div id="mushafFlipWrap" ontouchstart="MUSHAF.touchStart(event)" ontouchmove="MUSHAF.touchMove(event)" ontouchend="MUSHAF.touchEnd(event)" ontouchcancel="MUSHAF.touchEnd(event)" style="position:relative;background:#FFFFFF;border:1px solid #D1D5DB;border-radius:6px;box-shadow:3px 3px 0 #D1FAE5;overflow:hidden;box-sizing:border-box;perspective:1400px;touch-action:pan-y;aspect-ratio:29/50">' +
+    return '<div id="mushafFlipWrap" style="position:relative;background:#FFFFFF;border:1px solid #D1D5DB;border-radius:6px;box-shadow:3px 3px 0 #D1FAE5;overflow:hidden;box-sizing:border-box;perspective:1400px;touch-action:pan-y;aspect-ratio:29/50">' +
       '<div id="mushafUnder" style="height:100%">' + faceHtml(cur, false) + '</div>' +
       '<div id="mushafSheet" style="display:none;position:absolute;inset:0;transform-origin:left center;backface-visibility:hidden;will-change:transform;background:#FFFFFF;box-shadow:6px 0 18px rgba(0,0,0,.18)"></div>' +
       '<div id="mushafImgErr" style="display:none;position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;padding:20px 16px;text-align:center;color:#B91C1C;font-size:13.5px;font-weight:700;line-height:1.8">পৃষ্ঠাটা লোড করা যাচ্ছে না।<br>ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</div></div>';
@@ -346,8 +324,8 @@
     preload();
     return bookWrap(cover ? 0 : page) +
       '<div style="text-align:center;font-size:12px;color:#64748B;line-height:1.7;margin-top:10px">' +
-      (cover ? 'কভার — বামে টানলে বা নিচের বাটনে বই খুলবে'
-             : 'ছাপা মুসহাফের পৃষ্ঠা — পৃষ্ঠা ' + bn(page) + ' / ' + bn(604) + ', আঙুল দিয়ে টেনে পৃষ্ঠা উল্টানো যাবে') + '</div>';
+      (cover ? 'কভার — নিচের বাটনে বই খুলবে'
+             : 'ছাপা মুসহাফের পৃষ্ঠা — পৃষ্ঠা ' + bn(page) + ' / ' + bn(604) + ', নিচের আগের/পরের বাটনে পৃষ্ঠা উল্টাবে') + '</div>';
   }
   function textBody() {
     ensureData(page);
@@ -355,9 +333,9 @@
     ensureData(page + 1);
     return bookWrap(cover ? 0 : page) +
       '<div style="text-align:center;font-size:12px;color:#64748B;line-height:1.7;margin-top:10px">' +
-      (cover ? 'কভার — বামে টানলে বা নিচের বাটনে বই খুলবে'
+      (cover ? 'কভার — নিচের বাটনে বই খুলবে'
              : 'পৃষ্ঠা ' + bn(page) + ' / ' + bn(604) + ' — ' + (mode === 'pron' ? 'আরবির নিচে বাংলা উচ্চারণ' : 'আরবির নিচে বাংলা অর্থ') +
-               '<br>আঙুল দিয়ে টেনে বইয়ের মতো পৃষ্ঠা উল্টানো যাবে') + '</div>';
+               '<br>নিচের আগের/পরের বাটনে পৃষ্ঠা উল্টাবে') + '</div>';
   }
   function renderPage() {
     return '<div style="background:transparent;border:1.5px solid transparent;border-radius:16px;padding:12px;box-sizing:border-box">' +
