@@ -18903,6 +18903,8 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
     }
     setInterval(function () { const u = getCurrentUser(); if (u) maybeShowEntryPopups(u); }, 20000);
     document.addEventListener('visibilitychange',function(){if(!document.hidden){const u=getCurrentUser();if(u)maybeShowEntryPopups(u)}});
+    window.__GR={u:getCurrentUser,t:getTodayStr,h:hijriDate,o:openModal,c:closeModal,e:escapeHtml,b:digitsToBn,busy:()=>entryPopupShowing||entryPopupQueue.length>0,sheet:isSheetEntry,gate:()=>{try{const u=getCurrentUser();return !u||isAccessBlocked(u)||(isAdminEntry()&&isOriginalMainAdmin(u)&&!!state.adminPasswordHash&&!isAdminPanelUnlocked())}catch(e){return true}}};
+    (function(){const sc=document.createElement('script');sc.src='greet/greet.js?v=875';document.head.appendChild(sc);})();
     let balanceAddMinusMode = 'add';
     let balanceAddMinusAmounts = {};
     let lastBamKey = '';
