@@ -25470,18 +25470,16 @@ const navItems = [
                     ${isMemberHome ? renderMyBazarDatesBox() : ''}
                     ${isMemberHome ? renderHomeFoodQualityAvgBox() : ''}
                     ${isMemberHome ? `
-                    <div class="member-nav-grid grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm" style="border-top:4px solid #059669!important;overflow:hidden">
-                        <div class="col-span-2 sm:col-span-3" style="margin:-10px -10px 0;height:18px;background:#F1F5F9;display:flex;align-items:center;justify-content:center"><span style="font-size:8.5px;font-weight:600;color:#64748B;line-height:1">যেকোনো একটা বাটনে চাপ দিন</span></div>
-                        ${navItems.filter(item => item.id !== 'emergencycontacts' && item.id !== 'ledger' && item.id !== 'newspaper' && item.id !== 'prayer' && item.id !== 'groupchat').map((item, idx) => `
-                            <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"${!memberHomeAnimPlayed ? ' style="animation-delay: ' + (idx * 60) + 'ms"' : ''}
-                                class="member-nav-btn member-nav-btn--${item.id}${!memberHomeAnimPlayed ? ' member-menu-anim' : ''} py-2.5 px-2 rounded-xl text-xs font-bold flex items-center ${item.id === 'mealcollect' ? 'justify-center col-span-2 sm:col-span-3' : 'justify-start'} gap-1.5 transition ${
-                activeMemberTab === item.id ? 'is-active' : 'text-slate-600 hover:bg-slate-100'
-                }">
-                                <span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.label}</span>
-                            </button>
-                        `).join('')}
-                    </div>
-                    ${renderEmergencyContactsButton()}` : ''}
+                    ${[['আমার হিসাব','mealcollect foodquality foodmenu meals bazar fine'],['ছাত্রাবাসের হিসাব','bazar_log monthlyincome gas other memberinfo']].map(([h,ids],g)=>`
+<div class="member-nav-grid grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm" style="border-top:4px solid ${g?'#7C3AED':'#059669'}!important;overflow:hidden">
+<div class="col-span-2 sm:col-span-3" style="margin:-10px -10px 0;height:18px;background:${g?'#7C3AED':'#059669'};display:flex;align-items:center;justify-content:center"><span style="font-size:8.5px;font-weight:600;color:#fff;line-height:1">${h}</span></div>
+${ids.split(' ').map((id,idx)=>{const item=navItems.find(x=>x.id==id);return `
+<button data-fn-click="setActiveTab" data-args-click="s:${item.id}"${memberHomeAnimPlayed?'':' style="animation-delay:'+(g*6+idx)*60+'ms"'}
+class="member-nav-btn member-nav-btn--${item.id}${memberHomeAnimPlayed?'':' member-menu-anim'} py-2.5 px-2 rounded-xl text-xs font-bold flex items-center ${'mealcollect fine memberinfo'.includes(item.id)?'justify-center col-span-2 sm:col-span-3':'justify-start'} gap-1.5 transition ${activeMemberTab==item.id?'is-active':'text-slate-600 hover:bg-slate-100'}">
+<span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.label}</span>
+</button>`}).join('')}
+</div>`).join('')}
+${renderEmergencyContactsButton()}` : ''}
                     ${isMemberHome ? '' : `
                     <section id="member-tab-content" class="member-tab-content${activeMemberTab === 'meals' ? ' member-tab-content--meals' : ''}" tabindex="-1">
                         ${activeMemberTab === 'mealcollect' || activeMemberTab === 'newspaper' || activeMemberTab === 'prayer' || activeMemberTab === 'groupchat' || activeMemberTab === 'foodmenu' ? '' : activeMemberTab === 'myidcard' ? `<div class="member-tab-title">
