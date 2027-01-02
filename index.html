@@ -12169,29 +12169,30 @@ function renderHeaderPanelSwitchButtons(user) {
         }).join('');
     }
 function setActiveTab(tab) {
-        if (tab === 'groupchat' && state.activeTab !== 'groupchat') window.__gcPrevTab = state.activeTab;
-        state.activeTab = tab;
-        saveSavedTab();
-        clearLedgerSelection();
-        if (tab === 'meal') syncMealDraftWithExisting();
-        if (tab === 'foodmenu') loadFoodMenuModule(()=>window.FOODMENU.open());
-        if (tab === 'mealcollect') { ensureCollectMonthLoaded(state.memberCollectDate || getTodayStr()); ensureCollectMonthLoaded(state.adminCollectDate || getTodayStr()); }
-        if (tab === 'bazar') {
-            if (!state.dailyBazarDraft.editId && !state.dailyBazarDraft.userId && !(state.dailyBazarDraft.userIds && state.dailyBazarDraft.userIds.length)) {
-            applyDailyBazarAutoWho();
-            }
-        }
-        monthBarAnimPlayed = false;
-        foodQualityAvgAnimPlayed = false;
-        memberHomeAnimPlayed = false;
-        render();
-        if (TODAY_TABS.indexOf(tab) !== -1) { scrollTodayCard(); return; }
-        const memberContentEl = document.getElementById('member-tab-content');
-        if (memberContentEl && ['mealcollect', 'meals', 'bazar_log', 'bazar', 'ledger', 'other', 'gas', 'fine', 'memberinfo', 'foodquality', 'emergencycontacts', 'monthlyincome', 'newspaper'].indexOf(tab) !== -1) {
-            memberContentEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+if(window.__bn&&__bn.nav(tab))return;
+if (tab === 'groupchat' && state.activeTab !== 'groupchat') window.__gcPrevTab = state.activeTab;
+state.activeTab = tab;
+saveSavedTab();
+clearLedgerSelection();
+if (tab === 'meal') syncMealDraftWithExisting();
+if (tab === 'foodmenu') loadFoodMenuModule(()=>window.FOODMENU.open());
+if (tab === 'mealcollect') { ensureCollectMonthLoaded(state.memberCollectDate || getTodayStr()); ensureCollectMonthLoaded(state.adminCollectDate || getTodayStr()); }
+if (tab === 'bazar') {
+    if (!state.dailyBazarDraft.editId && !state.dailyBazarDraft.userId && !(state.dailyBazarDraft.userIds && state.dailyBazarDraft.userIds.length)) {
+    applyDailyBazarAutoWho();
+    }
+}
+monthBarAnimPlayed = false;
+foodQualityAvgAnimPlayed = false;
+memberHomeAnimPlayed = false;
+render();
+if (TODAY_TABS.indexOf(tab) !== -1) { scrollTodayCard(); return; }
+const memberContentEl = document.getElementById('member-tab-content');
+if (memberContentEl && ['mealcollect', 'meals', 'bazar_log', 'bazar', 'ledger', 'other', 'gas', 'fine', 'memberinfo', 'foodquality', 'emergencycontacts', 'monthlyincome', 'newspaper'].indexOf(tab) !== -1) {
+    memberContentEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+} else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
     }
 function selectYear(year) {
         stashCurrentMonthToCache();
@@ -18401,7 +18402,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
     setInterval(function () { const u = getCurrentUser(); if (u) maybeShowEntryPopups(u); }, 20000);
     document.addEventListener('visibilitychange',function(){if(!document.hidden){const u=getCurrentUser();if(u)maybeShowEntryPopups(u)}});
     window.__GR={u:getCurrentUser,t:getTodayStr,h:hijriDate,o:openModal,c:closeModal,e:escapeHtml,b:digitsToBn,busy:()=>entryPopupShowing||entryPopupQueue.length>0,sheet:isSheetEntry,gate:()=>{try{const u=getCurrentUser();return !u||isAccessBlocked(u)||(isAdminEntry()&&isOriginalMainAdmin(u)&&!!state.adminPasswordHash&&!isAdminPanelUnlocked())}catch(e){return true}}};
-    (function(){const sc=document.createElement('script');sc.src='greet/greet.js?v=875';document.head.appendChild(sc);})();
+(function(){['greet/greet.js?v=875','nav/back-nav.js?v=886'].forEach(function(v){const sc=document.createElement('script');sc.src=v;document.head.appendChild(sc);});})();
     let balanceAddMinusMode = 'add';
     let balanceAddMinusAmounts = {};
     let lastBamKey = '';
