@@ -1021,6 +1021,7 @@ window.HISABSHEET={
   window.removeEventListener('afterprint',window.HISABSHEET.mhClosePrint);
   if(window.__mhOldTitle!=null){document.title=window.__mhOldTitle;window.__mhOldTitle=null}
  },
+ _state:function(){return{mhMode:mhMode,mhOpen:mhOpen,scanBusy:scanBusy}}, scanStop:function(){scanStop();scanBusy=false},
  scanBack:function(){scanStop();scanBusy=false;if(scanLink){if(B.sheetTab)B.sheetTab('hub')}else if(B.goTab)B.goTab('pdfhub')},
  scanCam:function(){scanUi(false,'ক্যামেরা চালু হচ্ছে…',true);scanStop();scanStart()}
 };
