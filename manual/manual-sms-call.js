@@ -913,8 +913,15 @@
         dueBox = infoBox('bazar', 88, '#FFEDD5', '#EA580C', 'বাজারঃ ' + bn(bp[2]) + ' ' + MONTHS[bp[1] - 1]);
       } else if (S.kind === 'bazar' && !validDateStr(bazarShownDate()) && bazarDayOf(u)) {
         dueBox = infoBox('bazar', 88, '#FFEDD5', '#EA580C', 'বাজারঃ ' + bn(bazarDayOf(u)) + ' ' + MONTHS[new Date().getMonth()]);
-      } else if (S.kind === 'settlement' && mainAmountOf(u) > 0) {
-        dueBox = infoBox('settlement', 82, '#D1FAE5', '#059669', 'পরিশোধ ৳' + amt(mainAmountOf(u)));
+      } else if (S.kind === 'settlement') {
+        // fix882 (২৩১ নমুনা ক): মূল হিসাবে পরিশোধের বক্স সবসময় —
+        // বাকি পরিশোধ লাল, জমা ফেরত সবুজ, না থাকলে ‘পরিশোধ নেই’ আশ।
+        // কলে mainAmountOf শুধু বাকি পরিশোধ ধরে, ফেরত হলে নেই বক্স।
+        dueBox = mainAmountOf(u) > 0
+          ? (settlementSubOf(u) === 'return'
+            ? infoBox('settlement', 104, '#D1FAE5', '#059669', 'জমা ফেরত ৳' + amt(mainAmountOf(u)))
+            : infoBox('settlement', 104, '#FEE2E2', '#DC2626', 'বাকি পরিশোধ ৳' + amt(mainAmountOf(u))))
+          : infoBox('settlement', 104, '#F3F4F6', '#9CA3AF', 'পরিশোধ নেই');
       } else if (S.kind === 'fine' && fineOf(u) > 0) {
         dueBox = infoBox('fine', 78, '#FEE2E2', '#DC2626', 'জরিমানা ৳' + amt(fineOf(u)));
       } else if (S.kind === 'meeting' && effectiveMeeting()) {
