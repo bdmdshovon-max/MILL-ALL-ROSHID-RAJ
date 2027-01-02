@@ -3073,7 +3073,7 @@ function exitChat() { stopLockTimer(); /* fix676: কার্ডের বা�
   if (pushed) { try { history.back(); return; } catch (e) { pushed = false; } }
   var pa = pendingAction; pendingAction = null;
   if (pa && B.goAction) { B.goAction(pa); if (bubbleSession) restoreBubble(); } /* fix692 */
-  else if (B.goHome) B.goHome();
+  else if (B.goBack) B.goBack(); else if (B.goHome) B.goHome();
 }
 function ensureHistory() {
   if (!pushed) { pushed = true; try { history.pushState({ gc: 1 }, ''); } catch (e) {} }
@@ -3088,6 +3088,7 @@ function ensureHistory() {
     if (mentionQuery !== null) { mentionQuery = null; mentionStart = -1; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paintMention(); return; }
     if (replyTo) { replyTo = null; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paintInputBar(); return; }
     if (showEmojiPanel) { showEmojiPanel = false; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paintInputBar(); return; }
+    if (showClearPopup || showAdminMenu || reactBarId) { showClearPopup = false; showAdminMenu = false; reactBarId = null; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paint(); return; }
     if (showDelPopup || showConfirmPopup || selectMode || editId) { showDelPopup = false; showConfirmPopup = false; selectMode = false; selected = {}; editId = null; try { history.pushState({ gc: 1 }, ''); } catch (e) {} paint(); return; }
     if (view === 'dm') { try { history.pushState({ gc: 1 }, ''); } catch (e) {} switchView('inbox'); return; }
     if (view === 'inbox') { try { history.pushState({ gc: 1 }, ''); } catch (e) {} switchView('group'); return; }
@@ -3096,14 +3097,14 @@ function ensureHistory() {
     if (popupMode) { closePopup(); if (pa && B.goAction) B.goAction(pa); if (bubbleSession) restoreBubble(); }
     else if (pa && B.goAction) { B.goAction(pa); if (bubbleSession) restoreBubble(); }
     else if (bubbleSession) minimizeChat();
-    else if (B.goHome) B.goHome();
+    else if (B.goBack) B.goBack(); else if (B.goHome) B.goHome();
   });
 }
 window.GROUPCHAT = {
   renderPage: function () {
     if (popupMode) closePopup();
     if (minimized) { minimized = false; hideBubble(); } /* fix688: আলাপ পেজ দেখা মানেই বাবল নয় */
-    notifyChatOpen(true);
+    notifyChatOpen(true); ensureHistory();
     ensureListener(); ensureInboxListener(); fetchPresence(); ensureCountdownTimer(); ensureTyping();
     if (!presenceTimer) presenceTimer = setInterval(function () { if (document.getElementById('gc-root')) fetchPresence(); }, 30000);
     setTimeout(schedulePaint, 0); /* fix645: মূল render-ও schedulePaint পথে — স্ক্রল চললে জমে থাকবে */
