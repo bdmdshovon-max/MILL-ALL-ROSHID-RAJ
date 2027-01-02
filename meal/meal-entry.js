@@ -33,6 +33,13 @@
   }
 
   function headerHtml() {
+    /* fix881: সাব-অ্যাডমিনের পেজ fix880-এর আগের মতো —
+     * মাস/সাল বক্স ও নোট শুধু মেইন অ্যাডমিনের। */
+    if (!(ctx().main && ctx().main())) {
+      return '<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">'
+        + '<h2 class="font-extrabold text-slate-900 text-base">মিল ও গেস্ট মিল এন্ট্রি</h2>'
+        + '<p class="text-xs text-slate-500">তারিখ অনুযায়ী মিল এন্ট্রি দিন বা এডিট করুন</p></div>';
+    }
     var s = st();
     var months = ctx().months || [];
     var monthOpts = months.map(function (name, i) {
