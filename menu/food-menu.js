@@ -261,21 +261,21 @@ function initState() {
         var am = allowedMonths();
         if (am && am.length) { var k = am.indexOf(date.slice(0, 7)) !== -1 ? date.slice(0, 7) : am[am.length - 1]; fmYear = +k.slice(0, 4); fmMonth = +k.slice(5, 7) - 1; date = k + '-01'; }
     }
-    tab = isMain() ? 'add' : (role() === 'member' ? 'request' : 'menu');
+    tab = isMain() ? 'add' : (role() === 'member' ? 'makemenu' : 'menu'); /* fix890: মেম্বার ঢুকলে প্রথমে খাবার মেনু করুন */
 }
 function syncRoleState() {
     var r = role();
     var valid = r === 'main' ? ['add', 'bazaredit', 'history', 'menu'] : r === 'member' ? ['history', 'makemenu', 'request'] : ['menu', 'history'];
     if (lastRole !== r) {
         lastRole = r; editSlot = null; viewOnly = false; editItemIdx = -1; delItemIdx = -1; delReqIdx = -1;
-        if (valid.indexOf(tab) === -1 || (r === 'main' && tab === 'menu')) tab = r === 'main' ? 'add' : r === 'member' ? 'request' : 'menu';
+        if (valid.indexOf(tab) === -1 || (r === 'main' && tab === 'menu')) tab = r === 'main' ? 'add' : r === 'member' ? 'makemenu' : 'menu';
         if (r === 'sub' && date && !canDate(date)) {
             var am = allowedMonths();
             if (am && am.length) { var k = am[am.length - 1]; date = k + '-01'; fmYear = +k.slice(0, 4); fmMonth = +k.slice(5, 7) - 1; if (B.ensureMonth) B.ensureMonth(date); }
         }
     } else if (valid.indexOf(tab) === -1 || (r === 'main' && tab === 'menu' && !viewOnly)) {
         editSlot = null; viewOnly = false;
-        tab = r === 'main' ? 'add' : r === 'member' ? 'request' : 'menu';
+        tab = r === 'main' ? 'add' : r === 'member' ? 'makemenu' : 'menu';
     }
 }
 function open(mode) { /* হোম বাটন থেকে ঢুকলে আজকের তারিখ অটোমেটিক; fix889: mode='history' হলে হিস্ট্রি পেজ */
@@ -860,7 +860,7 @@ function historyHtml() {
 }
 function renderPage() {
     syncRoleState(); initState(); ensureStore();
-    if (role() === 'member' && B.state) { if (B.state.activeTab === 'foodmenuhistory') tab = 'history'; else if (B.state.activeTab === 'foodmenu' && tab === 'history') tab = 'request'; }
+    if (role() === 'member' && B.state) { if (B.state.activeTab === 'foodmenuhistory') tab = 'history'; else if (B.state.activeTab === 'foodmenu' && tab === 'history') tab = 'makemenu'; }
     /* fix619: নিচে আলাদা মাস বক্স নেই — উপরের বছর/মাস সিলেক্টরই মেনু ও হিস্ট্রির মাস ঠিক করবে */
     if (B.state && typeof B.state.selectedYear === 'number' && typeof B.state.selectedMonth === 'number' && (tab === 'history' || tab === 'menu' || tab === 'makemenu')) {
         if (fmYear !== B.state.selectedYear || fmMonth !== B.state.selectedMonth) {
