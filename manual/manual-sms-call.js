@@ -1,4 +1,9 @@
-/* fix809: মূল হিসাবে ফিক্সড মিলের তারিখ অটোমেটিক বসবে —
+/* fix878: মূল হিসাবে হিসাবের মাস সিলেক্ট (২২৭ নমুনা খ) —
+ * বাকি/পরিশোধ/জরিমানা/ব্যালেন্স/অন্যান্য/গ্যাসে আলাদা ২ নম্বর
+ * বক্সে মাস বেছে নেওয়া যায়; ডিফল্ট চলতি মাস। মেম্বার বক্স,
+ * কনফার্ম সর্বমোট আর অর্ডারের hisabMonth — সবই ওই মাসের।
+ * বাজার/মিটিং/ফিক্সড আর ম্যানুয়াল হিসাব আগের মতোই।
+ * fix809: মূল হিসাবে ফিক্সড মিলের তারিখ অটোমেটিক বসবে —
  * একটা আসন্ন থাকলে সেটাই, একাধিক আসন্ন থাকলে সেগুলো থেকেই
  * সিলেক্ট করা যাবে; পার হয়ে যাওয়া তারিখ আসবে না, অন্য
  * তারিখও দেওয়া যাবে না। ম্যানুয়াল আগের মতোই।
@@ -117,7 +122,7 @@
   ];
   var CALL_KINDS = [['due', 'বাকির কল'], ['bazar', 'বাজারের কল'], ['meeting', 'মিটিংয়ের কল'], ['fixed', 'ফিক্সড মিলের কল'], ['balance', 'ব্যালেন্স কল']];
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
-  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', dateSelected: false, timeSelected: false, busy: false, view: 'main', confirmOpen: false, source: 'main', amounts: {}, commonAmounts: {}, commonSub: 'due', commonApplied: {}, meetingDate: '', manualMeetingDate: '', manualMeetingTime: '20:00', manualMeetingTimeSelected: false, manualMeetingPlace: '', fixedDate: '', manualFixedDate: '', manualFixedSlots: [], bazarDate: '', bazarIds: [], bazarTouched: false, manualBazarDate: '', manualBazarIds: [], lockSource: false, senderId: '', senderRole: '' };
+  var S = { channel: 'sms', kind: 'due', selected: {}, search: '', when: 'now', date: '', time: '16:00', dateSelected: false, timeSelected: false, busy: false, view: 'main', confirmOpen: false, source: 'main', amounts: {}, commonAmounts: {}, commonSub: 'due', commonApplied: {}, meetingDate: '', manualMeetingDate: '', manualMeetingTime: '20:00', manualMeetingTimeSelected: false, manualMeetingPlace: '', fixedDate: '', manualFixedDate: '', manualFixedSlots: [], bazarDate: '', bazarIds: [], bazarTouched: false, manualBazarDate: '', manualBazarIds: [], hisabMonth: '', lockSource: false, senderId: '', senderRole: '' };
   var root = null;
   var SAVE_KEY = 'manualSmsCallStateV1';
   var savedScroll = 0;
@@ -138,7 +143,7 @@
         fixedDate: S.fixedDate, manualFixedDate: S.manualFixedDate,
         manualFixedSlots: S.manualFixedSlots,
         bazarDate: S.bazarDate, bazarIds: S.bazarIds, bazarTouched: S.bazarTouched,
-        manualBazarDate: S.manualBazarDate, manualBazarIds: S.manualBazarIds,
+        manualBazarDate: S.manualBazarDate, manualBazarIds: S.manualBazarIds, hisabMonth: S.hisabMonth,
         lockSource: S.lockSource, senderId: S.senderId, senderRole: S.senderRole
       }));
     } catch (e) {}
@@ -194,6 +199,7 @@
     S.bazarTouched = saved.bazarTouched === true;
     if (typeof saved.manualBazarDate === 'string') S.manualBazarDate = saved.manualBazarDate;
     if (Array.isArray(saved.manualBazarIds)) S.manualBazarIds = saved.manualBazarIds;
+    if (typeof saved.hisabMonth === 'string') S.hisabMonth = saved.hisabMonth;
     savedScroll = Number(saved.scroll) || 0;
     S.selected = {};
     var valid = null;
@@ -237,17 +243,70 @@
         || (serial != null && String(serial) === q);
     });
   }
+  // fix878: হিসাবের মাস — মূল হিসাবে সিলেক্ট করা মাস, ডিফল্ট
+  // চলতি মাস। ভবিষ্যৎ/ভুল মাস হলে চলতি মাসই ধরা হবে।
+  function curYm() { return todayStr().slice(0, 7); }
+  function effHisabMonth() {
+    var ym = String(S.hisabMonth || '');
+    return /^\d{4}-(0[1-9]|1[0-2])$/.test(ym) && ym <= curYm() ? ym : curYm();
+  }
+  function hisabMonthLabel(ym) {
+    var p = String(ym).split('-').map(Number);
+    return MONTHS[p[1] - 1] + ' ' + p[0];
+  }
+  function hisabMonthOptions() {
+    var cur = curYm(), seen = {}, out = [];
+    var add = function (ym) {
+      if (/^\d{4}-(0[1-9]|1[0-2])$/.test(ym) && ym <= cur && !seen[ym]) { seen[ym] = 1; out.push(ym); }
+    };
+    add(cur);
+    (Array.isArray(state().monthsIndex) ? state().monthsIndex : []).forEach(add);
+    var p = cur.split('-').map(Number);
+    for (var i = 1; i <= 12; i++) {
+      var d = new Date(p[0], p[1] - 1 - i, 1);
+      add(d.getFullYear() + '-' + pad2(d.getMonth() + 1));
+    }
+    return out.sort().reverse();
+  }
+  var hisabTxCache = {}, hisabTxLoading = {}, hisabTxLoaded = {};
+  function hisabTxs() {
+    var ym = effHisabMonth();
+    if (hisabTxCache[ym]) return hisabTxCache[ym];
+    var txs = (state().transactions || []).filter(function (tx) {
+      return tx && typeof tx.date === 'string' && tx.date.slice(0, 7) === ym;
+    });
+    if (typeof window.__MTX === 'function') {
+      try {
+        var r = window.__MTX(ym);
+        if (r && Array.isArray(r.t)) txs = r.t;
+        if (r && r.l && typeof r.l.then === 'function' && !hisabTxLoading[ym] && !hisabTxLoaded[ym]) {
+          hisabTxLoading[ym] = 1;
+          r.l.then(function () {
+            hisabTxLoaded[ym] = 1;
+            delete hisabTxCache[ym]; delete hisabTxLoading[ym];
+            if (root && root.style.display !== 'none') render();
+          }).catch(function () { delete hisabTxLoading[ym]; });
+        }
+      } catch (e) {}
+    }
+    hisabTxCache[ym] = txs;
+    return txs;
+  }
   function dueOf(u) {
-    var bal = ctx().balanceOf ? Number(ctx().balanceOf(u.id)) || 0 : 0;
+    if (S.source !== 'main') {
+      var bal0 = ctx().balanceOf ? Number(ctx().balanceOf(u.id)) || 0 : 0;
+      return bal0 < 0 ? -bal0 : 0;
+    }
+    var p = effHisabMonth().split('-').map(Number);
+    var bal = ctx().balanceOf ? Number(ctx().balanceOf(u.id, p[0], p[1] - 1)) || 0 : 0;
     return bal < 0 ? -bal : 0;
   }
   function balanceOf(u) {
-    // Server sends the current month's balance, so the member box
-    // and confirm total must read the current month too — never a
-    // different month the admin happens to have selected.
-    var now = new Date();
+    // fix878: সার্ভার সিলেক্ট করা মাসের ব্যালেন্স পাঠায়, তাই
+    // মেম্বার বক্স আর কনফার্ম সর্বমোটও ওই মাসেরই পড়বে।
+    var p = (S.source === 'main' ? effHisabMonth() : curYm()).split('-').map(Number);
     var bal = ctx().balanceOf
-      ? Number(ctx().balanceOf(u.id, now.getFullYear(), now.getMonth())) || 0 : 0;
+      ? Number(ctx().balanceOf(u.id, p[0], p[1] - 1)) || 0 : 0;
     return bal > 0 ? bal : 0;
   }
   // কারেন্ট মাসে মেম্বারের বাজার ডেটের দিন (আগের/পরের যাই হোক); না থাকলে 0।
@@ -267,8 +326,8 @@
   }
   // কারেন্ট মাসে আজ পর্যন্ত জরিমানার মোট (পোলারের হিসাবের মতো)।
   function fineOf(u) {
-    var today = todayStr(), ym = today.slice(0, 7), total = 0;
-    (state().transactions || []).forEach(function (tx) {
+    var today = todayStr(), ym = S.source === 'main' ? effHisabMonth() : today.slice(0, 7), total = 0;
+    (S.source === 'main' ? hisabTxs() : (state().transactions || [])).forEach(function (tx) {
       if (!tx || tx.userId !== u.id || tx.type !== 'fine') return;
       if (typeof tx.date !== 'string' || tx.date.slice(0, 7) !== ym || tx.date > today) return;
       var a = Number(tx.amount) || 0;
@@ -278,8 +337,8 @@
   }
   // কারেন্ট মাসে আজ পর্যন্ত অন্যান্য বিলের মোট (পোলারের হিসাবের মতো)।
   function otherOf(u) {
-    var today = todayStr(), ym = today.slice(0, 7), total = 0;
-    (state().transactions || []).forEach(function (tx) {
+    var today = todayStr(), ym = S.source === 'main' ? effHisabMonth() : today.slice(0, 7), total = 0;
+    (S.source === 'main' ? hisabTxs() : (state().transactions || [])).forEach(function (tx) {
       if (!tx || tx.userId !== u.id || tx.type !== 'other_bill') return;
       if (tx.description !== 'অন্যান্য বিল') return;
       if (typeof tx.date !== 'string' || tx.date.slice(0, 7) !== ym || tx.date > today) return;
@@ -291,8 +350,8 @@
   // কারেন্ট মাসে আজ পর্যন্ত গ্যাস বিলের মোট (পোলারের হিসাবের মতো):
   // গ্যাস লেখা other_bill কাটা, মুছে ফেলা/ডাবল গ্যাস ফেরত বাদ।
   function gasOf(u) {
-    var today = todayStr(), ym = today.slice(0, 7), total = 0;
-    (state().transactions || []).forEach(function (tx) {
+    var today = todayStr(), ym = S.source === 'main' ? effHisabMonth() : today.slice(0, 7), total = 0;
+    (S.source === 'main' ? hisabTxs() : (state().transactions || [])).forEach(function (tx) {
       if (!tx || tx.userId !== u.id) return;
       if (typeof tx.date !== 'string' || tx.date.slice(0, 7) !== ym || tx.date > today) return;
       var a = Number(tx.amount) || 0;
@@ -307,8 +366,10 @@
   // সবশেষ পরিশোধের রেকর্ড (পোলার যেই হিসাব পাঠায়); না থাকলে null।
   function settlementTxOf(u) {
     var found = null;
-    (state().transactions || []).forEach(function (tx) {
+    var ym = S.source === 'main' ? effHisabMonth() : '';
+    (S.source === 'main' ? hisabTxs() : (state().transactions || [])).forEach(function (tx) {
       if (!tx || tx.userId !== u.id) return;
+      if (ym && (typeof tx.date !== 'string' || tx.date.slice(0, 7) !== ym)) return;
       if (!(tx.settle === true || tx.description === 'বকেয়া পরিশোধ')) return;
       if (!Number(tx.amount)) return;
       if (!found || String(tx.date) > String(found.date)) found = tx;
@@ -1175,16 +1236,41 @@
           : 'ওই তারিখের বাজারকারীরা হিসাব থেকে নিজে নিজে সিলেক্ট হয়ে আসবে।')
         + '</div>', 28, C);
     }
+    // fix878 (২২৭ নমুনা খ): মূল হিসাবে হিসাবের ৬ ধরনে আলাদা
+    // ২ নম্বর বক্সে মাস সিলেক্ট; তারিখের বক্স তখন ৩ নম্বর।
+    var hisabMonthBox = '';
+    if (S.source === 'main' && isHisabKind()) {
+      var hm = effHisabMonth();
+      var hmName = MONTHS[Number(hm.slice(5, 7)) - 1];
+      hisabMonthBox = sectionBox('২', 'হিসাবের মাস সিলেক্ট করুন',
+        '<div style="position:relative">'
+        + '<select id="manualHisabMonth" style="width:100%;height:38px;box-sizing:border-box;border:1.5px solid ' + C + ';border-radius:12px;background:'
+        + (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5')
+        + ';padding:0 36px 0 12px;font-size:13.5px;font-weight:800;color:'
+        + (S.channel === 'call' ? '#1E40AF' : '#065F46')
+        + ';appearance:none;-webkit-appearance:none;outline:none;cursor:pointer">'
+        + hisabMonthOptions().map(function (ym) {
+            return '<option value="' + ym + '"' + (ym === hm ? ' selected' : '') + '>'
+              + esc(hisabMonthLabel(ym)) + '</option>';
+          }).join('')
+        + '</select>'
+        + '<span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:800;color:'
+        + (S.channel === 'call' ? '#1E40AF' : '#065F46') + ';pointer-events:none">▾</span></div>'
+        + '<div style="font-size:11.5px;color:#475569;margin-top:8px;line-height:1.6">'
+        + hmName + ' সিলেক্ট করলে ' + hmName + ' মাসের হিসাবই '
+        + (S.channel === 'call' ? 'কলে' : 'SMS-এ') + ' যাবে।</div>', 28);
+    }
     var mainHtml =
       '<div style="max-width:440px;margin:0 auto;padding:14px 14px 30px;box-sizing:border-box">'
       + headingBox
       + channelPill
       + sectionBox('১', (S.channel === 'call' ? 'কলের' : 'SMS-এর') + ' ধরন সিলেক্ট করুন',
           '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">' + chips + '</div>', 14)
+      + hisabMonthBox
       + meetingBox
       + fixedBox
       + bazarBox
-      + sectionBox((S.kind === 'meeting' || S.kind === 'fixed' || S.kind === 'bazar') ? '৩' : '২', 'তারিখ ও সময় সিলেক্ট করুন',
+      + sectionBox((S.kind === 'meeting' || S.kind === 'fixed' || S.kind === 'bazar' || hisabMonthBox) ? '৩' : '২', 'তারিখ ও সময় সিলেক্ট করুন',
           '<div style="display:flex;gap:8px">' + whenBtn('now', 'এখনই পাঠান') + whenBtn('schedule', 'তারিখ-সময় সিলেক্ট করুন') + '</div>'
           + dateTime
           + (S.channel === 'call' ? '<div style="font-size:12px;color:#475569;margin-top:10px;line-height:1.6">কল না ধরলে বা কাটছেন হলে ১০ মিনিট পরে আবার একবার কল যাবে।</div>' : ''), 28)
@@ -1548,6 +1634,12 @@
         render();
       };
     }
+    var hisabMonthInput = root.querySelector('#manualHisabMonth');
+    if (hisabMonthInput) hisabMonthInput.onchange = function () {
+      S.hisabMonth = hisabMonthInput.value;
+      S.selected = {}; S.confirmOpen = false;
+      render();
+    };
     var bazarMembersBtn = root.querySelector('#manualBazarMembers');
     if (bazarMembersBtn) bazarMembersBtn.onclick = function () { S.view = 'members'; render(false); };
     var bazarDoneBtn = root.querySelector('#manualBazarDone');
@@ -2013,6 +2105,9 @@
     // proof-এও থাকবে, যাতে মাঝপথে বদলানো না যায়।
     var bazar = S.kind === 'bazar' ? effectiveBazar() : null;
     var manualBazar = !!(bazar && S.source === 'manual');
+    // fix878: সিলেক্ট করা হিসাবের মাস অর্ডারের সাথে যাবে;
+    // proof-এও থাকবে। ম্যানুয়াল/তারিখের ধরনে মাস যাবে না।
+    var hisabMonth = (!amounts && S.source === 'main' && isHisabKind()) ? effHisabMonth() : '';
     var proofText = hash + '|' + id + '|' + at + (amounts ? '|' + JSON.stringify(amounts) : '')
       + (meeting ? '|meeting:' + meeting.date + '|' + meeting.time + '|' + meeting.place
         + '|manualMeeting:' + (manualMeeting ? '1' : '0') : '')
@@ -2020,6 +2115,7 @@
         + '|manualFixed:' + (manualFixed ? '1' : '0') : '')
       + (bazar ? '|bazar:' + bazar.date
         + '|manualBazar:' + (manualBazar ? '1' : '0') : '')
+      + (hisabMonth ? '|hisabMonth:' + hisabMonth : '')
       + (S.senderRole ? '|sender:' + S.senderRole + ':' + S.senderId : '');
     sha256Hex(proofText).then(function (proof) {
       var entry = {
@@ -2031,6 +2127,7 @@
       if (meeting) { entry.meeting = meeting; entry.manualMeeting = manualMeeting; }
       if (fixed) { entry.fixed = fixed; entry.manualFixed = manualFixed; }
       if (bazar) { entry.bazar = bazar; entry.manualBazar = manualBazar; }
+      if (hisabMonth) entry.hisabMonth = hisabMonth;
       if (S.senderRole) { entry.senderRole = S.senderRole; entry.senderId = S.senderId; }
       return fetch(RTDB + '/chat/manualqueue/' + id + '.json', {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -2118,6 +2215,7 @@
     S.manualFixedSlots = [];
     S.manualBazarDate = '';
     S.manualBazarIds = [];
+    S.hisabMonth = '';
     S.date = '';
     S.time = '16:00';
     S.dateSelected = false;
