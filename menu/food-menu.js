@@ -278,8 +278,8 @@ function syncRoleState() {
         tab = r === 'main' ? 'add' : r === 'member' ? 'request' : 'menu';
     }
 }
-function open() { /* হোম বাটন থেকে ঢুকলে আজকের তারিখ অটোমেটিক */
-    date = null; editSlot = null; viewOnly = false; newFoodPopup = null; pendOpen = false; editItemIdx = -1; delItemIdx = -1; delReqIdx = -1; initState();
+function open(mode) { /* হোম বাটন থেকে ঢুকলে আজকের তারিখ অটোমেটিক; fix889: mode='history' হলে হিস্ট্রি পেজ */
+    date = null; editSlot = null; viewOnly = false; newFoodPopup = null; pendOpen = false; editItemIdx = -1; delItemIdx = -1; delReqIdx = -1; initState(); if (mode) tab = mode;
     if (B.ensureMonth) B.ensureMonth(date);
     ensureStore(null, true); /* fix795: প্রতিবার ঢুকলে ক্লাউডের সর্বশেষ তালিকা আসবে */
 }
@@ -565,8 +565,9 @@ function mainHeadingHtml() {
         '<div style="display:inline-block;margin-top:8px;border:1px solid rgba(255,255,255,.6);border-radius:99px;padding:2px 14px;font-size:12px;font-weight:700">শুধুমাত্র মেইন অ্যাডমিন</div></div>';
 }
 function tabsHtml() {
+    if (role() === 'member' && B.state && B.state.activeTab === 'foodmenuhistory') return '';
     var pair = isMain() ? [['add', 'অ্যাড / এডিট'], ['bazaredit', 'বাজার এডিট'], ['history', 'মেনু হিস্ট্রি']]
-        : role() === 'member' ? [['history', 'খাবার মেনুর হিস্ট্রি'], ['makemenu', 'মেনু করুন'], ['request', 'খাবার রিকোয়েস্ট']]
+        : role() === 'member' ? [['makemenu', 'খাবার মেনু করুন'], ['request', 'খাবার মেনু রিকোয়েস্ট']]
         : [['menu', 'খাবার মেনু'], ['history', 'খাবার মেনুর হিস্ট্রি']];
     var btn = function (t, label) {
         var on = tab === t || (t === 'add' && tab === 'menu' && viewOnly);
@@ -859,6 +860,7 @@ function historyHtml() {
 }
 function renderPage() {
     syncRoleState(); initState(); ensureStore();
+    if (role() === 'member' && B.state) { if (B.state.activeTab === 'foodmenuhistory') tab = 'history'; else if (B.state.activeTab === 'foodmenu' && tab === 'history') tab = 'request'; }
     /* fix619: নিচে আলাদা মাস বক্স নেই — উপরের বছর/মাস সিলেক্টরই মেনু ও হিস্ট্রির মাস ঠিক করবে */
     if (B.state && typeof B.state.selectedYear === 'number' && typeof B.state.selectedMonth === 'number' && (tab === 'history' || tab === 'menu' || tab === 'makemenu')) {
         if (fmYear !== B.state.selectedYear || fmMonth !== B.state.selectedMonth) {
