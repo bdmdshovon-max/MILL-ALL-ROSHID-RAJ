@@ -2,7 +2,9 @@
  * বাকি/পরিশোধ/জরিমানা/ব্যালেন্স/অন্যান্য/গ্যাসে আলাদা ২ নম্বর
  * বক্সে মাস বেছে নেওয়া যায়; ডিফল্ট চলতি মাস। মেম্বার বক্স,
  * কনফার্ম সর্বমোট আর অর্ডারের hisabMonth — সবই ওই মাসের।
- * বাজার/মিটিং/ফিক্সড আর ম্যানুয়াল হিসাব আগের মতোই।
+ * বাজার/মিটিং/ফিক্সডে মাসের বক্স নেই। ম্যানুয়াল হিসাবেও
+ * একই মাস সিলেক্ট (লেখা টাকার SMS/কলে মাসের নাম যাবে,
+ * টাকা মূল হিসাবে যোগ-বিয়োগ হবে না)।
  * fix809: মূল হিসাবে ফিক্সড মিলের তারিখ অটোমেটিক বসবে —
  * একটা আসন্ন থাকলে সেটাই, একাধিক আসন্ন থাকলে সেগুলো থেকেই
  * সিলেক্ট করা যাবে; পার হয়ে যাওয়া তারিখ আসবে না, অন্য
@@ -1239,7 +1241,7 @@
     // fix878 (২২৭ নমুনা খ): মূল হিসাবে হিসাবের ৬ ধরনে আলাদা
     // ২ নম্বর বক্সে মাস সিলেক্ট; তারিখের বক্স তখন ৩ নম্বর।
     var hisabMonthBox = '';
-    if (S.source === 'main' && isHisabKind()) {
+    if (isHisabKind()) {
       var hm = effHisabMonth();
       var hmName = MONTHS[Number(hm.slice(5, 7)) - 1];
       hisabMonthBox = sectionBox('২', 'হিসাবের মাস সিলেক্ট করুন',
@@ -2106,8 +2108,8 @@
     var bazar = S.kind === 'bazar' ? effectiveBazar() : null;
     var manualBazar = !!(bazar && S.source === 'manual');
     // fix878: সিলেক্ট করা হিসাবের মাস অর্ডারের সাথে যাবে;
-    // proof-এও থাকবে। ম্যানুয়াল/তারিখের ধরনে মাস যাবে না।
-    var hisabMonth = (!amounts && S.source === 'main' && isHisabKind()) ? effHisabMonth() : '';
+    // proof-এও থাকবে। তারিখের ধরনে (বাজার/মিটিং/ফিক্সড) যাবে না।
+    var hisabMonth = isHisabKind() ? effHisabMonth() : '';
     var proofText = hash + '|' + id + '|' + at + (amounts ? '|' + JSON.stringify(amounts) : '')
       + (meeting ? '|meeting:' + meeting.date + '|' + meeting.time + '|' + meeting.place
         + '|manualMeeting:' + (manualMeeting ? '1' : '0') : '')
