@@ -1,4 +1,6 @@
-/* fix878: মূল হিসাবে হিসাবের মাস সিলেক্ট (২২৭ নমুনা খ) —
+/* fix879: মাস সিলেক্ট দুই বক্সে — বামে মাস, ডানে সাল,
+ * লেবেল বক্সের ভিতরে ছোট করে (২২৮ নমুনা খ)।
+ * fix878: মূল হিসাবে হিসাবের মাস সিলেক্ট (২২৭ নমুনা খ) —
  * বাকি/পরিশোধ/জরিমানা/ব্যালেন্স/অন্যান্য/গ্যাসে আলাদা ২ নম্বর
  * বক্সে মাস বেছে নেওয়া যায়; ডিফল্ট চলতি মাস। মেম্বার বক্স,
  * কনফার্ম সর্বমোট আর অর্ডারের hisabMonth — সবই ওই মাসের।
@@ -252,10 +254,6 @@
     var ym = String(S.hisabMonth || '');
     return /^\d{4}-(0[1-9]|1[0-2])$/.test(ym) && ym <= curYm() ? ym : curYm();
   }
-  function hisabMonthLabel(ym) {
-    var p = String(ym).split('-').map(Number);
-    return MONTHS[p[1] - 1] + ' ' + p[0];
-  }
   function hisabMonthOptions() {
     var cur = curYm(), seen = {}, out = [];
     var add = function (ym) {
@@ -268,6 +266,16 @@
       var d = new Date(p[0], p[1] - 1 - i, 1);
       add(d.getFullYear() + '-' + pad2(d.getMonth() + 1));
     }
+    return out.sort().reverse();
+  }
+  // fix879: সালের তালিকা — চলতি সালসহ হিসাব আছে এমন আগের
+  // সালগুলো, ভবিষ্যৎ সাল নয়।
+  function hisabYearOptions() {
+    var seen = {}, out = [];
+    hisabMonthOptions().forEach(function (ym) {
+      var y = ym.slice(0, 4);
+      if (!seen[y]) { seen[y] = 1; out.push(y); }
+    });
     return out.sort().reverse();
   }
   var hisabTxCache = {}, hisabTxLoading = {}, hisabTxLoaded = {};
@@ -1238,26 +1246,40 @@
           : 'ওই তারিখের বাজারকারীরা হিসাব থেকে নিজে নিজে সিলেক্ট হয়ে আসবে।')
         + '</div>', 28, C);
     }
-    // fix878 (২২৭ নমুনা খ): মূল হিসাবে হিসাবের ৬ ধরনে আলাদা
-    // ২ নম্বর বক্সে মাস সিলেক্ট; তারিখের বক্স তখন ৩ নম্বর।
+    // fix879 (২২৮ নমুনা খ): হিসাবের ৬ ধরনে আলাদা ২ নম্বর
+    // বক্সে পাশাপাশি দুই বক্স — বামে বড় বক্সে মাস, ডানে
+    // ছোট বক্সে সাল, লেবেল বক্সের ভিতরে ছোট করে। তারিখের
+    // বক্স তখন ৩ নম্বর। ভবিষ্যৎ মাস সিলেক্ট করা যাবে না।
     var hisabMonthBox = '';
     if (isHisabKind()) {
       var hm = effHisabMonth();
-      var hmName = MONTHS[Number(hm.slice(5, 7)) - 1];
+      var hmYear = hm.slice(0, 4), hmMon = hm.slice(5, 7);
+      var hmName = MONTHS[Number(hmMon) - 1];
+      var curY = curYm().slice(0, 4), curM = curYm().slice(5, 7);
+      var selBg = S.channel === 'call' ? '#EFF6FF' : '#ECFDF5';
+      var selFg = S.channel === 'call' ? '#1E40AF' : '#065F46';
+      var hmSelect = function (id, label, padLeft, optionsHtml) {
+        return '<span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:' + C + ';pointer-events:none">' + label + '</span>'
+          + '<select id="' + id + '" style="width:100%;height:38px;box-sizing:border-box;border:1.5px solid ' + C + ';border-radius:12px;background:' + selBg
+          + ';padding:0 30px 0 ' + padLeft + 'px;font-size:13.5px;font-weight:800;color:' + selFg
+          + ';appearance:none;-webkit-appearance:none;outline:none;cursor:pointer">'
+          + optionsHtml + '</select>'
+          + '<span style="position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;color:' + selFg + ';pointer-events:none">▾</span>';
+      };
+      var monthOpts = MONTHS.map(function (name, i) {
+        var mm = pad2(i + 1);
+        var future = hmYear === curY && mm > curM;
+        return '<option value="' + mm + '"' + (mm === hmMon ? ' selected' : '') + (future ? ' disabled' : '') + '>'
+          + esc(name) + '</option>';
+      }).join('');
+      var yearOpts = hisabYearOptions().map(function (y) {
+        return '<option value="' + y + '"' + (y === hmYear ? ' selected' : '') + '>' + y + '</option>';
+      }).join('');
       hisabMonthBox = sectionBox('২', 'হিসাবের মাস সিলেক্ট করুন',
-        '<div style="position:relative">'
-        + '<select id="manualHisabMonth" style="width:100%;height:38px;box-sizing:border-box;border:1.5px solid ' + C + ';border-radius:12px;background:'
-        + (S.channel === 'call' ? '#EFF6FF' : '#ECFDF5')
-        + ';padding:0 36px 0 12px;font-size:13.5px;font-weight:800;color:'
-        + (S.channel === 'call' ? '#1E40AF' : '#065F46')
-        + ';appearance:none;-webkit-appearance:none;outline:none;cursor:pointer">'
-        + hisabMonthOptions().map(function (ym) {
-            return '<option value="' + ym + '"' + (ym === hm ? ' selected' : '') + '>'
-              + esc(hisabMonthLabel(ym)) + '</option>';
-          }).join('')
-        + '</select>'
-        + '<span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:800;color:'
-        + (S.channel === 'call' ? '#1E40AF' : '#065F46') + ';pointer-events:none">▾</span></div>'
+        '<div style="display:flex;gap:8px">'
+        + '<div style="position:relative;flex:1.55;min-width:0">' + hmSelect('manualHisabMonthOnly', 'মাস', 42, monthOpts) + '</div>'
+        + '<div style="position:relative;flex:1;min-width:0">' + hmSelect('manualHisabYear', 'সাল', 38, yearOpts) + '</div>'
+        + '</div>'
         + '<div style="font-size:11.5px;color:#475569;margin-top:8px;line-height:1.6">'
         + hmName + ' সিলেক্ট করলে ' + hmName + ' মাসের হিসাবই '
         + (S.channel === 'call' ? 'কলে' : 'SMS-এ') + ' যাবে।</div>', 28);
@@ -1636,12 +1658,21 @@
         render();
       };
     }
-    var hisabMonthInput = root.querySelector('#manualHisabMonth');
-    if (hisabMonthInput) hisabMonthInput.onchange = function () {
-      S.hisabMonth = hisabMonthInput.value;
+    // fix879: মাস/সাল আলাদা বক্স — একটা বদলালে আরেকটা
+    // একই থাকে; ভবিষ্যৎ মাস-সাল হলে চলতি মাসে ফিরে আসে।
+    var hisabMonthOnlyInput = root.querySelector('#manualHisabMonthOnly');
+    var hisabYearInput = root.querySelector('#manualHisabYear');
+    var onHisabMonthYearChange = function () {
+      var ym = effHisabMonth();
+      var y = hisabYearInput ? hisabYearInput.value : ym.slice(0, 4);
+      var m = hisabMonthOnlyInput ? hisabMonthOnlyInput.value : ym.slice(5, 7);
+      var next = y + '-' + m;
+      S.hisabMonth = next <= curYm() ? next : curYm();
       S.selected = {}; S.confirmOpen = false;
       render();
     };
+    if (hisabMonthOnlyInput) hisabMonthOnlyInput.onchange = onHisabMonthYearChange;
+    if (hisabYearInput) hisabYearInput.onchange = onHisabMonthYearChange;
     var bazarMembersBtn = root.querySelector('#manualBazarMembers');
     if (bazarMembersBtn) bazarMembersBtn.onclick = function () { S.view = 'members'; render(false); };
     var bazarDoneBtn = root.querySelector('#manualBazarDone');
