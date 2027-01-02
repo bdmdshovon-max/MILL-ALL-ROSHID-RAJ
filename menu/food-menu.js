@@ -924,6 +924,8 @@ window.FOODMENU = {
     delItemMain: delItemMain, confirmDelItemMain: confirmDelItemMain,
     cancelEdit: function () { editItemIdx = -1; delItemIdx = -1; delReqIdx = -1; render(); },
     openHistoryDay: openHistoryDay,
+    _state: function () { return { tab: tab, editSlot: editSlot, viewOnly: viewOnly, popup: !!newFoodPopup, edit: editItemIdx >= 0 || delItemIdx >= 0 || delReqIdx >= 0, pendOpen: pendOpen }; },
+    _restore: function (o) { if (!o) return; if (o.tab) tab = o.tab; viewOnly = !!o.viewOnly; if (o.editSlot) { editSlot = o.editSlot; var mine = role() === 'member' ? myEntry(store, date) : null; draftSel = ((mine && mine.menu[o.editSlot]) || (store && store.menus[date] && store.menus[date][o.editSlot]) || []).slice(); } else editSlot = null; if (!o.edit) { editItemIdx = -1; delItemIdx = -1; delReqIdx = -1; } render(); },
     /* fix791: ডিলিট পেজ থেকে মাসের খাবার মেনু মুছলে মেমরির কপিও সরবে */
     dropMonth: function (p) { if (!store) return; ['menus', 'confirmedMenus', 'memberMenus'].forEach(function (k) { Object.keys(store[k] || {}).forEach(function (d) { if (d.indexOf(p) === 0) delete store[k][d]; }); }); cacheWrite(); },
     _test: { get store() { return store; }, get loaded() { return loaded; }, setStore: function (s) { store = fixStore(s); loaded = true; }, ensureStore: ensureStore, saveChange: saveChange, fixStore: fixStore, serializeStore: serializeStore, addItemTo: addItemTo, menuText: menuText, timeLocked: timeLocked, unlockText: unlockText, setDateTab: function (d, t) { date = d; tab = t; editSlot = null; viewOnly = false; var pp = d.split('-').map(Number); fmYear = pp[0]; fmMonth = pp[1] - 1; } }
