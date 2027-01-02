@@ -894,8 +894,12 @@
         return '<span data-' + attr + '="1" style="width:' + w + 'px;height:16px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:' + bg + ';border-radius:999px;font-size:10px;color:' + fg + ';white-space:nowrap;overflow:hidden;margin-right:16px">' + text + '</span>';
       };
       var amt = function (n) { return esc(Math.round(n).toLocaleString('en-US')); };
-      if (S.kind === 'due' && dueOf(u) > 0) {
-        dueBox = infoBox('due', 63, '#FEE2E2', '#DC2626', 'বাকি ৳' + amt(dueOf(u)));
+      if (S.kind === 'due') {
+        // fix883 (২৩২ নমুনা): বাকির বক্স সবসময় — বাকি থাকলে লাল
+        // টাকা, না থাকলে ‘বাকি নেই’ আশ (ব্যালেন্স/অন্যান্য/গ্যাসের মতো)।
+        dueBox = dueOf(u) > 0
+          ? infoBox('due', 63, '#FEE2E2', '#DC2626', 'বাকি ৳' + amt(dueOf(u)))
+          : infoBox('due', 63, '#F3F4F6', '#9CA3AF', 'বাকি নেই');
       } else if (S.kind === 'balance') {
         dueBox = balanceOf(u) > 0
           ? infoBox('balance', 82, '#D1FAE5', '#059669', 'ব্যালেন্স ৳' + amt(balanceOf(u)))
@@ -922,8 +926,12 @@
             ? infoBox('settlement', 104, '#D1FAE5', '#059669', 'জমা ফেরত ৳' + amt(mainAmountOf(u)))
             : infoBox('settlement', 104, '#FEE2E2', '#DC2626', 'বাকি পরিশোধ ৳' + amt(mainAmountOf(u))))
           : infoBox('settlement', 104, '#F3F4F6', '#9CA3AF', 'পরিশোধ নেই');
-      } else if (S.kind === 'fine' && fineOf(u) > 0) {
-        dueBox = infoBox('fine', 78, '#FEE2E2', '#DC2626', 'জরিমানা ৳' + amt(fineOf(u)));
+      } else if (S.kind === 'fine') {
+        // fix883 (২৩২ নমুনা): জরিমানার বক্স সবসময় — জরিমানা থাকলে
+        // লাল টাকা, না থাকলে ‘জরিমানা নেই’ আশ।
+        dueBox = fineOf(u) > 0
+          ? infoBox('fine', 78, '#FEE2E2', '#DC2626', 'জরিমানা ৳' + amt(fineOf(u)))
+          : infoBox('fine', 78, '#F3F4F6', '#9CA3AF', 'জরিমানা নেই');
       } else if (S.kind === 'meeting' && effectiveMeeting()) {
         var mt = effectiveMeeting(), mp = mt.date.split('-').map(Number);
         var mTime = fmtTime(mt.time); if (mt.time.slice(3) === '00') mTime = mTime.slice(0, -3);
