@@ -1,4 +1,4 @@
-// fix887: phone back button, step 2 (every page).
+// fix889: phone back button (food menu history page step).
 // A snapshot of the current view (page + sub-tab/detail + overlay step)
 // is polled; each change pushes a history step, phone back restores the
 // previous snapshot. Popups/sheets/print/select/side-menu are layers:
@@ -60,7 +60,7 @@
             ahs: g('adminHomeSubShortcutsOpen') ? 1 : 0, ahm: g('adminHomeMainShortcutsOpen') ? 1 : 0,
             man: manualStep(), baz: bazarStep(), sch: scheduleStep(),
             schc: (function () { try { return localStorage.getItem('scheduleChannel') || 'sms'; } catch (e) { return 'sms'; } })(),
-            fm: (s.activeTab === 'foodmenu' && window.FOODMENU && FOODMENU._state) ? (function (f) { return [f.tab, f.editSlot || '', f.viewOnly ? 1 : 0, f.edit ? 1 : 0].join('|'); })(FOODMENU._state()) : '',
+            fm: ((s.activeTab === 'foodmenu' || s.activeTab === 'foodmenuhistory') && window.FOODMENU && FOODMENU._state) ? (function (f) { return [f.tab, f.editSlot || '', f.viewOnly ? 1 : 0, f.edit ? 1 : 0].join('|'); })(FOODMENU._state()) : '',
             mu: (g('quranSub') === 'mushaf' && window.MUSHAF && MUSHAF._state) ? MUSHAF._state().mode : '',
             mh: (s.activeTab === 'memberhisabpdf' && window.HISABSHEET && HISABSHEET._state) ? HISABSHEET._state().mhMode : ''
         };
@@ -438,7 +438,7 @@
         });
         [['MANUALSMS', ['open','close']], ['BAZARLIST', ['openDate','backStep','backList','memberBack','goHome','nextStep','catEditOn','catCancel']],
          ['SCHEDULE', ['setChannel','toggleRow','cancelEdit','saveRow','closeSheet']],
-         ['FOODMENU', ['open','setTab','openSlot','backSlot','openHistoryDay','cancelEdit']],
+         ['FOODMENU', ['setTab','openSlot','backSlot','openHistoryDay','cancelEdit']],
          ['MUSHAF', ['setMode']], ['HISABSHEET', ['mhMode','mhSelect','back','mhBack','scanBack']]
         ].forEach(function (pair) {
             var obj = window[pair[0]];
