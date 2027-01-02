@@ -13520,7 +13520,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             users: function () { return state.users.filter(x => x.role === 'admin' || (x.role === 'member' && x.status === 'approved')); } };
         if (window.__gcLoading) { if (cb) (window.__gcCbs = window.__gcCbs || []).push(cb); return; }
         window.__gcLoading = 1;
-        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=831';
+        const sc = document.createElement('script'); sc.src = 'chat/group-chat.js?v=887';
         sc.onload = () => { window.__gcLoading = 0; render(); if (cb) cb(); (window.__gcCbs || []).forEach(f => f()); window.__gcCbs = []; };
         sc.onerror = () => { window.__gcLoading = 0; showToast('আলাপ লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -13581,7 +13581,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             }
         };
         const sc = document.createElement('script');
-        sc.src = 'bazar/bazar-list.js?v=826';
+        sc.src = 'bazar/bazar-list.js?v=887';
         sc.onload = () => { window.__blLoading = 0; render(); };
         sc.onerror = () => { window.__blLoading = 0; showToast('বাজার তালিকা লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।', 'error'); };
         document.head.appendChild(sc);
@@ -13595,7 +13595,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
 function menuGoPdfHub() { sideMenuOpen = false; setActiveTab('pdfhub'); }
 function pdfHubGoMeal() { openMealPdfSheet(getTodayStr(), 'pdfhub'); }
 function pdfHubGoBazar() { sideMenuOpen = false; state.bazarListOpen = false; state.bazarEditorReturn = null; state.bazarPdfReturn = 'hub'; if (!state.bazarListDate || subAdminDateBlocked(state.bazarListDate, 1)) state.bazarListDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth); loadBazarListModule(); setActiveTab('bazarlistpdf'); }
-function loadHisabModule(){loadBazarListModule();if(window.HISABSHEET||window.__hsLoading)return;window.__hsLoading=1;window.__HS={get state(){return state;},render:render,esc:escapeHtml,barcode:idCardBarcodeSvg,today:getTodayStr,toast:showToast,ensureMonth:ensureCollectMonthLoaded,canDate:d=>!subAdminDateBlocked(d,1),safeDate:d=>subAdminDateBlocked(d,1)?getDefaultDateForMonth(state.selectedYear,state.selectedMonth):d,goTab:t=>setActiveTab(t),sheetTab:t=>setSheetTab(t),decode:decodeBarcodeFromVideo,members:()=>sortMembersBySerial(getApprovedMembers()),serial:getMemberSerial,summary:getMemberMonthSummary,slice:monthArraysOrEmpty,logo:()=>renderMessLogo('w-12 h-12','rounded-2xl'),idcode:memberIdCardCode};const sc=document.createElement('script');sc.src='hisab/hisab-sheet.js?v=812';sc.onload=()=>{window.__hsLoading=0;render();};sc.onerror=()=>{window.__hsLoading=0;showToast('হিসাব শিট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};document.head.appendChild(sc);}
+function loadHisabModule(){loadBazarListModule();if(window.HISABSHEET||window.__hsLoading)return;window.__hsLoading=1;window.__HS={get state(){return state;},render:render,esc:escapeHtml,barcode:idCardBarcodeSvg,today:getTodayStr,toast:showToast,ensureMonth:ensureCollectMonthLoaded,canDate:d=>!subAdminDateBlocked(d,1),safeDate:d=>subAdminDateBlocked(d,1)?getDefaultDateForMonth(state.selectedYear,state.selectedMonth):d,goTab:t=>setActiveTab(t),sheetTab:t=>setSheetTab(t),decode:decodeBarcodeFromVideo,members:()=>sortMembersBySerial(getApprovedMembers()),serial:getMemberSerial,summary:getMemberMonthSummary,slice:monthArraysOrEmpty,logo:()=>renderMessLogo('w-12 h-12','rounded-2xl'),idcode:memberIdCardCode};const sc=document.createElement('script');sc.src='hisab/hisab-sheet.js?v=887';sc.onload=()=>{window.__hsLoading=0;render();};sc.onerror=()=>{window.__hsLoading=0;showToast('হিসাব শিট লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};document.head.appendChild(sc);}
 function pdfHubGoHisab(){sideMenuOpen=false;state.hisabReturn='hub';if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getDefaultDateForMonth(state.selectedYear,state.selectedMonth);loadHisabModule();setActiveTab('hisabpdf');}
 function menuGoHisabPdf(){sideMenuOpen=false;state.hisabReturn='home';if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getTodayStr();loadHisabModule();setActiveTab('hisabpdf');}
 function pdfHubGoMember(){sideMenuOpen=false;if(!state.mealPdfDate||subAdminDateBlocked(state.mealPdfDate,1))state.mealPdfDate=getDefaultDateForMonth(state.selectedYear,state.selectedMonth);loadHisabModule();setActiveTab('memberhisabpdf');} function renderHisabTab(link,scan,member){if(!window.HISABSHEET){loadHisabModule();return '<div class="bg-white rounded-3xl border p-8 text-center text-sm font-bold text-slate-600">হিসাব শিট লোড হচ্ছে…</div>';}return scan?window.HISABSHEET.renderScanPage(link):member?window.HISABSHEET.renderMemberPage(link):window.HISABSHEET.renderPage(link,state.hisabReturn);}
@@ -13620,7 +13620,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         allowedMonths:function(){const u=getCurrentUser();return(u&&state.panelMode==='admin'&&!isMainAdmin(u)&&isSubAdminActive(u)&&!isMasterAdmin(u))?getSubAdminMonths(u):null;},
         user:function(){const u=getCurrentUser();return u?{id:u.id,name:u.name,room:u.room}:null;},mealOff:fmMealOff,slotOff:fmSlotOff};
         if(window.__fmLoading){if(cb)(window.__fmCbs=window.__fmCbs||[]).push(cb);return;}
-        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=823';
+        window.__fmLoading=1;const sc=document.createElement('script');sc.src='menu/food-menu.js?v=887';
         sc.onload=()=>{window.__fmLoading=0;render();if(cb)cb();(window.__fmCbs||[]).forEach(f=>f());window.__fmCbs=[];};
         sc.onerror=()=>{window.__fmLoading=0;showToast('খাবার মেনু লোড করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখুন।','error');};
         document.head.appendChild(sc);}
@@ -18402,7 +18402,7 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
     setInterval(function () { const u = getCurrentUser(); if (u) maybeShowEntryPopups(u); }, 20000);
     document.addEventListener('visibilitychange',function(){if(!document.hidden){const u=getCurrentUser();if(u)maybeShowEntryPopups(u)}});
     window.__GR={u:getCurrentUser,t:getTodayStr,h:hijriDate,o:openModal,c:closeModal,e:escapeHtml,b:digitsToBn,busy:()=>entryPopupShowing||entryPopupQueue.length>0,sheet:isSheetEntry,gate:()=>{try{const u=getCurrentUser();return !u||isAccessBlocked(u)||(isAdminEntry()&&isOriginalMainAdmin(u)&&!!state.adminPasswordHash&&!isAdminPanelUnlocked())}catch(e){return true}}};
-(function(){['greet/greet.js?v=875','nav/back-nav.js?v=886'].forEach(function(v){const sc=document.createElement('script');sc.src=v;document.head.appendChild(sc);});})();
+(function(){['greet/greet.js?v=875','nav/back-nav.js?v=887'].forEach(function(v){const sc=document.createElement('script');sc.src=v;document.head.appendChild(sc);});})();
     let balanceAddMinusMode = 'add';
     let balanceAddMinusAmounts = {};
     let lastBamKey = '';
