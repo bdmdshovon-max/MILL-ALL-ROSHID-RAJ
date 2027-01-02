@@ -3991,19 +3991,16 @@ width: 2rem;
 </style></template>
 <script>(function(){var done=0;function apply(){if(done)return;done=1;try{var t=document.getElementById('mainCssTpl');if(t&&t.content)document.head.appendChild(t.content.cloneNode(true))}catch(e){}}window.__applyMainCss=apply;if(window.__spl){requestAnimationFrame(function(){requestAnimationFrame(apply)});setTimeout(apply,1200)}else apply()})();</script>
     <script>
-
     const STORAGE_KEY = 'mess_hisab_mini_app_v2';
     const SHEET_UNLOCK_KEY = STORAGE_KEY + '_sheet_unlock';
     const ADMIN_UNLOCK_KEY = STORAGE_KEY + '_admin_unlock';
     const PANEL_MODE_KEY = 'mess_panelmode_v1';
     const SAVED_TAB_KEY = 'mess_tab_v1';
     const SESSION_FLAG_KEY = 'mess_session_v1';
-
     const ADMIN_TABS = ['home', 'meal', 'bazar', 'other', 'users', 'mealhistory', 'duemembers', 'memberaccounts', 'foodquality', 'memberinfo', 'ledger', 'emergencycontacts', 'announcement', 'subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'mealcollect', 'bills', 'smshistory', 'historydetail', 'idcards', 'mealsheetscan', 'membercardscan', 'meeting', 'balanceaddminus', 'bazarlist', 'bazarlistpdf', 'pdfhub', 'hisabpdf', 'memberhisabpdf', 'pdfscan', 'groupchat', 'foodmenu', 'mealpdf'];
     const ADMIN_TABS_MAIN_ONLY = ['subadmins', 'memberserial', 'deletehistory', 'linkbranding', 'mealaccess', 'nazardari', 'pendingrequests', 'memberonline', 'smshistory', 'idcards', 'membercardscan'];
     const MEMBER_TABS = ['home', 'mealcollect', 'meals', 'foodquality', 'ledger', 'bazar', 'bazar_log', 'gas', 'other', 'fine', 'memberinfo', 'emergencycontacts', 'monthlyincome', 'myidcard', 'newspaper', 'prayer', 'groupchat', 'foodmenu'];
     const GUEST_MEAL_EXTRA_FEE = 10;
-
     const ENTRY_MODE = (function () {
         try {
             const params = new URLSearchParams(window.location.search || '');
@@ -4024,23 +4021,19 @@ width: 2rem;
     })();
     function isMemberEntry() { return ENTRY_MODE === 'member'; }
     function isAdminEntry() { return ENTRY_MODE === 'admin'; }
-
     let scanUiMode = ENTRY_MODE === 'scancollect' ? 'collect' : 'meal';
     function isScanEntry() { return ENTRY_MODE === 'scan' || ENTRY_MODE === 'scancollect' || ENTRY_MODE === 'scanmeal'; }
     function isSheetEntry() { return ENTRY_MODE === 'sheet' || ENTRY_MODE === 'collect' || isScanEntry(); }
     function isCollectEntry() { return ENTRY_MODE === 'collect'; }
     function isScanCollectEntry() { return isScanEntry() && scanUiMode === 'collect'; }
     function isScanMealEntry() { return isScanEntry() && scanUiMode === 'meal'; }
-
     const HOSTED_APP_URL = 'https://bdmdshovon-max.github.io/MILL-ALL-ROSHID-RAJ/';
     function getEntryLink(mode) {
         return HOSTED_APP_URL + '?panel=' + mode;
     }
-
     function getSheetLink() {
         return HOSTED_APP_URL + '?sheet=1';
     }
-
     function getCollectLink() {
         return HOSTED_APP_URL + '?collect=1';
     }
@@ -4051,11 +4044,9 @@ width: 2rem;
         return HOSTED_APP_URL + '?scanmeal=1';
     }
     function getScanLink() { return HOSTED_APP_URL + '?scan=1'; }
-
     function getAppDownloadLink() {
         return HOSTED_APP_URL + 'app.html';
     }
-
     const APP_LATEST_VERSION_MEMBER = '3.2';
     const APP_LATEST_VERSION_ADMIN = '2.4';
     const APP_UPDATE_DISMISS_KEY = 'mess_app_update_dismissed_v1';
@@ -4114,7 +4105,6 @@ width: 2rem;
         render();
     }
     function openAppUpdateDownload() {
-
         const page = getAppUpdateVariant() === 'admin' ? 'admin-app.html' : 'app.html';
         const url = HOSTED_APP_URL + page;
         try {
@@ -4144,7 +4134,6 @@ width: 2rem;
             window.location.href = url;
         }
     }
-
     function hashMealSheetPassword(pw) {
         let h = 5381;
         const s = String(pw || '');
@@ -4153,7 +4142,6 @@ width: 2rem;
         }
         return 'ms' + h.toString(16);
     }
-
     function hashAdminPassword(pw) {
         let h = 5381;
         const s = String(pw || '');
@@ -4162,7 +4150,6 @@ width: 2rem;
         }
         return 'ap' + h.toString(16);
     }
-
     function isMealSheetUnlocked() {
         const saved = state.mealSheetPasswordHash;
         if (!saved) return false;
@@ -4173,7 +4160,6 @@ width: 2rem;
     function rememberMealSheetUnlock() {
         try { localStorage.setItem(SHEET_UNLOCK_KEY, state.mealSheetPasswordHash); } catch (e) {   }
     }
-
     function isAdminPanelUnlocked() {
         const saved = state.adminPasswordHash;
         if (!saved) return false;
@@ -4184,7 +4170,6 @@ width: 2rem;
     function rememberAdminPanelUnlock() {
         try { localStorage.setItem(ADMIN_UNLOCK_KEY, state.adminPasswordHash); } catch (e) {   }
     }
-
     function normalizeLinkCodes(value) {
         const out = { member: '', admin: '', sheet: '' };
         if (value && typeof value === 'object') {
@@ -4194,7 +4179,6 @@ width: 2rem;
         }
         return out;
     }
-
     function renderLinkCheckLoading() {
         return `
                 <div class="min-h-screen flex flex-col items-center justify-center p-4 auth-premium-bg">
@@ -4216,7 +4200,6 @@ width: 2rem;
                 </div>
             `;
     }
-
     const SESSION_KEY_PREFIX = 'mess_hisab_session_v1_';
     function sessionStorageKey() {
         return SESSION_KEY_PREFIX + ENTRY_MODE;
@@ -4234,7 +4217,6 @@ width: 2rem;
     function clearSession() {
         try { localStorage.removeItem(sessionStorageKey()); } catch (e) {   }
     }
-
     function refreshStoredSessions(user) {
         if (!user) return;
         ['member', 'admin', 'all'].forEach(mode => {
@@ -4253,7 +4235,6 @@ width: 2rem;
             } catch (e) {   }
         });
     }
-
     function restoreSession() {
         let saved = null;
         try {
@@ -4271,18 +4252,15 @@ width: 2rem;
             clearSession();
             return null;
         }
-
         if (isUserBlocked(user)) {
             clearSession();
             showToast('আপনার আইডি ব্লক করা হয়েছে। আনব্লক করতে মেইন অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error');
             return null;
         }
-
         if (isMemberEntry() && isMainAdmin(user)) { clearSession(); return null; }
         if (isAdminEntry() && !hasAdminAccess(user)) { clearSession(); return null; }
         return user;
     }
-
     const MY_REQUEST_KEY = 'mess_hisab_myrequest_v1';
     function saveMyRequest(user) {
         if (!user) return;
@@ -4312,7 +4290,6 @@ width: 2rem;
         if (!saved) return null;
         const byId = state.users.find(u => u.id === saved.userId);
         if (byId) return byId;
-
         if (saved.mobile) {
             return state.users.find(u => u.role === 'member' && isSameMobile(u.mobile, saved.mobile)) || null;
         }
@@ -4327,7 +4304,6 @@ width: 2rem;
         state.authMode = 'register';
         render();
     }
-
     function cancelMyRegistration() {
         const u = getMyRequestUser();
         if (!u || u.status !== 'pending') {
@@ -4352,12 +4328,10 @@ width: 2rem;
     function shouldShowApprovalBanner(u) {
         return !!u && u.status === 'approved' && !!u.approvedAt && u.approvedNoticeSeen !== true;
     }
-
     function findApprovalNoticeUserByMobile(mobile) {
         if (!mobile) return null;
         return state.users.find(u => u.role === 'member' && isSameMobile(u.mobile, mobile) && shouldShowApprovalBanner(u)) || null;
     }
-
     function approvalBannerHtml(u) {
         return `
                 <div role="status" class="animate-approval-pop approval-glow relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white p-6 text-center space-y-3.5">
@@ -4368,14 +4342,12 @@ width: 2rem;
                 </div>
             `;
     }
-
     function renderApprovalBanner() {
         if (isAdminEntry()) return '';
         const u = getMyRequestUser();
         if (!shouldShowApprovalBanner(u)) return '';
         return approvalBannerHtml(u);
     }
-
     function shouldShowPendingBanner(u) {
         return !!u && u.status === 'pending';
     }
@@ -4413,11 +4385,9 @@ width: 2rem;
         if (!shouldShowPendingBanner(u)) return '';
         return pendingBannerHtml(u);
     }
-
     function renderTopBanner() {
         return renderPendingBanner() || renderApprovalBanner();
     }
-
     function onLoginMobileInput(input) {
         const slot = document.getElementById('approval-banner-slot');
         if (!slot) return;
@@ -4428,7 +4398,6 @@ width: 2rem;
         }
         if (slot.innerHTML !== html) slot.innerHTML = html;
     }
-
     function togglePasswordVisibility(inputId, btn) {
         const input = document.getElementById(inputId);
         if (!input) return;
@@ -4437,7 +4406,6 @@ width: 2rem;
         if (btn) btn.innerHTML = show ? ICONS.eyeOff : ICONS.eye;
         try { input.focus(); } catch (e) {   }
     }
-
     function renderMyRequestCard() {
         if (isAdminEntry()) return '';
         const saved = readMyRequest();
@@ -4466,11 +4434,9 @@ width: 2rem;
                 `;
         }
         if (u.status === 'pending') {
-
             return '';
         }
         if (u.status === 'approved') {
-
             if (shouldShowApprovalBanner(u)) return '';
             return `
                     <div class="bg-emerald-50 rounded-3xl border border-emerald-200 p-5 space-y-3">
@@ -4486,7 +4452,6 @@ width: 2rem;
                     </div>
                 `;
         }
-
         return `
                 <div class="bg-rose-50 rounded-3xl border border-rose-200 p-5 space-y-3">
                     <div class="flex items-center justify-between gap-2">
@@ -4513,6 +4478,7 @@ width: 2rem;
         dinner:  { key: 'dinner',  label: 'রাত',   defaultRate: 50 },
         morning: { key: 'morning', label: 'সকাল', defaultRate: 10 }
     };
+    function mealDefRate(k){const r=state.mealDefaultRates;return r&&+r[k]>0?+r[k]:MEAL_SLOTS[k].defaultRate;}
     const ICONS = {
     link: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>`,
     download: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/></svg>`,
@@ -4558,7 +4524,6 @@ width: 2rem;
     sms: `<svg class="w-5 h-5" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>`,
     reset: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-2.64-6.36L21 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 3v5h-5"/></svg>`,
     };
-
     function generateId(prefix = 'id') {
         return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     }
@@ -4576,7 +4541,6 @@ width: 2rem;
         if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2] || parts[1] < 1 || parts[1] > 12) return dateStr;
         return digitsToBn(`${parts[2]} ${MONTHS_BN[parts[1] - 1]}, ${parts[0]}`);
     }
-
     function formatDateSheet(dateStr) {
         if (!dateStr) return '';
         const parts = dateStr.split('-').map(Number);
@@ -4631,7 +4595,6 @@ width: 2rem;
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
     }
-
     function normalizeMobile(raw) {
         let d = String(raw == null ? '' : raw).replace(/[^\d]/g, '');
         if (!d) return '';
@@ -4644,11 +4607,9 @@ width: 2rem;
         const nb = normalizeMobile(b);
         return !!na && !!nb && na === nb;
     }
-
     function findDuplicateMobileUser(mobile) {
         return state.users.find(u => isSameMobile(u.mobile, mobile)) || null;
     }
-
     function findReplaceableMobileUsers(mobile) {
         return state.users.filter(u => u.role !== 'admin'
             && (u.status === 'pending' || u.status === 'rejected')
@@ -4659,11 +4620,9 @@ width: 2rem;
         if (n.length === 11 && n.charAt(0) === '0') return 'tel:+880' + n.slice(1);
         return 'tel:' + (n || String(mobile || ''));
     }
-
     function stopContactPropagation(event) {
         if (event) event.stopPropagation();
     }
-
     function copyMobileNumber(event, userId) {
         if (event) { event.stopPropagation(); event.preventDefault(); }
         const u = getUserById(userId);
@@ -4676,7 +4635,6 @@ width: 2rem;
             fallbackCopyText(num, done);
         }
     }
-
     function renderMobileContact(user, hideCopy) {
         if (!user || !user.mobile) return '';
         const display = escapeHtml(user.mobile);
@@ -4690,7 +4648,6 @@ width: 2rem;
                 ${copyBtn}
             </span>`;
     }
-
     function copyMemberDetailField(event, userId, field) {
         if (event) { event.stopPropagation(); event.preventDefault(); }
         if (!isMainAdmin(getCurrentUser())) {
@@ -4710,7 +4667,6 @@ width: 2rem;
             fallbackCopyText(text, done);
         }
     }
-
     function reopenMemberDetailModal() {
         const m = state.memberDetailModal;
         if (!m) return;
@@ -4783,10 +4739,8 @@ width: 2rem;
             ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-gradient-to-r from-red-700 via-red-600 to-orange-500 text-white text-[10px] font-extrabold shadow-sm shadow-red-600/40">বাকি: ৳${Math.abs(balance)}</span>`
             : `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold shadow-sm shadow-rose-600/40">বাকি: ৳${Math.abs(balance)}</span>`;
     }
-
     const AVATAR_SILHOUETTE = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:72%;height:72%"><path d="M12 12.2a5.2 5.2 0 1 0-5.2-5.2A5.2 5.2 0 0 0 12 12.2zm0 1.8c-3.6 0-9.5 1.8-9.5 5.4V22h19v-2.6c0-3.6-5.9-5.4-9.5-5.4z"/></svg>`;
     function renderAvatar(user, sizeClass = 'w-10 h-10') {
-
         const avatarSrc = user && typeof user.avatar === 'string' ? user.avatar.trim() : '';
         let _avHtml;
         if (avatarSrc) {
@@ -4838,7 +4792,6 @@ width: 2rem;
         };
         reader.readAsDataURL(file);
     }
-
     function compressLogoFile(file, callback) {
         if (!file) return;
         if (!file.type || !file.type.startsWith('image/')) {
@@ -4921,7 +4874,6 @@ width: 2rem;
             }));
         }, 6000);
     }
-
     function renderMessLogo(sizeClass = 'w-10 h-10', roundedClass = 'rounded-2xl', shadowClass = '', animClass = '') {
         if (state.messLogo) {
             return `
@@ -4939,7 +4891,6 @@ width: 2rem;
                 </div>
             `;
     }
-
     function getUserGuestFeeCount(dateStr, userId, overrideSlot = null, overrideCount = null) {
         let feeCount = 0;
         ['lunch', 'dinner'].forEach(sk => {
@@ -4954,22 +4905,16 @@ width: 2rem;
         });
         return feeCount;
     }
-
     let CURRENT_DATE = new Date();
-
     let headerIntroPlayed = false;
     function headerNameAnimClass() {
         if (headerIntroPlayed) return '';
         headerIntroPlayed = true;
         return ' header-name-anim';
     }
-
     let headerEnterPlayed = false;
-
     let foodQualityAvgAnimPlayed = false;
-
     let monthBarAnimPlayed = false;
-
     let memberHomeAnimPlayed = false;
     function headerBellEnterAnimClass() {
         return headerEnterPlayed ? '' : ' header-bell-enter-anim';
@@ -4979,7 +4924,6 @@ width: 2rem;
     }
     let INITIAL_YEAR = CURRENT_DATE.getFullYear();
     let INITIAL_MONTH = CURRENT_DATE.getMonth();
-
     function refreshTodayConsts() {
         CURRENT_DATE = new Date();
         INITIAL_YEAR = CURRENT_DATE.getFullYear();
@@ -5076,7 +5020,6 @@ width: 2rem;
     bazarPickerSelection: [],
     memberDetailModal: null,
     userSearch: '',
-
     subAdminGrant: null,
     panelMode: 'admin', adminViewKind: 'main',
     blockedUsers: [],
@@ -5102,6 +5045,7 @@ width: 2rem;
     scanMealCollectAccess: true,
     scanMealOnOffAccess: true,
     bazarDateAccess: true,
+    mealDefaultRates: null,
     groupChatAccess: true,
     mealCarryForward: false,
     smsSchedule: null, smsAccess: false, smsKinds: {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true,balance:true,other:true,gas:true}, callAccess: false, callKinds: {due:true,bazar:true,meeting:true,fixed:true,balance:true}, subAdminSmsCallAccess: false, smsBalance: null, smsTotalSent: null, smsProvider: 'AwajDigital', smsSender: '09610993093',
@@ -5121,7 +5065,6 @@ width: 2rem;
     function getApprovedMembers() {
         return state.users.filter(u => u.role === 'member' && u.status === 'approved');
     }
-
     function sortMembersByRoom(members) {
         const bnDigits = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
         const roomNum = (room) => {
@@ -5135,7 +5078,6 @@ width: 2rem;
             return String(a.room || '').localeCompare(String(b.room || ''), 'bn');
         });
     }
-
     const BN_DIGIT_MAP = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
     function digitsToEn(str) {
         return String(str ?? '').replace(/[০-৯]/g, d => BN_DIGIT_MAP[d]);
@@ -5143,7 +5085,6 @@ width: 2rem;
     function digitsToBn(str) {
         return String(str ?? '').replace(/[0-9]/g, d => BN_DIGITS[+d]);
     }
-
     function parseSerialInput(raw) {
         const s = digitsToEn(raw).trim();
         if (s === '') return null;
@@ -5156,7 +5097,6 @@ width: 2rem;
         const n = parseSerialInput(user.serialNo);
         return typeof n === 'number' ? n : null;
     }
-
     function renderSerialBadge(user, extraClass = '', warm = false, oldStyle = false, force = false, triSize = 48) {
         const serial = getMemberSerial(user);
         if (serial === null) return '';
@@ -5167,7 +5107,6 @@ width: 2rem;
         const tri = warm ? 'linear-gradient(135deg,#93C5FD,#2563EB)' : 'linear-gradient(135deg,#5EEAD4,#0D9488)';
         return `<span class="shrink-0 ${extraClass}" style="display:inline-block;width:60px;height:24px" aria-hidden="true"></span><span style="position:absolute;top:0;right:0;width:${triSize}px;height:${triSize}px;background:${tri};clip-path:polygon(0 0,100% 0,100% 100%);pointer-events:none"><span class="text-white font-extrabold" style="position:absolute;top:${Math.round(triSize/3)}px;right:${Math.round(triSize/3)}px;transform:translate(50%,-50%);font-size:${triSize<=24?8:triSize<48?11:13}px;line-height:1">${pad2(serial)}</span></span>`;
     }
-
     function sortMembersBySerial(members) {
         return sortMembersByRoom(members).slice().sort((a, b) => {
             const sa = getMemberSerial(a);
@@ -5178,7 +5117,6 @@ width: 2rem;
             return sa - sb;
         });
     }
-
     function withSerialGaps(members){const out=[];let prev=0;members.forEach(u=>{const sn=getMemberSerial(u);if(sn!==null&&prev&&sn>prev+1){for(let n=prev+1;n<sn;n++)out.push({__gap:n});}out.push(u);if(sn!==null)prev=sn;});return out;}
     function gapBox(n){return `<div class="bg-white rounded-3xl border border-dashed border-slate-300 shadow-sm" style="position:relative;min-height:72px"><span style="position:absolute;top:0;right:0;width:36px;height:36px;background:linear-gradient(135deg,#CBD5E1,#94A3B8);clip-path:polygon(0 0,100% 0,100% 100%)"><span class="text-white font-extrabold" style="position:absolute;top:12px;right:12px;transform:translate(50%,-50%);font-size:11px;line-height:1">${pad2(n)}</span></span></div>`;}
     function memberSerialMatchesSearch(user, q) {
@@ -5201,7 +5139,6 @@ width: 2rem;
         const mo = Number(m[2]);
         return mo >= 1 && mo <= 12;
     }
-
     function monthsSpannedByTerm(startStr, endStr) {
         const out = [];
         const sp = String(startStr || '').split('-').map(Number);
@@ -5218,7 +5155,6 @@ width: 2rem;
         }
         return out;
     }
-
     function getSubAdminMonths(user) {
         if (!user || !user.isSubAdmin) return [];
         if (!Array.isArray(user.subAdminMonths)) return [];
@@ -5230,7 +5166,6 @@ width: 2rem;
         out.sort();
         return out;
     }
-
     function normaliseSubAdminMonths(user) {
         if (!user || user.role !== 'member' || !user.isSubAdmin) return false;
         let changed = false;
@@ -5259,14 +5194,12 @@ width: 2rem;
     }
     let subAdminMonthsMigrated = false;
     let messNameMigrated = false;
-
     function normaliseMessName() {
         let changed = false;
         if (state.messName === 'আদর্শ ছাত্রাবাস') { state.messName = 'আল-রশিদ ছাত্রাবাস'; changed = true; }
         if (state.messSubtitle === 'স্কুল ও কলেজ মেস ম্যানেজমেন্ট') { state.messSubtitle = 'মালোপাড়া, রাজশাহী'; changed = true; }
         return changed;
     }
-
     function formatMonthKeyList(months) {
         return (Array.isArray(months) ? months.slice().sort() : []).map(k => {
             const y = Number(k.slice(0, 4));
@@ -5282,20 +5215,17 @@ width: 2rem;
     function isMainAdmin(user) {
         return isOriginalMainAdmin(user) || (isMasterAdmin(user) && state.currentUserId === user.id && state.panelMode === 'admin' && state.adminViewKind !== 'sub');
     }
-
     function isSubAdminActive(user) {
         if (!user || user.role !== 'member' || user.status !== 'approved') return false;
         if (!user.isSubAdmin) return false;
         return getSubAdminMonths(user).length > 0;
     }
-
     function isMonthAllocatedForUser(user, year, month) {
         if (!user) return false;
         if (isMainAdmin(user) || isMasterAdmin(user)) return true;
         if (!isSubAdminActive(user)) return true;
         return getSubAdminMonths(user).indexOf(monthKey(year, month)) !== -1;
     }
-
     function canSubAdminActInMonth(user) {
         if (!user) return false;
         if (state.panelMode !== 'admin') return true;
@@ -5307,7 +5237,6 @@ width: 2rem;
         if (b && !q) showToast('এই মাসে আপনার অ্যাক্সেস নেই', 'error');
         return b;
     }
-
     function getSubAdminLandingMonth(user) {
         const months = getSubAdminMonths(user);
         if (months.length === 0) return null;
@@ -5317,7 +5246,6 @@ width: 2rem;
         if (past.length > 0) return parseMonthKey(past[past.length - 1]);
         return parseMonthKey(months[0]);
     }
-
     function applySubAdminLandingMonth(user) {
         if (!user || isMasterAdmin(user) || !isSubAdminActive(user)) return false;
         if (state.panelMode !== 'admin') return false;
@@ -5337,18 +5265,15 @@ width: 2rem;
     function canDeleteMembers(user) {
         return isMainAdmin(user);
     }
-
     function canBlockMembers(user) {
         return isMainAdmin(user);
     }
     function canManageSubAdmins(user) {
         return isMainAdmin(user);
     }
-
     function canDeleteAllHistory(user) {
         return isMainAdmin(user);
     }
-
     function getBlockRecord(userId) {
         if (!userId) return null;
         return (state.blockedUsers || []).find(b => b && b.userId === userId) || null;
@@ -5356,23 +5281,19 @@ width: 2rem;
     function isUserBlocked(user) {
         return Boolean(user && getBlockRecord(user.id));
     }
-
     function getBlockedMembers() {
         return state.users.filter(u => u.role === 'member' && isUserBlocked(u));
     }
-
     function formatBlockedDate(ts) {
         const d = new Date(Number(ts) || 0);
         if (!ts || isNaN(d.getTime())) return '';
         return formatDateBN(d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()));
     }
-
     function blockedSinceHtml(user) {
         const rec = user ? getBlockRecord(user.id) : null;
         const d = rec ? formatBlockedDate(rec.blockedAt) : '';
         return d ? `ব্লক করা হয়েছে: <strong>${d}</strong><br>` : '';
     }
-
     function getLicenseRecord(userId) {
         if (!userId) return null;
         return (state.userLicenses || []).find(l => l && l.userId === userId) || null;
@@ -5384,15 +5305,12 @@ width: 2rem;
         const endsAt = Number(rec.endsAt) || 0;
         return endsAt > 0 && Date.now() > endsAt;
     }
-
     function isAccessBlocked(user) {
         return isUserBlocked(user) || isLicenseExpired(user);
     }
-
     function getBlockedMainAdminRecord() {
         return state.users.find(u => isMainAdmin(u) && isAccessBlocked(u)) || null;
     }
-
     function formatDateTimeBN(ms) {
         const t = Number(ms) || 0;
         if (!t) return '';
@@ -5400,7 +5318,6 @@ width: 2rem;
         const dateStr = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
         return `${formatDateBN(dateStr)} \u2022 ${timeBN(t)}`;
     }
-
     function getUnseenMessagesFor(userId) {
         if (!userId) return [];
         return (state.ownerMessages || [])
@@ -5485,9 +5402,7 @@ return { ...stats, monthCount: coveredMonths.size, totalBalance };
         if (!isSubAdminActive(user)) return '';
         return `<span class="inline-flex items-center px-2 py-0.5 rounded-lg text-white text-[11px] font-extrabold ${extraClass}" style="background:#7C3AED">সাব-অ্যাডমিন</span>`;
     }
-
     let bootSeededFresh = false;
-
     let accessPasswordTab = (function(){try{var t=localStorage.getItem('accessPasswordTab');return t==='password'||t==='schedule'?t:'access'}catch(e){return 'access'}})();
     function setAccessPasswordTab(tab) {
         accessPasswordTab = tab === 'password' || tab === 'schedule' ? tab : 'access';
@@ -5515,21 +5430,17 @@ return { ...stats, monthCount: coveredMonths.size, totalBalance };
     }
     let lastSetSheetPassword = '';
     let lastSetAdminPassword = '';
-
-    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'fixedMeal', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'deletedMembers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'callAccess', 'callKinds', 'subAdminSmsCallAccess', 'smsSchedule', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d'];
+    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'meeting', 'fixedMeal', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'deletedMembers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'mealDefaultRates', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'smsKinds', 'callAccess', 'callKinds', 'subAdminSmsCallAccess', 'smsSchedule', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d'];
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections'];
-
     const MONTH_STATS_KEY = STORAGE_KEY + '_monthstats';
     function monthKey(year, month) { return year + '-' + pad2(month + 1); }
 function parseMonthKey(key) { const p = String(key || '').split('-'); return [Number(p[0]) || 0, (Number(p[1]) || 1) - 1]; }
 function monthLocalKey(key) { return STORAGE_KEY + '_month_' + key; }
-
 function getMonthsIndex() {
 if (!Array.isArray(state.monthsIndex)) state.monthsIndex = [];
 return state.monthsIndex;
 }
 function setMonthsIndex(arr) { state.monthsIndex = Array.isArray(arr) ? arr.slice() : []; }
-
 function collectMonthKeys(payload) {
 const keys = new Set();
 if (!payload) return [];
@@ -5538,13 +5449,11 @@ if (it && typeof it.year === 'number' && typeof it.month === 'number') keys.add(
 }));
 return Array.from(keys).sort();
 }
-
 function docVersionOf(json) { try { const p = json ? JSON.parse(json) : null; return (p && Number(p._v)) || 0; } catch (e) { return 0; } }
 function stampDocVersion(json, v) { try { const p = JSON.parse(json); p._v = v; p.updatedAt = Date.now(); return JSON.stringify(p); } catch (e) { return json; } }
 function stripUpdateTime(json) {
 if (!json) return json;
 if (json.indexOf('"_v"') !== -1) { try { const p = JSON.parse(json); delete p.updateTime; delete p._v; delete p.updatedAt; return JSON.stringify(p); } catch (e) { return json; } }
-
 const head = /^\{"updateTime":\d+,/.exec(json);
 if (head) return '{' + json.slice(head[0].length);
 const tail = /,\"updateTime\":\d+\}$/.exec(json);
@@ -5555,7 +5464,6 @@ if (p && typeof p === 'object') delete p.updateTime;
 return JSON.stringify(p);
 } catch (e) { return json; }
 }
-
 function sharedPayloadFromObject(src) {
 const p = { updateTime: (src && src.updateTime) || 0 };
 SHARED_FIELDS.forEach(k => { p[k] = src ? src[k] : undefined; });
@@ -5565,11 +5473,9 @@ else p.months = collectMonthKeys(src);
 p.schemaVersion = 2;
 return p;
 }
-
 function knownMealSheetPasswordHash() {
 return knownSharedHashField('mealSheetPasswordHash');
 }
-
 function knownSharedHashField(field) {
 if (state[field]) return state[field];
 const _fromJson = (json) => {
@@ -5590,7 +5496,6 @@ return knownSharedHashField('adminPasswordHash');
 function knownAdminRecoveryCodeHash() {
 return knownSharedHashField('adminRecoveryCodeHash');
 }
-
 function knownLinkCodes() {
 const _empty = { member: '', admin: '', sheet: '' };
 const _hasAny = (c) => !!(c && (c.member || c.admin || c.sheet));
@@ -5611,7 +5516,6 @@ return _fromJson(lastCloudJsonByDoc['main'])
 function buildSharedPayload() {
 const p = sharedPayloadFromObject(state);
 try{const _purged=new Set((p.deletedMembers||[]).filter(e=>e&&e.id&&e.purgedAt).map(e=>e.id));if(_purged.size&&Array.isArray(p.users))p.users=p.users.filter(u=>!(u&&_purged.has(u.id)));}catch(e){}
-
 const _knownHash = knownMealSheetPasswordHash();
 if (_knownHash) p.mealSheetPasswordHash = _knownHash;
 const _knownAdminHash = knownAdminPasswordHash();
@@ -5623,7 +5527,6 @@ if (_knownCodes.member || _knownCodes.admin || _knownCodes.sheet) p.linkCodes = 
 p.updateTime = Date.now();
 return p;
 }
-
 function monthPayloadFromObject(src, year, month) {
 const p = { updateTime: (src && src.updateTime) || 0 };
 MONTH_FIELDS.forEach(k => {
@@ -5635,14 +5538,12 @@ if (src && Array.isArray(src.cleanupV3DeletedIds) && src.cleanupV3DeletedIds.len
 p.cleanupV3DeletedIds = src.cleanupV3DeletedIds.slice();
 cleanupV3AdoptTombstone(p.cleanupV3DeletedIds);
 }
-
 if (src && src.hiddenLedgerTxIdsByUser && typeof src.hiddenLedgerTxIdsByUser === 'object' && Object.keys(src.hiddenLedgerTxIdsByUser).length > 0) {
 p.hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(src.hiddenLedgerTxIdsByUser);
 }
 if (src && src.ledgerHiddenAll === true) p.ledgerHiddenAll = true;
 return p;
 }
-
 function deletedIdSet(){const set=new Set();for(let i=0;i<arguments.length;i++){const a=arguments[i];if(Array.isArray(a))a.forEach(id=>{if(id)set.add(String(id));});}return set;}
 function stripDeletedFromMonth(o,set){if(!o||!set||!set.size)return o;MONTH_FIELDS.forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].filter(it=>!(it&&it.id&&set.has(String(it.id))));});['fines','otherBills'].forEach(k=>{(o[k]||[]).forEach(r=>{if(r&&Array.isArray(r.memberIds))r.memberIds=r.memberIds.filter(uid=>!set.has(r.id+'|'+uid));});});set.forEach(id=>{if(String(id).indexOf('member:')!==0)return;const uid=String(id).slice(7);(o.meals||[]).forEach(m=>{if(m.records)delete m.records[uid];if(m.guestRecords)delete m.guestRecords[uid];});['transactions','bazarSchedule','dailyBazarLogs','foodQualityVotes','mealCollections','memberMealChoices','correctionNotices','smsLogs'].forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].filter(it=>!(it&&it.userId===uid));});['otherBills','fines'].forEach(k=>{(o[k]||[]).forEach(r=>{if(r&&Array.isArray(r.memberIds))r.memberIds=r.memberIds.filter(x=>x!==uid);if(r&&r.memberAmounts)delete r.memberAmounts[uid];});});});return o;}
 function purgedMemberIdSet(){const set=new Set();(state.deletedMembers||[]).forEach(e=>{if(e&&e.id&&e.purgedAt)set.add(e.id);});return set;}
@@ -5657,7 +5558,6 @@ else if (lastCloudJsonByDoc[key]) {
 try { base = JSON.parse(lastCloudJsonByDoc[key]); } catch (e) { base = null; }
 }
 if (!base) {
-
 const strays = {};
 let any = false;
 MONTH_FIELDS.forEach(k => {
@@ -5681,11 +5581,9 @@ if (ix >= 0) arr[ix] = it; else arr.push(it);
 arr = arr.filter(it => it && it.year === year && it.month === month);
 }
 if (k === 'meals') arr = arr.map(m => ({ ...m, records: m.records || {}, guestRecords: m.guestRecords || {} }));
-
 arr = cleanupV3StripTombstoned(arr);
 out[k] = arr;
 });
-
 const _v3ids = cleanupV3TombstoneIds();
 if (_v3ids.length > 0) out.cleanupV3DeletedIds = _v3ids.slice();
 else if (base && Array.isArray(base.cleanupV3DeletedIds) && base.cleanupV3DeletedIds.length > 0) {
@@ -5693,7 +5591,6 @@ out.cleanupV3DeletedIds = base.cleanupV3DeletedIds.slice();
 cleanupV3AdoptTombstone(out.cleanupV3DeletedIds);
 }
 dedupeMonthArrays(out);
-
 const _hidKey = monthKey(year, month);
 let _hidMap = {};
 if (isSelected) {
@@ -5706,7 +5603,6 @@ _hidMap = copyHiddenLedgerMap(base.hiddenLedgerTxIdsByUser);
 unionHiddenLedgerMapInto(_hidMap, state.hiddenLedgerTxIdsByUserByMonth && state.hiddenLedgerTxIdsByUserByMonth[_hidKey]);
 Object.keys(_hidMap).forEach(uid => { if (!Array.isArray(_hidMap[uid]) || _hidMap[uid].length === 0) delete _hidMap[uid]; });
 if (Object.keys(_hidMap).length > 0) out.hiddenLedgerTxIdsByUser = _hidMap;
-
 let _ledHidden = false;
 if (state.ledgerHiddenAllByMonth && state.ledgerHiddenAllByMonth[_hidKey] === true) _ledHidden = true;
 else if (monthCache[_hidKey] && monthCache[_hidKey].ledgerHiddenAll === true) _ledHidden = true;
@@ -5722,37 +5618,31 @@ stripDeletedFromMonth(out,_delSet);
 if(_delSet.size){out.deletedIds=Array.from(_delSet);if(!state.deletedIdsByMonth||typeof state.deletedIdsByMonth!=='object')state.deletedIdsByMonth={};state.deletedIdsByMonth[key]=out.deletedIds.slice();}
 return out;
 }
-
 function monthPayloadHasContent(payload) {
 if (!payload) return false;
 return MONTH_FIELDS.some(k => Array.isArray(payload[k]) && payload[k].length > 0);
 }
-
 function monthPayloadArraysOnly(payload) {
 const out = {};
 MONTH_FIELDS.forEach(k => { out[k] = Array.isArray(payload[k]) ? payload[k] : []; });
 return out;
 }
-
 function removeStateRecordsForMonth(year, month) {
 MONTH_FIELDS.forEach(k => {
 state[k] = (state[k] || []).filter(it => !(it && it.year === year && it.month === month));
 });
 }
-
 let pendingCloudJsonByDoc = {};
 function markDocDirty(docId, json) {
 if (isSheetEntry()) return;
 pendingCloudJsonByDoc[docId] = json;
 localDirtyByDoc[docId] = true;
 }
-
 function discardSeededPendingPushes() {
 pendingCloudJsonByDoc = {};
 localDirtyByDoc = {};
 pendingLocalPushByDoc = {};
 }
-
 let _splMetaCache = '';
 function writeSplMeta() {
 try {
@@ -5792,7 +5682,6 @@ else if (Array.isArray(item) && item.length >= 2) _explicitMonths.add(monthKey(i
 });
 wanted.forEach(key => {
 const [y, m] = parseMonthKey(key);
-
 if (key !== monthKey(state.selectedYear, state.selectedMonth) && !emptyMonths.has(key) &&
 !_explicitMonths.has(key) && monthCache[key] && perfSavedMonthRef[key] &&
 perfSavedMonthRef[key].ref === monthCache[key] &&
@@ -5820,7 +5709,6 @@ localStorage.setItem(monthLocalKey(key), json);
 perfLastWrittenStripped[key] = _stripped;
 } catch (e) {   }
 }
-
 const idx = getMonthsIndex();
 if (monthPayloadHasContent(payload)) {
 if (idx.indexOf(key) === -1) idx.push(key);
@@ -5838,7 +5726,6 @@ if (!isSheetEntry() && !(bootSeededFresh && !cloudReady) && _stripped !== stripU
 pendingCloudJsonByDoc[key] = json;
 localDirtyByDoc[key] = true;
 }
-
 if (key !== monthKey(state.selectedYear, state.selectedMonth)) {
 removeStateRecordsForMonth(y, m);
 }
@@ -5858,7 +5745,6 @@ pendingCloudJsonByDoc['main'] = sharedJson;
 localDirtyByDoc['main'] = true;
 }
 }
-
 scheduleCloudPush();
 }
 const FIREBASE_CONFIG = {
@@ -5940,7 +5826,6 @@ return {
     monthStatsCache[monthKey(year, month)] = computeMonthStatsFromArrays(arrs);
     persistMonthStatsCache();
     }
-
     function stashCurrentMonthToCache() {
     bumpPerfDataVersion();
     const key = monthKey(state.selectedYear, state.selectedMonth);
@@ -5954,7 +5839,6 @@ return {
     updateMonthStatsCache(state.selectedYear, state.selectedMonth, arrs);
     try { localStorage.setItem(monthLocalKey(key), JSON.stringify({ updateTime: Date.now(), ...arrs })); } catch (e) {   }
     }
-
     function applyMonthFromCache(year, month) {
 bumpPerfDataVersion();
 const cached = monthCache[monthKey(year, month)];
@@ -5980,7 +5864,6 @@ if (year === state.selectedYear && month === state.selectedMonth) {
 }
 return true;
 }
-
     function monthArraysFor(year, month) {
         if (year === state.selectedYear && month === state.selectedMonth) return state;
         const cached = monthCache[monthKey(year, month)];
@@ -5988,7 +5871,6 @@ return true;
         const hasInState = MONTH_FIELDS.some(k => (state[k] || []).some(it => it && it.year === year && it.month === month));
         return hasInState ? state : null;
     }
-
     function monthArraysOrEmpty(year, month) {
     const found = monthArraysFor(year, month);
     if (found) return found;
@@ -5996,7 +5878,6 @@ return true;
     MONTH_FIELDS.forEach(k => { empty[k] = []; });
     return empty;
     }
-
     let perfDataVersion = 0;
     function bumpPerfDataVersion() { perfDataVersion++; }
     let perfCollectCache = { version: -1, fp: '', value: null };
@@ -6020,7 +5901,6 @@ return true;
     });
     return fp;
     }
-
     function perfBazarFingerprint() {
     let h = 5381;
     const mix = (arr) => {
@@ -6046,7 +5926,6 @@ return true;
     MONTH_FIELDS.forEach(k => {
         const arr = Array.isArray(c[k]) ? c[k] : [];
         fp += arr.length + ',';
-
         const nk = perfMonthNumKey[k];
         if (nk) {
         for (let j = 0; j < arr.length; j++) {
@@ -6071,7 +5950,6 @@ return true;
     return fp + h + (c.ledgerHiddenAll === true ? 'H' : '');
     }
     let perfLastWrittenStripped = {};
-
     function perfSetAppHtml(root, html) {
     if (root.__ph === html) return false;
     root.__ph = html;
@@ -6095,7 +5973,6 @@ add(state);
 Object.keys(monthCache).forEach(k => add(monthCache[k]));
 return out;
 }
-
     function getDerivedBalance(userId, year, month) {
     if (!userId) return 0;
     const _y = year === undefined ? state.selectedYear : year;
@@ -6111,7 +5988,6 @@ return out;
     if (_y === null) return perfBalanceCache.map[userId] || 0;
     return perfBalanceCache.map[userId + '|' + _y + '-' + _m] || 0;
     }
-
     function derivedBalanceMissingKeys() {
     const keys = getMonthsIndex();
     const missing = [];
@@ -6122,7 +5998,6 @@ return out;
     });
     return missing;
     }
-
     let derivedBalanceLoadPending = false;
     function triggerDerivedBalanceLoad() {
     if (derivedBalanceLoadPending) return;
@@ -6135,13 +6010,11 @@ return out;
         if (derivedBalanceMissingKeys().length < before) render();
     }, () => { derivedBalanceLoadPending = false; });
     }
-
     function clearSelectedMonthArrays(prevYear, prevMonth) {
     MONTH_FIELDS.forEach(k => {
         state[k] = (state[k] || []).filter(it => it && (it.year !== prevYear || it.month !== prevMonth) && (it.year !== state.selectedYear || it.month !== state.selectedMonth));
     });
     }
-
     const LAST_CLOUD_KEY = STORAGE_KEY + '_cloudjson';
     function cloudJsonKeyFor(docId) { return STORAGE_KEY + '_cloudjson_' + docId; }
     function readStoredCloudJsonFor(docId) {
@@ -6164,7 +6037,6 @@ return out;
     if (cloudStatus === next && setCloudStatus._applied) return;
     cloudStatus = next;
     setCloudStatus._applied = true;
-
     document.querySelectorAll('.cloud-status-text').forEach(function (el) { el.textContent = cloudStatusText(); });
     document.querySelectorAll('.cloud-status-dot').forEach(function (el) {
         el.className = 'cloud-status-dot w-2 h-2 rounded-full shrink-0 ' +
@@ -6184,7 +6056,6 @@ return out;
         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
         schemaVersion: 2,
         updateTimeMs: Date.now(),
-
         cleanupGen: (lastKnownCleanupGenByDoc[docId] || 0)
     };
     if (docId === 'main') {
@@ -6194,7 +6065,6 @@ return out;
     }
     return doc;
     }
-
     function scheduleCloudPush(docIds) {
     if (isSheetEntry()) return;
     if (dataCleanupV2Running || dataCleanupV3Running) return;
@@ -6214,7 +6084,6 @@ return out;
     if (deleteHistoryRunning) { pendingLocalPushByDoc[docId] = true; return; }
     cloudPushTimerByDoc[docId] = null;
     if (!cloudReady || !cloudDb) { pendingLocalPushByDoc[docId] = true; return; }
-
     const _knownBefore = (lastKnownCleanupGenByDoc[docId] || 0);
     const _ref0 = docId === 'main' ? sharedDocRef() : monthDocRef(parseMonthKey(docId)[0], parseMonthKey(docId)[1]);
     let _cloudGen = 0;
@@ -6235,7 +6104,6 @@ return out;
             return;
         }
         cleanupV3NoteGen(docId, _cloudGen);
-
         if (docId === 'main') {
             try {
     const _cloudShared = (_raw0 && typeof _raw0.data === 'string') ? JSON.parse(_raw0.data) : null;
@@ -6268,7 +6136,6 @@ return out;
         }
         return;
     }
-
     let json = (pendingCloudJsonByDoc[docId] !== null && pendingCloudJsonByDoc[docId] !== undefined)
         ? pendingCloudJsonByDoc[docId] : null;
     if (json === null) {
@@ -6281,7 +6148,6 @@ return out;
     }
     pendingCloudJsonByDoc[docId] = null;
     if (json === null) { localDirtyByDoc[docId] = false; return; }
-
     if (docId === 'main' && (_fetchedSheetHash || _fetchedAdminHash || _fetchedAdminRecoveryHash || (_fetchedLinkCodes && (_fetchedLinkCodes.member || _fetchedLinkCodes.admin || _fetchedLinkCodes.sheet)))) {
         try {
         const _pj = JSON.parse(json);
@@ -6293,7 +6159,6 @@ return out;
         json = JSON.stringify(_pj);
         } catch (e) {   }
     }
-
     const forcePush = !!forcePushByDoc[docId];
     forcePushByDoc[docId] = false;
     if (!forcePush && stripUpdateTime(json) === stripUpdateTime(lastCloudJsonByDoc[docId])) { localDirtyByDoc[docId] = false; return; }
@@ -6317,9 +6182,7 @@ return out;
         tx.set(ref, cloudDocDataFor(docId, _writtenJson));
     }).then(() => {
         json = _writtenJson || json;
-
         if (dataCleanupV2Running || dataCleanupV3Running) { localDirtyByDoc[docId] = true; pendingLocalPushByDoc[docId] = true; return; }
-
         if (deleteHistoryRunning) { localDirtyByDoc[docId] = true; pendingLocalPushByDoc[docId] = true; return; }
         storeCloudJsonFor(docId, json);
         localDirtyByDoc[docId] = false;
@@ -6337,7 +6200,6 @@ return out;
     }).catch(err => {
         console.warn('Firestore-এ সেভ করা যায়নি:', err);
         setCloudStatus('offline');
-
         pendingLocalPushByDoc[docId] = true;
         if (!cloudPushRetryTimerByDoc[docId]) {
         cloudPushRetryTimerByDoc[docId] = setTimeout(() => { cloudPushRetryTimerByDoc[docId] = null; pushToCloud(docId); }, 5000);
@@ -6348,7 +6210,6 @@ return out;
         }
     });
     }
-
     async function cleanupV3HealFromCloud(docId) {
     if (docId === 'main') {
         const snap = await sharedDocRef().get();
@@ -6367,12 +6228,10 @@ return out;
     storeCloudJsonFor(docId, raw.data);
     applyMonthPayload(parts[0], parts[1], raw.data, { notify: false });
     }
-
     function flushPendingPushes() {
     const ids = Object.keys(localDirtyByDoc).filter(k => localDirtyByDoc[k]);
     if (ids.length > 0) scheduleCloudPush(ids);
     }
-
     function applySharedPayload(json, opts) {
     if (dataCleanupV2Running || dataCleanupV3Running) return;
     if (deleteHistoryRunning) return;
@@ -6382,7 +6241,6 @@ return out;
     if (!parsed || !Array.isArray(parsed.users) || parsed.users.length === 0) return;
     const prevPendingIds = {};
     getPendingMembers().forEach(u => { prevPendingIds[u.id] = true; });
-
     const myReqUserBefore = getMyRequestUser();
     const myStatusBefore = myReqUserBefore ? myReqUserBefore.status : null;
     cloudApplying = true;
@@ -6393,7 +6251,6 @@ return out;
     if (_syncMe && state.panelMode === 'admin' && !isOriginalMainAdmin(_syncMe) && !isMasterAdmin(_syncMe) && !isSubAdminActive(_syncMe)) { state.panelMode = 'member'; savePanelMode(); }
     if (_syncMe && isSubAdminActive(_syncMe) && state.panelMode === 'admin' && !isMonthAllocatedForUser(_syncMe, state.selectedYear, state.selectedMonth)) applySubAdminLandingMonth(_syncMe);
     try {
-
         const _hashGuardDiffers = (!parsed.mealSheetPasswordHash && knownMealSheetPasswordHash()) ||
         (!parsed['admin' + 'PasswordHash'] && knownAdminPasswordHash()) ||
         (!parsed.adminRecoveryCodeHash && knownAdminRecoveryCodeHash());
@@ -6409,7 +6266,6 @@ return out;
         }
     } catch (e) {   }
     cloudApplying = false;
-
     if (!parsed.mealSheetPasswordHash && state.mealSheetPasswordHash) {
         markDocDirty('main', JSON.stringify(buildSharedPayload()));
         scheduleCloudPush(['main']);
@@ -6428,7 +6284,6 @@ return out;
             }
         });
         }
-
         if (!state.currentUserId && !isAdminEntry() && myStatusBefore === 'pending') {
         const myAfter = getMyRequestUser();
         if (myAfter && myAfter.status === 'approved' && myAfter.approvedAt) {
@@ -6438,7 +6293,6 @@ return out;
     }
     render();
     }
-
     function applyMonthPayload(year, month, json, opts) {
     if (dataCleanupV2Running || dataCleanupV3Running) return;
     if (deleteHistoryRunning) return;
@@ -6487,11 +6341,9 @@ return out;
         const u = state.users.find(x => x.id === state.currentUserId);
         let valid = Boolean(u);
         if (valid && !isMainAdmin(u) && u.status !== 'approved') valid = false;
-
         if (valid && isUserBlocked(u)) { valid = false; showToast('আপনার আইডি ব্লক করা হয়েছে। আনব্লক করতে মেইন অ্যাডমিনের সাথে যোগাযোগ করুন।', 'error'); }
         if (valid && isMemberEntry() && isMainAdmin(u)) valid = false;
         if (valid && isAdminEntry() && !hasAdminAccess(u)) valid = false;
-
         if (valid && isAdminEntry() && !isOriginalMainAdmin(u) && !isMasterAdmin(u)) valid = false;
         if (!valid) {
         state.currentUserId = null;
@@ -6517,13 +6369,9 @@ return out;
         }
     }
     }
-
     function isCloudApplySafe(docId) {
-
     if (dataCleanupV2Running || dataCleanupV3Running) return false;
-
     if (deleteHistoryRunning) return false;
-
     if (docId) {
         if (localDirtyByDoc[docId]) return false;
     } else if (Object.keys(localDirtyByDoc).some(k => localDirtyByDoc[k])) {
@@ -6539,7 +6387,6 @@ return out;
     Object.keys(deferredCloudJsonByDoc).forEach(docId => {
         const json = deferredCloudJsonByDoc[docId];
         if (!json || !isCloudApplySafe(docId)) return;
-
         if ((deferredCleanupGenByDoc[docId] || 0) < (lastKnownCleanupGenByDoc[docId] || 0)) {
         delete deferredCloudJsonByDoc[docId];
         delete deferredCleanupGenByDoc[docId];
@@ -6547,7 +6394,6 @@ return out;
         }
         delete deferredCloudJsonByDoc[docId];
         delete deferredCleanupGenByDoc[docId];
-
         let merged = null;
         let toApply = json;
         if (docId === 'main') {
@@ -6575,7 +6421,6 @@ return out;
         if (merged) scheduleCloudPush([docId]);
     });
     }, 1500);
-
     function dedupeMonthArrays(o) {
     if (!o || typeof o !== 'object') return o;
     const uniq = (arr, keyFn, keepLast) => {
@@ -6627,12 +6472,10 @@ return out;
         const cloudArr = Array.isArray(cloudPayload[key]) ? cloudPayload[key] : [];
         const localArr = Array.isArray(localPayload[key]) ? localPayload[key] : [];
         const baseArr = basePayload && Array.isArray(basePayload[key]) ? basePayload[key] : [];
-
         const isPrimitive = (cloudArr.length > 0 && typeof cloudArr[0] !== 'object') || (localArr.length > 0 && typeof localArr[0] !== 'object');
         if (isPrimitive) {
         const mergedArr = cloudArr.slice();
         localArr.forEach(v => { if (mergedArr.indexOf(v) === -1) mergedArr.push(v); });
-
         if (JSON.stringify(mergedArr) !== JSON.stringify(cloudArr)) changed = true;
         cloudPayload[key] = mergedArr;
         return;
@@ -6646,11 +6489,9 @@ return out;
         const mergedArr = [];
         cloudArr.forEach(cu => {
         if (!cu || !cu.id) { mergedArr.push(cu); return; }
-
         if (cleanupV3IsTombstoned(cu.id)) return;
         const lu = localById[cu.id];
         if (!lu) {
-
             if (baseById[cu.id] !== undefined) return;
             mergedArr.push(cu);
             return;
@@ -6664,17 +6505,14 @@ return out;
         localArr.forEach(lu => {
         if (!lu || !lu.id || cloudIds[lu.id]) return;
         if (cleanupV3IsTombstoned(lu.id)) return;
-
         if (baseById[lu.id] !== undefined && JSON.stringify(lu) === baseById[lu.id]) return;
         mergedArr.push(lu);
         });
-
         if (JSON.stringify(mergedArr) !== JSON.stringify(cloudArr)) changed = true;
         cloudPayload[key] = mergedArr;
     });
     return changed;
     }
-
     function normalizeFcmTokens(value) {
     if (!Array.isArray(value)) return [];
     const out = [];
@@ -6683,7 +6521,6 @@ return out;
     });
     return out.slice(-5);
     }
-
     function mergeFcmTokensIntoUsers(cloudPayload, localPayload, cloudTokensById) {
     let changed = false;
     const byId = (arr) => {
@@ -6720,7 +6557,6 @@ return out;
         const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || []));
         if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
         ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'scanMealCollectAccess', 'scanMealOnOffAccess', 'bazarDateAccess', 'groupChatAccess', 'mealCarryForward', 'smsAccess', 'callAccess', 'subAdminSmsCallAccess', 'smsBalance', 'smsTotalSent', 'smsProvider', 'smsSender', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
-
         if ((key === 'mealSheetPasswordHash' || key === 'adminPasswordHash' || key === 'adminRecoveryCodeHash') && !localPayload[key] && cloudPayload[key]) return;
         const baseVal = basePayload ? basePayload[key] : undefined;
         if (localPayload[key] !== baseVal && localPayload[key] !== cloudPayload[key]) {
@@ -6728,8 +6564,7 @@ return out;
             changed = true;
         }
         });
-        ['smsKinds','callKinds','fixedMeal','smsSchedule'].forEach(key=>{const b=JSON.stringify(basePayload?basePayload[key]||null:null),l=JSON.stringify(localPayload[key]||null),c=JSON.stringify(cloudPayload[key]||null);if(l!==b&&l!==c){cloudPayload[key]=localPayload[key];changed=true;}});
-
+        ['smsKinds','callKinds','fixedMeal','smsSchedule','mealDefaultRates'].forEach(key=>{const b=JSON.stringify(basePayload?basePayload[key]||null:null),l=JSON.stringify(localPayload[key]||null),c=JSON.stringify(cloudPayload[key]||null);if(l!==b&&l!==c){cloudPayload[key]=localPayload[key];changed=true;}});
         const meetingBase = JSON.stringify(normalizeMeeting(basePayload ? basePayload.meeting : null));
         const meetingLocal = JSON.stringify(normalizeMeeting(localPayload.meeting));
         const meetingCloud = JSON.stringify(normalizeMeeting(cloudPayload.meeting));
@@ -6744,7 +6579,6 @@ return out;
         cloudPayload.linkCodes = normalizeLinkCodes(localPayload.linkCodes);
         changed = true;
         }
-
         if (!cloudPayload.dataCleanupV1 && localPayload.dataCleanupV1) {
         cloudPayload.dataCleanupV1 = localPayload.dataCleanupV1;
         changed = true;
@@ -6753,7 +6587,6 @@ return out;
         cloudPayload.dataCleanupV2 = localPayload.dataCleanupV2;
         changed = true;
         }
-
         if (!cloudPayload.dataCleanupV3 && localPayload.dataCleanupV3) {
         cloudPayload.dataCleanupV3 = localPayload.dataCleanupV3;
         changed = true;
@@ -6786,7 +6619,6 @@ return out;
         cloudPayload.dataCleanupV3d = localPayload.dataCleanupV3d;
         changed = true;
         }
-
         const cloudMonths = Array.isArray(cloudPayload.months) ? cloudPayload.months : [];
         const localMonths = Array.isArray(localPayload.months) ? localPayload.months : [];
         const baseMonths = basePayload && Array.isArray(basePayload.months) ? basePayload.months : [];
@@ -6801,7 +6633,6 @@ return out;
         return null;
     }
     }
-
     function mergeHiddenLedgerMaps(cloudPayload, localPayload) {
     const cloudMap = (cloudPayload.hiddenLedgerTxIdsByUser && typeof cloudPayload.hiddenLedgerTxIdsByUser === 'object') ? cloudPayload.hiddenLedgerTxIdsByUser : {};
     const localMap = (localPayload.hiddenLedgerTxIdsByUser && typeof localPayload.hiddenLedgerTxIdsByUser === 'object') ? localPayload.hiddenLedgerTxIdsByUser : {};
@@ -6828,7 +6659,6 @@ return out;
         let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload, MONTH_FIELDS);
         if(_delSet.size){const _b=JSON.stringify(cloudPayload);stripDeletedFromMonth(cloudPayload,_delSet);cloudPayload.deletedIds=Array.from(_delSet);if(JSON.stringify(cloudPayload)!==_b)changed=true;}
         const _beforeDedupe = JSON.stringify(cloudPayload); dedupeMonthArrays(cloudPayload); if (JSON.stringify(cloudPayload) !== _beforeDedupe) changed = true;
-
         if (mergeHiddenLedgerMaps(cloudPayload, localPayload)) changed = true;
         if (mergeLedgerHiddenAll(cloudPayload, localPayload)) changed = true;
         if (!changed) return null;
@@ -6845,19 +6675,16 @@ return out;
         if (!snap.exists) return;
         const raw = snap.data();
         if (!raw || typeof raw.data !== 'string') return;
-
         if (raw.schemaVersion !== 2) return;
         if (raw.updatedBy === CLOUD_CLIENT_ID) { storeCloudJsonFor('main', raw.data); cleanupV3NoteGen('main', raw.cleanupGen); return; }
         if (docVersionOf(raw.data) > 0 && docVersionOf(raw.data) < docVersionOf(lastCloudJsonByDoc['main'])) return;
         if (stripUpdateTime(raw.data) === stripUpdateTime(lastCloudJsonByDoc['main'])) return;
-
         if (Number(raw.cleanupGen || 0) < (lastKnownCleanupGenByDoc['main'] || 0)) return;
         cleanupV3NoteGen('main', raw.cleanupGen);
         if (isCloudApplySafe('main')) {
         storeCloudJsonFor('main', raw.data);
         applySharedPayload(raw.data, { notify: true });
         } else {
-
         deferredCloudJsonByDoc['main'] = raw.data;
         deferredCleanupGenByDoc['main'] = Number(raw.cleanupGen || 0);
         }
@@ -6892,7 +6719,6 @@ return out;
         setCloudStatus('offline');
     });
     }
-
     function stopMonthListener(year, month) {
     const key = monthKey(year, month);
     if (monthListenerUnsub[key]) {
@@ -6904,7 +6730,6 @@ return out;
     if (prevYear !== undefined && prevMonth !== undefined) stopMonthListener(prevYear, prevMonth);
     startMonthListener(nextYear, nextMonth);
     }
-
     let monthLoadPromises = {};
     function loadMonthDoc(year, month, opts) {
     const key = monthKey(year, month);
@@ -6918,7 +6743,6 @@ return out;
     p.then(() => { delete monthLoadPromises[key]; }, () => { delete monthLoadPromises[key]; });
     return p;
     }
-
     function localMonthJson(year, month) {
     const key = monthKey(year, month);
     if (monthCache[key]) {
@@ -6984,7 +6808,6 @@ return out;
         }
         return 'cloud';
         }
-
         return getLegacyMainPayload().then(legacy => {
         if (!legacy) { applyEmptyMonth(year, month); return 'empty'; }
         const slice = monthPayloadFromObject(legacy, year, month);
@@ -7012,14 +6835,12 @@ return out;
         return 'error';
     });
     }
-
     function applyEmptyMonth(year, month) {
     const empty = {};
     MONTH_FIELDS.forEach(k => { empty[k] = []; });
     assignMonthToState(year, month, empty);
     if (year === state.selectedYear && month === state.selectedMonth) render();
     }
-
     let legacyMainPayloadCache = null;
     let legacyMainPayloadLoaded = false;
     const LEGACY_BACKUP_DOC_ID = 'main-backup-2026-12-10';
@@ -7052,7 +6873,6 @@ return out;
         return legacyMainPayloadCache;
     });
     }
-
     function backupLegacyMainDoc(raw, cloudJson) {
     const backupRef = cloudDb.collection('messApp').doc(LEGACY_BACKUP_DOC_ID);
     return backupRef.get().then(snap => {
@@ -7070,7 +6890,6 @@ return out;
         return 'backup-failed';
     });
     }
-
     function migrateLegacyMonthDoc(key, legacy) {
     const [y, m] = parseMonthKey(key);
     return monthDocRef(y, m).get().then(snap => {
@@ -7092,7 +6911,6 @@ return out;
         });
     });
     }
-
     function uploadFreshCloudToDocs() {
     if (isSheetEntry()) return Promise.resolve('sheet-readonly');
     const sharedJson = JSON.stringify(buildSharedPayload());
@@ -7143,7 +6961,6 @@ return out;
         const localEditedOffline = !bootSeededFresh && storedShared !== null &&
         stripUpdateTime(localSharedJson) !== stripUpdateTime(storedShared);
         if (localEditedOffline && storedShared !== null && stripUpdateTime(storedShared) === stripUpdateTime(cloudJson)) {
-
         markDocDirty('main', localSharedJson);
         scheduleCloudPush(['main']);
         } else {
@@ -7185,7 +7002,6 @@ return out;
         });
     }
     if (isSheetEntry()) {
-
         const legacySharedJson = JSON.stringify(sharedPayloadFromObject(legacy));
         if (bootSeededFresh) discardSeededPendingPushes();
         storeCloudJsonFor('main', legacySharedJson);
@@ -7218,11 +7034,9 @@ return out;
         const jobs = collectMonthKeys(legacy).map(key => migrateLegacyMonthDoc(key, legacy));
         return Promise.all(jobs);
     }).then(() => {
-
         cloudReady = true;
         setCloudStatus('online');
         startSharedListener();
-
         forcePushByDoc['main'] = true;
         markDocDirty('main', JSON.stringify(buildSharedPayload()));
         scheduleCloudPush(['main']);
@@ -7233,7 +7047,6 @@ return out;
         afterHandshakeReady();
     });
     }
-
     const CLEANUP_YEAR = 2026;
     const CLEANUP_MONTH = 11;
     const CLEANUP_MONTH_KEY = '2026-12';
@@ -7241,12 +7054,10 @@ return out;
     const CLEANUP_DUP_DEPOSIT_DESC = 'অ্যাডমিন ব্যালেন্স অ্যাড';
     let dataCleanupAttempted = false;
     let dataCleanupRunning = false;
-
     function cleanupIdTimestamp(id) {
     const m = String(id || '').match(/_(\d+)_/);
     return m ? Number(m[1]) : 0;
     }
-
     function computeDataCleanup(decSlice, allSlices) {
     const plan = {
         dupMealEntryIds: [],
@@ -7264,7 +7075,6 @@ return out;
     const meals = Array.isArray(decSlice.meals) ? decSlice.meals : [];
     const txs = Array.isArray(decSlice.transactions) ? decSlice.transactions : [];
     const knownUser = (uid) => state.users.some(u => u && u.id === uid);
-
     const groups = {};
     meals.forEach(m => {
         if (!m || !m.date || !m.slot) return;
@@ -7279,7 +7089,6 @@ return out;
         kept[k] = best;
         arr.forEach(e => { if (e !== best) plan.dupMealEntryIds.push(e.id); });
     });
-
     const correctMeal = {};
     const correctFee = {};
     Object.keys(kept).forEach(k => {
@@ -7313,7 +7122,6 @@ return out;
         });
     });
     Object.keys(feeGuests).forEach(key => { correctFee[key] = feeGuests[key] * GUEST_MEAL_EXTRA_FEE; });
-
     const actualMeal = {};
     const actualFee = {};
     txs.forEach(tx => {
@@ -7326,12 +7134,10 @@ return out;
         } else if (tx.type === 'guest_fee') {
         actualFee[key] = (actualFee[key] || 0) + amt;
         } else if (tx.type === 'refund') {
-
         if (isGuestFeeRefundTx(tx)) actualFee[key] = (actualFee[key] || 0) + amt;
         else if (isMealRefundTx(tx)) actualMeal[key] = (actualMeal[key] || 0) + amt;
         }
     });
-
     const userIds = {};
     const collectKeys = (obj) => Object.keys(obj).forEach(k => { userIds[k.split('|')[0]] = true; });
     collectKeys(correctMeal); collectKeys(actualMeal); collectKeys(correctFee); collectKeys(actualFee);
@@ -7361,7 +7167,6 @@ return out;
             }
             });
         });
-
         const depGroups = {};
         txs.forEach(tx => {
             if (!tx || tx.type !== 'deposit' || tx.date !== CLEANUP_DUP_DEPOSIT_DATE || tx.description !== CLEANUP_DUP_DEPOSIT_DESC) return;
@@ -7375,7 +7180,6 @@ return out;
             arr.forEach(t => { if (cleanupIdTimestamp(t.id) < cleanupIdTimestamp(keepTx.id)) keepTx = t; });
             arr.forEach(t => { if (t !== keepTx) plan.dupDepositTxIds.push({ id: t.id, userId: t.userId, amount: Number(t.amount) || 0 }); });
         });
-
         const gasBills = (Array.isArray(decSlice.otherBills) ? decSlice.otherBills : []).filter(b => b && typeof b.title === 'string' && b.title.indexOf('গ্যাস') !== -1);
         if (gasBills.length > 0) {
             let keepBill = gasBills[0];
@@ -7397,7 +7201,6 @@ return out;
             const d = tx.description || '';
             const amt = Number(tx.amount) || 0;
             if (tx.type === 'other_bill' && d.indexOf('গ্যাস') !== -1) gasNet[tx.userId] = (gasNet[tx.userId] || 0) + amt;
-
             else if (tx.type === 'refund' && d.indexOf('গ্যাস') !== -1 && (d.indexOf('মুছে ফেলা অন্যান্য বিল ফেরত') === 0 || d.indexOf('গ্যাস বিল ডাবল চার্জের ফেরত') === 0)) gasNet[tx.userId] = (gasNet[tx.userId] || 0) + amt;
             });
             Object.keys(gasNet).forEach(uid => {
@@ -7411,7 +7214,6 @@ return out;
             }
             });
         }
-
         const txSum = {};
         allSlices.forEach(slice => {
             (slice.arrs.transactions || []).forEach(tx => {
@@ -7432,7 +7234,6 @@ return out;
         });
         return plan;
     }
-
     function applyDataCleanup(plan, decSlice) {
         if (plan.dupMealEntryIds.length > 0) {
             const drop = {};
@@ -7463,7 +7264,6 @@ return out;
             if (u) u.balance = f.newBalance;
         });
     }
-
     function verifyCleanupBalances(allSlices) {
         const txSum = {};
         allSlices.forEach(slice => {
@@ -7484,7 +7284,6 @@ return out;
         });
         return { failed };
     }
-
     function buildDataCleanupSummary(plan, verify) {
         const nameOf = (uid) => { const u = getUserById(uid); return u ? u.name : uid; };
         const sum = (arr) => arr.reduce((s, x) => s + (Number(x.amount) || 0), 0);
@@ -7519,7 +7318,6 @@ return out;
             verifyFailed: verify.failed.map(x => ({ userId: x.userId, name: nameOf(x.userId), balance: x.balance, txSum: x.txSum }))
         };
     }
-
     function buildDataCleanupSummaryHtml(summary) {
         const memberRowsHtml = summary.memberRows.length === 0
             ? '<div class="text-center py-4 bg-slate-50 rounded-2xl text-xs text-slate-500">কোনো মেম্বারের ফেরত/সমন্বয় লাগেনি।</div>'
@@ -7567,7 +7365,6 @@ return out;
                     <button data-fn-click="closeModal" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-sm font-extrabold transition">ঠিক আছে</button>
                 </div>`;
     }
-
     function runDataCleanup() {
         if (dataCleanupRunning) return;
         const me = getCurrentUser();
@@ -7614,7 +7411,6 @@ return out;
             dataCleanupRunning = false;
         }
     }
-
     function maybeRunDataCleanup() {
         if (dataCleanupAttempted || dataCleanupRunning) return;
         if (isSheetEntry()) return;
@@ -7630,7 +7426,6 @@ return out;
             return loadMonthDoc(parts[0], parts[1], { refresh: true });
         });
         Promise.all(loads).then(results => {
-
             if (!results.every(r => r === 'cloud')) return;
             runDataCleanup();
         });
@@ -7691,7 +7486,6 @@ return out;
     const CLEANUP_V2_GAS_KEEP_ID = 'bil_1796740969385_ih1vy';
     const CLEANUP_V2_GAS_REMOVE_TITLE = 'গ্যাস বিল বাবদ';
     const CLEANUP_V2_GAS_KEEP_TITLE = 'গ্যাস বাবদ';
-
     function cleanupV2ExpectedCountsAfterPlan(before, plan, alreadyApplied) {
         const del = alreadyApplied ? 0 : 1;
         return {
@@ -7733,7 +7527,6 @@ return out;
         (ids || []).forEach(id => { o[id] = true; });
         return o;
     }
-
     function crossCheckDataCleanupV2(plan) {
         const derivedMealIds = plan.dupMealEntryIds || [];
         const derivedDepIds = (plan.dupDepositTxIds || []).map(d => d.id);
@@ -7759,7 +7552,6 @@ return out;
         if (diffs.length > 0) return { status: 'stop', diffs };
         return { status: 'ok', diffs: [] };
     }
-
     function applyDataCleanupV2Deletions(plan, decSlice) {
         const dropMeals = cleanupV2IdSet(plan.dupMealEntryIds);
         const dropTxs = cleanupV2IdSet((plan.dupDepositTxIds || []).map(d => d.id));
@@ -7780,12 +7572,10 @@ return out;
             spliceOut(cached.otherBills, dropBills);
         }
     }
-
     function assertCleanupV2PayloadClean(monthJson, deletedIds) {
         if (!monthJson) return false;
         return deletedIds.every(id => monthJson.indexOf('"id":"' + id + '"') === -1);
     }
-
     function countCleanupV2Readback(decPayload) {
         const meals = Array.isArray(decPayload.meals) ? decPayload.meals : [];
         const txs = Array.isArray(decPayload.transactions) ? decPayload.transactions : [];
@@ -7817,7 +7607,6 @@ return out;
             meals.some(m => m && m.id === id) || txs.some(t => t && t.id === id) || bills.some(b => b && b.id === id))
         };
     }
-
     function verifyCleanupV2Readback(counts, expected) {
         return !!counts
             && (!expected || counts.meals === expected.meals)
@@ -7828,7 +7617,6 @@ return out;
             && counts.dupDepositPairs === 0
             && counts.deletedIdsPresent.length === 0;
     }
-
     async function verifyCleanupV2BalancesFromCloud() {
         try {
             const parseData = (snap) => {
@@ -7862,7 +7650,6 @@ return out;
             return { checked: 0, ok: 0, failed: [], error: String((e && e.message) || e) };
         }
     }
-
     async function reloadCleanupV2MonthFromCloud() {
         try {
             const snap = await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).get();
@@ -7877,7 +7664,6 @@ return out;
             pendingCloudJsonByDoc[CLEANUP_MONTH_KEY] = null;
         } catch (e) {   }
     }
-
     function buildDataCleanupV2Summary(plan, fixed, verify, readback, bal, needsReview, alreadyApplied) {
         const nameOf = (uid) => { const u = getUserById(uid); return u ? u.name : uid; };
         const sum = (arr) => (arr || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
@@ -7911,7 +7697,6 @@ return out;
             alreadyApplied: !!alreadyApplied
         };
     }
-
     function buildDataCleanupV2SummaryHtml(summary) {
         const memberRowsHtml = summary.memberRows.length === 0
             ? '<div class="text-center py-4 bg-slate-50 rounded-2xl text-xs text-slate-500">কোনো মেম্বারের ডাবল জমা বাদ যায়নি।</div>'
@@ -7962,7 +7747,6 @@ return out;
                     <button data-fn-click="closeModal" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-sm font-extrabold transition">ঠিক আছে</button>
                 </div>`;
     }
-
     function buildDataCleanupV2StoppedHtml(diffs) {
         return `
                 <div class="p-5 sm:p-6 space-y-4">
@@ -7977,7 +7761,6 @@ return out;
                     <button data-fn-click="closeModal" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-sm font-extrabold transition">ঠিক আছে</button>
                 </div>`;
     }
-
     function buildDataCleanupV2FailedHtml(info) {
         const rb = (info && info.readback) || null;
         const stageText = info && info.stage === 'payload'
@@ -8001,7 +7784,6 @@ return out;
                     <button data-fn-click="closeModal" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-sm font-extrabold transition">ঠিক আছে</button>
                 </div>`;
     }
-
     async function runDataCleanupV2() {
         if (dataCleanupV2Running) return;
         const me = getCurrentUser();
@@ -8063,7 +7845,6 @@ return out;
             }
             const monthJson = JSON.stringify(monthPayload);
             try { localStorage.setItem(monthLocalKey(CLEANUP_MONTH_KEY), monthJson); } catch (e) {   }
-
             const v2WrittenCounts = { meals: monthPayload.meals.length, transactions: monthPayload.transactions.length, otherBills: monthPayload.otherBills.length };
             let written = false;
             let writeErr = null;
@@ -8152,7 +7933,6 @@ return out;
             storeCloudJsonFor('main', sharedJson);
             localDirtyByDoc['main'] = false;
             pendingCloudJsonByDoc['main'] = null;
-
             delete deferredCloudJsonByDoc[CLEANUP_MONTH_KEY];
             delete deferredCloudJsonByDoc['main'];
             render();
@@ -8167,7 +7947,6 @@ return out;
             dataCleanupV2Running = false;
         }
     }
-
     function crossCheckDataCleanupV3(plan) {
         return crossCheckDataCleanupV2(plan);
     }
@@ -8301,7 +8080,6 @@ return out;
                     <button data-fn-click="closeModal" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-sm font-extrabold transition">ঠিক আছে</button>
                 </div>`;
     }
-
     function rebuildCleanupV3Balances(allSlices) {
         const slices = allSlices || [];
         let totalTxs = 0;
@@ -8331,7 +8109,6 @@ return out;
         });
         return { refused: false, fixed };
     }
-
     async function runDataCleanupV3(opts) {
         opts = opts || {};
         if (dataCleanupV3Running) return { status: 'busy' };
@@ -8364,10 +8141,8 @@ return out;
             if (plan.mealRefunds.length > 0) needsReview.push(`মিলের বাড়তি চার্জ ৳${sumAmt(plan.mealRefunds)} (${plan.mealRefunds.length}টি) পাওয়া গেছে — ফেরত দেওয়া হয়নি, যাচাই দরকার।`);
             if (plan.feeRefunds.length > 0) needsReview.push(`গেস্ট-ফির বাড়তি চার্জ ৳${sumAmt(plan.feeRefunds)} (${plan.feeRefunds.length}টি) পাওয়া গেছে — ফেরত দেওয়া হয়নি, যাচাই দরকার।`);
             if (plan.gasRefunds.length > 0) needsReview.push(`গ্যাসের বাড়তি চার্জ ৳${sumAmt(plan.gasRefunds)} (${plan.gasRefunds.length}টি) পাওয়া গেছে — ফেরত দেওয়া হয়নি, যাচাই দরকার।`);
-
             const balCheck = verifyCleanupBalances(allSlices);
             const balancesDirty = balCheck.failed.length > 0;
-
             if (alreadyApplied && !balancesDirty && !opts.cloudDirty && state.dataCleanupV3 && state.dataCleanupV3.done) {
             return {
                 status: 'noop',
@@ -8380,14 +8155,12 @@ return out;
                 alreadyClean: true
             };
             }
-
             [CLEANUP_MONTH_KEY, 'main'].forEach(docId => {
             if (cloudPushTimerByDoc[docId]) { clearTimeout(cloudPushTimerByDoc[docId]); cloudPushTimerByDoc[docId] = null; }
             if (cloudPushRetryTimerByDoc[docId]) { clearTimeout(cloudPushRetryTimerByDoc[docId]); cloudPushRetryTimerByDoc[docId] = null; }
             pendingCloudJsonByDoc[docId] = null;
             localDirtyByDoc[docId] = true;
             });
-
             const v3CountsBefore = { meals: (decSlice.meals || []).length, transactions: (decSlice.transactions || []).length, otherBills: (decSlice.otherBills || []).length };
             const v3Expected = cleanupV2ExpectedCountsAfterPlan(v3CountsBefore, plan, alreadyApplied);
             let readback = null;
@@ -8418,7 +8191,6 @@ return { status: 'failed', stage: 'payload' };
 }
 const monthJson = JSON.stringify(monthPayload);
 try { localStorage.setItem(monthLocalKey(CLEANUP_MONTH_KEY), monthJson); } catch (e) {   }
-
 const v3WrittenCounts = { meals: monthPayload.meals.length, transactions: monthPayload.transactions.length, otherBills: monthPayload.otherBills.length };
 let monthGen = (lastKnownCleanupGenByDoc[CLEANUP_MONTH_KEY] || 0);
 try {
@@ -8481,7 +8253,6 @@ written = true;
             }
             const balancesTotal = (state.users || []).reduce((s, u) => s + (Number(u && u.balance) || 0), 0);
             const summary = buildDataCleanupV3Summary(plan, runDataCleanupV3._fixed, runDataCleanupV3._verify, readback, bal, needsReview, alreadyApplied, balancesTotal);
-
             try {
             const preMain = await sharedDocRef().get();
             if (preMain && preMain.exists) {
@@ -8551,7 +8322,6 @@ written = true;
             storeCloudJsonFor('main', sharedJson);
             localDirtyByDoc['main'] = false;
             pendingCloudJsonByDoc['main'] = null;
-
             delete deferredCloudJsonByDoc[CLEANUP_MONTH_KEY];
             delete deferredCloudJsonByDoc['main'];
             delete deferredCleanupGenByDoc[CLEANUP_MONTH_KEY];
@@ -8591,7 +8361,6 @@ written = true;
             dataCleanupV3Running = false;
         }
     }
-
     function cleanupV3ScheduleRecheck() {
         if (dataCleanupV3RecheckTimer) { clearTimeout(dataCleanupV3RecheckTimer); dataCleanupV3RecheckTimer = null; }
         dataCleanupV3RecheckTimer = setTimeout(() => {
@@ -8638,7 +8407,6 @@ written = true;
             if ((Number(u.balance) || 0) === (txSum[u.id] || 0)) balOk++;
             else balFailed.push(u.id);
             });
-
             const dirty = !verifyCleanupV2Readback(readback) || balFailed.length > 0;
             if (!dirty) {
             if (state.dataCleanupV3 && state.dataCleanupV3.done) {
@@ -8653,7 +8421,6 @@ written = true;
             }
             return 'clean';
             }
-
             assignMonthToState(CLEANUP_YEAR, CLEANUP_MONTH, decPayload);
             assignSharedToState(mainPayload);
             dataCleanupV3Running = false;
@@ -8665,7 +8432,6 @@ written = true;
             dataCleanupV3Running = false;
         }
     }
-
     async function verifyCleanupV3BalancesFromCloud() {
         return verifyCleanupV2BalancesFromCloud();
     }
@@ -8685,12 +8451,10 @@ written = true;
             return loadMonthDoc(parts[0], parts[1], { refresh: true });
         });
         Promise.all(loads).then(results => {
-
             if (!results.every(r => r === 'cloud')) return;
             /*runDataCleanupV2 disabled*/
         });
     }
-
     function maybeRunDataCleanupV3() {
         if (dataCleanupV3Attempted || dataCleanupV3Running) return;
         if (isSheetEntry()) return;
@@ -8706,17 +8470,14 @@ written = true;
             return loadMonthDoc(parts[0], parts[1], { refresh: true });
         });
         Promise.all(loads).then(results => {
-
             if (!results.every(r => r === 'cloud')) return;
             /*runDataCleanupV3 disabled*/
         });
     }
-
     let dataCleanupV3bAttempted = false;
     let dataCleanupV3bRunning = false;
     let dataCleanupV3bRetryCount = 0;
     let dataCleanupV3bRetryScheduled = false;
-
     function computeDataCleanupV3bPlan(allSlices) {
         const plan = {
             gasPurchaseDeleteIds: [],
@@ -8766,7 +8527,6 @@ written = true;
         });
         return plan;
     }
-
     function applyDataCleanupV3bDeletions(plan, allSlices) {
         const dropGas = {};
         (plan.gasPurchaseDeleteIds || []).forEach(d => { dropGas[d.id] = true; });
@@ -8790,7 +8550,6 @@ written = true;
             spliceOut(cached.transactions, dropTx);
         });
     }
-
     function countCleanupV3bReadback(monthPayload, expected) {
         const gas = Array.isArray(monthPayload.gasPurchases) ? monthPayload.gasPurchases : [];
         const txs = Array.isArray(monthPayload.transactions) ? monthPayload.transactions : [];
@@ -8815,7 +8574,6 @@ written = true;
             && (expected.foodQualityVotes === undefined || readback.foodQualityVotes === expected.foodQualityVotes)
             && readback.deletedIdsPresent.length === 0;
     }
-
     function verifyCleanupV3bBalancesLocal(affectedUserIds, allSlices) {
         const txSum = {};
         const seen = {};
@@ -8837,7 +8595,6 @@ written = true;
         });
         return { ok, checked: (affectedUserIds || []).length, failed };
     }
-
     async function verifyCleanupV3bBalancesFromCloud(affectedUserIds) {
         try {
             const mainSnap = await sharedDocRef().get();
@@ -8874,7 +8631,6 @@ written = true;
             return { ok: 0, checked: 0, failed: [{ userId: '', balance: null, txSum: 0 }] };
         }
     }
-
     async function writeCleanupV3bMonthDoc(year, month, expected) {
         const key = monthKey(year, month);
         if (cloudPushTimerByDoc[key]) { clearTimeout(cloudPushTimerByDoc[key]); cloudPushTimerByDoc[key] = null; }
@@ -8969,7 +8725,6 @@ written = true;
                     ${skippedRows}
                 </div>`;
     }
-
     async function runDataCleanupV3b(opts) {
         opts = opts || {};
         if (dataCleanupV3bRunning) return { status: 'busy' };
@@ -9005,7 +8760,6 @@ written = true;
             const affectedKeys = {};
             plan.gasPurchaseDeleteIds.forEach(d => { affectedKeys[d.monthKey] = true; });
             plan.refundDeleteIds.forEach(d => { affectedKeys[d.monthKey] = true; });
-
             const balanceAdjustments = [];
             if (totalDeletions > 0) {
             applyDataCleanupV3bDeletions(plan, allSlices);
@@ -9034,7 +8788,6 @@ written = true;
             }
             readbacks[k] = res.readback;
             }
-
             const bal = verifyCleanupV3bBalancesLocal(plan.affectedUserIds, allSlices);
             if (bal.failed.length > 0 || bal.ok !== bal.checked) {
             await reloadCleanupV2MonthFromCloud();
@@ -9056,7 +8809,6 @@ written = true;
             alreadyClean: totalDeletions === 0,
             readback: readbacks
             };
-
             try {
             const preMain = await sharedDocRef().get();
             if (preMain && preMain.exists) {
@@ -9147,7 +8899,6 @@ return { status: 'already-newer', readback: readbacks };
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
         const me = getCurrentUser();
         if (!me || !isMainAdmin(me)) return;
-
         if (dataCleanupV3Running || !state.dataCleanupV3 || !state.dataCleanupV3.done) {
             if (!dataCleanupV3bRetryScheduled && dataCleanupV3bRetryCount < 20) {
             dataCleanupV3bRetryScheduled = true;
@@ -9163,12 +8914,10 @@ return { status: 'already-newer', readback: readbacks };
             return loadMonthDoc(parts[0], parts[1], { refresh: true });
         });
         Promise.all(loads).then(results => {
-
             if (!results.every(r => r === 'cloud')) return;
             /*disabled*/
         });
 }
-
 const CLEANUP_V3C_SUBIR_USER_ID = 'u_1796719350639_peq0p';
 const CLEANUP_V3C_DATE = '2026-12-10';
 const CLEANUP_V3C_DELETE_TXS = [
@@ -9180,7 +8929,6 @@ let dataCleanupV3cAttempted = false;
 let dataCleanupV3cRunning = false;
 let dataCleanupV3cRetryCount = 0;
 let dataCleanupV3cRetryScheduled = false;
-
     function computeDataCleanupV3cPlan(decSlice, allSlices) {
         const plan = { deleteIds: [], deleteTxs: [], keepCharges: [], keepRefunds: [], diffs: [] };
         const txs = Array.isArray(decSlice.transactions) ? decSlice.transactions : [];
@@ -9199,7 +8947,6 @@ let dataCleanupV3cRetryScheduled = false;
             plan.deleteTxs.push({ id: t.id, slotName: t.slotName, amount: t.amount });
         });
         if (plan.diffs.length > 0) return plan;
-
         ['সকাল', 'রাত', 'দুপুর'].forEach(slotName => {
             const rate = slotName === 'সকাল' ? 10 : 50;
             const charges = txs.filter(tx => tx && tx.userId === CLEANUP_V3C_SUBIR_USER_ID && tx.date === CLEANUP_V3C_DATE && tx.type === 'meal'
@@ -9222,14 +8969,12 @@ let dataCleanupV3cRetryScheduled = false;
             }
         });
         if (plan.diffs.length > 0) return plan;
-
         const bal = verifyCleanupV3bBalancesLocal([CLEANUP_V3C_SUBIR_USER_ID], allSlices);
         if (bal.failed.length > 0 || bal.ok !== bal.checked) {
             plan.diffs.push('সুবিরের সংরক্ষিত ব্যালেন্স লেনদেনের যোগফলের সঙ্গে মিলছে না — কিছু মোছা হয়নি।');
         }
         return plan;
 }
-
     function applyDataCleanupV3cDeletions(plan, allSlices) {
         const dropTx = {};
         (plan.deleteIds || []).forEach(id => { dropTx[id] = true; });
@@ -9301,7 +9046,6 @@ let dataCleanupV3cRetryScheduled = false;
                     </div>
                 </div>`;
 }
-
     async function runDataCleanupV3c(opts) {
         opts = opts || {};
         if (dataCleanupV3cRunning) return { status: 'busy' };
@@ -9337,7 +9081,6 @@ let dataCleanupV3cRetryScheduled = false;
             };
             }
             cleanupV3AdoptTombstone(plan.deleteIds);
-
             const balanceAdjustments = [];
             if (totalDeletions > 0) {
             applyDataCleanupV3cDeletions(plan, allSlices);
@@ -9379,7 +9122,6 @@ let dataCleanupV3cRetryScheduled = false;
             alreadyClean: totalDeletions === 0,
             readback: readbacks
             };
-
             try {
             const preMain = await sharedDocRef().get();
             if (preMain && preMain.exists) {
@@ -9465,7 +9207,6 @@ return { status: 'already-newer', readback: readbacks };
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
         const me = getCurrentUser();
         if (!me || !isMainAdmin(me)) return;
-
         if (dataCleanupV3bRunning || !state.dataCleanupV3b || !state.dataCleanupV3b.done) {
             if (!dataCleanupV3cRetryScheduled && dataCleanupV3cRetryCount < 20) {
             dataCleanupV3cRetryScheduled = true;
@@ -9481,12 +9222,10 @@ return { status: 'already-newer', readback: readbacks };
             return loadMonthDoc(parts[0], parts[1], { refresh: true });
         });
         Promise.all(loads).then(results => {
-
             if (!results.every(r => r === 'cloud')) return;
             /* v3c disabled */
         });
 }
-
 const CLEANUP_V3D_ORPHAN_USER_IDS = ['u_1796452510840_yv21l', 'u_1796886163043_gkmgj'];
 const CLEANUP_V3D_DELETE_TXS = [
         { id: 'tx_1796668367188_kxxyx', userId: 'u_1796452510840_yv21l', date: '2026-12-08', type: 'meal', amount: -50, descStartsWith: 'দুপুর মিল' },
@@ -9498,7 +9237,6 @@ let dataCleanupV3dAttempted = false;
 let dataCleanupV3dRunning = false;
 let dataCleanupV3dRetryCount = 0;
 let dataCleanupV3dRetryScheduled = false;
-
     function computeDataCleanupV3dPlan(decSlice) {
         const plan = { deleteTxIds: [], deleteLogIds: [], deleteVoteIds: [], deleteIds: [], diffs: [], foundLog: null, foundVote: null };
         CLEANUP_V3D_ORPHAN_USER_IDS.forEach(uid => {
@@ -9545,7 +9283,6 @@ let dataCleanupV3dRetryScheduled = false;
         plan.deleteIds = plan.deleteTxIds.concat(plan.deleteLogIds, plan.deleteVoteIds);
         return plan;
 }
-
     function cleanupV3dMemberTxSums(allSlices) {
         const sums = {};
         (allSlices || []).forEach(slice => {
@@ -9558,7 +9295,6 @@ let dataCleanupV3dRetryScheduled = false;
         });
         return sums;
 }
-
     function applyDataCleanupV3dDeletions(plan, allSlices) {
         const dropTx = {};
         (plan.deleteTxIds || []).forEach(id => { dropTx[id] = true; });
@@ -9635,7 +9371,6 @@ let dataCleanupV3dRetryScheduled = false;
                     </div>
                 </div>`;
 }
-
     async function runDataCleanupV3d(opts) {
         opts = opts || {};
         if (dataCleanupV3dRunning) return { status: 'busy' };
@@ -9704,7 +9439,6 @@ let dataCleanupV3dRetryScheduled = false;
             alreadyClean: totalDeletions === 0,
             readback: readbacks
             };
-
             try {
             const preMain = await sharedDocRef().get();
             if (preMain && preMain.exists) {
@@ -9787,7 +9521,6 @@ return { status: 'already-newer', readback: readbacks };
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
         const me = getCurrentUser();
         if (!me || !isMainAdmin(me)) return;
-
         if (dataCleanupV3cRunning || !state.dataCleanupV3c || !state.dataCleanupV3c.done) {
             if (!dataCleanupV3dRetryScheduled && dataCleanupV3dRetryCount < 20) {
             dataCleanupV3dRetryScheduled = true;
@@ -9803,7 +9536,6 @@ return { status: 'already-newer', readback: readbacks };
             return loadMonthDoc(parts[0], parts[1], { refresh: true });
         });
         Promise.all(loads).then(results => {
-
             if (!results.every(r => r === 'cloud')) return;
             /*disabled*/
         });
@@ -9817,7 +9549,6 @@ return { status: 'already-newer', readback: readbacks };
         maybeRunDataCleanupV3b();
         maybeRunDataCleanupV3c();
         maybeRunDataCleanupV3d();
-
         triggerDerivedBalanceLoad();
 }
     function attemptCloudHandshake(attempt) {
@@ -9826,7 +9557,6 @@ return { status: 'already-newer', readback: readbacks };
             const raw = snap.exists ? snap.data() : null;
             const cloudJson = raw && typeof raw.data === 'string' ? raw.data : null;
             if (!snap.exists || !cloudJson) {
-
             return uploadFreshCloudToDocs().then(() => {
                 cloudReady = true;
                 setCloudStatus('online');
@@ -9843,12 +9573,10 @@ return { status: 'already-newer', readback: readbacks };
         }).catch(err => {
             console.warn('Firestore-এ সংযোগ করা যায়নি (চেষ্টা ' + (attempt + 1) + '):', err);
             setCloudStatus('offline');
-
             const delay = Math.min(10000 * (attempt + 1), 30000);
             setTimeout(() => attemptCloudHandshake(attempt + 1), delay);
         });
 }
-
 let cloudSdkLoading = false;
     function loadFirebaseSdk(done) {
         if (cloudSdkLoading) return;
@@ -9861,7 +9589,6 @@ let cloudSdkLoading = false;
             try {
                 const s2 = document.createElement('script');
                 s2.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js';
-
                 s2.onload = () => { cloudSdkLoading = false; cloudInitStarted = false; done(); };
                 s2.onerror = fail;
                 document.head.appendChild(s2);
@@ -9894,7 +9621,6 @@ let cloudSdkLoading = false;
         }
         attemptCloudHandshake(0);
 }
-
 window.addEventListener('online', () => {
         if (!cloudReady) {
             cloudInitStarted = false;
@@ -9910,7 +9636,6 @@ window.addEventListener('online', () => {
             maybeRunDataCleanupV3d();
         }
 });
-
 document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible') return;
         refreshTodayConsts();
@@ -9943,7 +9668,6 @@ document.addEventListener('visibilitychange', () => {
             }
         ];
 }
-
     function createDefaultGasPurchases(y, m) {
         const mStr = pad2(m + 1);
         const gasPrice = 900;
@@ -9960,7 +9684,6 @@ document.addEventListener('visibilitychange', () => {
     function syncDocumentTitle() {
         document.title = `${state.messName} — ${state.messSubtitle}`;
 }
-
     function assignSharedToState(parsed) {
         bumpPerfDataVersion();
         state.messName = parsed.messName || 'আল-রশিদ ছাত্রাবাস';
@@ -9984,10 +9707,10 @@ document.addEventListener('visibilitychange', () => {
         state.scanMealCollectAccess = parsed.scanMealCollectAccess !== false;
         state.scanMealOnOffAccess = parsed.scanMealOnOffAccess !== false;
         state.bazarDateAccess = parsed.bazarDateAccess !== false;
+        state.mealDefaultRates = parsed.mealDefaultRates || null;
         state.groupChatAccess = parsed.groupChatAccess !== false;
         state.mealCarryForward = parsed.mealCarryForward === true;
         state.smsSchedule = (parsed.smsSchedule && typeof parsed.smsSchedule==='object') ? parsed.smsSchedule : null; state.smsAccess = parsed.smsAccess === true; state.smsKinds = parsed.smsKinds || {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true,balance:true,other:true,gas:true}; state.callAccess = parsed.callAccess === true; state.callKinds = parsed.callKinds || {due:true,bazar:true,meeting:true,fixed:true,balance:true}; state.subAdminSmsCallAccess = parsed.subAdminSmsCallAccess === true; state.smsBalance = (parsed.smsBalance==null?null:Number(parsed.smsBalance)); state.smsTotalSent = (parsed.smsTotalSent==null?null:Number(parsed.smsTotalSent)); state.smsProvider = parsed.smsProvider || 'AwajDigital'; state.smsSender = parsed.smsSender || '09610993093';
-
         if (typeof parsed.mealSheetPasswordHash === 'string' && parsed.mealSheetPasswordHash) state.mealSheetPasswordHash = parsed.mealSheetPasswordHash;
         else if (!state.mealSheetPasswordHash) state.mealSheetPasswordHash = '';
         if (typeof parsed.adminPasswordHash === 'string' && parsed.adminPasswordHash) state.adminPasswordHash = parsed.adminPasswordHash;
@@ -10007,23 +9730,18 @@ document.addEventListener('visibilitychange', () => {
         cleanupV3AdoptTombstone(state.dataCleanupV3c && state.dataCleanupV3c.deletedIds);
         state.dataCleanupV3d = (parsed.dataCleanupV3d && typeof parsed.dataCleanupV3d === 'object') ? parsed.dataCleanupV3d : null;
         cleanupV3AdoptTombstone(state.dataCleanupV3d && state.dataCleanupV3d.deletedIds);
-
         if (Array.isArray(parsed.months)) state.monthsIndex = parsed.months.slice();
         syncDocumentTitle();
 }
-
 let assignMonthExtrasMerged = false;
-
     function assignMonthToState(year, month, parsed) {
         bumpPerfDataVersion();
         const key = monthKey(year, month);
         const arrs = {};
         MONTH_FIELDS.forEach(k => { arrs[k] = Array.isArray(parsed[k]) ? parsed[k].slice() : []; });
         arrs.meals = arrs.meals.map(m => ({ ...m, records: m.records || {}, guestRecords: m.guestRecords || {} }));
-
         if (parsed && Array.isArray(parsed.cleanupV3DeletedIds)) cleanupV3AdoptTombstone(parsed.cleanupV3DeletedIds);
         MONTH_FIELDS.forEach(k => { arrs[k] = cleanupV3StripTombstoned(arrs[k]); });
-
         let migrated = false;
         const legacyCharged = arrs.otherExpenses.filter(e => Array.isArray(e.memberIds));
         if (legacyCharged.length > 0) {
@@ -10041,7 +9759,6 @@ let assignMonthExtrasMerged = false;
             }
             return g;
         });
-
         const ownInState = {};
         MONTH_FIELDS.forEach(k => {
             ownInState[k] = (state[k] || []).filter(it => it && it.year === year && it.month === month);
@@ -10056,7 +9773,6 @@ let assignMonthExtrasMerged = false;
             }
             });
         });
-
         let _hidMap = copyHiddenLedgerMap(parsed && parsed.hiddenLedgerTxIdsByUser);
         const _hidBeforeMerge = JSON.stringify(_hidMap);
         unionHiddenLedgerMapInto(_hidMap, getHiddenLedgerTxIdsByUserMap(year, month));
@@ -10068,7 +9784,6 @@ let assignMonthExtrasMerged = false;
         if (JSON.stringify(_hidMap) !== _hidBeforeMerge) assignMonthExtrasMerged = true;
         const _delSetA=deletedIdSet(parsed&&parsed.deletedIds,state.deletedIdsByMonth&&state.deletedIdsByMonth[key],monthCache[key]&&monthCache[key].deletedIds);stripDeletedFromMonth(arrs,_delSetA);
         const finalArrs = monthPayloadArraysOnly({ ...arrs });
-
         const _ledHidden = false;
         if (_ledHidden && !(parsed && parsed.ledgerHiddenAll === true)) assignMonthExtrasMerged = true;
         monthCache[key] = { ...finalArrs, hiddenLedgerTxIdsByUser: _hidMap, ledgerHiddenAll: _ledHidden, deletedIds: Array.from(_delSetA) };
@@ -10088,7 +9803,6 @@ let assignMonthExtrasMerged = false;
         } else {
             removeStateRecordsForMonth(year, month);
         }
-
         if (!state.hiddenLedgerTxIdsByUserByMonth || typeof state.hiddenLedgerTxIdsByUserByMonth !== 'object') state.hiddenLedgerTxIdsByUserByMonth = {};
         state.hiddenLedgerTxIdsByUserByMonth[key] = _hidMap;
         if (!state.ledgerHiddenAllByMonth || typeof state.ledgerHiddenAllByMonth !== 'object') state.ledgerHiddenAllByMonth = {};
@@ -10096,7 +9810,6 @@ let assignMonthExtrasMerged = false;
         else delete state.ledgerHiddenAllByMonth[key];
         return migrated;
 }
-
     function migrateLegacyCloudJsonKeys() {
         let raw = null;
         try { raw = localStorage.getItem(LAST_CLOUD_KEY); } catch (e) {   }
@@ -10135,13 +9848,11 @@ let assignMonthExtrasMerged = false;
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed.users) && parsed.users.length > 0) {
                 if (parsed.schemaVersion === 2 && !Array.isArray(parsed.meals)) {
-
                 assignSharedToState(parsed);
                 migrateLegacyCloudJsonKeys();
                 loadSelectedMonthFromLocal();
 return;
                 }
-
                 assignSharedToState(sharedPayloadFromObject(parsed));
                 const sel = monthPayloadFromObject(parsed, state.selectedYear, state.selectedMonth);
                 assignMonthToState(state.selectedYear, state.selectedMonth, sel);
@@ -10163,7 +9874,6 @@ try { localStorage.setItem(monthLocalKey(key), JSON.stringify(monthPayloadFromOb
         bootSeededFresh = true;
         seedDemoData();
 }
-
 let pendingResetMonths = [];
 function seedDemoData() {
 const y = INITIAL_YEAR;
@@ -10183,7 +9893,6 @@ state.linkCodes = { member: '', admin: '', sheet: '' };
 state.memberMealChoices = [];
 state.fines = []; state.foodQualityVotes = []; state.mealCollections = [];
 state.extraMeals = []; state.correctionNotices = []; state.smsLogs = [];
-
 state.users = [
         {
         id: 'u_1',
@@ -10335,13 +10044,11 @@ state.transactions = [
         { id: generateId('tx'), userId: 'u_3', year: y, month: m, date: day2, type: 'meal', amount: -50, description: `রাত মিল (${formatDateBN(day2)})` }
     ];
 syncDocumentTitle();
-
 saveData(pendingResetMonths.length > 0
         ? { months: pendingResetMonths.concat([monthKey(y, m)]), emptyMonths: pendingResetMonths, shared: true }
         : undefined);
 pendingResetMonths = [];
 }
-
 function askResetDemoData() {
 if (!isMainAdmin(getCurrentUser())) {
 showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -10430,7 +10137,7 @@ try {
         await window.DELEXTRA.factoryExtra();
         const demoKey = monthKey(INITIAL_YEAR, INITIAL_MONTH);
         months.add(demoKey);
-        Object.assign(state, { announcement:'', announcementDraft:'', urgentAnnouncement:'', urgentAnnouncementDraft:'', meeting:null, meetingDraft:null, fixedMeal:null, fixedMealDraft:null, emergencyContacts:[], dismissedNotifications:[], blockedUsers:[], deletedMembers:[], userLicenses:[], ownerMessages:[], adminFcmTokens:[], mealCollectAccess:false, scanMealCollectAccess:true, scanMealOnOffAccess:true, bazarDateAccess:true, groupChatAccess:true, callAccess:false, smsSchedule:null, smsBalance:null, smsTotalSent:null, smsLogs:[], hiddenLedgerTxIdsByUserByMonth:{}, ledgerHiddenAllByMonth:{}, purgedTotalsByMonth:{}, purgedMealCountsByMonth:{}, ledgerSelection:[], regAvatarData:'', profileEditDraft:null, historyEditDraft:null, historyMemberPopupDraft:null });
+        Object.assign(state, { announcement:'', announcementDraft:'', urgentAnnouncement:'', urgentAnnouncementDraft:'', meeting:null, meetingDraft:null, fixedMeal:null, fixedMealDraft:null, emergencyContacts:[], dismissedNotifications:[], blockedUsers:[], deletedMembers:[], userLicenses:[], ownerMessages:[], adminFcmTokens:[], mealCollectAccess:false, scanMealCollectAccess:true, scanMealOnOffAccess:true, bazarDateAccess:true, mealDefaultRates:null, groupChatAccess:true, callAccess:false, smsSchedule:null, smsBalance:null, smsTotalSent:null, smsLogs:[], hiddenLedgerTxIdsByUserByMonth:{}, ledgerHiddenAllByMonth:{}, purgedTotalsByMonth:{}, purgedMealCountsByMonth:{}, ledgerSelection:[], regAvatarData:'', profileEditDraft:null, historyEditDraft:null, historyMemberPopupDraft:null });
         state.smsKinds = {registration:true,due:true,bazar:true,settlement:true,meeting:true,fixed:true,fine:true,balance:true,other:true,gas:true};
         state.callKinds = {due:true,bazar:true,meeting:true,fixed:true,balance:true};
         MONTH_FIELDS.forEach(k => { state[k] = []; });
@@ -10472,7 +10179,6 @@ try {
         render();
 } finally { deleteHistoryRunning = false; }
 }
-
 const PS=()=>{try{ntfInitAudio();ntfChime()}catch(e){}};
 function showToast(message, type = 'success') {
 const root = document.getElementById('toast-root');
@@ -10517,7 +10223,6 @@ stopPopupAutoClose();
 const root = document.getElementById('modal-root');
 if (!root) return;
 if (root.classList.contains('hidden') || !root.innerHTML.trim() || root.innerHTML.includes('side-menu-panel')) PS();
-
 if (document.body && document.body.dataset) {
 if (!('prevOverflow' in document.body.dataset)) {
 document.body.dataset.prevOverflow = document.body.style.overflow || '';
@@ -10532,11 +10237,9 @@ root.innerHTML = `
 root.onclick = (e) => { if (e.target === root) closeModal(); };
 root.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60';
 }
-
 function openSidePanel(innerHtml) {
 const root = document.getElementById('modal-root');
 if (!root) return;
-
 if (document.body && document.body.dataset) {
 if (!('prevOverflow' in document.body.dataset)) {
 document.body.dataset.prevOverflow = document.body.style.overflow || '';
@@ -10557,9 +10260,7 @@ const root = document.getElementById('modal-root');
 if (!root) return;
 root.className = 'fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60';
 root.innerHTML = '';
-
 if (typeof window !== 'undefined') window.__pendingConfirmAction = null;
-
 if (document.body && document.body.dataset && ('prevOverflow' in document.body.dataset)) {
 document.body.style.overflow = document.body.dataset.prevOverflow || '';
 delete document.body.dataset.prevOverflow;
@@ -10601,13 +10302,11 @@ window.__pendingConfirmAction = () => {
             `);
 }
 function appConfirmDelete(msg,cb){openConfirmModal('ডিলিট করবেন?',msg,'ডিলিট করুন','bg-rose-600 hover:bg-rose-700',cb);}
-
 function switchAuthMode(mode) {
 if (isAdminEntry() && mode === 'register') return;
 state.authMode = mode;
 render();
 }
-
 let fcmTokenSaving = false;
 function saveFcmTokenForCurrentUser(token) {
 try {
@@ -10653,7 +10352,6 @@ if (!user) {
         return;
 }
 if (user.status === 'pending') {
-
         saveMyRequest(user);
         showToast('আপনার রেজিস্ট্রেশন এখনো অ্যাডমিন অ্যাপ্রুভ করেননি। নিচে আপনার আবেদনটি পেন্ডিং অবস্থায় দেখা যাচ্ছে — অনুগ্রহ করে অপেক্ষা করুন।', 'info');
         render();
@@ -10675,7 +10373,6 @@ if (isUserBlocked(user)) {
         render();
         return;
 }
-
 if (isMemberEntry() && isMainAdmin(user)) {
         showToast('এটি মেম্বারদের লিংক — মেইন অ্যাডমিন এই লিংক দিয়ে ঢুকতে পারবেন না। অ্যাডমিন প্যানেলের জন্য অ্যাডমিন লিংকটি ব্যবহার করুন।', 'error');
         return;
@@ -10690,29 +10387,22 @@ function loginUser(user, options) {
 const opts = options || {};
 state.currentUserId = user.id;
 bumpPerfDataVersion();
-
 const blockedNow = isAccessBlocked(user);
 if (!blockedNow) pollMessAppFcmToken();
-
 saveSession(user);
-
 if (user.approvedAt && user.approvedNoticeSeen !== true) {
         user.approvedNoticeSeen = true;
         saveData();
 }
-
 const myReqSaved = readMyRequest();
 if (!myReqSaved || myReqSaved.userId === user.id) clearMyRequest();
-
 if (isMainAdmin(user) && !isMemberEntry() && !blockedNow) {
         const pendingCountNow = getPendingMembers().length;
         if (pendingCountNow > 0) {
         setTimeout(() => { showToast(`নোটিফিকেশন: ${pendingCountNow} জন নতুন মেম্বারের রেজিস্ট্রেশন আবেদন অ্যাপ্রুভের অপেক্ষায় আছে — হোম পেজে ও মেম্বার ট্যাবে অ্যাপ্রুভ/বাতিল করতে পারবেন।`, 'info'); }, 700);
         }
 }
-
 state.panelMode = isMemberEntry() ? 'member' : 'admin';
-
 let freshLaunch = false;
 if (opts.silent) {
         freshLaunch = !isSheetEntry() && consumeFreshLaunch();
@@ -10731,7 +10421,6 @@ if (freshLaunch) saveSavedTab();
 syncMealDraftWithExisting();
 applySubAdminLandingMonth(user);
 const approved = getApprovedMembers();
-
 if (!state.dailyBazarDraft.userId && approved.length > 0) {
         applyDailyBazarAutoWho();
 }
@@ -10749,7 +10438,6 @@ return state.users.some(u => u.role === 'admin');
 function getMainAdminAccount() {
 return state.users.find(u => u.role === 'admin') || null;
 }
-
 function tryAdminLinkAutoEnter() {
 if (!isAdminEntry() || state.currentUserId) return false;
 let admin = getMainAdminAccount();
@@ -10770,7 +10458,6 @@ if (!admin && cloudReady) {
         saveData();
 }
 if (!admin) return false;
-
 const blockedAdmin = getBlockedMainAdminRecord();
 if (blockedAdmin) {
         state.currentUserId = blockedAdmin.id;
@@ -10779,7 +10466,6 @@ if (blockedAdmin) {
 loginUser(admin, { silent: true, skipRender: true });
 return true;
 }
-
 function renderAdminEntryLoading() {
     return `
                 <div class="min-h-screen flex flex-col items-center justify-center p-4 auth-premium-bg">
@@ -10810,7 +10496,6 @@ function renderAdminEntryLoading() {
                 </div>
             `;
 }
-
 function handleAdminSetup(event) {
 event.preventDefault();
 if (isMemberEntry()) {
@@ -10878,7 +10563,6 @@ function handleRegister(event) {
         showToast('সঠিক মোবাইল নাম্বার লিখুন।', 'error');
         return;
     }
-
     const replacedApplications = findReplaceableMobileUsers(canonicalMobile);
     if (replacedApplications.length > 0) {
         const replacedIds = replacedApplications.map(u => u.id);
@@ -10900,7 +10584,6 @@ function handleRegister(event) {
     state.users.unshift(newMember);
     state.regAvatarData = '';
     saveData();
-
     saveMyRequest(newMember);
     state.authMode = 'login';
     if (replacedApplications.length > 0) {
@@ -10931,7 +10614,6 @@ function clearRegAvatar() {
     const inp = document.getElementById('reg-avatar-input');
     if (inp) inp.value = '';
 }
-
 function openEditMessNameModal(part) {
     if (!isMainAdmin(getCurrentUser())) {
         showToast('দুঃখিত, ছাত্রাবাসের নাম ও লোগো পরিবর্তনের অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -11051,7 +10733,6 @@ function saveMessName(event) {
     showToast(part === 'logo' ? 'লোগো সফলভাবে আপডেট হয়েছে!' : part === 'name' ? 'নাম সফলভাবে আপডেট হয়েছে!' : part === 'subtitle' ? 'ঠিকানা সফলভাবে আপডেট হয়েছে!' : 'ছাত্রাবাসের নাম ও লোগো সফলভাবে আপডেট হয়েছে!', 'success');
     render();
 }
-
 function openEditProfileModal() {
     const user = getCurrentUser();
     if (!user) return;
@@ -11212,7 +10893,6 @@ function logout() {
     showToast('সফলভাবে লগআউট হয়েছেন।', 'info');
     render();
 }
-
 function copyEntryLink(mode) {
     if (mode === 'admin' && !isMainAdmin(getCurrentUser())) {
         showToast('দুঃখিত, অ্যাডমিন লিংক কপি করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -11249,7 +10929,6 @@ function approveMember(userId) {
         const u = getUserById(userId);
         if (!u) return;
         u.status = 'approved';
-
         u.approvedAt = getTodayStr();
         u.approvedNoticeSeen = false;
         ['lunch', 'dinner', 'morning'].forEach(sk => {
@@ -11280,7 +10959,6 @@ function rejectMember(userId) {
             }
         );
     }
-
 function openSubAdminModal(userId, mode) {
         if (!canManageSubAdmins(getCurrentUser())) {
             showToast('দুঃখিত, সাব-অ্যাডমিন অ্যাক্সেস দেওয়ার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -11402,7 +11080,6 @@ function handleSubAdminGrant(event) {
         );
         render();
     }
-
 function openSubAdminPicker() {
         if (!canManageSubAdmins(getCurrentUser())) {
             showToast('দুঃখিত, সাব-অ্যাডমিন অ্যাক্সেস দেওয়ার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -11475,7 +11152,6 @@ function askRemoveSubAdmin(userId) {
             }
         );
     }
-
     const shownMessageIdsThisSession = new Set();
     let pendingShownMessageIds = [];
 function maybeShowUserMessages(user) {
@@ -11522,7 +11198,6 @@ function dismissUserMessages() {
         if (changed) saveData();
         closeModal();
     }
-
 function markBlockedMessagesSeen(userId) {
         let changed = false;
         (state.ownerMessages || []).forEach(m => {
@@ -11534,7 +11209,6 @@ function markBlockedMessagesSeen(userId) {
         if (changed) saveData();
         render();
     }
-
 function scrubMemberFromArrays(A, userId) {
         let changed = false;
         (A.meals || []).forEach(m => {
@@ -11581,7 +11255,6 @@ function scrubMemberFromArrays(A, userId) {
         if (A.mealCollections.length !== beforeCollect) changed = true;
         return changed;
     }
-
 function ensureAllMonthsLoaded() {
         const keys = getMonthsIndex();
         if (keys.length === 0) return Promise.resolve([]);
@@ -12293,13 +11966,11 @@ state.historyEditDraft = null;                saveData({ months: [docId], shared
     showToast('ডিলিট সম্পূর্ণ হয়নি — ক্লাউডে যাচাই করা যায়নি। আগের হিসাব ফিরিয়ে আনা হয়েছে। আবার চেষ্টা করুন।', 'error');
     render();
 } finally {
-
     delete deferredCloudJsonByDoc[docId];
     delete deferredCloudJsonByDoc['main'];
     deleteHistoryRunning = false;
 }
 }
-
 function askToggleMemberBlock(userId) {
         if (!canBlockMembers(getCurrentUser())) {
             showToast('দুঃখিত, মেম্বার ব্লক/আনব্লক করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -12347,7 +12018,6 @@ function doToggleMemberBlock(userId) {
         }
         render();
     }
-
 function consumeFreshLaunch() {
         try {
             if (sessionStorage.getItem(SESSION_FLAG_KEY)) return false;
@@ -12367,7 +12037,6 @@ function restorePanelMode() {
             if (saved === 'member' || saved === 'admin') state.panelMode = saved;
         } catch (e) {}
     }
-
 function getSavedTabPanel() {
         const user = getCurrentUser();
         if (!user) return state.panelMode;
@@ -12404,7 +12073,6 @@ function restoreSavedTab(user) {
         if (!isSavedTabAllowed(saved.tab, user)) return;
         state.activeTab = saved.tab; if (['expense','gas','bill','fine'].indexOf(saved.sub) !== -1) state.adminOtherSubTab = saved.sub; if (saved.kind === 'other' || saved.kind === 'fine') state.fineDraft.kind = saved.kind; if ((saved.hist==='bill'||saved.hist==='fine') && saved.tab==='bills') { try{ histPageOpen=saved.hist; }catch(e){} } if(saved.tab==='historydetail'&&saved.hd&&saved.hd.date){try{openMealHistoryDetail(saved.hd.date,saved.hd.slot||'lunch',!!saved.hd.e);if(saved.hd.v==='members'&&state.historyEditDraft)state.historyEditDraft.view='members';}catch(e){state.activeTab='mealhistory';}} try{ if(['single','month','all','factory'].includes(saved.dht))state.deleteHistoryTab=saved.dht; if(saved.bam==='minus')balanceAddMinusMode='minus'; if(saved.co){state.adminCollectOpen=true;if(saved.cs)state.adminCollectSlot=saved.cs;if(saved.cd)state.adminCollectDate=saved.cd;} if(saved.bld)state.bazarListDate=saved.bld; if(saved.blo)state.bazarListOpen=true; if(saved.mpd)state.mealPdfDate=saved.mpd; if(saved.idc)idCardDetailUserId=saved.idc; if(saved.hsub)adminHomeSubShortcutsOpen=true; if(Array.isArray(saved.ym)&&saved.ym.length===2&&(saved.ym[0]!==state.selectedYear||saved.ym[1]!==state.selectedMonth)){var _sv=isSubAdminActive(user)&&state.panelMode==='admin';if(!_sv||isMonthAllocatedForUser(user,saved.ym[0],saved.ym[1])){if(saved.ym[0]!==state.selectedYear)selectYear(saved.ym[0]);if(saved.ym[1]!==state.selectedMonth)selectMonth(saved.ym[1]);}} if(saved.man&&(isMainAdmin(user)||(isSubAdminActive(user)||isMasterAdmin(user)))){var _mc=document.createElement('div');_mc.id='manualRestoreCover';_mc.style.cssText='position:fixed;inset:0;z-index:8999;background:#F2F8F4';document.body.appendChild(_mc);var _ms=null;try{_ms=JSON.parse(localStorage.getItem('manualSmsCallStateV1')||'null');}catch(e){}if(isMainAdmin(user)){if(_ms&&_ms.lockSource===true&&_ms.senderRole!=='sub'){menuGoMainAdminSmsCall(_ms.source==='manual'?'manual':'main');}else{menuGoManualSmsCall();}}else{menuGoSubAdminSmsCall(_ms&&_ms.source==='manual'?'manual':'main');}} }catch(e){}
     }
-
 function playSwitchSplash(variant) {
         try {
             var old = document.getElementById('splSwitch');
@@ -12456,7 +12124,6 @@ function playSwitchSplash(variant) {
 function togglePanelMode(kind) { if(kind==='sub'||kind==='main') state.adminViewKind=kind;
         const user = getCurrentUser();
         if (!user || isOriginalMainAdmin(user) || (!isMasterAdmin(user) && !isSubAdminActive(user))) return;
-
         state.panelMode = kind ? 'admin' : (state.panelMode === 'member' ? 'admin' : 'member');
         savePanelMode();
         clearLedgerSelection();
@@ -12466,7 +12133,6 @@ function togglePanelMode(kind) { if(kind==='sub'||kind==='main') state.adminView
         if (state.panelMode === 'member' && ['meal', 'users'].includes(state.activeTab)) {
             state.activeTab = 'meals';
         }
-
         monthBarAnimPlayed = false;
         foodQualityAvgAnimPlayed = false;
         memberHomeAnimPlayed = false;
@@ -12479,7 +12145,6 @@ function togglePanelMode(kind) { if(kind==='sub'||kind==='main') state.adminView
         playSwitchSplash(state.panelMode === 'admin' ? (isMasterAdmin(user) && state.adminViewKind !== 'sub' ? 'adm' : 'sub') : 'member');
         window.scrollTo(0, 0);
     }
-
 function renderHeaderPanelSwitchButtons(user) {
         if (!user || isOriginalMainAdmin(user)) return '';
         const master = isMasterAdmin(user);
@@ -12520,7 +12185,6 @@ function setActiveTab(tab) {
         foodQualityAvgAnimPlayed = false;
         memberHomeAnimPlayed = false;
         render();
-
         if (TODAY_TABS.indexOf(tab) !== -1) { scrollTodayCard(); return; }
         const memberContentEl = document.getElementById('member-tab-content');
         if (memberContentEl && ['mealcollect', 'meals', 'bazar_log', 'bazar', 'ledger', 'other', 'gas', 'fine', 'memberinfo', 'foodquality', 'emergencycontacts', 'monthlyincome', 'newspaper'].indexOf(tab) !== -1) {
@@ -12550,11 +12214,9 @@ function selectYear(year) {
         if (!state.bazarDraft.editId) state.bazarDraft.date = defDate;
         if (!state.dailyBazarDraft.editId) { state.dailyBazarDraft.date = defDate; if (!applyDailyBazarAutoWho()) { state.dailyBazarDraft.userId = ''; state.dailyBazarDraft.userIds = []; } }
         syncMealDraftWithExisting();
-
         memberHomeAnimPlayed = false;
         foodQualityAvgAnimPlayed = false;
         monthBarAnimPlayed = false;
-
         switchMonthListener(prevYear, prevMonth, state.selectedYear, state.selectedMonth);
         if (monthCache[monthKey(state.selectedYear, state.selectedMonth)]) {
             applyMonthFromCache(state.selectedYear, state.selectedMonth);
@@ -12584,11 +12246,9 @@ function selectMonth(monthIndex) {
         if (!state.bazarDraft.editId) state.bazarDraft.date = defDate;
         if (!state.dailyBazarDraft.editId) { state.dailyBazarDraft.date = defDate; if (!applyDailyBazarAutoWho()) { state.dailyBazarDraft.userId = ''; state.dailyBazarDraft.userIds = []; } }
         syncMealDraftWithExisting();
-
         memberHomeAnimPlayed = false;
         foodQualityAvgAnimPlayed = false;
         monthBarAnimPlayed = false;
-
         switchMonthListener(prevYear, prevMonth, state.selectedYear, state.selectedMonth);
         if (monthCache[monthKey(state.selectedYear, state.selectedMonth)]) {
             applyMonthFromCache(state.selectedYear, state.selectedMonth);
@@ -12606,7 +12266,6 @@ function setAdminOtherSubTab(subTab) {
         saveSavedTab();
         render();
     }
-
 function getCarryForwardEntries(dateStr) {
         const prevDate = memberMealAddDays(dateStr, -1);
         const parts = String(prevDate).split('-').map(Number);
@@ -12627,7 +12286,6 @@ function getCarryForwardEntries(dateStr) {
 function syncMealDraftWithExisting() {
         const { date } = state.mealDraft;
         const approved = getApprovedMembers();
-
         const anyFresh = ['lunch', 'dinner', 'morning'].some(sk => !state.meals.find(m => m.date === date && m.slot === sk));
         const carry = (state.mealCarryForward === true && anyFresh) ? getCarryForwardEntries(date) : null;
         ['lunch', 'dinner', 'morning'].forEach(sk => {
@@ -12643,19 +12301,18 @@ function syncMealDraftWithExisting() {
             });
             } else if (carry && carry.ready && carry.entries[sk]) {
             const y = carry.entries[sk];
-            d.rate = (typeof y.rate === 'number') ? y.rate : MEAL_SLOTS[sk].defaultRate;
+            d.rate = (typeof y.rate === 'number') ? y.rate : mealDefRate(sk);
             approved.forEach(u => {
                 toggles[u.id] = Boolean(y.records && y.records[u.id]);
                 guests[u.id] = y.guestRecords ? sanitizeGuestCount(y.guestRecords[u.id]) : 0;
             });
             } else {
-            d.rate = MEAL_SLOTS[sk].defaultRate;
+            d.rate = mealDefRate(sk);
             approved.forEach(u => {
                 toggles[u.id] = false;
                 guests[u.id] = 0;
             });
             }
-
             approved.forEach(u => {
             const choice = getMemberMealChoice(date, sk, u.id);
             if (choice) {
@@ -12666,13 +12323,11 @@ function syncMealDraftWithExisting() {
             d.toggles = toggles;
             d.guests = guests;
         });
-
         const savedExtra = getExtraMealRecord(date);
         if (!state.mealDraft.extras) state.mealDraft.extras = { lunch: 0, dinner: 0, morning: 0 };
         ['lunch', 'dinner', 'morning'].forEach(sk => {
             state.mealDraft.extras[sk] = savedExtra ? sanitizeExtraMealCount(savedExtra[sk]) : 3;
         });
-
         if (carry && !carry.ready && carry.loadPromise) {
             const snapshot = JSON.stringify(state.mealDraft);
             const draftDate = date;
@@ -12687,7 +12342,6 @@ function syncMealDraftWithExisting() {
             });
         }
     }
-
 function getMemberMealChoice(dateStr, slot, userId) {
         if (!dateStr || !slot || !userId) return null;
         const parts = String(dateStr).split('-').map(Number);
@@ -12702,7 +12356,6 @@ function getMemberMealChoice(dateStr, slot, userId) {
         }
         return null;
     }
-
 function getMemberMealDateLockState(dateStr) {
         if (!dateStr) return 'expired';
         const parts = String(dateStr).split('-').map(Number);
@@ -12717,11 +12370,9 @@ function getMemberMealDateLockState(dateStr) {
 function isMemberMealDateLocked(dateStr) {
         return getMemberMealDateLockState(dateStr) !== 'open';
     }
-
 function memberMealNotYetText(dateStr) {
         return 'এই তারিখের মিল ' + formatDateBN(memberMealAddDays(dateStr, -1)) + ' রাত ১২টা থেকে করা যাবে।';
     }
-
 function hasPendingMemberMealChoiceForDate(dateStr, userId) {
         if (!dateStr || !userId) return false;
         const slots = ['lunch', 'dinner', 'morning'];
@@ -12737,7 +12388,6 @@ function hasPendingMemberMealChoiceForDate(dateStr, userId) {
         }
         return false;
     }
-
 function saveMemberMealChoices(userId, dateStr, slots, _isRetry, _opts) {
         const me = getCurrentUser();
         const scanSave = !!(_opts && _opts.scan);
@@ -12772,7 +12422,6 @@ function saveMemberMealChoices(userId, dateStr, slots, _isRetry, _opts) {
             return false;
             }
             showToast('লোড হচ্ছে', 'info');
-
             loadMonthDoc(year, month).then(function () {
             if (saveMemberMealChoices(userId, dateStr, slots, true, _opts) === true) {
                 if (_opts && _opts.onSaved) _opts.onSaved();
@@ -12799,7 +12448,6 @@ function saveMemberMealChoices(userId, dateStr, slots, _isRetry, _opts) {
         saveData({ months: [key], shared: false });
         return true;
     }
-
 function consumeMemberMealChoices(dateStr) {
         if (!dateStr) return;
         if (Array.isArray(state.memberMealChoices)) {
@@ -12819,7 +12467,6 @@ function setMealDraftDate(dateStr) {
         syncMealDraftWithExisting();
         render();
     }
-
 function computeMealDraftSummaryStats() {
         const approved = getApprovedMembers();
         const { date, slots } = state.mealDraft;
@@ -12847,14 +12494,12 @@ function computeMealDraftSummaryStats() {
             if (d.toggles[u.id]) slotOn += 1;
             slotGuests += sanitizeGuestCount(d.guests[u.id]);
             });
-
             const extra = sanitizeExtraMealCount((state.mealDraft.extras || {})[sk]);
             mealBill += (slotOn + slotGuests) * numRate;
             slotStats[sk] = { on: slotOn, guests: slotGuests, extras: extra, total: slotOn + slotGuests + extra, bill: (slotOn + slotGuests) * numRate };
         });
         return { onCount, guestCount, mealBill, guestFeeTotal, slotStats };
     }
-
 function renderMealDraftSummaryHtml(s) {
         const bn = (n) => digitsToBn(String(n));
         const th = 'border:1px solid #E5E7EB;padding:3px;background:#F8FAFC;font-weight:400';
@@ -12899,7 +12544,6 @@ function toggleMealDraftSlotMember(userId, slot) {
         if (!mealDraftTargetedUpdate(userId)) render();
         const _se=document.getElementById('meal-draft-summary'); if(_se) _se.innerHTML=renderMealDraftSummaryHtml(computeMealDraftSummaryStats());
     }
-
 function toggleAllMealDraftSlots() {
         const approved = getApprovedMembers();
         if (approved.length === 0) return;
@@ -12908,13 +12552,11 @@ function toggleAllMealDraftSlots() {
         ['lunch', 'dinner', 'morning'].forEach(sk => {
             approved.forEach(u => {
             state.mealDraft.slots[sk].toggles[u.id] = turnOn;
-
             if (!turnOn) state.mealDraft.slots[sk].guests[u.id] = 0;
             });
         });
         render();
     }
-
 function stepMealDraftGuest(userId, slot, delta) {
         const d = state.mealDraft.slots[slot];
         if (!d) return;
@@ -12933,12 +12575,10 @@ function sanitizeExtraMealCount(val) {
         if (isNaN(num) || num < 0) return 0;
         return Math.min(num, 50);
     }
-
 function getExtraMealRecord(date) {
         if (!date) return null;
         return (state.extraMeals || []).find(r => r && r.date === date) || null;
     }
-
 function setExtraMealCount(slot, val) {
         if (!['lunch', 'dinner', 'morning'].includes(slot)) return;
         if (!state.mealDraft.extras) state.mealDraft.extras = { lunch: 0, dinner: 0, morning: 0 };
@@ -12948,7 +12588,6 @@ function setExtraMealCount(slot, val) {
             previewEl.innerHTML = renderMealDraftSummaryHtml(computeMealDraftSummaryStats());
         }
     }
-
 function saveExtraMealsForDate(date) {
         if (!date) return;
         if (!Array.isArray(state.extraMeals)) state.extraMeals = [];
@@ -12965,7 +12604,6 @@ function saveExtraMealsForDate(date) {
         const rec = { id: idx >= 0 ? state.extraMeals[idx].id : generateId('exm'), year: parts[0], month: parts[1] - 1, date, lunch, dinner, morning };
         if (idx >= 0) state.extraMeals[idx] = rec; else state.extraMeals.push(rec);
     }
-
     let correctionNoticeBatch = null;
 function beginCorrectionNoticeBatch(year, month, kind) {
         const prev = correctionNoticeBatch;
@@ -12996,7 +12634,6 @@ function flushCorrectionNoticeBatch(prev) {
         });
         return written;
     }
-
 function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharge, findRefund) {
         const prev = beginCorrectionNoticeBatch(year, month, kind);
         (memberIds || []).forEach(uid => {
@@ -13014,7 +12651,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             showToast('অনুগ্রহ করে তারিখ নির্বাচন করুন।', 'error');
             return null;
         }
-
         const hasAnyMeal = getApprovedMembers().some(u => Boolean(toggleMap[u.id]) || sanitizeGuestCount(guestMap[u.id]) > 0);
         let numRate = Number(rate);
         if (isNaN(numRate) || numRate <= 0) {
@@ -13023,7 +12659,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             return null;
             }
             const existingForRate = state.meals.find(item => item.date === dateStr && item.slot === slot);
-            numRate = existingForRate ? (Number(existingForRate.rate) || MEAL_SLOTS[slot].defaultRate) : MEAL_SLOTS[slot].defaultRate;
+            numRate = existingForRate ? (Number(existingForRate.rate) || mealDefRate(slot)) : mealDefRate(slot);
         }
         const [y, m] = dateStr.split('-').map(Number);
         const year = y;
@@ -13033,7 +12669,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             showToast('কোনো অনুমোদিত মেম্বার পাওয়া যায়নি।', 'error');
             return null;
         }
-
         let existing = state.meals.find(item => item.date === dateStr && item.slot === slot);
         const sameSlotEntries = state.meals.filter(item => item && item.date === dateStr && item.slot === slot);
         if (sameSlotEntries.length > 1) {
@@ -13077,7 +12712,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             const newMealCharge = ((isOn ? 1 : 0) + newG) * numRate;
             const oldFeeCount = oldFeeCountMap[u.id];
             const newFeeCount = getUserGuestFeeCount(dateStr, u.id);
-
             let desc = `${MEAL_SLOTS[slot].label} মিল এডিট সমন্বয় (${formatDateBN(dateStr)})`;
             if (oldG !== newG) {
                 desc = `${MEAL_SLOTS[slot].label} মিল/গেস্ট এডিট (গেস্ট ${oldG}→${newG}) — ${formatDateBN(dateStr)}`;
@@ -13141,7 +12775,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
                 });
             }
             const newFeeCount = getUserGuestFeeCount(dateStr, u.id);
-
             const extraCharge = Math.max(0, newFeeCount * GUEST_MEAL_EXTRA_FEE - getUserGuestFeeNetPaid(dateStr, u.id));
             const addedFeeGuests = extraCharge / GUEST_MEAL_EXTRA_FEE;
             if (addedFeeGuests > 0) {
@@ -13175,7 +12808,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         if (subAdminDateBlocked(date)) return;
         const approved = getApprovedMembers();
         const order = ['lunch', 'dinner', 'morning'];
-
         for (const sk of order) {
             const d = slots[sk];
             const onCount = approved.filter(u => d.toggles[u.id]).length;
@@ -13196,7 +12828,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         const cnPrevBatch = beginCorrectionNoticeBatch(cnParts[0], cnParts[1] - 1, 'meal');
         for (const sk of order) {
             const d = slots[sk];
-
             const guestMap = {};
             approved.forEach(u => { guestMap[u.id] = sanitizeGuestCount(d.guests[u.id]); });
             const res = applyMealUpdate(date, sk, d.rate, d.toggles, guestMap, { quiet: true, skipSave: true });
@@ -13212,7 +12843,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         if (totalOn === 0 && totalGuests === 0) state.mealDraft.extras = { lunch: 0, dinner: 0, morning: 0 };
         saveExtraMealsForDate(date);
         saveData();
-
         const totalDeducted = -totalDelta;
         const billTxt = totalDeducted > 0 ? `মিল বিল ৳${totalDeducted}` : totalDeducted < 0 ? `চার্জ কমল ৳${-totalDeducted}` : 'কোনো পরিবর্তন হয়নি';
         if (totalOn === 0 && totalGuests === 0) {
@@ -13255,7 +12885,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             const oldG = meal.guestRecords ? sanitizeGuestCount(meal.guestRecords[u.id]) : 0;
             const totalMeals = (wasOn ? 1 : 0) + oldG;
             const oldCharge = totalMeals * meal.rate;
-
             const mealRes = adjustSlotMealChargeTx(dateStr, u.id, slot, 0, oldCharge, null, meal.year, meal.month, false);
             u.balance += mealRes.delta;
             const newFeeCount = getUserGuestFeeCount(dateStr, u.id);
@@ -13282,7 +12911,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             () => deleteMealSlot(dateStr, slot)
         );
     }
-
     function setHistoryView(view) { if (!state.historyEditDraft) return; state.historyEditDraft.view = view; render(); try { window.scrollTo(0, 0); } catch (e) {} }
     function openMealHistoryDetail(dateStr, activeSlot = 'lunch', isEditing = false) {
         const approved = getApprovedMembers();
@@ -13296,7 +12924,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         state.historyEditDraft = {
             date: dateStr,
             slot: activeSlot,
-            rate: existing ? existing.rate : MEAL_SLOTS[activeSlot].defaultRate,
+            rate: existing ? existing.rate : mealDefRate(activeSlot),
             toggles,
             guests,
             isEditing
@@ -13332,7 +12960,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         }
         return { diff: totalDiff, mealDiff, extraDiff, newBalance: getDerivedBalance(u.id) + totalDiff, badgeHtml: badges.join(' ') };
     }
-
     function buildHistoryEditDynamicHtml() {
         const draft = state.historyEditDraft;
         if (!draft) return '';
@@ -13341,7 +12968,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         const numRate = Number(draft.rate) || 0;
         const onCount = approved.filter(u => draft.toggles[u.id]).length;
         const totalGuestCount = approved.reduce((s, u) => s + sanitizeGuestCount(draft.guests[u.id]), 0);
-
         const rateChanged = !existing || numRate !== Number(existing.rate);
         let totalChangedMembers = 0;
         let totalExtraDeduct = 0;
@@ -13410,7 +13036,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
                 </div>
             `;
     }
-
     function getMemberDayMeal(dateStr, userId) {
         let slotsOn = 0;
         let totalGuests = 0;
@@ -13429,7 +13054,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         });
         return { slotsOn, totalGuests, dayCharge, guestCharge, anyOn: slotsOn > 0 };
     }
-
     function getDayMealTotals(dateStr) {
         const slots = {};
         let totalOn = 0;
@@ -13452,7 +13076,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         });
         return { slots, totalOn, totalGuests, dayBill, membersAnyOn };
     }
-
     function openHistoryMemberPopup(userId) {
         const draft = state.historyEditDraft;
         if (!draft) return;
@@ -13553,7 +13176,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         d.slots[slot].guests = sanitizeGuestCount(val);
         refreshHistoryMemberPopup();
     }
-
     function saveHistoryMemberPopup() {
         const d = state.historyMemberPopupDraft;
         if (!d) return;
@@ -13563,7 +13185,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         for (const sk of order) {
             const sd = d.slots[sk];
             const existing = state.meals.find(m => m.date === d.date && m.slot === sk);
-            const rate = existing ? existing.rate : MEAL_SLOTS[sk].defaultRate;
+            const rate = existing ? existing.rate : mealDefRate(sk);
             const toggles = {};
             const guests = {};
             getApprovedMembers().forEach(u => {
@@ -13585,7 +13207,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         showToast(`${formatDateBN(d.date)} তারিখের মিল সেভ হয়েছে।`);
         render();
     }
-
     function closeHistoryMemberPopup() {
         const d = state.historyMemberPopupDraft;
         const returnDraft = d ? d.returnDraft : null;
@@ -13594,7 +13215,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         if (returnDraft) state.historyEditDraft = returnDraft;
         render();
     }
-
     function buildMealHistoryDetailHtml() {
         const draft = state.historyEditDraft;
         if (!draft) return '';
@@ -13760,18 +13380,14 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             openMealHistoryDetail(date, slot, false);
         }
     }
-
     const MEAL_PDF_SLOTS = ['lunch', 'dinner', 'morning'];
-
     function getMealPdfSlotValue(dateStr, userId, slot) {
         const meal = (state.meals || []).find(m => m.date === dateStr && m.slot === slot);
         if (!meal || !meal.records) return null;
         const guests = sanitizeGuestCount(meal.guestRecords ? meal.guestRecords[userId] : 0);
         if (meal.records[userId]) return 1 + guests;
-
         return guests > 0 ? guests : null;
     }
-
     function getMealPdfTotals(dateStr) {
         const members = sortMembersBySerial(getApprovedMembers());
         const total = { lunch: 0, dinner: 0, morning: 0 };
@@ -13792,14 +13408,12 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         MEAL_PDF_SLOTS.forEach(sk => { grand[sk] = total[sk] + extra[sk]; });
         return { total, extra, grand };
     }
-
     function getMealPdfRoomText(room) {
         const raw = String(room == null ? '' : room).trim();
         const cleaned = raw.replace(/^রুম[\s:ঃ：.\-○•●]*/, '').replace(/^[\s:ঃ：.\-○•●]+/, '').trim();
         if (!cleaned) return digitsToEn(raw.replace(/^রুম[\s:ঃ：.\-○•●]*/, '').trim());
         return 'রুম ' + digitsToEn(cleaned);
     }
-
     function buildMealPdfSideTableHtml(slots, dateStr, totals) {
         const cellHtml = (u, sk) => {
             const v = getMealPdfSlotValue(dateStr, u.id, sk);
@@ -13821,7 +13435,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
                     ${totals ? `<tr><td colspan="4" style="border:1px solid #666;background:#E7E7E7;text-align:right;padding:2.1px 8px">সদস্য মিল + অতিরিক্ত</td>${MEAL_PDF_SLOTS.map(sk=>`<td style="border:1px solid #666;background:#E7E7E7;text-align:center;padding:2.1px 4px">${digitsToBn(String(totals.total[sk]))}+${digitsToBn(String(totals.extra[sk]))}</td>`).join('')}</tr><tr><td colspan="4" style="border:1px solid #666;background:#E7E7E7;text-align:right;padding:2.1px 8px;font-weight:700">সর্বমোট মিল</td>${MEAL_PDF_SLOTS.map(sk=>`<td style="border:1px solid #666;background:#E7E7E7;text-align:center;padding:2.1px 4px;font-weight:700">${digitsToBn(String(totals.grand[sk]))}</td>`).join('')}</tr>` : ''}
                 </table>`;
     }
-
     function buildMealPdfSheetHtml(dateStr) {
         const parts = (dateStr || '').split('-').map(Number);
         const monthName = parts.length === 3 && parts[1] >= 1 && parts[1] <= 12 ? MONTHS_BN[parts[1] - 1] : '';
@@ -13839,7 +13452,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
         for (let n = 1; n <= 26; n++) leftSlots.push(slot(n));
         const rightSlots = [];
         for (let n = 27; n <= 50; n++) rightSlots.push(slot(n));
-
         let nextExtraNo = 51;
         const usedSerials = new Set(bySerial.keys());
         extras.forEach(u => {
@@ -13872,7 +13484,6 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
                     </div>
                 </div>`;
     }
-
         let sheetTab = 'hub';
         function gcBadgeHtml() { const n = state.groupChatAccess === false ? 0 : (window.__gcUnseen || 0); return n > 0 ? `<span data-gc-badge style="background:#DC2626;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center">${n > 99 ? '99+' : n}</span>` : '<span data-gc-badge></span>'; }
     function ensureGcBadge() {
@@ -13950,7 +13561,7 @@ function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharg
             const total = { lunch: 0, dinner: 0, morning: 0 }, extra = { lunch: 0, dinner: 0, morning: 0 }, grand = {};
             const member = { lunch: 0, dinner: 0, morning: 0 }, guest = { lunch: 0, dinner: 0, morning: 0 }, rates = {};
             let hasEntry = false;
-            MEAL_PDF_SLOTS.forEach(sk => { const m = (all.meals || []).find(r => r && r.date === dateStr && r.slot === sk); if (m) hasEntry = true; rates[sk] = m && typeof m.rate === 'number' ? m.rate : MEAL_SLOTS[sk].defaultRate; });
+            MEAL_PDF_SLOTS.forEach(sk => { const m = (all.meals || []).find(r => r && r.date === dateStr && r.slot === sk); if (m) hasEntry = true; rates[sk] = m && typeof m.rate === 'number' ? m.rate : mealDefRate(sk); });
             getApprovedMembers().forEach(u => {
                 MEAL_PDF_SLOTS.forEach(sk => {
     const m = (all.meals || []).find(r => r && r.date === dateStr && r.slot === sk);
@@ -14072,7 +13683,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         state.mealPdfReturnTo = returnTo || 'home';
         setActiveTab('mealpdf');
     }
-
     function setMealPdfDate(dateStr) {
         if (!dateStr || subAdminDateBlocked(dateStr)) { render(); return; }
         state.mealPdfDate = dateStr;
@@ -14081,15 +13691,12 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         saveSavedTab();
         render();
     }
-
     function goBackFromMealPdf() {
         setActiveTab(state.mealPdfReturnTo === 'meal' ? 'meal' : state.mealPdfReturnTo === 'pdfhub' ? 'pdfhub' : 'home');
     }
-
     function openMealPdfSheetForEntryDate() {
         openMealPdfSheet(state.mealDraft.date, 'meal');
     }
-
     function openMealPdfSheetToday() {
         sideMenuOpen = false;
         openMealPdfSheet(getTodayStr(), 'home');
@@ -14112,7 +13719,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
     let mealSheetGateError = '';
     let adminGateError = '';
     let adminGateMode = 'password';
-
     function renderSheetLoading() {
         return `
                 <div class="min-h-screen flex flex-col items-center justify-center p-4 auth-premium-bg">
@@ -14134,7 +13740,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                 </div>
             `;
     }
-
     function renderMealSheetGate() {
         return `
                 <div class="min-h-screen flex flex-col items-center justify-center p-4 auth-premium-bg">
@@ -14158,7 +13763,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                 </div>
             `;
     }
-
     function renderAdminPasswordGate() {
         const recovery = adminGateMode === 'recovery';
         return `
@@ -14218,7 +13822,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                 </div>
             `;
     }
-
     function renderSheetView() {
         if (!state.mealSheetPasswordHash) {
             return `
@@ -14275,7 +13878,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                     </div>
                 </div>`;
     }
-
     function unlockMealSheet(ev) {
         if (ev && ev.preventDefault) ev.preventDefault();
         const pw = ((document.getElementById('meal-sheet-password') || {}).value || '').trim();
@@ -14293,7 +13895,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             render();
         }
     }
-
     function unlockAdminPanel(ev) {
         if (ev && ev.preventDefault) ev.preventDefault();
         const pw = ((document.getElementById('admin-panel-password') || {}).value || '').trim();
@@ -14322,7 +13923,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         adminGateError = '';
         render();
     }
-
     function recoverAdminPassword(ev) {
         if (ev && ev.preventDefault) ev.preventDefault();
         const code = ((document.getElementById('admin-recovery-code') || {}).value || '').trim();
@@ -14351,7 +13951,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         showToast('নতুন অ্যাডমিন পাসওয়ার্ড সেট করা হয়েছে।', 'success');
         render();
     }
-
     function openBazarMemberPicker(which) {
         state.bazarAssignDirect = false;
         state.bazarPickerFor = which;
@@ -14441,7 +14040,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                 </div>
             `;
     }
-
     function setBazarPickerRowSelected(rowEl, selected) {
         if (!rowEl) return;
         rowEl.classList.remove('border-emerald-500', 'bg-emerald-50/60', 'border-slate-200', 'bg-white', 'hover:bg-slate-50');
@@ -14522,7 +14120,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         if (_backToBazarEditPopup) { openModal(buildBazarEditPopupHtml()); return; }
         render();
     }
-
     function getScheduledBazarUserIdsForDate(dateStr) {
         if (!dateStr) return [];
         const approvedIds = new Set(getApprovedMembers().map(u => u.id));
@@ -14545,7 +14142,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         state.dailyBazarDraft.userId = ids[0];
         return true;
     }
-
     function bazarPickerButtonLabel(draft, emptyLabel, showAvatar) {
         const ids = (draft.userIds && draft.userIds.length) ? draft.userIds : (draft.userId ? [draft.userId] : []);
         if (ids.length > 1) {
@@ -14570,7 +14166,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         state.bazarDraft[field] = value;
         if (field === 'date') refreshWeekdayBoxes(value);
     }
-
     function getBazarDaysInMonth(year, month) {
         return new Date(year, month + 1, 0).getDate();
     }
@@ -14591,7 +14186,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const y = parts[0], m = parts[1] - 1, d = parts[2];
         return (state.bazarSchedule || []).filter(b => b.year === y && b.month === m && (b.date === dateStr || Number(b.date) === d));
     }
-
     function isPastBazarDate(dateStr) {
         return String(dateStr || '') < getTodayStr();
     }
@@ -14627,7 +14221,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         saveData();
         render();
     }
-
     function claimBazarDate(dateStr) {
         const me = getCurrentUser();
         if (state.bazarDateAccess === false) { showToast('বাজার ডেট নেওয়া বন্ধ আছে।', 'error'); render(); return; }
@@ -14769,7 +14362,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             }
         );
     }
-
     function setAdminBazarSubTab(subTab) {
         state.adminBazarSubTab = subTab; try{localStorage.setItem('adminBazarSubTab',subTab)}catch(e){}
         render(); scrollTodayCard();
@@ -14778,7 +14370,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         state.dailyBazarDraft[field] = value;
         if (field === 'date') refreshWeekdayBoxes(value);
         if (field === 'date' && !state.dailyBazarDraft.editId) {
-
             if (!applyDailyBazarAutoWho()) { state.dailyBazarDraft.userId = ''; state.dailyBazarDraft.userIds = []; }
             const whoBtn = document.getElementById('daily-bazar-who-btn');
             if (whoBtn) whoBtn.innerHTML = bazarPickerButtonLabel(state.dailyBazarDraft, 'ছাত্রাবাস যৌথ বাজার', false) + '<span class="text-slate-400 text-xs shrink-0">▼</span>';
@@ -14814,7 +14405,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             showToast('কত টাকার বাজার হয়েছে তা সঠিকভাবে লিখুন।', 'error');
             return;
         }
-
         const ids = (userIds && userIds.length) ? userIds : (userId ? [userId] : ['']);
         const [y, m] = date.split('-').map(Number);
         const year = y;
@@ -14822,7 +14412,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         if (editId) {
             const item = state.dailyBazarLogs.find(item => item.id === editId);
             if (item) {
-
             const origDate = item.date;
             state.dailyBazarLogs.forEach(b => {
                 if (b.date === origDate) {
@@ -14859,7 +14448,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             }));
             showToast(ids.length > 1 ? `${formatDateBN(date)}-এর ${ids.length} জনের দৈনিক বাজার হিসাব সেভ করা হয়েছে।` : `${formatDateBN(date)}-এর দৈনিক বাজার হিসাব সেভ করা হয়েছে।`, 'success');
         }
-
         state.dailyBazarDraft = {
             editId: null,
             date: getDefaultDateForMonth(year, month),
@@ -14974,12 +14562,10 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             render();
         }
     }
-
     function getMonthlyBazarLogStats(year, month) {
         const logs = state.dailyBazarLogs
             .filter(b => b.year === year && b.month === month)
             .sort((a, b) => a.date.localeCompare(b.date));
-
         const seenDates = new Set();
         const dayLogs = logs.filter(b => { if (seenDates.has(b.date)) return false; seenDates.add(b.date); return true; });
         const totalBudget = dayLogs.reduce((s, b) => s + (Number(b.budget) || 0), 0);
@@ -15062,7 +14648,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                 </div>
             `;
     }
-
     function setOtherDraftField(field, value) {
         if (field === 'date' && subAdminDateBlocked(value)) { render(); return; }
         state.otherDraft[field] = value;
@@ -15100,7 +14685,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         showToast(`"${cleanTitle}" (৳${numAmt}) অন্যান্য খরচে যোগ হয়েছে — কারো ব্যালেন্স থেকে কোনো টাকা কাটা হয়নি।`, 'success');
         render();
     }
-
     function getBillSelectedMembers() {
         const toggles = state.billDraft.memberToggles || {};
         return getApprovedMembers().filter(u => Boolean(toggles[u.id]));
@@ -15110,7 +14694,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         state.billDraft.memberToggles[userId] = !state.billDraft.memberToggles[userId];
         render();
     }
-
     function toggleAllBillDraft() {
         if (!state.billDraft.memberToggles) state.billDraft.memberToggles = {};
         const members = getApprovedMembers();
@@ -15129,25 +14712,21 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             }
         }
     }
-
     function isGasBillRecord(b) {
         if (!b) return false;
         if (b.kind === 'gas') return true;
         return typeof b.title === 'string' && b.title.indexOf('গ্যাস') !== -1;
     }
-
     function findGasBillsInMonth(year, month, excludeId) {
         const arrs = monthArraysOrEmpty(year, month);
         return (arrs.otherBills || []).filter(b => b && isGasBillRecord(b) && b.id !== excludeId);
     }
-
     function findOtherBillChargeTx(bill, userId, usedTxIds) {
         const desc = 'অন্যান্য বিল: ' + bill.title;
         const byRec=(state.transactions||[]).find(tx=>tx&&tx.recId===bill.id&&tx.userId===userId&&!(usedTxIds&&usedTxIds.has(tx.id)));
         if(byRec)return byRec;
         return (state.transactions || []).find(tx => tx && !tx.recId && tx.type === 'other_bill' && tx.userId === userId && tx.date === bill.date && tx.description === desc && Math.abs(Number(tx.amount) || 0) === recMemberAmt(bill,userId) && !(usedTxIds && usedTxIds.has(tx.id)));
     }
-
     function applyOtherBillEdit(oldBill, newDate, newTitle, newAmount, newMemberIds) {
         const oldIds = oldBill.memberIds || [];
         const oldAmt = Number(oldBill.amount) || 0;
@@ -15188,7 +14767,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             tx.date = newDate; tx.year = newYear; tx.month = newMonth;
             tx.description = 'অন্যান্য বিল: ' + newTitle;
             } else {
-
             chargeFresh(uid, _tgt);
             }
         });
@@ -15211,7 +14789,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         else if (oldBill.kind === 'gas') delete oldBill.kind;
         return { kept: kept.length, added: added.length, removed: removed.length };
     }
-
     function billDraftSummaryText() {
         const draft = state.billDraft || {};
         const numAmt = Number(draft.amount) || 0;
@@ -15235,7 +14812,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         event.preventDefault();
         const { date, amount } = state.billDraft;
         if (subAdminDateBlocked(date)) return;
-
         const cleanTitle = 'গ্যাস বাবদ';
         const numAmt = Number(amount);
         const selectedMembers = getBillSelectedMembers();
@@ -15254,7 +14830,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const [y, m] = date.split('-').map(Number);
         const year = y;
         const month = m - 1;
-
         if (state.billDraft.editId) {
             const oldBill = (state.otherBills || []).find(b => b.id === state.billDraft.editId);
             if (!oldBill) {
@@ -15275,7 +14850,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             render();
             return;
         }
-
         if (isGasBillRecord({ title: cleanTitle })) {
             const existing = findGasBillsInMonth(year, month, null);
             if (existing.length > 0) {
@@ -15327,7 +14901,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         state.billDraft = { editId: null, date: getDefaultDateForMonth(state.selectedYear, state.selectedMonth), amount: '', memberToggles: {} };
         render();
     }
-
     function doDeleteOtherBill(billId, opts) {
         opts = opts || {};
         const bill = state.otherBills.find(b => b.id === billId);
@@ -15339,7 +14912,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         (bill.memberIds || []).forEach(uid => {
             const u = getUserById(uid);
             if (!u) return;
-
             let idx = state.transactions.findIndex(tx => tx.recId===bill.id && tx.userId === uid);
             if(idx===-1) idx = state.transactions.findIndex(tx =>
             !tx.recId && tx.userId === uid && tx.date === bill.date && tx.type === 'other_bill'
@@ -15368,7 +14940,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         }
         return { ok: true, removedAmount };
     }
-
     function doDeleteFine(fineId, opts) {
         opts = opts || {};
         const fine = state.fines.find(f => f.id === fineId);
@@ -15412,7 +14983,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         }
         return { ok: true, removedAmount };
     }
-
     function doDeleteGasPurchase(gasId, opts) {
         opts = opts || {};
         const item = (state.gasPurchases || []).find(g => g.id === gasId);
@@ -15426,7 +14996,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         }
         return { ok: true };
     }
-
     function doDeleteTxById(txId, opts) {
         opts = opts || {};
         const idx = (state.transactions || []).findIndex(tx => tx && tx.id === txId);
@@ -15439,7 +15008,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         if (!opts.quiet) { saveData(); render(); }
         return { ok: true, amount: Number(tx.amount) || 0, userId: tx.userId };
     }
-
     function doDeleteMealEntryById(entryId, keptEntry, opts) {
         opts = opts || {};
         const idx = (state.meals || []).findIndex(m => m && m.id === entryId);
@@ -15466,7 +15034,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         if (!opts.quiet) { saveData(); syncMealDraftWithExisting(); render(); }
         return { ok: true, delta };
     }
-
     function setFineDraftField(field, value) {
         if (field === 'date' && subAdminDateBlocked(value)) { render(); return; }
         state.fineDraft[field] = value;
@@ -15481,17 +15048,14 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             }
         }
     }
-
     function fineRecordKind(fine) {
         return fine && fine.kind === 'other' ? 'other' : 'fine';
     }
-
     function fineChargeTxInfo(fine) {
         if (fineRecordKind(fine) === 'other') return { type: 'other_bill', desc: 'অন্যান্য বিল' };
         if (fine && fine.kind === 'fine') return { type: 'fine', desc: 'জরিমানা' };
         return { type: 'fine', desc: `জরিমানা: ${fine ? fine.title : ''}` };
     }
-
     function getFineSelectedMembers() {
         const toggles = state.fineDraft.memberToggles || {};
         return getApprovedMembers().filter(u => Boolean(toggles[u.id]));
@@ -15501,7 +15065,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         state.fineDraft.memberToggles[userId] = !state.fineDraft.memberToggles[userId];
         render();
     }
-
     function toggleAllFineDraft() {
         if (!state.fineDraft.memberToggles) state.fineDraft.memberToggles = {};
         const members = getApprovedMembers();
@@ -15531,7 +15094,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             : 'কোনো মেম্বার অন করা হয়নি — যাকে/যাদের জরিমানা করতে চান, তাকে/তাদের অন করুন।', 'error');
             return;
         }
-
         const repeats = findFineRepeats(date, kind, selectedMembers, state.fineDraft.editId);
         if (repeats.length > 0) {
             openFineRepeatWarning(repeats, date, kind);
@@ -15541,7 +15103,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         if (state.fineDraft.editId) { applyFineEdit(date, numAmt, kind, fixedLabel, selectedMembers, y, m - 1); return; }
         applyFineCharge(date, numAmt, kind, fixedLabel, selectedMembers, y, m - 1, false);
     }
-
     function findFineRepeats(date, kind, selectedMembers, excludeId) {
         const [y, m] = date.split('-').map(Number);
         const fines = (monthArraysOrEmpty(y, m - 1).fines || []);
@@ -15556,7 +15117,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         });
         return out;
     }
-
     function applyFineEdit(date, numAmt, kind, fixedLabel, selectedMembers, year, month) {
         const rec=(state.fines||[]).find(f=>f.id===state.fineDraft.editId);
         if(!rec){showToast('এডিট করা হিসাব পাওয়া যায়নি।','error');return;}
@@ -15607,7 +15167,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         showToast(`${fixedLabel} বাবদ অন করা ${selectedMembers.length} জন মেম্বারের ব্যালেন্স থেকে ৳${numAmt} করে ${fixedLabel} কাটা হয়েছে।`, 'success');
         render();
     }
-
     function openFineRepeatWarning(repeats, date, kind) {
         const kindLabel = kind === 'other' ? 'অন্যান্য বিল' : 'জরিমানা';
         const rowsHtml = repeats.map(r => '<div class="flex items-center justify-between gap-2 text-sm"><span class="font-bold text-slate-800">' + escapeHtml(r.name) + '</span><span class="font-extrabold" style="color:#92400E">' + kindLabel + ' ৳' + r.amount + '</span></div>').join('');
@@ -15631,7 +15190,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                 </div>
             `);
     }
-
     function confirmFineRepeat() {
         const { date, amount } = state.fineDraft;
         const kind = state.fineDraft.kind === 'other' ? 'other' : 'fine';
@@ -15648,7 +15206,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         if (state.fineDraft.editId) { applyFineEdit(date, numAmt, kind, fixedLabel, selectedMembers, y, m - 1); return; }
         applyFineCharge(date, numAmt, kind, fixedLabel, selectedMembers, y, m - 1, true);
     }
-
     function updateGasDraftPreview() {
         const totalEl = document.getElementById('gas-draft-total');
         const gasPrice = Number(state.gasDraft.gasPrice) || 0;
@@ -15714,7 +15271,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         state.gasDraft = { editId: null, date: getDefaultDateForMonth(state.selectedYear, state.selectedMonth), gasPrice: '', transportCost: '', note: '' };
         render();
     }
-
     function renderGasSummaryAndList(isAdmin = false) {
         const stats = getMonthlyGasStats(state.selectedYear, state.selectedMonth);
         return `
@@ -15778,7 +15334,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
                 </div>
             `;
     }
-
     let userSearchTimer = null;
     function onUserSearchInput(val) {
         state.userSearch = val;
@@ -15792,24 +15347,20 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             }
         }, 250);
     }
-
     function getMessMonthBalance(year, month) {
         const txs = state.transactions.filter(tx => tx.year === year && tx.month === month);
         const totalDeposits = txs.filter(tx => tx.type === 'deposit').reduce((s, tx) => s + tx.amount, 0);
         const totalChargesGross = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
-
         const refundTotal = txs.filter(tx => tx.type === 'refund').reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
         const totalCharges = Math.max(0, totalChargesGross - refundTotal);
         const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
         return { totalDeposits, totalCharges, deductTotal, balance: txs.reduce((s, tx) => s + tx.amount, 0), txCount: txs.length };
     }
-
     function getMonthExtraTotals(year, month) {
         const gasTotal = getMonthlyGasStats(year, month).grandTotal;
         const otherTotal = state.otherExpenses
             .filter(e => e.year === year && e.month === month)
             .reduce((s, e) => s + (Number(e.amount) || 0), 0);
-
         const guestFeeCharges = state.transactions
             .filter(tx => tx.year === year && tx.month === month && tx.type === 'guest_fee' && tx.amount < 0)
             .reduce((s, tx) => s + Math.abs(tx.amount), 0);
@@ -15826,7 +15377,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const fineTotal = Math.max(0, fineCharges - fineRefunds);
         return { gasTotal, otherTotal, guestFeeTotal, fineTotal };
     }
-
     function getMonthMemberNetTotals(year, month) {
         const netByUser = {};
         (state.transactions || []).forEach(tx => {
@@ -15839,9 +15389,7 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         });
         return { totalDue, totalCredit };
     }
-
     function getMemberMonthSummary(userId, year, month) {
-
         if (perfSummaryCache.v !== perfDataVersion) perfSummaryCache = { v: perfDataVersion, map: {} };
         const _sumKey = year + '-' + month + '|' + userId + '|' + perfLengthsFingerprint();
         if (perfSummaryCache.map[_sumKey]) return perfSummaryCache.map[_sumKey];
@@ -15855,7 +15403,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const offBySlot = { lunch: 0, dinner: 0, morning: 0 };
         const guestBySlot = { lunch: 0, dinner: 0, morning: 0 };
         const guestDays = new Set();
-
         const joinMember = getUserById(userId);
         const joinDate = joinMember && joinMember.joinedAt ? String(joinMember.joinedAt) : null;
         monthMeals.forEach(m => {
@@ -15876,7 +15423,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             guestDays.add(m.date);
             }
         });
-
         let guestExtraTotal = 0;
         guestDays.forEach(d => {
             guestExtraTotal += getUserGuestFeeCount(d, userId) * GUEST_MEAL_EXTRA_FEE;
@@ -15885,15 +15431,12 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const txs = slice.transactions
             .filter(tx => tx.userId === userId && tx.year === year && tx.month === month)
             .sort((a, b) => a.date.localeCompare(b.date));
-
         const totalAdded = txs.filter(tx => tx.type === 'deposit').reduce((s, tx) => s + tx.amount, 0);
-
         const totalSpentGross = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
         const refundTotal = txs.filter(tx => tx.type === 'refund').reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
         const totalSpent = Math.max(0, totalSpentGross - refundTotal);
         const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
         const monthNet = txs.reduce((s, tx) => s + tx.amount, 0);
-
         const otherFineCharges = txs.filter(tx => tx.type === 'other_bill' && (tx.description || '') === 'অন্যান্য বিল').reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
         const otherFineRefunds = txs.filter(tx => tx.type === 'refund' && (tx.description || '') === 'মুছে ফেলা অন্যান্য বিল ফেরত: অন্যান্য বিল').reduce((sum, tx) => sum + tx.amount, 0);
         const otherFineCost = Math.max(0, otherFineCharges - otherFineRefunds);
@@ -15903,7 +15446,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const fineCharges = txs.filter(tx => tx.type === 'fine').reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
         const fineRefunds = txs.filter(tx => tx.type === 'refund' && (tx.description || '').startsWith('মুছে ফেলা জরিমানা ফেরত')).reduce((sum, tx) => sum + tx.amount, 0);
         const fineCost = Math.max(0, fineCharges - fineRefunds);
-
         const settleCost = txs.filter(tx => tx.type === 'settlement' && tx.amount < 0).reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
         const mealBaseCost = mealCost - guestExtraTotal;
         const totalCost = mealCost + billCost + fineCost + settleCost + otherFineCost;
@@ -15931,12 +15473,10 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             }
         });
     }
-
     let lastBalanceAdjustKey = '';
     let lastBalanceAdjustAt = 0;
     function handleBalanceAdjust(event, direction) {
         event.preventDefault();
-
         if (!hasAdminAccess(getCurrentUser())) {
             showToast('দুঃখিত, ব্যালেন্স বদলানোর অনুমতি আপনার নেই।', 'error');
             return;
@@ -15950,21 +15490,17 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             return;
         }
         const signedAmount = direction === 'add' ? amountVal : -amountVal;
-
         const modal = state.memberDetailModal;
         const today = getTodayStr();
         const [ty, tm] = today.split('-').map(Number);
         const date = (modal.year === ty && modal.month === tm - 1)
             ? today
             : `${modal.year}-${pad2(modal.month + 1)}-${pad2(new Date(modal.year, modal.month + 1, 0).getDate())}`;
-
         const adjSlice = monthArraysFor(modal.year, modal.month);
         if (!adjSlice) loadMonthDoc(modal.year, modal.month);
         const txSlice = adjSlice || state;
-
         const adjustKey = `${user.id}|${direction}|${amountVal}|${date}`;
         if (lastBalanceAdjustKey === adjustKey && Date.now() - lastBalanceAdjustAt < 1000) return;
-
         const doWrite = () => {
             lastBalanceAdjustKey = adjustKey;
             lastBalanceAdjustAt = Date.now();
@@ -15989,7 +15525,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             render();
             openMemberDetailModal(user.id, modal.year, modal.month);
         };
-
         if (direction === 'add') {
             const desc = 'অ্যাডমিন ব্যালেন্স অ্যাড';
             const dupExists = (txSlice.transactions || []).some(tx => tx && tx.type === 'deposit' && !tx.settle && tx.userId === user.id && tx.date === date && (Number(tx.amount) || 0) === amountVal && (tx.description || '') === desc);
@@ -16006,7 +15541,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         }
         doWrite();
     }
-
     function saveMemberSerial(event, userId) {
         if (event && event.preventDefault) event.preventDefault();
         const viewer = getCurrentUser();
@@ -16038,7 +15572,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         );
         render();
     }
-
     function clearMemberSerial(userId) {
         const viewer = getCurrentUser();
         if (!isMainAdmin(viewer)) {
@@ -16052,7 +15585,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         showToast(`${user.name}-এর সিরিয়াল নাম্বার মুছে ফেলা হয়েছে।`, 'info');
         render();
     }
-
     function isMealRefundTx(tx) {
         const d = (tx && tx.description) || '';
         return !!tx && tx.type === 'refund' && d.includes(' মিল')
@@ -16063,7 +15595,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         const d = (tx && tx.description) || '';
         return !!tx && tx.type === 'refund' && d.startsWith('গেস্ট মিল অতিরিক্ত চার্জ') && d.includes('ফেরত');
     }
-
     function getUserGuestFeeNetPaid(dateStr, userId) {
         let paid = 0;
         (state.transactions || []).forEach(tx => {
@@ -16073,7 +15604,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         });
         return Math.max(0, paid);
     }
-
     function getSlotMealTxs(dateStr, userId, slot, expectedCharge) {
         const label = MEAL_SLOTS[slot].label;
         const slotLabels = ['lunch', 'dinner', 'morning'].map(sk => MEAL_SLOTS[sk].label + ' মিল');
@@ -16104,13 +15634,11 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             + partialAmt;
         return { charges, refunds, partialTx, partialAmt, net };
     }
-
     function adjustSlotMealChargeTx(dateStr, userId, slot, newCharge, expectedCharge, diffDesc, year, month, allowCharge) {
         const found = getSlotMealTxs(dateStr, userId, slot, expectedCharge);
         const target = -Math.max(0, Number(newCharge) || 0);
         const changed = target - found.net !== 0 || found.refunds.length > 0 || !!found.partialTx;
         let delta = 0;
-
         if (target === found.net && found.refunds.length === 0 && !found.partialTx) return { delta: 0, changed: false };
         if (found.refunds.length > 0) {
             const ids = new Set(found.refunds.map(tx => tx.id));
@@ -16164,7 +15692,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
         }
         return { delta, changed };
     }
-
     function adjustGuestFeeChargeTx(dateStr, userId, newFeeCount, diffDesc, year, month, allowCharge) {
         const target = -Math.max(0, Number(newFeeCount) || 0) * GUEST_MEAL_EXTRA_FEE;
         const charges = [];
@@ -16178,7 +15705,6 @@ ${link?'':'<button data-fn-click="setActiveTab" data-args-click="s:home" class="
             + refunds.reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
         const changed = target - net !== 0 || refunds.length > 0;
         let delta = 0;
-
         if (target === net && refunds.length === 0 && charges.length <= 1) return { delta: 0, changed: false };
         if (refunds.length > 0) {
             const ids = new Set(refunds.map(tx => tx.id));
@@ -16235,7 +15761,6 @@ function isFineRefundTx(tx) {
 const d = (tx && tx.description) || '';
 return !!tx && tx.type === 'refund' && d.startsWith('মুছে ফেলা জরিমানা ফেরত');
 }
-
 function getLedgerRowDeleteExtraTxs(userId, date, kind, excludeIds) {
 const excluded = excludeIds || new Set();
 const mine = (tx) => tx.userId === userId && tx.date === date && !excluded.has(tx.id);
@@ -16268,7 +15793,6 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
             showToast('দুঃখিত, মিলের হিসাব মুছে ফেলার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
         }
-
         if (kind === 'settlement' || kind === 'refund') {
             showToast('এই হিস্ট্রি মুছে ফেলা যাবে না।', 'error');
             return;
@@ -16282,11 +15806,9 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
             showToast('এই লেনদেনটি আর পাওয়া যায়নি।', 'error');
             return;
         }
-
         const extraTxs = getLedgerRowDeleteExtraTxs(userId, date, kind, new Set(ids));
         const total = txs.reduce((s, tx) => s + (Number(tx.amount) || 0), 0)
             + extraTxs.reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
-
         let settleTotal = 0;
         if (kind === 'meal' || kind === 'other_bill' || kind === 'fine' || kind === 'guest_fee') {
             settleTotal = rowSlice.transactions
@@ -16312,7 +15834,6 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
         const viewer = getCurrentUser();
         if (!hasAdminAccess(viewer)) return;
         if ((kind === 'meal' || kind === 'guest_fee') && !isMainAdmin(viewer)) return;
-
         if (kind === 'settlement' || kind === 'refund') return;
         const rowYear = Number(String(date || '').slice(0, 4));
         const rowMonth = Number(String(date || '').slice(5, 7)) - 1;
@@ -16324,14 +15845,12 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
         txs.forEach(tx => { user.balance -= (Number(tx.amount) || 0); });
         const idSet = new Set(idList);
         slice.transactions = slice.transactions.filter(tx => !idSet.has(tx.id));
-
         const extraTxs = getLedgerRowDeleteExtraTxs(userId, date, kind, idSet);
         extraTxs.forEach(tx => { user.balance -= (Number(tx.amount) || 0); });
         if (extraTxs.length > 0) {
             const extraIds = new Set(extraTxs.map(tx => tx.id));
             slice.transactions = slice.transactions.filter(tx => !extraIds.has(tx.id));
         }
-
         if (kind === 'meal' || kind === 'other_bill' || kind === 'fine' || kind === 'guest_fee') {
             const settleTxs = slice.transactions.filter(tx => tx.userId === userId && (isSettleTx(tx) || tx.type === 'settlement'));
             settleTxs.forEach(tx => { user.balance -= (Number(tx.amount) || 0); });
@@ -16346,11 +15865,9 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
             if (m.records) m.records[userId] = false;
             if (m.guestRecords) m.guestRecords[userId] = 0;
             });
-
             slice.meals = slice.meals.filter(m => m.date !== date || Object.values(m.records || {}).some(Boolean) || Object.values(m.guestRecords || {}).some(g => (Number(g) || 0) > 0));
         }
         if (kind === 'guest_fee') {
-
             slice.meals = slice.meals.filter(m => m.date !== date || Object.values(m.records || {}).some(Boolean) || Object.values(m.guestRecords || {}).some(g => (Number(g) || 0) > 0));
         }
         if (kind === 'other_bill' || kind === 'fine') {
@@ -16376,14 +15893,11 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
         if (cnKind && cnAmount > 0) { const cnPrevBatch = beginCorrectionNoticeBatch(rowYear, rowMonth, cnKind); addCorrectionNotice(userId, cnAmount, kind === 'meal' ? 'off' : 'correction'); flushCorrectionNoticeBatch(cnPrevBatch); }
         saveData({ months: [monthKey(rowYear, rowMonth)], shared: true });
         showToast('হিস্ট্রি মুছে ফেলা হয়েছে — ব্যালেন্স ও হিসাব আপডেট হয়েছে।', 'info');
-
         const y = Number(String(date).slice(0, 4));
         const m = Number(String(date).slice(5, 7)) - 1;
-
         state.memberDetailModal = { userId, year: y, month: m };
         openMemberHistoryModal(userId, y, m);
     }
-
     function openMemberHistoryModal(userId, year = state.selectedYear, month = state.selectedMonth) {
         state.memberHistoryModal = { userId, year, month };
         openModal(buildMemberHistoryModalHtml());
@@ -16447,7 +15961,6 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
                 </div>
             `;
     }
-
     function openMemberRegistrationModal(userId, year = state.selectedYear, month = state.selectedMonth) {
         const user = getUserById(userId);
         if (!user) return;
@@ -16689,11 +16202,8 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
                 </div>
             `;
     }
-
     function renderAuthView() {
-
         const isLogin = state.authMode === 'login' || isAdminEntry();
-
         const showAdminSetup = !hasMainAdminAccount() && !isMemberEntry();
         return `
                 <div class="min-h-screen flex flex-col items-center justify-center p-4 auth-premium-bg">
@@ -16849,7 +16359,6 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
                 </div>
             `;
     }
-
     function restoreMonthBarScroll() {
         const activeBtn = document.querySelector('.month-bar .month-btn-active');
         if (!activeBtn) return;
@@ -16862,7 +16371,6 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
     }
     function renderMonthBar() {
         const viewer = getCurrentUser();
-
         const viewerSubAdminInAdminPanel = Boolean(viewer) && !isMainAdmin(viewer) && isSubAdminActive(viewer) && state.panelMode === 'admin';
         let years = [];
         let monthIndices = [];
@@ -16907,7 +16415,6 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
                 </div>
             `;
     }
-
     function buildDueMemberRowHtml(u) {
         const tel = escapeHtml(getTelHref(u.mobile || ''));
         return `
@@ -16930,7 +16437,6 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
                                         </div>
                                     </div>`;
     }
-
     let homeCardShow = false;
     function toggleHomeCard() { homeCardShow = !homeCardShow; render(); }
     let monthlyIncomeCollapsed = true;
@@ -17353,7 +16859,6 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
                 </div>
             `;
     }
-
     function renderAdminMemberSerial() {
         const viewer = getCurrentUser();
         const viewerIsMain = isMainAdmin(viewer);
@@ -17466,7 +16971,6 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
         }
         return '<svg viewBox="0 0 ' + total + ' ' + height + '" preserveAspectRatio="none" style="display:block;width:100%;height:' + cssHeight + '" aria-hidden="true"><rect width="' + total + '" height="' + height + '" fill="#FFFFFF"/><path d="' + path + '" fill="#111827"/></svg>';
     }
-
     function idCardGraphicsSvg(opacity) {
         let dots = '';
         for (let gx = 78.4; gx < 97; gx += 3.14)
@@ -18068,7 +17572,6 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(start).catch(start);
         else start();
     }
-
     let idCardAllBusy = false;
     function idCardPhotoPromise(user) {
         return new Promise(resolve => {
@@ -18108,7 +17611,6 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }
-
     const IDCARD_A4 = { w: 595.28, h: 841.89, cardW: 242.65, cardH: 153.01,
                 gapX: 14.17, gapY: 7.09 };
     IDCARD_A4.marginX = (IDCARD_A4.w - IDCARD_A4.cardW * 2 - IDCARD_A4.gapX) / 2;
@@ -18178,7 +17680,6 @@ function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
         });
         return items;
     }
-
     async function downloadAllIdCardsPdf() {
         if (!isMainAdmin(getCurrentUser())) {
             showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error');
@@ -18446,7 +17947,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
 </div>
 `;
 }
-
     function renderAnnouncementMarquee() {
         const ann = (state.announcement || '').trim();
         if (!ann) return '';
@@ -18483,7 +17983,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
         showToast('ঘোষণা মুছে ফেলা হয়েছে।', 'info');
         render();
     }
-
     function hideUrgentBox(el) {
         const u = getCurrentUser();
         urgentBoxKey = (u ? u.id : '') + '|' + urgentNotifId((state.urgentAnnouncement || '').trim()); urgStore();
@@ -18534,7 +18033,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
         showToast('জরুরি ঘোষণা মুছে ফেলা হয়েছে।', 'info');
         render();
     }
-
     function meetingIdFor(date, time, place) {
         let h = 5381; const t = date + '|' + time + '|' + place;
         for (let i = 0; i < t.length; i++) h = (((h << 5) + h + t.charCodeAt(i)) >>> 0);
@@ -18611,7 +18109,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
     function meetingPeople3dSvg(size, uid) {
         return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" aria-hidden="true"><defs><radialGradient id="mp3h${uid}" cx="35%" cy="28%" r="80%"><stop offset="0%" stop-color="#E9D5FF"/><stop offset="45%" stop-color="#A855F7"/><stop offset="100%" stop-color="#6D28D9"/></radialGradient><linearGradient id="mp3b${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C084FC"/><stop offset="55%" stop-color="#7E22CE"/><stop offset="100%" stop-color="#581C87"/></linearGradient></defs><ellipse cx="50" cy="92" rx="34" ry="5" fill="#7E22CE" opacity="0.18"/><path d="M6 88c0-15 8-23 17-23s17 8 17 23z" fill="url(#mp3b${uid})"/><path d="M60 88c0-15 8-23 17-23s17 8 17 23z" fill="url(#mp3b${uid})"/><circle cx="23" cy="46" r="13" fill="url(#mp3h${uid})"/><circle cx="77" cy="46" r="13" fill="url(#mp3h${uid})"/><path d="M21 90c0-21 13-34 29-34s29 13 29 34z" fill="url(#mp3b${uid})"/><circle cx="50" cy="34" r="18" fill="url(#mp3h${uid})"/><ellipse cx="43" cy="26" rx="6" ry="4" fill="#FFFFFF" opacity="0.55" transform="rotate(-24 43 26)"/><ellipse cx="18" cy="40" rx="4" ry="2.6" fill="#FFFFFF" opacity="0.5" transform="rotate(-24 18 40)"/><ellipse cx="72" cy="40" rx="4" ry="2.6" fill="#FFFFFF" opacity="0.5" transform="rotate(-24 72 40)"/></svg>`;
     }
-
     const FIXED_MEAL_SLOTS = [['lunch', 'দুপুর'], ['dinner', 'রাত'], ['morning', 'সকাল']];
     function normalizeFixedMeal(m) {
         if (!m || typeof m !== 'object') return null;
@@ -19122,7 +18619,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
             localStorage.setItem(NOTIF_SEEN_KEY, JSON.stringify(kept.concat(getNotifications().map(n => prefix + n.id))));
         } catch (e) {}
     }
-
     function notifDescSuffix(desc, generic) {
         let text = typeof desc === 'string' ? desc.trim() : '';
         if (!text || text === generic) return '';
@@ -19138,7 +18634,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
         return 'ntf:urgent:' + h.toString(16) + '-' + text.length;
     }
     function getNotifications() {
-
         const _me = getCurrentUser();
         const _now = new Date();
         const _dismissed = state.dismissedNotifications || [];
@@ -19179,7 +18674,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
             const descHtml = escapeHtml(desc);
             items.push({ id: 'ntf:mealstatus:' + d, kind: 'meal', date: d, ts: Math.max(0, ...dayMeals.map(recTs)), title: 'মিল', desc, descHtml });
         });
-
         (all.transactions || []).forEach(tx => {
             if (!tx || tx.userId !== userId || !tx.date || !tx.id) return;
             const amt = Number(tx.amount) || 0;
@@ -19214,7 +18708,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
             if (!desc) return;
             items.push({ id: 'ntf:refund:' + n.id, kind: 'refund', date: n.date, ts: recTs(n), title: 'টাকা ফেরত', desc });
         });
-
         (all.mealCollections || []).forEach(r => {
             if (!r || r.userId !== userId || r.collected !== true || !r.date || !r.id || !MEAL_SLOTS[r.slot]) return;
             items.push({ id: 'ntf:mealcollect:' + r.id + ':' + (Number(r.collectedAt) || 0), kind: 'mealcollect', date: r.date, ts: recTs(r), title: 'মিল সংগ্রহ', desc: `${namePrefix}আপনার ${MEAL_SLOTS[r.slot].label}ের মিল সংগ্রহ হয়েছে — ${formatDateBN(r.date)}` });
@@ -19222,14 +18715,12 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
         const collectWindowItem = collectWindowNotifFor(me, all);
         if (collectWindowItem) items.push(collectWindowItem);
         const today = getTodayStr();
-
         const todayParts = today.split('-').map(Number);
         const tomorrowDate = new Date(todayParts[0], todayParts[1] - 1, todayParts[2] + 1);
         const tomorrow = `${tomorrowDate.getFullYear()}-${pad2(tomorrowDate.getMonth() + 1)}-${pad2(tomorrowDate.getDate())}`;
         if (new Date().getHours() >= 20 && (all.bazarSchedule || []).some(b => b && b.userId === userId && b.date === tomorrow)) {
             items.push({ id: 'ntf:bazarreminder:' + tomorrow, kind: 'bazarreminder', date: today, title: 'বাজার', desc: `${namePrefix}আপনার আগামীকাল (${digitsToBn(String(tomorrowDate.getDate()))} ${MONTHS_BN[tomorrowDate.getMonth()]} ${digitsToBn(String(tomorrowDate.getFullYear()))}) আল-রশিদ ছাত্রাবাসের মাসিক বাজার` });
         }
-
         if (me.role !== 'admin') {
             const hourNow = new Date().getHours();
             if (hourNow === 0) items.push({ id: 'ntf:mealstart:' + tomorrow, kind: 'mealstart', date: today, title: 'মিল ON/OFF', desc: `${namePrefix}আগামীকালের মিল ON/OFF করার সময় শুরু হয়েছে।` });
@@ -19257,7 +18748,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
             items.push({ id: 'ntf:meeting:' + _meeting.id, kind: 'meeting', date: _meeting.date, title: 'মিটিং', desc: meetingDescText(me, _meeting) });
             }
         }
-
         if (me.role !== 'admin' && (new Date().getHours() > 17 || (new Date().getHours() === 17 && new Date().getMinutes() >= 30)) && [5, 10, 15, 20, 25, 30].includes(todayParts[2])) {
             let depositTotal = 0, netTotal = 0;
             (all.transactions || []).forEach(tx => {
@@ -19285,7 +18775,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
     function prevMonthOf(year, month) {
         return month === 0 ? [year - 1, 11] : [year, month - 1];
     }
-
     function notifDescHtml(n) {
         let html = escapeHtml(n.desc || '');
         const me = getCurrentUser();
@@ -19327,7 +18816,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
                     </button>
                 </div>` : ''}
             `);
-
         const [prevY, prevM] = prevMonthOf(state.selectedYear, state.selectedMonth);
         Promise.all([loadMonthDoc(state.selectedYear, state.selectedMonth), loadMonthDoc(prevY, prevM)]).then(() => {
             const fresh = getNotifications();
@@ -19364,7 +18852,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
             }).join('')}
                 </div>`;
     }
-
     function bazarStatusHtml(entry) { if(entry && entry.mealOff) return '<span style="display:inline-block;padding:4px 14px;border-radius:10px;background:#FEF2F2;border:1.5px solid #DC2626;color:#DC2626;font-size:13px;font-weight:800">মিল OFF</span>';
         const done = !!(entry && entry.done);
         return done
@@ -19407,7 +18894,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
                         `}
                     </button>`;
     }
-
     function renderFoodQualityAvgBoxInner(prompt,grey,ended) {
         const monthAvg = getFoodQualityMonthAvg(state.selectedYear, state.selectedMonth);
         const bandColor = monthAvg ? foodQualityBandColor(monthAvg.avg) : '#059669';
@@ -19434,7 +18920,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
                         <p class="text-xs text-slate-500">এই মাসে এখনো কোনো ভোট পড়েনি।</p>`}
             `;
     }
-
     function renderHomeFoodQualityAvgBox() {
         const me=getCurrentUser(),vh=new Date().getHours(),vd=getTodayStr(vh<10?-1:0);
         const myVote=me&&(state.foodQualityVotes||[]).find(v=>v.userId===me.id&&v.date===vd);
@@ -19457,7 +18942,6 @@ ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" styl
                         <button data-fn-click="${_smsCallFn}" data-args-click="s:main" class="flex-1 min-w-0 flex items-center justify-center text-sm font-extrabold transition" style="border:none;border-radius:999px;cursor:pointer;background:${subAdminSmsCallChoice==='main' ? '#EAB308' : 'transparent'};color:#111827">SMS ও কল হিসাব</button>
                         <button data-fn-click="${_smsCallFn}" data-args-click="s:manual" class="flex-1 min-w-0 flex items-center justify-center text-sm font-extrabold transition" style="border:none;border-radius:999px;cursor:pointer;background:${subAdminSmsCallChoice==='manual' ? '#DC2626' : 'transparent'};color:${subAdminSmsCallChoice==='manual' ? '#FFFFFF' : '#111827'}">SMS ও কল ম্যানুয়াল</button>
                     </div>` : '';
-
         return `
                     <button data-fn-click="setActiveTab" data-args-click="s:emergencycontacts"
                         class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
@@ -19524,7 +19008,6 @@ ${adminPanel ? '' : `
         state.emergencyContactEditingId = null;
         render();
     }
-
     function askDeleteEmergencyContact(id) {
         const c = (state.emergencyContacts || []).find(x => x.id === id);
         if (!c) return;
@@ -19869,7 +19352,6 @@ ${adminPanel ? '' : `
                 </div>
             `;
     }
-
     let nazardariResult = null;
     function computeNazardariScan(year, month) {
         const slice = monthArraysOrEmpty(year, month);
@@ -19905,7 +19387,6 @@ ${adminPanel ? '' : `
             });
             return { groups: rows.length, extraCount, extraTotal, rows };
         };
-
         const dupDeposits = dupFromGroups(groupBy(
             txs.filter(tx => tx && tx.type === 'deposit' && !tx.settle && tx.userId && tx.date),
             tx => tx.userId + '|' + tx.date + '|' + (Number(tx.amount) || 0) + '|' + (tx.description || '')),
@@ -19913,7 +19394,6 @@ ${adminPanel ? '' : `
             const first = arr[0];
             return { userId: first.userId, name: nameOf(first.userId), date: first.date, amount: Number(first.amount) || 0, description: first.description || '', copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0), ids: arr.map(x => x.id) };
             });
-
         const dupMeals = dupFromGroups(groupBy(meals,
             m => (m && m.date && m.slot) ? (m.date + '|' + m.slot) : null),
             (k, arr) => {
@@ -19928,7 +19408,6 @@ ${adminPanel ? '' : `
             const first = arr[0];
             return { date: first.date, title: first.title, amount: Number(first.amount) || 0, members: (first.memberIds || []).length, memberIds: (first.memberIds || []).slice(), copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0), ids: arr.map(x => x.id) };
             });
-
         const dupGasBills = dupFromGroups(groupBy(
             otherBills.filter(b => b && b.date && typeof b.title === 'string' && b.title.indexOf('গ্যাস') !== -1),
             b => b.date + '|' + (Number(b.amount) || 0)),
@@ -19957,7 +19436,6 @@ ${adminPanel ? '' : `
             const first = arr[0];
             return { userId: first.userId, name: nameOf(first.userId), date: first.date, amount: Number(first.amount) || 0, description: first.description || '', copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0), ids: arr.map(x => x.id) };
             });
-
         const gasBillsInMonth = otherBills.filter(b => b && (b.kind === 'gas' || (typeof b.title === 'string' && b.title.indexOf('গ্যাস') !== -1)));
         const monthGasBillCount = gasBillsInMonth.length;
         const extraGasBills = monthGasBillCount > 1 ? {
@@ -19966,7 +19444,6 @@ ${adminPanel ? '' : `
             extraTotal: gasBillsInMonth.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')).slice(1).reduce((s, b) => s + (Number(b.amount) || 0), 0),
             rows: gasBillsInMonth.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(b => ({ id: b.id, date: b.date, title: b.title, amount: Number(b.amount) || 0, members: (b.memberIds || []).length, memberIds: (b.memberIds || []).slice() }))
         } : { groups: 0, extraCount: 0, extraTotal: 0, rows: [] };
-
         const allTxs = (collectAllMonthRecords().transactions || []).filter(tx => tx && tx.id && tx.userId);
         const txSum = {};
         allTxs.forEach(tx => { txSum[tx.userId] = (txSum[tx.userId] || 0) + (Number(tx.amount) || 0); });
@@ -19986,7 +19463,6 @@ ${adminPanel ? '' : `
             unknownMap[tx.userId].count += 1;
             unknownMap[tx.userId].net += (Number(tx.amount) || 0);
         });
-
         const keptMealByKey = {};
         meals.forEach(m => {
             if (!m || !m.date || !m.slot || !MEAL_SLOTS[m.slot]) return;
@@ -20006,7 +19482,6 @@ ${adminPanel ? '' : `
             const on = (entry.records || {})[uid] ? 1 : 0;
             return (on + sanitizeGuestCount((entry.guestRecords || {})[uid])) * (Number(entry.rate) || 0);
         };
-
         const mealChargeMismatchRows = [];
         Object.keys(keptMealByKey).forEach(k => {
             const entry = keptMealByKey[k];
@@ -20028,7 +19503,6 @@ ${adminPanel ? '' : `
             });
         });
         const mealChargeMismatch = { groups: mealChargeMismatchRows.length, extraCount: mealChargeMismatchRows.length, extraTotal: mealChargeMismatchRows.reduce((s, r) => s + Math.abs(r.diff), 0), rows: mealChargeMismatchRows };
-
         const orphanMealRows = [];
         txs.forEach(tx => {
             if (!tx || tx.type !== 'meal' || !tx.date) return;
@@ -20041,7 +19515,6 @@ ${adminPanel ? '' : `
             }
         });
         const orphanMealCharges = { groups: orphanMealRows.length, extraCount: orphanMealRows.length, extraTotal: orphanMealRows.reduce((s, r) => s + r.amount, 0), rows: orphanMealRows };
-
         const guestFeeRows = [];
         const feePairs = {};
         Object.keys(keptMealByKey).forEach(k => {
@@ -20535,6 +20008,7 @@ ${adminPanel ? '' : `
                                         `;    }
     function renderAdminMeal() {
         if (!state.mealEntryOpen) {
+            if(!window.MEALENTRY&&!window.__meL){window.__meL=1;window.__ME={get state(){return state},months:MONTHS_BN,main:()=>isMainAdmin(getCurrentUser()),selM:selectMonth,selY:selectYear,save:saveData,toast:showToast,render};const sc=document.createElement('script');sc.src='meal/meal-entry.js?v=880';sc.onload=()=>{window.__meL=0;render()};sc.onerror=()=>{window.__meL=0};document.head.appendChild(sc);}
             const daysInMonth = new Date(state.selectedYear, state.selectedMonth + 1, 0).getDate();
             const _now = new Date(); const todayStr = `${_now.getFullYear()}-${String(_now.getMonth() + 1).padStart(2, '0')}-${String(_now.getDate()).padStart(2, '0')}`;
             const bn = (n) => digitsToBn(String(n));
@@ -20565,7 +20039,7 @@ ${adminPanel ? '' : `
                 : `<button data-fn-click="toggleMealEntryMenu" data-args-click="s:${dateStr}" style="width:118px;height:26px;flex:none;padding:0;border-radius:9999px;border:1px solid #059669;background:#059669;color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap">মিল এন্ট্রি হয়েছে</button>`);
             cards += `<div style="border:2px solid ${dateStr===todayStr?'#059669':'#E5E7EB'};border-radius:16px;overflow:hidden;background:#FFFFFF"><div style="background:#F1F5F9;padding:5px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center"><span style="color:${futureLocked ? '#94A3B8' : dayAllOff ? '#DC2626' : hasEntry ? '#059669' : '#000000'};font-weight:700">📅 ${formatDateBN(dateStr)}${todayBadge(dateStr)}</span><span style="color:${futureLocked ? '#94A3B8' : '#64748B'}">${weekday}</span></div><div style="padding:8px 12px;background:#FFFFFF;display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;display:inline-block;${futureLocked ? 'color:#94A3B8' : '' }"><table style="border-collapse:collapse;font-size:9px;text-align:center;line-height:1.1;font-weight:400"><tr><th style="${th}">দুপুর</th><th style="${th}">রাত</th><th style="${th}">সকাল</th><th style="border:1px solid #E5E7EB;padding:2px 6px;background:${futureLocked ? '#F1F5F9' : '#FEE2E2'};font-weight:400">সর্বমোট টাকা</th></tr><tr><td style="${td}">${bn(totals.lunch)}</td><td style="${td}">${bn(totals.dinner)}</td><td style="${td}">${bn(totals.morning)}</td><td style="${td}"><b style="color:${futureLocked ? '#94A3B8' : '#DC2626'}">৳${money}</b></td></tr></table></span>${btn}</div></div>`;
             }
-            return `<div class="space-y-5 animate-fade-up"><div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5"><h2 class="font-extrabold text-slate-900 text-base">মিল ও গেস্ট মিল এন্ট্রি</h2><p class="text-xs text-slate-500">তারিখ অনুযায়ী মিল এন্ট্রি দিন বা এডিট করুন</p></div><div style="display:flex;flex-direction:column;gap:12px">${cards}</div></div>`;
+            return `<div class="space-y-5 animate-fade-up">${window.MEALENTRY?window.MEALENTRY.headerHtml():'<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5"><h2 class="font-extrabold text-slate-900 text-base">মিল ও গেস্ট মিল এন্ট্রি</h2><p class="text-xs text-slate-500">তারিখ অনুযায়ী মিল এন্ট্রি দিন বা এডিট করুন</p></div>'}<div style="display:flex;flex-direction:column;gap:12px">${cards}</div></div>`;
         }
         const approved = sortMembersBySerial(getApprovedMembers());
         const { date, slots: mealSlots } = state.mealDraft;
@@ -22322,7 +21796,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                 ${sideMenuOpen ? renderAdminSideMenu(user) : ''}
             `;
     }
-    /* */
+    
     function memberMealAddDays(dateStr, days) {
         const parts = String(dateStr || '').split('-').map(Number);
         if (parts.length !== 3 || !parts[0]) return getTodayStr();
@@ -23572,7 +23046,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                 </div>`;
     }
 
-    /* */
+    
     let scanMealMemberId = '';
     let scanMealSearch = '';
     let scanMealBusy = false;
@@ -24100,7 +23574,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                 </div>`;
     }
 
-    /* */
+    
     let mealSheetScanBusy = false;
     let mealSheetScanCamStream = null;
     let mealSheetScanCamTimer = null;
@@ -24473,7 +23947,7 @@ function renderAdminMemberOnline(){const backBtn=`<button data-fn-click="setActi
                 </div>`;
     }
 
-    /* */
+    
     let memberCardScanBusy=false, memberCardScanCamStream=null, memberCardScanCamTimer=null;
     let memberCardScanCamStarting=false, memberCardScanDetectPending=false;
     let memberCardScanLastCode='', memberCardScanLastAt=0, memberCardScanSearch='';
@@ -26027,7 +25501,7 @@ const navItems = [
             `;
     }
     const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
-    /* */
+    
 let sideMenuOpen = false;
 let _menuPtr=false;function syncMenuPtr(){if(sideMenuOpen===_menuPtr)return;_menuPtr=sideMenuOpen;try{var b=window.MessAppBridge;if(!b||!b.setChatOpen)return;if(sideMenuOpen)b.setChatOpen(true);else{var m=document.getElementById('manualSmsCallPage');if(state.activeTab!=='groupchat'&&!(m&&m.style.display!=='none'))b.setChatOpen(false);}}catch(e){}}
 function openSideMenu() { state.adminDrawerFilter = 'none'; sideMenuOpen = true; render(); }
@@ -26112,13 +25586,13 @@ function menuGoManualSmsCall() {
     if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
     openManualSmsCallPage(null);
 }
-/*fix785*/
+
 function menuGoMainAdminSmsCall(source) {
     if (!isMainAdmin(getCurrentUser())) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
     subAdminSmsCallChoice = source === 'manual' ? 'manual' : 'main';
     openManualSmsCallPage({ source: subAdminSmsCallChoice, lockSource: true });
 }
-/*fix789*/
+
 function menuGoSubAdminSmsCall(source) {
     const viewer = getCurrentUser();
     if (!viewer || isMainAdmin(viewer) || !(isSubAdminActive(viewer) || isMasterAdmin(viewer))) { showToast('দুঃখিত, এই পেজটি শুধুমাত্র সাব-অ্যাডমিন দেখতে পারবেন।', 'error'); return; }
@@ -26674,7 +26148,7 @@ ${drawerShowMain ? `
                 </div>
             `;
     }
-    /* */
+    
         function renderBlockedScreen(user) {
         const rec = getBlockRecord(user.id);
         const reason = rec && rec.reason ? String(rec.reason).trim() : '';
@@ -26860,7 +26334,7 @@ ${drawerShowMain ? `
             }
         }
     }
-    /* */
+    
     const HANDLER_MAP = {
 toggleSmsSelectIfActive: toggleSmsSelectIfActive,
 deleteSelectedSmsLogs: deleteSelectedSmsLogs,
