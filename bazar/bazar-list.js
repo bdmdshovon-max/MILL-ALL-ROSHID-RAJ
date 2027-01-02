@@ -932,7 +932,7 @@ function catSave(){
 
 window.BAZARLIST={
  renderPage:renderPage,renderPdfPage:renderPdfPage,renderSheet:renderSheet,renderDateList:renderDateList,renderMemberView:renderMemberView,renderEditPage:renderEditPage,
- catEditOn:function(){catDraftInit();catEdit=true;if(B.render)B.render()},
+ catEditOn:function(){catDraftInit();catEdit=true;if(B.render)B.render()},catCancel:function(){catEdit=false;catDraft=null;catSel={};catDelArm=false;if(B.render)B.render()},_catState:function(){return catEdit?'edit':'list'},
  catField:function(i,k,v){if(!catDraft)catDraftInit();if(k==='name'){catDraft.names[i]=v;if(String(v).trim())delete catDraft.catDel[i]}else catDraft.prices[i]=v;catDelArm=false},
  catUnit:function(i){if(!catDraft)catDraftInit();catDraft.units[i]=catDraft.units[i]==='GM'?'KG':'GM';var b=document.getElementById('bl-catunit-'+i);if(b){b.textContent=catDraft.units[i];b.style.background=catDraft.units[i]==='GM'?'#EA580C':'#065F46'}},
  catSel:function(i,on){if(on)catSel[i]=1;else delete catSel[i];catDelArm=false;if(B.render)B.render()},
